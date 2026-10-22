@@ -1,0 +1,686 @@
+{
+  "started_utc": "20261022T155328Z",
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "case_id": "open_settings_r1",
+      "instruction": "打开手机设置。",
+      "passed": true,
+      "verification": "foreground=com.android.settings/.Settings",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792684412_f67f5b",
+      "total_steps": 2,
+      "elapsed_seconds": 9.09,
+      "model_calls": 2,
+      "tokens": {
+        "input": 5917,
+        "output": 98,
+        "total": 6015
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 4.007872940972447,
+          "execution_seconds": 0.46561944496352226
+        },
+        {
+          "step": 2,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.2874071249971166,
+          "execution_seconds": 0.0
+        }
+      ]
+    },
+    {
+      "case_id": "about_phone_r1",
+      "instruction": "进入设置，找到关于手机页面。",
+      "passed": true,
+      "verification": "foreground=com.android.settings/.SubSettings device_info_fragment=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792684429_003bda",
+      "total_steps": 9,
+      "elapsed_seconds": 32.61,
+      "model_calls": 9,
+      "tokens": {
+        "input": 29119,
+        "output": 581,
+        "total": 29700
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".SubSettings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              500,
+              900
+            ],
+            "end_point": [
+              500,
+              300
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.5260925989132375,
+          "execution_seconds": 1.47635251597967
+        },
+        {
+          "step": 2,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              370,
+              202
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 3.6835812489734963,
+          "execution_seconds": 0.1844823049614206
+        },
+        {
+          "step": 3,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              290
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.7194341870490462,
+          "execution_seconds": 0.18666306091472507
+        },
+        {
+          "step": 4,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于手机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6484527479624376,
+          "execution_seconds": 0.16015476395841688
+        },
+        {
+          "step": 5,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于本机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.113279234035872,
+          "execution_seconds": 0.1505751539953053
+        },
+        {
+          "step": 6,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于手机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.159147129044868,
+          "execution_seconds": 0.16243374394252896
+        },
+        {
+          "step": 7,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.0259373590815812,
+          "execution_seconds": 0.1523303110152483
+        },
+        {
+          "step": 8,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              261,
+              167
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.7398534199455753,
+          "execution_seconds": 0.18615135189611465
+        },
+        {
+          "step": 9,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.946505664032884,
+          "execution_seconds": 0.0
+        }
+      ]
+    },
+    {
+      "case_id": "bluetooth_on_r1",
+      "instruction": "打开系统设置，找到蓝牙相关设置并打开蓝牙，然后返回设置首页。",
+      "passed": true,
+      "verification": "bluetooth_enabled=True foreground=com.android.settings/.Settings settings_home=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792684494_9efdeb",
+      "total_steps": 6,
+      "elapsed_seconds": 19.16,
+      "model_calls": 6,
+      "tokens": {
+        "input": 18665,
+        "output": 351,
+        "total": 19016
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "0",
+        "bluetooth_enabled": false
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.5334963410859928,
+          "execution_seconds": 0.38844983000308275
+        },
+        {
+          "step": 2,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              296,
+              500
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6514666500734165,
+          "execution_seconds": 0.24817849497776479
+        },
+        {
+          "step": 3,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              321,
+              306
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6344482980202883,
+          "execution_seconds": 0.18031945289112628
+        },
+        {
+          "step": 4,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.4636804099427536,
+          "execution_seconds": 0.07820655906107277
+        },
+        {
+          "step": 5,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              72,
+              100
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6363110420061275,
+          "execution_seconds": 0.18351905804593116
+        },
+        {
+          "step": 6,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.275471098953858,
+          "execution_seconds": 0.0
+        }
+      ]
+    },
+    {
+      "case_id": "open_settings_r2",
+      "instruction": "打开手机设置。",
+      "passed": true,
+      "verification": "foreground=com.android.settings/.Settings",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792684520_d9e1b1",
+      "total_steps": 2,
+      "elapsed_seconds": 8.27,
+      "model_calls": 2,
+      "tokens": {
+        "input": 5930,
+        "output": 119,
+        "total": 6049
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.6762804279569536,
+          "execution_seconds": 0.3712203399045393
+        },
+        {
+          "step": 2,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.8549632019130513,
+          "execution_seconds": 0.0
+        }
+      ]
+    },
+    {
+      "case_id": "about_phone_r2",
+      "instruction": "进入设置，找到关于手机页面。",
+      "passed": true,
+      "verification": "foreground=com.android.settings/.SubSettings device_info_fragment=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792684537_29b2a3",
+      "total_steps": 14,
+      "elapsed_seconds": 50.08,
+      "model_calls": 14,
+      "tokens": {
+        "input": 46861,
+        "output": 875,
+        "total": 47736
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".SubSettings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 3.223055794951506,
+          "execution_seconds": 0.39075149700511247
+        },
+        {
+          "step": 2,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              286
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.299475283944048,
+          "execution_seconds": 0.25639932102058083
+        },
+        {
+          "step": 3,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于手机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.9755245969863608,
+          "execution_seconds": 0.15903343097306788
+        },
+        {
+          "step": 4,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              920,
+              880
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.0177229100372642,
+          "execution_seconds": 0.18395055795554072
+        },
+        {
+          "step": 5,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              929,
+              146
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.165684350999072,
+          "execution_seconds": 0.17945691396016628
+        },
+        {
+          "step": 6,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              938,
+              100
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.168873585993424,
+          "execution_seconds": 0.1866573670413345
+        },
+        {
+          "step": 7,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于手机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.2362821630667895,
+          "execution_seconds": 0.15845908701885492
+        },
+        {
+          "step": 8,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              917,
+              107
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.9499792059650645,
+          "execution_seconds": 0.17479651793837547
+        },
+        {
+          "step": 9,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 3.309496256057173,
+          "execution_seconds": 0.15987104002851993
+        },
+        {
+          "step": 10,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              280
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.0186915249796584,
+          "execution_seconds": 0.18520855403039604
+        },
+        {
+          "step": 11,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              280
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.5982171170180663,
+          "execution_seconds": 0.17476518999319524
+        },
+        {
+          "step": 12,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              280
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.0921843979740515,
+          "execution_seconds": 0.172755946055986
+        },
+        {
+          "step": 13,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              195
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.2572537639643997,
+          "execution_seconds": 0.18716178997419775
+        },
+        {
+          "step": 14,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.092050094041042,
+          "execution_seconds": 0.0
+        }
+      ]
+    },
+    {
+      "case_id": "bluetooth_on_r2",
+      "instruction": "打开系统设置，找到蓝牙相关设置并打开蓝牙，然后返回设置首页。",
+      "passed": true,
+      "verification": "bluetooth_enabled=True foreground=com.android.settings/.Settings settings_home=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792684619_6e3417",
+      "total_steps": 6,
+      "elapsed_seconds": 24.71,
+      "model_calls": 6,
+      "tokens": {
+        "input": 18660,
+        "output": 320,
+        "total": 18980
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "0",
+        "bluetooth_enabled": false
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 5.260434233001433,
+          "execution_seconds": 0.4139879710273817
+        },
+        {
+          "step": 2,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              491
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.925109839066863,
+          "execution_seconds": 0.2493447249289602
+        },
+        {
+          "step": 3,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              318
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 3.750058747944422,
+          "execution_seconds": 0.18352471000980586
+        },
+        {
+          "step": 4,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.8468300360254943,
+          "execution_seconds": 0.6043800649931654
+        },
+        {
+          "step": 5,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6176400380209088,
+          "execution_seconds": 0.08208401792217046
+        },
+        {
+          "step": 6,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.8889019079506397,
+          "execution_seconds": 0.0
+        }
+      ]
+    }
+  ]
+}

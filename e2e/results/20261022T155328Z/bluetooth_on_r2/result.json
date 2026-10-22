@@ -1,0 +1,101 @@
+{
+  "case_id": "bluetooth_on_r2",
+  "instruction": "打开系统设置，找到蓝牙相关设置并打开蓝牙，然后返回设置首页。",
+  "passed": true,
+  "verification": "bluetooth_enabled=True foreground=com.android.settings/.Settings settings_home=True",
+  "agent_exit_code": 0,
+  "agent_claimed_completed": true,
+  "task_id": "task_1792684619_6e3417",
+  "total_steps": 6,
+  "elapsed_seconds": 24.71,
+  "model_calls": 6,
+  "tokens": {
+    "input": 18660,
+    "output": 320,
+    "total": 18980
+  },
+  "aborted_reason": null,
+  "reason_code": null,
+  "before": {
+    "package": "com.google.android.apps.nexuslauncher",
+    "activity": ".NexusLauncherActivity",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "0",
+    "bluetooth_enabled": false
+  },
+  "after": {
+    "package": "com.android.settings",
+    "activity": ".Settings",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "actions": [
+    {
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "设置"
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 5.260434233001433,
+      "execution_seconds": 0.4139879710273817
+    },
+    {
+      "step": 2,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          491
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.925109839066863,
+      "execution_seconds": 0.2493447249289602
+    },
+    {
+      "step": 3,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          318
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 3.750058747944422,
+      "execution_seconds": 0.18352471000980586
+    },
+    {
+      "step": 4,
+      "action": "BACK",
+      "parameters": {},
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.8468300360254943,
+      "execution_seconds": 0.6043800649931654
+    },
+    {
+      "step": 5,
+      "action": "BACK",
+      "parameters": {},
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.6176400380209088,
+      "execution_seconds": 0.08208401792217046
+    },
+    {
+      "step": 6,
+      "action": "COMPLETE",
+      "parameters": {},
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.8889019079506397,
+      "execution_seconds": 0.0
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "started_utc": "20261022T155021Z",
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "case_id": "about_phone",
+      "passed": true,
+      "verification": "foreground=com.android.settings/.SubSettings device_info_fragment=True"
+    }
+  ]
+}

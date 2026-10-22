@@ -1,0 +1,96 @@
+{
+  "started_utc": "20261022T152815Z",
+  "passed": 0,
+  "failed": 1,
+  "results": [
+    {
+      "case_id": "open_settings",
+      "instruction": "打开手机设置。",
+      "passed": false,
+      "verification": "foreground=None/None",
+      "agent_exit_code": 1,
+      "agent_claimed_completed": false,
+      "task_id": "task_1792682902_b8b257",
+      "total_steps": 3,
+      "elapsed_seconds": 21.54,
+      "model_calls": 3,
+      "tokens": {
+        "input": 8885,
+        "output": 185,
+        "total": 9070
+      },
+      "aborted_reason": "stuck_loop",
+      "reason_code": "stuck_loop",
+      "before": {
+        "package": null,
+        "activity": null,
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": null,
+        "activity": null,
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              800,
+              500
+            ],
+            "end_point": [
+              200,
+              500
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 4.107298278948292,
+          "execution_seconds": 1.524968147976324
+        },
+        {
+          "step": 2,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              800,
+              500
+            ],
+            "end_point": [
+              200,
+              500
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 3.2734939699294046,
+          "execution_seconds": 1.3908009550068527
+        },
+        {
+          "step": 3,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              800,
+              500
+            ],
+            "end_point": [
+              200,
+              500
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.6655151720624417,
+          "execution_seconds": 1.5937222860520706
+        }
+      ]
+    }
+  ]
+}

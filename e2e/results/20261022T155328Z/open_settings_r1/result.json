@@ -1,0 +1,55 @@
+{
+  "case_id": "open_settings_r1",
+  "instruction": "打开手机设置。",
+  "passed": true,
+  "verification": "foreground=com.android.settings/.Settings",
+  "agent_exit_code": 0,
+  "agent_claimed_completed": true,
+  "task_id": "task_1792684412_f67f5b",
+  "total_steps": 2,
+  "elapsed_seconds": 9.09,
+  "model_calls": 2,
+  "tokens": {
+    "input": 5917,
+    "output": 98,
+    "total": 6015
+  },
+  "aborted_reason": null,
+  "reason_code": null,
+  "before": {
+    "package": "com.google.android.apps.nexuslauncher",
+    "activity": ".NexusLauncherActivity",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "after": {
+    "package": "com.android.settings",
+    "activity": ".Settings",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "actions": [
+    {
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "设置"
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 4.007872940972447,
+      "execution_seconds": 0.46561944496352226
+    },
+    {
+      "step": 2,
+      "action": "COMPLETE",
+      "parameters": {},
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.2874071249971166,
+      "execution_seconds": 0.0
+    }
+  ]
+}

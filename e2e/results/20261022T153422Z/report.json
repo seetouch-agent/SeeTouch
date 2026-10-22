@@ -1,0 +1,233 @@
+{
+  "started_utc": "20261022T153422Z",
+  "passed": 0,
+  "failed": 1,
+  "results": [
+    {
+      "case_id": "about_phone",
+      "instruction": "进入设置，找到关于手机页面。",
+      "passed": false,
+      "verification": "foreground=com.android.settings/.Settings about_label=False",
+      "agent_exit_code": 1,
+      "agent_claimed_completed": false,
+      "task_id": "task_1792683268_685b3d",
+      "total_steps": 15,
+      "elapsed_seconds": 66.97,
+      "model_calls": 15,
+      "tokens": {
+        "input": 50143,
+        "output": 1052,
+        "total": 51195
+      },
+      "aborted_reason": "max_steps_reached",
+      "reason_code": "max_steps",
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 3.6649447079980746,
+          "execution_seconds": 0.4111983390757814
+        },
+        {
+          "step": 2,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              291
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.079713365994394,
+          "execution_seconds": 0.24831086001358926
+        },
+        {
+          "step": 3,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于手机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.5488949450664222,
+          "execution_seconds": 0.18455852300394326
+        },
+        {
+          "step": 4,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.216728674946353,
+          "execution_seconds": 0.17576729995198548
+        },
+        {
+          "step": 5,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              919,
+              103
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.6647967430762947,
+          "execution_seconds": 0.18716866697650403
+        },
+        {
+          "step": 6,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于手机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.9467612210428342,
+          "execution_seconds": 0.1639428649796173
+        },
+        {
+          "step": 7,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              437,
+              104
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.5009175600716844,
+          "execution_seconds": 0.1943071549758315
+        },
+        {
+          "step": 8,
+          "action": "TYPE",
+          "parameters": {
+            "text": "关于手机"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.5952211510157213,
+          "execution_seconds": 0.15398935391567647
+        },
+        {
+          "step": 9,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.8164003249257803,
+          "execution_seconds": 0.15885916794650257
+        },
+        {
+          "step": 10,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              105
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 4.175395384081639,
+          "execution_seconds": 0.17169590503908694
+        },
+        {
+          "step": 11,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              105
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.9618111739400774,
+          "execution_seconds": 0.2159080479759723
+        },
+        {
+          "step": 12,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 4.2842167359776795,
+          "execution_seconds": 0.1670351579086855
+        },
+        {
+          "step": 13,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              50,
+              103
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.4175587879726663,
+          "execution_seconds": 0.17685470590367913
+        },
+        {
+          "step": 14,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              500,
+              800
+            ],
+            "end_point": [
+              500,
+              300
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.8994957649847493,
+          "execution_seconds": 1.4101415729383007
+        },
+        {
+          "step": 15,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              500,
+              800
+            ],
+            "end_point": [
+              500,
+              300
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.5373407480074093,
+          "execution_seconds": 1.394948319066316
+        }
+      ]
+    }
+  ]
+}
