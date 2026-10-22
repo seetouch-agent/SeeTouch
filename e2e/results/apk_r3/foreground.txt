@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{8fb0e73 u0 com.android.settings/.SubSettings t41}

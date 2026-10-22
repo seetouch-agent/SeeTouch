@@ -1,0 +1,154 @@
+{
+  "case_id": "chrome_app_info",
+  "instruction": "打开设置，进入应用，找到 Chrome 并打开它的应用信息页面。",
+  "passed": false,
+  "verification": "foreground=com.android.settings/.spa.SpaActivity app_info_activity=False target_chrome=True",
+  "agent_exit_code": 0,
+  "agent_claimed_completed": true,
+  "task_id": "task_1792686512_035265",
+  "total_steps": 9,
+  "elapsed_seconds": 32.34,
+  "model_calls": 9,
+  "tokens": {
+    "input": 29104,
+    "output": 555,
+    "total": 29659
+  },
+  "aborted_reason": null,
+  "reason_code": null,
+  "before": {
+    "package": "com.google.android.apps.nexuslauncher",
+    "activity": ".NexusLauncherActivity",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "after": {
+    "package": "com.android.settings",
+    "activity": ".spa.SpaActivity",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "actions": [
+    {
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "设置"
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.74192150705494,
+      "execution_seconds": 0.3820938169956207
+    },
+    {
+      "step": 2,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          595
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.30144880595617,
+      "execution_seconds": 0.2431478979997337
+    },
+    {
+      "step": 3,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          397,
+          462
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.955242705065757,
+      "execution_seconds": 0.18980105500668287
+    },
+    {
+      "step": 4,
+      "action": "SCROLL",
+      "parameters": {
+        "start_point": [
+          500,
+          800
+        ],
+        "end_point": [
+          500,
+          300
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.916239678976126,
+      "execution_seconds": 1.4513767310418189
+    },
+    {
+      "step": 5,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          579,
+          71
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.989009584998712,
+      "execution_seconds": 0.1833126989658922
+    },
+    {
+      "step": 6,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          799,
+          99
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.9042979429941624,
+      "execution_seconds": 0.171847783960402
+    },
+    {
+      "step": 7,
+      "action": "TYPE",
+      "parameters": {
+        "text": "Chrome"
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.213967429008335,
+      "execution_seconds": 0.22541320195887238
+    },
+    {
+      "step": 8,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          210,
+          174
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.0602894730400294,
+      "execution_seconds": 0.17290267592761666
+    },
+    {
+      "step": 9,
+      "action": "COMPLETE",
+      "parameters": {},
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.9486651819897816,
+      "execution_seconds": 0.0
+    }
+  ]
+}

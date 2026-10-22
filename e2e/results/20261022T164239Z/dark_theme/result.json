@@ -1,0 +1,175 @@
+{
+  "case_id": "dark_theme",
+  "instruction": "打开设置，进入显示设置，开启深色主题，然后返回设置首页。",
+  "passed": true,
+  "verification": "night_mode=True foreground=com.android.settings/.Settings settings_home=True",
+  "agent_exit_code": 0,
+  "agent_claimed_completed": true,
+  "task_id": "task_1792687365_f5c8c1",
+  "total_steps": 11,
+  "elapsed_seconds": 38.04,
+  "model_calls": 11,
+  "tokens": {
+    "input": 49966,
+    "output": 639,
+    "total": 50605
+  },
+  "aborted_reason": null,
+  "reason_code": null,
+  "before": {
+    "package": "com.google.android.apps.nexuslauncher",
+    "activity": ".NexusLauncherActivity",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "after": {
+    "package": "com.android.settings",
+    "activity": ".Settings",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "actions": [
+    {
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "设置"
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.4891438600607216,
+      "execution_seconds": 0.3912188190734014
+    },
+    {
+      "step": 2,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          300
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.823364250943996,
+      "execution_seconds": 0.17743525793775916
+    },
+    {
+      "step": 3,
+      "action": "TYPE",
+      "parameters": {
+        "text": "显示"
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.7929943490307778,
+      "execution_seconds": 0.1608019219711423
+    },
+    {
+      "step": 4,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          95,
+          463
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.9298997899750248,
+      "execution_seconds": 0.1733068940229714
+    },
+    {
+      "step": 5,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          71,
+          91
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.8644032439915463,
+      "execution_seconds": 0.18386138195637614
+    },
+    {
+      "step": 6,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          281
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.9163714810274541,
+      "execution_seconds": 0.18128744594287127
+    },
+    {
+      "step": 7,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          868,
+          791
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.7855569489765912,
+      "execution_seconds": 0.174625059007667
+    },
+    {
+      "step": 8,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          71,
+          91
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.7828067360678688,
+      "execution_seconds": 0.18391760194208473
+    },
+    {
+      "step": 9,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 1.5
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.6239143389975652,
+      "execution_seconds": 1.5001205520238727
+    },
+    {
+      "step": 10,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          61,
+          96
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.0296482279663906,
+      "execution_seconds": 0.18458716699387878
+    },
+    {
+      "step": 11,
+      "action": "COMPLETE",
+      "parameters": {},
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.8131097960285842,
+      "execution_seconds": 0.0
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "case_id": "dark_theme",
+  "instruction": "打开设置，进入显示设置，开启深色主题，然后返回设置首页。",
+  "passed": true,
+  "verification": "night_mode=True foreground=com.android.settings/.Settings settings_home=True",
+  "agent_exit_code": 0,
+  "agent_claimed_completed": true,
+  "task_id": "task_1792686442_581c66",
+  "total_steps": 6,
+  "elapsed_seconds": 21.72,
+  "model_calls": 6,
+  "tokens": {
+    "input": 18710,
+    "output": 346,
+    "total": 19056
+  },
+  "aborted_reason": null,
+  "reason_code": null,
+  "before": {
+    "package": "com.google.android.apps.nexuslauncher",
+    "activity": ".NexusLauncherActivity",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "after": {
+    "package": "com.android.settings",
+    "activity": ".Settings",
+    "ui_contains_about_phone": false,
+    "bluetooth_on": "1",
+    "bluetooth_enabled": true
+  },
+  "actions": [
+    {
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "设置"
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.5237387981032953,
+      "execution_seconds": 0.38413146301172674
+    },
+    {
+      "step": 2,
+      "action": "SCROLL",
+      "parameters": {
+        "start_point": [
+          500,
+          800
+        ],
+        "end_point": [
+          500,
+          400
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.7832600920228288,
+      "execution_seconds": 1.4514421889325604
+    },
+    {
+      "step": 3,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          704
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.1397344990400597,
+      "execution_seconds": 0.18322970299050212
+    },
+    {
+      "step": 4,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          888,
+          769
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.4722062919754535,
+      "execution_seconds": 0.18701220001094043
+    },
+    {
+      "step": 5,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          70,
+          100
+        ]
+      },
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 2.2206561740022153,
+      "execution_seconds": 0.18443792301695794
+    },
+    {
+      "step": 6,
+      "action": "COMPLETE",
+      "parameters": {},
+      "success": true,
+      "notes": [],
+      "reasoning_seconds": 1.9155514099402353,
+      "execution_seconds": 0.0
+    }
+  ]
+}
