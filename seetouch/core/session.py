@@ -148,6 +148,7 @@ class Session:
         usage_already_counted: bool = False,
         ui_context: str = "",
         screen_unchanged_streak: int = 1,
+        execution_result: dict[str, Any] | None = None,
     ) -> StepRecord:
         notes = list(notes or [])
         if action_out.parse_error:
@@ -166,6 +167,7 @@ class Session:
             execution_success=execution_success,
             raw_output=action_out.raw_output,
             notes=notes,
+            execution_result=execution_result,
         )
         self.history.append(record)
         if not usage_already_counted:
@@ -296,6 +298,7 @@ class Session:
             "execution_time": execution_time,
             "ui_context": ui_context,
             "screen_unchanged_streak": screen_unchanged_streak,
+            "execution": record.execution_result,
             "interactions": self._pending_interactions[:],
         }
         try:
