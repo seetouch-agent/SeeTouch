@@ -1,20 +1,14 @@
-"""敏感动作识别与用户确认。
-
-判定逻辑(均满足才拦截):
-  1. 任务指令含敏感关键词(支付/下单/发送/删除/订车/提交 等)
-  2. 当前动作的语义指向"确认类操作"(点击支付/确认下单/发送/删除按钮 等)
-  3. action 类型不是 COMPLETE(任务结束本身安全)
-
-命中后调用 prompt_fn 让用户确认,默认 CLI input;返回 True 才放行。
-"""
+"""Execution-time checks. Task wording never grants permission for an action."""
 
 from __future__ import annotations
 
 import logging
+import re
 import time
+from dataclasses import dataclass
 from typing import Callable
 
-from ..core.action import ACTION_COMPLETE, ACTION_ANSWER, ActionOutput
+from ..core.action import ActionOutput
 from ..core.task import Task
 
 
@@ -41,7 +35,56 @@ SENSITIVE_ACTION_KEYWORDS: tuple[str, ...] = (
     "删除", "确认删除",
     "立即叫车", "确认叫车", "呼叫",
     "转账", "提现",
+    "授予", "允许", "授权", "安装", "卸载", "修改密码", "关闭锁屏",
+    "修改安全", "修改账号", "更改密码", "更改权限",
 )
+
+
+@dataclass(frozen=True)
+class RiskAssessment:
+    required: bool
+    source: str = ""
+    reason: str = ""
+
+
+def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
+    if out.action.type not in {"CLICK", "TYPE", "LONG_PRESS"}:
+        return RiskAssessment(False)
+    candidates = []
+    point = out.action.parameters.get("point")
+    if out.action.type in {"CLICK", "LONG_PRESS"} and isinstance(point, (list, tuple)) and len(point) == 2:
+        try:
+            for row in ui_context.splitlines():
+                center = re.search(r'center=\[(\d+),\s*(\d+)\]', row)
+                if center and "click" in row.split("flags=")[-1]:
+                    distance = sum((float(p) - int(c)) ** 2 for p, c in zip(point, center.groups()))
+                    bounds = re.search(r'bounds=\[(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\]', row)
+                    inside = False
+                    if bounds:
+                        x1, y1, x2, y2 = map(int, bounds.groups())
+                        cx, cy = map(int, center.groups())
+                        if cx > 0 and cy > 0 and x1 + x2 > 0 and y1 + y2 > 0:
+                            # bounds are physical pixels; center is normalized.
+                            px = float(point[0]) * (x1 + x2) / (2 * cx)
+                            py = float(point[1]) * (y1 + y2) / (2 * cy)
+                            inside = x1 <= px <= x2 and y1 <= py <= y2
+                    if inside or distance <= 40 ** 2:
+                        label = " ".join(re.findall(r'(?:text|desc)="([^"]*)"', row))
+                        candidates.append(("target_node", label))
+        except (ValueError, TypeError, OverflowError):
+            pass
+    candidates.append(("action_summary", out.action_summary or ""))
+    # A payment label elsewhere on a page must not turn BACK/search into a payment.
+    # Screen context is only a fallback for an undescribed input/click.
+    if not out.action_summary:
+        candidates.append(("screen_summary", out.screen_summary or ""))
+    for source, text in candidates:
+        for keyword in SENSITIVE_ACTION_KEYWORDS:
+            if keyword in text:
+                return RiskAssessment(True, source, keyword)
+        if re.search(r'\b(pay|send|publish|delete|uninstall|install|allow|grant|transfer|submit)\b', text, re.I):
+            return RiskAssessment(True, source, "sensitive_target")
+    return RiskAssessment(False)
 
 
 def task_is_sensitive(instruction: str) -> bool:
@@ -52,12 +95,7 @@ def task_is_sensitive(instruction: str) -> bool:
 
 
 def action_is_sensitive(out: ActionOutput) -> bool:
-    if out.action.type in (ACTION_COMPLETE, ACTION_ANSWER):
-        return False
-    haystack = " ".join([out.action_summary or "", out.screen_summary or ""])
-    if not haystack.strip():
-        return False
-    return any(kw in haystack for kw in SENSITIVE_ACTION_KEYWORDS)
+    return assess_action(out).required
 
 
 def _default_cli_prompt(message: str) -> bool:
@@ -70,18 +108,18 @@ def _default_cli_prompt(message: str) -> bool:
 
 
 class Guard:
-    """组合 task-level 和 action-level 判断,负责拦截+提示。"""
+    """Confirm the current action independently of the original instruction."""
 
     def __init__(self, prompt_fn: Callable[[str], bool] | None = None,
                  request_fn: Callable[[dict], dict | bool] | None = None):
         self._prompt = prompt_fn or _default_cli_prompt
         self._request = request_fn
         self.last_decision: dict = {}
+        self.last_assessment = RiskAssessment(False)
 
-    def needs_confirmation(self, task: Task, out: ActionOutput) -> bool:
-        if not task_is_sensitive(task.instruction):
-            return False
-        return action_is_sensitive(out)
+    def needs_confirmation(self, task: Task, out: ActionOutput, *, ui_context: str = "") -> bool:
+        self.last_assessment = assess_action(out, ui_context)
+        return self.last_assessment.required
 
     def ask(self, out: ActionOutput, *, screenshot_path: str | None = None) -> bool:
         """向用户呈现动作并询问是否放行。同意返回 True。"""
@@ -101,15 +139,19 @@ class Guard:
         lines.append("继续执行?[y/N]: ")
         message = "\n".join(lines)
         if self._request:
-            text = " ".join((out.action_summary, out.screen_summary))
+            text = " ".join((out.action_summary, self.last_assessment.reason))
             consequence = next((meaning for words, meaning in (
                 (("支付", "付款", "转账", "提现"), "可能产生扣款、转账或余额变化"),
                 (("订单", "下单", "购买", "叫车"), "可能提交订单、产生费用或预约服务"),
                 (("发送", "发布", "发表"), "内容可能发送给他人或公开发布"),
                 (("删除", "清除"), "内容可能被删除，且无法恢复"),
             ) if any(word in text for word in words)), "可能提交信息或改变当前应用的数据")
+            description = out.action_summary or f"执行 {out.action.type}"
+            if self.last_assessment.source == "target_node":
+                description += f"（敏感目标：{self.last_assessment.reason}）"
             reply = self._request({"action": out.action.type, "parameters": out.action.parameters,
-                "description": out.action_summary or f"执行 {out.action.type}",
+                "description": description, "risk_source": self.last_assessment.source,
+                "risk_reason": self.last_assessment.reason,
                 "consequences": consequence, "screenshot_path": screenshot_path})
             self.last_decision = reply if isinstance(reply, dict) else {"approved": bool(reply)}
             approved = self.last_decision.get("approved") is True
@@ -117,5 +159,7 @@ class Guard:
             approved = self._prompt(message)
             self.last_decision = {"approved": approved, "choice": "allow" if approved else "deny"}
         self.last_decision["decided_at"] = time.time()
+        self.last_decision["risk_source"] = self.last_assessment.source
+        self.last_decision["risk_reason"] = self.last_assessment.reason
         logger.info("guard.ask -> %s", "approved" if approved else "denied")
         return approved

@@ -1,0 +1,19 @@
+#humanDialog { color: #e8edf5; background: #161e2c; border: 1px solid #52627c;
+    border-radius: 18px; width: min(640px, calc(100vw - 40px)); max-height: 85vh;
+    margin: auto; padding: 28px; box-shadow: 0 24px 80px #0008; font: 16px/1.6 system-ui, sans-serif; }
+#humanDialog::backdrop { background: #070c17b8; }
+#humanDialog h2 { margin: 0 0 12px; font-size: 23px; }
+#humanDialog p { overflow-wrap: anywhere; margin: 8px 0; }
+#humanConsequence { color: #f5cf91; }
+#humanCountdown { font-variant-numeric: tabular-nums; color: #b9c7db; }
+#humanScreenshot { display: block; max-width: 100%; max-height: 320px; margin: 18px auto; border-radius: 8px; }
+#humanScreenshot[hidden], #humanAnswerLabel[hidden] { display: none; }
+#humanAnswer { display: block; width: 100%; box-sizing: border-box; color: inherit; background: #0d1420;
+    border: 1px solid #64748b; padding: 12px; border-radius: 8px; font: inherit; margin-top: 8px; }
+#humanActions, #humanOptions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+#humanDialog button { min-height: 48px; border: 1px solid #667892; background: #27354b; color: inherit;
+    border-radius: 9px; padding: 10px 16px; font: inherit; cursor: pointer; }
+#humanDialog button:focus-visible { outline: 3px solid #8ac6ff; outline-offset: 3px; }
+#humanDialog button:disabled { opacity: .45; cursor: default; }
+#humanDialog #humanReject { border-color: #f3adad; }
+#humanDialog #humanAllow, #humanDialog #humanSubmit { background: #224e6d; }

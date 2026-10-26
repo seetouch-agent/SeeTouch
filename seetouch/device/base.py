@@ -46,6 +46,13 @@ class DeviceController(Protocol):
         """在当前焦点输入框输入文本(支持中文)。"""
         ...
 
+    def focused_text(self) -> str | None:
+        """读取当前焦点输入框的文本,用于校验 TYPE 是否生效。
+
+        没有焦点输入框或无法读取时返回 None。
+        """
+        ...
+
     def scroll(
         self,
         start_norm: Tuple[int, int],

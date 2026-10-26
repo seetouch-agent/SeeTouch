@@ -28,10 +28,17 @@ class ExecutionControl:
         if mode not in {"running", "paused", "waiting_user", "takeover", "stopped"}:
             raise ValueError(mode)
         with self._lock:
-            if self._mode == "stopped":
+            if self._mode == "stopped" or self._mode == mode:
                 return
+            previous = self._mode
             self._mode = mode
             self._revision += 1
+            events = []
+            if previous == "takeover":
+                events.append({"type": "takeover_end", "timestamp": time.time()})
+            events.append({"type": "takeover_start" if mode == "takeover" else mode,
+                           "timestamp": time.time(), "revision": self._revision})
+            self._pending_events.extend(events)
 
     def snapshot(self) -> tuple[str, int]:
         if self._reader is not None:
@@ -43,7 +50,13 @@ class ExecutionControl:
                 self._pending_events.clear()
             return str(state["mode"]), int(state["revision"])
         with self._lock:
-            return self._mode, self._revision
+            state = self._mode, self._revision
+            events = self._pending_events[:] if self.event_sink else []
+            if self.event_sink:
+                self._pending_events.clear()
+        for event in events:
+            self.event_sink(event)
+        return state
 
     def checkpoint(self, revision: int | None = None) -> int:
         while True:

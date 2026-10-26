@@ -5,7 +5,6 @@ from __future__ import annotations
 from seetouch.core.action import (
     ACTION_CLICK,
     ACTION_COMPLETE,
-    ACTION_OPEN,
     Action,
     ActionOutput,
 )
@@ -71,11 +70,11 @@ def test_needs_confirmation_combines_task_and_action():
     assert not guard.needs_confirmation(task, benign_out)
 
 
-def test_needs_confirmation_false_when_task_not_sensitive():
-    task = Task(instruction="打开抖音")
+def test_needs_confirmation_even_when_task_has_no_sensitive_keyword():
+    task = Task(instruction="跟张三说明天开会")
     sensitive_out = _output(action_summary="点击立即支付")
     guard = Guard(prompt_fn=lambda _msg: True)
-    assert not guard.needs_confirmation(task, sensitive_out)
+    assert guard.needs_confirmation(task, sensitive_out)
 
 
 def test_ask_uses_prompt_fn():

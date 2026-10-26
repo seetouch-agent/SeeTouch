@@ -31,6 +31,7 @@ object TaskController {
     private var questionId = 0L
     private var confirmationId = 0L
     private var taskGeneration = 0L
+    private var privacy = CredentialPrivacy()
     val isRunning: Boolean get() = running.get()
 
     fun init(context: Context) {
@@ -50,10 +51,11 @@ object TaskController {
             synchronized(control) {
                 startedNanos = System.nanoTime()
                 runId = "task_${System.currentTimeMillis() / 1000}_${UUID.randomUUID().toString().take(6)}"
-                confirmationTimeout = JSONObject(taskConfigJson).optInt("confirmation_timeout", 60).coerceIn(10, 600)
+                privacy = CredentialPrivacy(instruction)
+                confirmationTimeout = ConfirmationPolicy.normalize(JSONObject(taskConfigJson).optInt("confirmation_timeout", 60))
                 appContext?.let { AppSettings(it).rememberInstruction(instruction) }
                 control.start()
-                _state.value = TaskUiState(status = TaskStatus.RUNNING, instruction = instruction,
+                _state.value = TaskUiState(status = TaskStatus.RUNNING, instruction = privacy.redact(instruction),
                     workerActive = true, taskGeneration = ++taskGeneration,
                     maxSteps = JSONObject(taskConfigJson).optInt("max_steps", 45).coerceIn(1, 200))
             }
@@ -67,9 +69,9 @@ object TaskController {
             ).toString()
             onFinished(result)
         } catch (t: Throwable) {
-            Log.e(TAG, "task crashed", t)
+            Log.e(TAG, "task crashed: ${t.javaClass.simpleName}")
             synchronized(control) {
-                finishResult(JSONObject().put("status", "error").put("detail", t.toString()).toString())
+                finishResult(JSONObject().put("status", "error").put("detail", privacy.redact(t.toString())).toString())
             }
         } finally {
             synchronized(control) {
@@ -116,14 +118,14 @@ object TaskController {
         _state.update { it.copy(pendingConfirmation = null, pendingQuestion = null) }
     }
 
-    fun submitAnswer(answer: String, id: Long? = null) = synchronized(control) {
+    fun submitAnswer(answer: String, id: Long) = synchronized(control) {
         val question = _state.value.pendingQuestion ?: return@synchronized
-        if (answer.isBlank() || (id != null && question.id != id) || control.mode == TaskStatus.STOPPED)
+        if (answer.isBlank() || question.id != id || control.mode == TaskStatus.STOPPED)
             return@synchronized
         val resume = control.mode == TaskStatus.WAITING_USER || _state.value.controlReason == QUESTION_TIMEOUT
         _state.update { it.copy(pendingQuestion = null) }
         if (resume) changeMode(TaskStatus.RUNNING)
-        interactionFuture?.complete(reply("answered", answer.trim()))
+        interactionFuture?.complete(reply("answered", privacy.redact(answer.trim())))
     }
 
     fun setVoiceDraft(id: Long, draft: String) = synchronized(control) {
@@ -134,9 +136,9 @@ object TaskController {
         }
     }
 
-    fun respondToConfirmation(approved: Boolean, id: Long? = null) = synchronized(control) {
+    fun respondToConfirmation(approved: Boolean, id: Long) = synchronized(control) {
         val pending = _state.value.pendingConfirmation ?: return@synchronized
-        if ((id != null && pending.id != id) || control.mode != TaskStatus.RUNNING) return@synchronized
+        if (!ConfirmationPolicy.accepts(id, pending.id, control.mode == TaskStatus.RUNNING)) return@synchronized
         confirmGate?.respond(approved)
         _state.update { it.copy(pendingConfirmation = null) }
     }
@@ -148,13 +150,13 @@ object TaskController {
     }
 
     private fun onStep(json: String) {
-        val info = StepInfo.fromJson(json)
+        val info = StepInfo.fromJson(privacy.redactJson(json))
         _state.update { it.copy(steps = it.steps + info, progress = TaskProgress(info.step,
             TaskPhase.BETWEEN_STEPS, info.action, info.actionSummary)) }
     }
 
     private fun onProgress(json: String) {
-        runCatching { TaskProgress.fromJson(json) }.onSuccess { progress ->
+        runCatching { TaskProgress.fromJson(privacy.redactJson(json)) }.onSuccess { progress ->
             _state.update { state -> if (state.status != TaskStatus.RUNNING) state else state.copy(
                 progress = if (progress.step == state.progress.step && progress.phase == TaskPhase.EXECUTING)
                     progress.copy(actionSummary = state.progress.actionSummary) else progress) }
@@ -168,7 +170,7 @@ object TaskController {
                 gate.cancel("interrupted"); return gate.await()
             }
             confirmGate = gate
-            _state.update { it.copy(pendingConfirmation = PendingConfirmation.fromRequest(message)
+            _state.update { it.copy(pendingConfirmation = PendingConfirmation.fromRequest(privacy.redactJson(message))
                 .copy(id = ++confirmationId, deadlineNanos = gate.deadlineNanos)) }
         }
         return try { gate.await() }
@@ -178,7 +180,7 @@ object TaskController {
     }
 
     private fun awaitInteraction(json: String): String {
-        val request = JSONObject(json)
+        val request = JSONObject(privacy.redactJson(json))
         val future = CompletableFuture<String>()
         val question = request.optString("type") == "ASK_USER"
         synchronized(control) {
@@ -206,7 +208,7 @@ object TaskController {
     private fun onFinished(json: String) = synchronized(control) { finishResult(json) }
 
     private fun finishResult(json: String) {
-        val parsed = TaskResult.fromRunner(json, runId, _state.value.instruction, _state.value.steps.size,
+        val parsed = TaskResult.fromRunner(privacy.redactJson(json), runId, _state.value.instruction, _state.value.steps.size,
             (System.nanoTime() - startedNanos) / 1e9, control.mode == TaskStatus.STOPPED)
         val previous = _state.value.result
         val result = if (parsed.status == TaskStatus.STOPPED && previous?.taskId == parsed.taskId)

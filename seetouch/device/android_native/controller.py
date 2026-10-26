@@ -98,6 +98,14 @@ class NativeAndroidController:
         if not self._b.typeText(text):
             raise DeviceError("type_text failed: no focused editable field")
 
+    def focused_text(self) -> str | None:
+        try:
+            value = self._b.focusedText()
+            return value if isinstance(value, str) else None
+        except Exception as exc:
+            logger.debug("focused_text unavailable: %s", exc)
+            return None
+
     def scroll(
         self,
         start_norm: Tuple[int, int],

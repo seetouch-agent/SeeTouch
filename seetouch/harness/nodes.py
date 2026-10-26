@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
-SYSTEM_UI_PACKAGES = frozenset({"com.android.systemui"})
+SYSTEM_UI_PACKAGES = frozenset({"com.android.systemui", "com.seetouch.app"})
 
 _BOUNDS_RE = re.compile(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]")
 _FLAG_SPLIT_RE = re.compile(r"[,\s|]+")
@@ -179,8 +179,8 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
             # 只有归一化中心时，构造一个 1×1 的退化矩形（仍可用于签名与去重）
             bounds = (int(center[0]), int(center[1]), int(center[0]) + 1, int(center[1]) + 1)
     return UiNode(
-        text=_clean_text(element.get("text")),
-        desc=_clean_text(element.get("desc") or element.get("content-desc")),
+        text="" if _as_bool(element.get("password")) else _clean_text(element.get("text")),
+        desc="" if _as_bool(element.get("password")) else _clean_text(element.get("desc") or element.get("content-desc")),
         resource=_clean_text(element.get("resource") or element.get("resource-id")),
         cls=_clean_text(cls),
         bounds=bounds,
@@ -266,6 +266,7 @@ def nodes_from_xml(xml_text: str, *, screen: tuple[int, int] = (0, 0), limit: in
         elements.append({
             "text": node.get("text") or "",
             "desc": node.get("content-desc") or "",
+            "password": node.get("password") == "true",
             "resource": node.get("resource-id") or "",
             "class": klass,
             "bounds": node.get("bounds") or "",

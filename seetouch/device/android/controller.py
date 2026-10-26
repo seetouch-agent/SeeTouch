@@ -76,6 +76,24 @@ class AndroidController:
             img = Image.fromarray(img)
         return img
 
+    def takeover_reason(self) -> str | None:
+        """Inspect nodes before Runner captures/uploads a credential screen."""
+        import xml.etree.ElementTree as ET
+
+        from ...safety.privacy import credential_screen_reason
+
+        try:
+            root = ET.fromstring(self._d.dump_hierarchy(compressed=True))
+        except Exception:
+            # A failed observation must not silently bypass credential protection.
+            return "无法检查当前界面，请手动检查后继续"
+        nodes = [node.attrib for node in root.iter("node")
+                 if node.get("visible-to-user", "true") != "false"]
+        if any(node.get("package") in {"com.seetouch.app", "com.android.systemui"} and
+               node.get("clickable") == "true" for node in nodes):
+            return "请离开 SeeTouch 或通知栏，回到目标应用后继续"
+        return credential_screen_reason(nodes)
+
     def screen_size(self) -> Tuple[int, int]:
         if self._screen_size is None:
             w, h = self._d.window_size()
@@ -105,6 +123,19 @@ class AndroidController:
                 self._d.send_keys(text)
             except Exception as exc2:
                 raise DeviceError(f"type_text failed: {exc2}") from exc2
+
+    def focused_text(self) -> str | None:
+        try:
+            if self.takeover_reason() is not None:
+                return None
+            info = self._d(focused=True).info
+            if isinstance(info, dict) and (info.get("password") or info.get("isPassword")):
+                return None
+            text = info.get("text") if isinstance(info, dict) else None
+            return text if isinstance(text, str) else None
+        except Exception as exc:
+            logger.debug("focused_text unavailable: %s", exc)
+            return None
 
     def scroll(
         self,

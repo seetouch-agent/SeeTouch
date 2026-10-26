@@ -58,6 +58,18 @@ from ..harness import (
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard
+from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
+from .execution import (
+    EFFECT_OBSERVED_ACTIONS,
+    EFFECT_UNCHANGED,
+    STATUS_FAILED,
+    STATUS_OK,
+    STATUS_REJECTED,
+    ActionResult,
+    evaluate_effect,
+    open_result,
+    unchanged_note,
+)
 from .session import RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
@@ -105,6 +117,7 @@ class Runner:
         enable_click_grounding: bool = True,
         click_grounding_radius: float = DEFAULT_GROUNDING_RADIUS,
         max_tokens: int | None = None,
+        validate_effects: bool = True,
     ):
         self.device = device
         self.reasoner = reasoner
@@ -132,6 +145,7 @@ class Runner:
         self.max_idle_steps = max_idle_steps
         self.enable_click_grounding = enable_click_grounding
         self.click_grounding_radius = click_grounding_radius
+        self.validate_effects = validate_effects
         self._interaction_context: list[str] = []
         self._pinned_inputs = PinnedInputs()
 
@@ -160,6 +174,7 @@ class Runner:
     def start(self, task: Task) -> None:
         """初始化一次任务执行。后续通过 step() 逐步推进。"""
         self._task = task
+        self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         config = getattr(self.reasoner, "_config", None)
         model_id = getattr(config, "model_id", None)
         if not isinstance(model_id, str):
@@ -172,6 +187,11 @@ class Runner:
                 "model_id": model_id,
             },
         )
+        api_key = getattr(config, "api_key", None)
+        if isinstance(api_key, str):
+            self._session.privacy.remember(api_key)
+        task = self._session.task
+        self._task = task
         self._interaction_context = []
         self._pinned_inputs.clear()
         if self.control:
@@ -244,6 +264,10 @@ class Runner:
                 return self._stopped_result(step, "interaction_unavailable")
 
     def _step_once(self, step: int, revision: int | None, attempt: int) -> StepResult:
+        with self._session.privacy.logs():
+            return self._step_once_impl(step, revision, attempt)
+
+    def _step_once_impl(self, step: int, revision: int | None, attempt: int) -> StepResult:
         task = self._task
         session = self._session
         assert task is not None and session is not None
@@ -276,7 +300,7 @@ class Runner:
         screenshot_path = session.save_screenshot(step, screenshot, attempt)
         # 一帧观测：结构节点 + 签名。prompt、trace、点击校准共用这一份数据。
         self._observation = self._build_observation(screenshot)
-        ui_context = self._observation.render() or self._read_ui_context()
+        ui_context = session.privacy.text(self._observation.render() or self._read_ui_context())
         unchanged = self._observe_screen_change(screenshot, ui_context)
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
@@ -318,11 +342,11 @@ class Runner:
             self._checkpoint(revision)
             from .action import ActionOutput
 
-            reason = f"reasoning_failed: {api_failure_code(exc)}: {exc}"
+            reason = session.privacy.text(f"reasoning_failed: {api_failure_code(exc)}: {exc}")
             logger.error("%s", reason)
             reasoning_time = time.perf_counter() - t0
             out = ActionOutput(
-                action=Action(type=ACTION_WAIT), raw_output=str(exc),
+                action=Action(type=ACTION_WAIT), raw_output=session.privacy.text(str(exc)),
                 action_summary="模型调用失败，任务终止",
             )
             session.record_step(
@@ -335,13 +359,26 @@ class Runner:
             self._finished = True
             return StepResult(
                 step=step, screenshot=screenshot, screenshot_path=screenshot_path,
-                prompt_text="", raw_output=str(exc), reasoning_content="",
+                prompt_text="", raw_output=session.privacy.text(str(exc)), reasoning_content="",
                 action=out.action, screen_summary="", action_summary=out.action_summary,
                 execution_success=False, notes=[reason], usage=None,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 terminal=True, terminal_reason=reason,
             )
         reasoning_time = time.perf_counter() - t0
+        credential_input = requires_credential_takeover(out)
+        if out.action.type == ACTION_TYPE:
+            text = str(out.action.parameters.get("text", ""))
+            credential_input = credential_input or "[已隐藏]" in text or session.privacy.text(text) != text
+        if credential_input:
+            session.privacy.remember(str(out.action.parameters.get("text", "")))
+        out = session.privacy.output(out)
+        if credential_input:
+            # Never send even a masked credential TYPE to the device. Ask for
+            # manual completion; a fresh observation follows the user's return.
+            out.action = Action(ACTION_TAKE_OVER, {"reason": "凭据输入必须由用户手动完成"})
+            out.raw_output = "[凭据动作已拦截]"
+
 
         # 落点校准：把"差一点点"的点击吸附到真实控件中心，并把诊断写进 trace。
         pre_notes: list[str] = []
@@ -420,7 +457,7 @@ class Runner:
                 raise RunStopped()
             interaction_notes = []
             if out.action.type == ACTION_ASK_USER and reply.get("status") == "answered":
-                answer = str(reply.get("answer", "")).strip()
+                answer = session.privacy.text(str(reply.get("answer", "")).strip())
                 if answer:
                     pinned = f"问题：{out.action.parameters['question']}\n回答：{answer}"
                     self._interaction_context.append(pinned)
@@ -517,7 +554,7 @@ class Runner:
             )
 
         # 4. 敏感动作拦截
-        if self.guard.needs_confirmation(task, out):
+        if self.guard.needs_confirmation(task, out, ui_context=ui_context):
             approved = self.guard.ask(out, screenshot_path=str(screenshot_path))
             session.record_interaction({"type": "confirmation", "step": step,
                 "action": out.action.type, "parameters": out.action.parameters,
@@ -544,10 +581,25 @@ class Runner:
                     reasoning_time=reasoning_time, execution_time=0.0,
                     terminal=True, terminal_reason="user_denied",
                 )
+            self._check_takeover()
+            current_observation = self._build_observation(screenshot)
+            current_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
+            if ui_context and current_ui != ui_context:
+                session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                            "reason": "target_ui_changed", "executed": False})
+                raise ReobserveRequired()
 
-        # 5. 执行
+        # 5. 执行与效果校验，保留落点校准诊断
         notes: list[str] = list(pre_notes)
         success: bool | None
+        reject_code: str | None = None
+        error_code: str | None = None
+        error_detail = ""
+        self._checkpoint(revision)
+        self._check_takeover()
+        check_effect = self.validate_effects and out.action.type in EFFECT_OBSERVED_ACTIONS
+        before_ctx = session.privacy.text(self._read_ui_context()) if check_effect else ""
+        before_fg = self._safe_current_app() if check_effect else None
         self._emit(STEP_EXECUTING, step=step, action=out.action)
         t1 = time.perf_counter()
         try:
@@ -558,6 +610,7 @@ class Runner:
         except (RunStopped, ReobserveRequired):
             raise
         except OpenAppNotFound as exc:
+            reject_code = "open_app_not_found"
             self._open_miss_count += 1
             if self._open_miss_count >= self.max_open_misses:
                 # 多次反馈仍未命中,升级为视觉兜底
@@ -576,17 +629,22 @@ class Runner:
                 )
             success = True
         except OpenAppNeedsVisual as exc:
+            reject_code = "open_app_needs_visual"
             notes.append(self._arm_visual_fallback(exc.request))
             success = True
         except DeviceError as exc:
             self._checkpoint(revision)
             logger.warning("device error at step %d: %s", step, exc)
+            error_code = "device_error"
+            error_detail = str(exc)
             notes.append(f"device_error: {exc}")
             success = False
         except Exception as exc:
             self._checkpoint(revision)
             logger.exception("unexpected error at step %d", step)
-            notes.append(f"unexpected_error: {type(exc).__name__}: {exc}")
+            error_code = "unexpected_error"
+            error_detail = f"{type(exc).__name__}: {exc}"
+            notes.append(f"unexpected_error: {error_detail}")
             success = False
         execution_time = time.perf_counter() - t1
 
@@ -595,7 +653,21 @@ class Runner:
         if success and out.action.type not in (ACTION_WAIT, ACTION_COMPLETE):
             self._sleep(self.action_settle_seconds)
 
-        # 6. 视觉兜底命中检测
+        # 6. 动作执行结果与效果校验(在 settle 之后采样,避免读到旧画面)
+        action_result = self._build_action_result(
+            out.action,
+            success=bool(success),
+            before_ctx=before_ctx,
+            before_fg=before_fg,
+            reject_code=reject_code,
+            error_code=error_code,
+            error_detail=error_detail,
+            latency_ms=int(execution_time * 1000),
+        )
+        if action_result.effect == EFFECT_UNCHANGED:
+            notes.append(unchanged_note(out.action))
+
+        # 7. 视觉兜底命中检测
         if self._pending_visual_request and out.action.type != ACTION_OPEN:
             current = self._safe_current_app()
             if current and current != self._visual_baseline_app:
@@ -607,15 +679,17 @@ class Runner:
                 self._pending_visual_request = None
                 self._visual_baseline_app = None
 
-        # 7. 记录
+        # 8. 记录
         if unchanged >= 2:
             notes.append(f"界面已连续 {unchanged} 步未变化")
+        notes = session.privacy.clean(notes)
         session.record_step(
             step, out, usage_already_counted=True, execution_success=success, notes=notes,
             screenshot_path=screenshot_path,
             reasoning_time=reasoning_time, execution_time=execution_time,
             ui_context=ui_context,
             screen_unchanged_streak=unchanged,
+            execution_result=action_result.to_dict(),
         )
         self._ledger.record(StepEntry(
             step=step,
@@ -629,7 +703,7 @@ class Runner:
             ) or (self._last_screen_signature or ""),
         ))
 
-        # 8. 检查终止条件
+        # 9. 检查终止条件
         terminal = False
         terminal_reason: str | None = None
 
@@ -738,7 +812,8 @@ class Runner:
         attempts = self.max_model_retries + 1
         for attempt in range(attempts):
             try:
-                return self.reasoner.predict(instruction, screenshot, session.history)
+                with session.privacy.logs():
+                    return self.reasoner.predict(instruction, screenshot, session.history)
             except VLMAPIError as exc:
                 code = api_failure_code(exc)
                 if code not in RETRYABLE_API_ERRORS or attempt + 1 >= attempts:
@@ -793,6 +868,15 @@ class Runner:
             time.sleep(seconds)
 
     def _check_takeover(self) -> None:
+        if self._credential_instruction_pending:
+            if self.interaction is None:
+                raise InteractionUnavailable()
+            self._credential_instruction_pending = False
+            self._session.record_interaction({"type": "credential_instruction_blocked"})
+            reply = self.interaction({"type": "TAKE_OVER", "reason": "指令包含凭据，请手动完成验证；凭据不会交给模型输入"})
+            if reply.get("status") == "stopped":
+                raise RunStopped()
+            raise ReobserveRequired()
         detect = getattr(self.device, "takeover_reason", None)
         reason = detect() if callable(detect) else None
         if not isinstance(reason, str) or not reason.strip():
@@ -892,11 +976,105 @@ class Runner:
             if isinstance(elements, list) and elements:
                 try:
                     return build_observation(
-                        elements=elements, screen_size=screen,
+                        elements=self._session.privacy.clean(elements), screen_size=screen,
                     )
                 except Exception as exc:
                     logger.warning("observation build failed: %s", exc)
         return Observation(screen_size=screen)
+    def _read_focused_text(self) -> str | None:
+        read = getattr(self.device, "focused_text", None)
+        if not callable(read):
+            return None
+        try:
+            value = read()
+            return self._session.privacy.text(value) if isinstance(value, str) else None
+        except Exception as exc:
+            logger.warning("focused_text failed: %s", exc)
+            return None
+
+    def _build_action_result(
+        self,
+        action: Action,
+        *,
+        success: bool,
+        before_ctx: str,
+        before_fg: str | None,
+        reject_code: str | None,
+        error_code: str | None,
+        error_detail: str,
+        latency_ms: int,
+    ) -> ActionResult:
+        """把“执行是否成功”和“界面是否真的变化”合并成结构化结果。"""
+        if success and reject_code:
+            # 控制流程已接管(候选反馈/视觉兜底),但应用并没有被启动
+            return ActionResult(
+                action_type=action.type,
+                status=STATUS_REJECTED,
+                dispatched=False,
+                latency_ms=latency_ms,
+                error_code=reject_code,
+                detail="应用未启动,已转为候选反馈或视觉兜底",
+                foreground_before=before_fg,
+            )
+        if not success:
+            return ActionResult(
+                action_type=action.type,
+                status=STATUS_FAILED,
+                dispatched=False,
+                latency_ms=latency_ms,
+                error_code=error_code or "execution_failed",
+                detail=error_detail,
+                foreground_before=before_fg,
+            )
+        if not self.validate_effects:
+            return ActionResult(
+                action_type=action.type,
+                status=STATUS_OK,
+                dispatched=True,
+                latency_ms=latency_ms,
+            )
+        if self.control and self.control.snapshot()[0] != "running":
+            # The already-dispatched gesture may finish, but user control must
+            # also suspend the newly added post-action observation/readback.
+            return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
+                                latency_ms=latency_ms, detail="已派发；暂停或接管期间不读取执行后的界面")
+        if action.type == ACTION_TYPE:
+            readback = self._read_focused_text()
+            effect, detail = evaluate_effect(
+                action,
+                before_ctx="",
+                after_ctx="",
+                before_fg=None,
+                after_fg=None,
+                readback=readback,
+            )
+            return ActionResult(
+                action_type=action.type, status=STATUS_OK, dispatched=True,
+                effect=effect, latency_ms=latency_ms, detail=detail,
+            )
+        if action.type in EFFECT_OBSERVED_ACTIONS:
+            after_ctx = self._session.privacy.text(self._read_ui_context())
+            after_fg = self._safe_current_app()
+            effect, detail = evaluate_effect(
+                action,
+                before_ctx=before_ctx,
+                after_ctx=after_ctx,
+                before_fg=before_fg,
+                after_fg=after_fg,
+            )
+            return ActionResult(
+                action_type=action.type, status=STATUS_OK, dispatched=True,
+                effect=effect, latency_ms=latency_ms, detail=detail,
+                foreground_before=before_fg, foreground_after=after_fg,
+            )
+        if action.type == ACTION_OPEN:
+            return open_result(action, latency_ms)
+        return ActionResult(
+            action_type=action.type,
+            status=STATUS_OK,
+            dispatched=True,
+            latency_ms=latency_ms,
+        )
 
     def _premature_completion(self, task, session) -> bool:
         if not _instruction_is_multi_step(task.instruction):
