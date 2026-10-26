@@ -10,7 +10,7 @@ import base64
 import io
 import logging
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from typing import Any, Literal
 
 from PIL import Image
@@ -25,6 +25,7 @@ from ..core.event_bus import (
 )
 from ..core.log_bridge import LogBridge
 from ..core.runner import Runner
+from ..core.control import ExecutionControl
 from ..core.session import StepResult
 from ..core.task import Task
 
@@ -134,6 +135,8 @@ class DebugSession:
 
     def __init__(self, runner: Runner, event_bus: EventBus | None = None):
         self.runner = runner
+        if self.runner.control is None:
+            self.runner.control = ExecutionControl()
         self._state: SessionState = "idle"
         self._step_history: list[StepData] = []
 
@@ -171,6 +174,10 @@ class DebugSession:
         return self._state
 
     @property
+    def worker_alive(self) -> bool:
+        return self._worker_thread is not None and self._worker_thread.is_alive()
+
+    @property
     def step_history(self) -> list[StepData]:
         return list(self._step_history)
 
@@ -204,6 +211,7 @@ class DebugSession:
             if self._state not in ("paused",):
                 raise RuntimeError(f"cannot step: current state is {self._state}")
             self._state = "stepping"
+            self.runner.control.set_mode("running")
         self._step_event.set()
 
     def do_run(self) -> None:
@@ -212,17 +220,20 @@ class DebugSession:
             if self._state not in ("paused",):
                 raise RuntimeError(f"cannot run: current state is {self._state}")
             self._state = "running"
+            self.runner.control.set_mode("running")
         self._step_event.set()
 
     def do_pause(self) -> None:
-        """暂停连续执行(当前步执行完后生效)。"""
+        """Immediately suspend at the next capture/model/dispatch checkpoint."""
         with self._lock:
-            if self._state == "running":
+            if self._state in ("running", "stepping"):
                 self._state = "paused"
+                self.runner.control.set_mode("paused")
 
     def do_stop(self) -> None:
         """终止任务。"""
         with self._lock:
+            self.runner.control.set_mode("stopped")
             self._stop_event.set()
             self._step_event.set()  # 唤醒可能在等待的工作线程
         # 卸载日志桥接
@@ -314,7 +325,16 @@ class DebugSession:
             with self._lock:
                 already_finished = self._state == "finished"
             if not already_finished:
-                self._set_state("finished" if self.runner.is_finished else "idle")
+                if self._stop_event.is_set() and self.runner.session:
+                    self.runner.control.snapshot()
+                    if not self.runner.session.is_finished:
+                        self.runner.session.mark_aborted("user_stopped")
+                    summary = self.runner.session.summarize()
+                    self._set_state("finished")
+                    if self.on_task_finished:
+                        self.on_task_finished(asdict(summary))
+                else:
+                    self._set_state("finished" if self.runner.is_finished else "idle")
 
     # ======================== EventBus 事件处理 ========================
 

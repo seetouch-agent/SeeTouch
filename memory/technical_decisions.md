@@ -71,9 +71,9 @@ EventBus 提供 screenshot_taken、reasoning_started、reasoning_done、executin
 
 Doubao 从 message.reasoning_content 提取模型返回的推理字段并传给 StepResult/调试器。`trace.jsonl` 目前保存动作参数、摘要、执行标记、notes、截图路径、usage、prompt_text 与计时，未保存完整 raw_output 或 reasoning_content；不能承诺离线回放可恢复全部模型输出。
 
-Session 目录为 `<runs_dir>/<task_id>`，总结文件名是 summary.json，包含答案及来源字段；interactions.jsonl 保存控制、追问和接管边界，trace 也附带相关交互。暂停期间收到的旧预测可能连同 raw_output 保存在交互日志中，但普通步骤 trace 未保存完整输出；不能笼统宣称所有记录均无原始模型文本。记录不自动脱敏。
+Session 目录为 `<runs_dir>/<task_id>`，总结文件名是 summary.json，包含答案及来源字段；interactions.jsonl 保存控制、追问和接管边界，trace 也附带相关交互。暂停期间收到的旧预测可能连同 raw_output 保存在交互日志中，但普通步骤 trace 未保存完整输出；不能笼统宣称所有记录均无原始模型文本。2026-10-24 成员 C 的本地候选增加文本凭据脱敏和交互写入锁；不处理图片像素或清理旧数据，保护范围见 `docs/member-c-delivery.md`。
 
-暂停关闭新动作入口；恢复时重新截图和推理，旧预测不会继续执行。ASK_USER 支持选项与文本，5 分钟未回答暂停；TAKE_OVER 在用户确认继续后重观察。CLI/Web 未接入 interaction 回调，遇到交互动作以 interaction_unavailable 中止。
+暂停关闭新动作入口；恢复时重新截图和推理，旧预测不会继续执行。ASK_USER 支持选项与文本，5 分钟未回答暂停；TAKE_OVER 在用户确认继续后重观察。CLI 未接入 interaction 回调，遇到交互动作以 interaction_unavailable 中止。2026-10-24 本地候选为 Web 增加带连接、实例、超时与失效检查的交互卡片，并复用 ExecutionControl。
 
 ## Android 构建和安全边界
 
@@ -81,7 +81,7 @@ AGP 9.2.1、Gradle 9.4.1、Chaquopy 17.0.0、Python 3.12、minSdk 30、compileSd
 
 takeScreenshot 提供截图、dispatchGesture 提供点击滑动、ACTION_SET_TEXT 输入，PackageManager 提供应用索引。这与“使用无障碍 UI 树作为 VLM 观察输入”不同。
 
-Android 任务页入口先 go_home；悬浮球入口从当前应用开始。无确认回调时拒绝敏感动作；App/浮窗/通知确认默认 60 秒超时拒绝，可设为 10–600 秒。调试器仍自动批准，三种入口不可混写。
+Android 任务页入口先 go_home；悬浮球入口从当前应用开始。无确认回调时拒绝敏感动作；2026-10-24 成员 C 本地候选把 App/浮窗/通知确认统一为默认 60 秒、可设 30～300 秒，并取消调试器自动批准。敏感判断根据待执行动作及目标节点进行，原任务关键词不能授予权限；确认后节点上下文变化则重新观察。自身 App 或通知控制界面不允许被自动截图、点击或输入，凭据节点扫描在派发锁外进行。
 
 App 版本为 1.4 / versionCode 5，与 Python 包版本独立。无障碍浮窗在截图和自动操作前隐藏，避免遮挡；结果卡片、结束通知、本地评价和可选 TTS 已实现，完整说明及真机验收范围见 [Android 交互说明](../docs/android-interactions.md)。
 

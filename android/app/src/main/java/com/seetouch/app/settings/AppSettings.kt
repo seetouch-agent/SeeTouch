@@ -95,8 +95,8 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         set(value) = prefs.edit().putInt("max_steps", value).apply()
 
     var confirmationTimeout: Int
-        get() = prefs.getInt("confirmation_timeout", 60).coerceIn(10, 600)
-        set(value) { require(value in 10..600); prefs.edit().putInt("confirmation_timeout", value).apply() }
+        get() = com.seetouch.app.task.ConfirmationPolicy.normalize(prefs.getInt("confirmation_timeout", 60))
+        set(value) { require(value in 30..300); prefs.edit().putInt("confirmation_timeout", value).apply() }
     var speakResults: Boolean
         get() = prefs.getBoolean("speak_results", false)
         set(value) = prefs.edit().putBoolean("speak_results", value).apply()
@@ -106,11 +106,11 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
 
     fun recentInstructions(): List<String> = runCatching {
         val a = JSONArray(prefs.getString("recent_instructions", "[]"))
-        (0 until a.length()).map { a.getString(it) }
+        (0 until a.length()).map { com.seetouch.app.task.CredentialPrivacy().redact(a.getString(it)) }
     }.getOrDefault(emptyList())
     fun rememberInstruction(instruction: String) {
         prefs.edit().putString("recent_instructions", JSONArray(
-            (listOf(instruction) + recentInstructions()).distinct().take(3)).toString()).apply()
+            (listOf(com.seetouch.app.task.CredentialPrivacy().redact(instruction)) + recentInstructions()).distinct().take(3)).toString()).apply()
     }
 
     fun toTaskConfigJson(): String = JSONObject()

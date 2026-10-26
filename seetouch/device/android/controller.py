@@ -73,6 +73,24 @@ class AndroidController:
             img = Image.fromarray(img)
         return img
 
+    def takeover_reason(self) -> str | None:
+        """Inspect nodes before Runner captures/uploads a credential screen."""
+        import xml.etree.ElementTree as ET
+
+        from ...safety.privacy import credential_screen_reason
+
+        try:
+            root = ET.fromstring(self._d.dump_hierarchy(compressed=True))
+        except Exception:
+            # A failed observation must not silently bypass credential protection.
+            return "无法检查当前界面，请手动检查后继续"
+        nodes = [node.attrib for node in root.iter("node")
+                 if node.get("visible-to-user", "true") != "false"]
+        if any(node.get("package") in {"com.seetouch.app", "com.android.systemui"} and
+               node.get("clickable") == "true" for node in nodes):
+            return "请离开 SeeTouch 或通知栏，回到目标应用后继续"
+        return credential_screen_reason(nodes)
+
     def screen_size(self) -> Tuple[int, int]:
         if self._screen_size is None:
             w, h = self._d.window_size()
@@ -148,10 +166,10 @@ class AndroidController:
         for node in root.iter("node"):
             if len(lines) >= limit:
                 break
-            if node.get("package") == "com.android.systemui":
+            if node.get("package") in {"com.android.systemui", "com.seetouch.app"}:
                 continue
-            text = _clean(node.get("text"))
-            desc = _clean(node.get("content-desc"))
+            text = "" if node.get("password") == "true" else _clean(node.get("text"))
+            desc = "" if node.get("password") == "true" else _clean(node.get("content-desc"))
             resource = node.get("resource-id") or ""
             clickable = node.get("clickable") == "true"
             scrollable = node.get("scrollable") == "true"

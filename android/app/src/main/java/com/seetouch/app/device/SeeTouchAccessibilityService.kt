@@ -124,8 +124,8 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             visited++
             val pkg = node.packageName?.toString() ?: ""
             if (pkg != "com.android.systemui" && pkg != packageName && node.isVisibleToUser) {
-                val text = clean(node.text)
-                val desc = clean(node.contentDescription)
+                val text = if (node.isPassword) "" else clean(node.text)
+                val desc = if (node.isPassword) "" else clean(node.contentDescription)
                 val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
@@ -178,12 +178,21 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         return SensitiveScreenDetector.reason(nodes)
     }
 
-    internal fun <T> controlled(operation: () -> T): T = TaskController.withDeviceAction {
+    internal fun <T> controlled(blockOwnUi: Boolean = false, operation: () -> T): T {
+        // Node traversal can make many Binder calls; do not hold the dispatch
+        // monitor while scanning, otherwise the user's pause can be delayed.
         if (TaskController.isRunning) takeoverReason()?.let {
             TaskController.requestTakeover(it)
             error("Sensitive screen requires human takeover")
         }
-        operation()
+        return TaskController.withDeviceAction {
+            if (TaskController.isRunning && blockOwnUi && com.seetouch.app.task.AutomationSurfacePolicy.blocked(
+                rootInActiveWindow?.packageName?.toString(), packageName)) {
+                TaskController.requestTakeover("请离开 SeeTouch 或通知栏，回到目标应用后继续")
+                error("Automated access to SeeTouch controls is blocked")
+            }
+            operation()
+        }
     }
 
     // ------------------------- 截图 -------------------------
@@ -195,7 +204,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         val latch = CountDownLatch(1)
         var bitmap: Bitmap? = null
         val mainExecutor: Executor = mainExecutor
-        controlled { takeScreenshot(
+        controlled(blockOwnUi = true) { takeScreenshot(
             Display.DEFAULT_DISPLAY,
             mainExecutor,
             object : TakeScreenshotCallback {
@@ -251,7 +260,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private fun dispatchUnobstructedGesture(gesture: GestureDescription): Boolean {
         val latch = CountDownLatch(1)
         var ok = false
-        val dispatched = controlled { dispatchGesture(
+        val dispatched = controlled(blockOwnUi = true) { dispatchGesture(
             gesture,
             object : GestureResultCallback() {
                 override fun onCompleted(g: GestureDescription?) {
@@ -288,7 +297,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text
             )
         }
-        return controlled { node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) }
+        return controlled(blockOwnUi = true) { node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) }
     }
 
     private fun findEditableNode(root: AccessibilityNodeInfo?): AccessibilityNodeInfo? {

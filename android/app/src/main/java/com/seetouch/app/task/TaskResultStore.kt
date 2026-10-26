@@ -32,7 +32,7 @@ class TaskResultStore(private val directory: File) {
     }
     private fun write(target: File, json: JSONObject) = synchronized(WRITE_LOCK) {
         val pending = File(directory, target.name + ".tmp")
-        pending.writeText(json.toString(), Charsets.UTF_8)
+        pending.writeText(CredentialPrivacy().redactJson(json.toString()), Charsets.UTF_8)
         Files.move(pending.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING,
             StandardCopyOption.ATOMIC_MOVE)
     }

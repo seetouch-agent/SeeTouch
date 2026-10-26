@@ -45,6 +45,7 @@ from ..device.base import (
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard
+from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
 from .session import RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
@@ -130,6 +131,7 @@ class Runner:
     def start(self, task: Task) -> None:
         """初始化一次任务执行。后续通过 step() 逐步推进。"""
         self._task = task
+        self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         config = getattr(self.reasoner, "_config", None)
         model_id = getattr(config, "model_id", None)
         if not isinstance(model_id, str):
@@ -142,6 +144,8 @@ class Runner:
                 "model_id": model_id,
             },
         )
+        task = self._session.task
+        self._task = task
         self._interaction_context = []
         if self.control:
             self.control.event_sink = self._record_control_event
@@ -239,7 +243,7 @@ class Runner:
         self._checkpoint(revision)
         screenshot = downscale(screenshot)
         screenshot_path = session.save_screenshot(step, screenshot, attempt)
-        ui_context = self._read_ui_context()
+        ui_context = session.privacy.text(self._read_ui_context())
         unchanged = self._observe_screen_change(screenshot, ui_context)
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
@@ -275,11 +279,11 @@ class Runner:
             self._checkpoint(revision)
             from .action import ActionOutput
 
-            reason = f"reasoning_failed: {api_failure_code(exc)}: {exc}"
+            reason = session.privacy.text(f"reasoning_failed: {api_failure_code(exc)}: {exc}")
             logger.error("%s", reason)
             reasoning_time = time.perf_counter() - t0
             out = ActionOutput(
-                action=Action(type=ACTION_WAIT), raw_output=str(exc),
+                action=Action(type=ACTION_WAIT), raw_output=session.privacy.text(str(exc)),
                 action_summary="模型调用失败，任务终止",
             )
             session.record_step(
@@ -292,13 +296,25 @@ class Runner:
             self._finished = True
             return StepResult(
                 step=step, screenshot=screenshot, screenshot_path=screenshot_path,
-                prompt_text="", raw_output=str(exc), reasoning_content="",
+                prompt_text="", raw_output=session.privacy.text(str(exc)), reasoning_content="",
                 action=out.action, screen_summary="", action_summary=out.action_summary,
                 execution_success=False, notes=[reason], usage=None,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 terminal=True, terminal_reason=reason,
             )
         reasoning_time = time.perf_counter() - t0
+        credential_input = requires_credential_takeover(out)
+        if out.action.type == ACTION_TYPE:
+            text = str(out.action.parameters.get("text", ""))
+            credential_input = credential_input or "[已隐藏]" in text or session.privacy.text(text) != text
+        if credential_input:
+            session.privacy.remember(str(out.action.parameters.get("text", "")))
+        out = session.privacy.output(out)
+        if credential_input:
+            # Never send even a masked credential TYPE to the device. Ask for
+            # manual completion; a fresh observation follows the user's return.
+            out.action = Action(ACTION_TAKE_OVER, {"reason": "凭据输入必须由用户手动完成"})
+            out.raw_output = "[凭据动作已拦截]"
         session.account_prediction(out.usage)
         session.record_interaction({"type": "model_decision", "step": step,
                                     "action": out.action.type, "parameters": out.action.parameters,
@@ -349,7 +365,7 @@ class Runner:
                 raise RunStopped()
             interaction_notes = []
             if out.action.type == ACTION_ASK_USER and reply.get("status") == "answered":
-                answer = str(reply.get("answer", "")).strip()
+                answer = session.privacy.text(str(reply.get("answer", "")).strip())
                 if answer:
                     self._interaction_context.append(
                         f"问题：{out.action.parameters['question']}\n回答：{answer}"
@@ -446,7 +462,7 @@ class Runner:
             )
 
         # 4. 敏感动作拦截
-        if self.guard.needs_confirmation(task, out):
+        if self.guard.needs_confirmation(task, out, ui_context=ui_context):
             approved = self.guard.ask(out, screenshot_path=str(screenshot_path))
             session.record_interaction({"type": "confirmation", "step": step,
                 "action": out.action.type, "parameters": out.action.parameters,
@@ -473,6 +489,12 @@ class Runner:
                     reasoning_time=reasoning_time, execution_time=0.0,
                     terminal=True, terminal_reason="user_denied",
                 )
+            self._check_takeover()
+            current_ui = session.privacy.text(self._read_ui_context())
+            if ui_context and current_ui != ui_context:
+                session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                            "reason": "target_ui_changed", "executed": False})
+                raise ReobserveRequired()
 
         # 5. 执行
         notes: list[str] = []
@@ -621,7 +643,8 @@ class Runner:
         attempts = self.max_model_retries + 1
         for attempt in range(attempts):
             try:
-                return self.reasoner.predict(instruction, screenshot, session.history)
+                with session.privacy.logs():
+                    return self.reasoner.predict(instruction, screenshot, session.history)
             except VLMAPIError as exc:
                 code = api_failure_code(exc)
                 if code not in RETRYABLE_API_ERRORS or attempt + 1 >= attempts:
@@ -676,6 +699,15 @@ class Runner:
             time.sleep(seconds)
 
     def _check_takeover(self) -> None:
+        if self._credential_instruction_pending:
+            if self.interaction is None:
+                raise InteractionUnavailable()
+            self._credential_instruction_pending = False
+            self._session.record_interaction({"type": "credential_instruction_blocked"})
+            reply = self.interaction({"type": "TAKE_OVER", "reason": "指令包含凭据，请手动完成验证；凭据不会交给模型输入"})
+            if reply.get("status") == "stopped":
+                raise RunStopped()
+            raise ReobserveRequired()
         detect = getattr(self.device, "takeover_reason", None)
         reason = detect() if callable(detect) else None
         if not isinstance(reason, str) or not reason.strip():

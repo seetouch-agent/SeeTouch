@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 import logging
 import time
-from dataclasses import asdict, dataclass, field
+import threading
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from ..core.action import Action, ActionOutput
 from ..reasoning.base import StepRecord
 from .task import Task
 from .outcome import failure_code
+from ..safety.privacy import CredentialRedactor
 
 
 logger = logging.getLogger(__name__)
@@ -85,7 +87,9 @@ class Session:
     """
 
     def __init__(self, task: Task, base_dir: Path | str, metadata: dict[str, Any] | None = None):
-        self.task = task
+        self.privacy = CredentialRedactor(task.instruction)
+        self._io_lock = threading.RLock()
+        self.task = replace(task, instruction=self.privacy.text(task.instruction))
         self.metadata = dict(metadata or {})
         self.dir = Path(base_dir) / task.task_id
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -117,7 +121,7 @@ class Session:
         return path
 
     def set_answer(self, parameters: dict[str, Any], current_step: int) -> None:
-        self._answer = parameters.get("answer", parameters.get("text", "")) or ""
+        self._answer = self.privacy.text(parameters.get("answer", parameters.get("text", "")) or "")
         if not self._answer:
             return
         source = parameters.get("source_step", current_step)
@@ -131,10 +135,11 @@ class Session:
 
     def record_interaction(self, event: dict[str, Any]) -> None:
         """Questions/control boundaries only; never records a human's device operations."""
-        record = {"timestamp": time.time(), **event}
-        self._pending_interactions.append(record)
-        with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        with self._io_lock:
+            record = self.privacy.clean({"timestamp": time.time(), **event})
+            self._pending_interactions.append(record)
+            with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     def record_step(
         self,
@@ -149,7 +154,8 @@ class Session:
         ui_context: str = "",
         screen_unchanged_streak: int = 1,
     ) -> StepRecord:
-        notes = list(notes or [])
+        action_out = self.privacy.output(action_out)
+        notes = self.privacy.clean(list(notes or []))
         if action_out.parse_error:
             snippet = " ".join((action_out.raw_output or "").split())[:160]
             notes.append(
@@ -249,7 +255,7 @@ class Session:
             finished_at=time.time(),
             total_tokens=self._tokens_in + self._tokens_out,
         )
-        summary_obj: dict[str, Any] = asdict(result)
+        summary_obj: dict[str, Any] = self.privacy.clean(asdict(result))
         try:
             self.summary_path.write_text(
                 json.dumps(summary_obj, ensure_ascii=False, indent=2),
@@ -299,9 +305,11 @@ class Session:
             "interactions": self._pending_interactions[:],
         }
         try:
-            with self.trace_path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(line, ensure_ascii=False) + "\n")
-            self._pending_interactions.clear()
+            with self._io_lock:
+                line["interactions"] = self._pending_interactions[:]
+                with self.trace_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(self.privacy.clean(line), ensure_ascii=False) + "\n")
+                self._pending_interactions.clear()
         except Exception as exc:
             logger.warning("append trace failed: %s", exc)
 

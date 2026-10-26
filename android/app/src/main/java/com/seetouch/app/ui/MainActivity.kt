@@ -446,7 +446,7 @@ private fun SettingsScreen(settings: AppSettings, onOpenMemory: () -> Unit, onBa
             OutlinedTextField(value = confirmationTimeout,
                 onValueChange = { confirmationTimeout = it.filter(Char::isDigit); saved = false },
                 label = { Text("敏感操作确认超时（秒）") },
-                supportingText = { Text("默认 60 秒；可设置 10–600 秒，超时自动拒绝") },
+                supportingText = { Text("默认 60 秒；可设置 30–300 秒，超时自动拒绝") },
                 modifier = Modifier.fillMaxWidth(), singleLine = true)
             TextButton(onClick = { showAdvanced = !showAdvanced }) {
                 Text(if (showAdvanced) "收起高级设置" else "高级设置：思考强度、超时与步数")
@@ -509,7 +509,7 @@ private fun SettingsScreen(settings: AppSettings, onOpenMemory: () -> Unit, onBa
                     saveError = AppSettings.validateConnection(
                         reasoner, apiKey, baseUrl, modelId, apiMode, timeout ?: 0,
                     ) ?: if (steps == null || steps !in 1..200) "最大步数应为 1–200"
-                    else if (confirmationTimeout.toIntOrNull()?.let { it !in 10..600 } != false) "确认超时应为 10–600 秒" else null
+                    else if (confirmationTimeout.toIntOrNull()?.let { it !in 30..300 } != false) "确认超时应为 30–300 秒" else null
                     if (saveError == null && timeout != null && steps != null) {
                         settings.saveConnection(
                             reasoner, apiKey, baseUrl, modelId, apiMode, timeout,
