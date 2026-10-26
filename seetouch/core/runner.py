@@ -47,6 +47,8 @@ from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard
 from .execution import (
+    EFFECT_CHANGED,
+    EFFECT_NOT_CHECKED,
     EFFECT_OBSERVED_ACTIONS,
     EFFECT_UNCHANGED,
     STATUS_FAILED,
@@ -57,6 +59,7 @@ from .execution import (
     open_result,
     unchanged_note,
 )
+from .popups import detect_popup, popup_hint, should_auto_dismiss
 from .session import RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
@@ -101,6 +104,8 @@ class Runner:
         max_model_retries: int = 1,
         model_retry_backoff_seconds: float = 2.0,
         validate_effects: bool = True,
+        handle_popups: bool = True,
+        max_popup_dismissals: int = 2,
     ):
         self.device = device
         self.reasoner = reasoner
@@ -120,10 +125,14 @@ class Runner:
             raise ValueError("max_model_retries must be >= 0")
         if model_retry_backoff_seconds < 0:
             raise ValueError("model_retry_backoff_seconds must be >= 0")
+        if max_popup_dismissals < 0:
+            raise ValueError("max_popup_dismissals must be >= 0")
         self.task_timeout_seconds = task_timeout_seconds
         self.max_model_retries = max_model_retries
         self.model_retry_backoff_seconds = model_retry_backoff_seconds
         self.validate_effects = validate_effects
+        self.handle_popups = handle_popups
+        self.max_popup_dismissals = max_popup_dismissals
         self._interaction_context: list[str] = []
 
         # 运行状态(start() 初始化,step() 推进)
@@ -138,6 +147,7 @@ class Runner:
         self._last_screen_signature: str | None = None
         self._no_change_streak = 0
         self._completion_rejections = 0
+        self._popup_attempts: dict[str, int] = {}
 
     # ======================== 公开 API ========================
 
@@ -167,6 +177,7 @@ class Runner:
         self._last_screen_signature = None
         self._no_change_streak = 0
         self._completion_rejections = 0
+        self._popup_attempts = {}
         self._deadline = (
             time.monotonic() + self.task_timeout_seconds
             if self.task_timeout_seconds is not None else None
@@ -227,7 +238,15 @@ class Runner:
         session = self._session
         assert task is not None and session is not None
 
-        # 1. 截屏
+        # 1. 观察 UI + 弹窗处理 + 截屏
+        # 先处理弹窗再截图,保证模型看到的是关闭弹窗后的界面。
+        self._checkpoint(revision)
+        ui_context = self._read_ui_context()
+        popup_note = ""
+        if self.handle_popups:
+            popup_note, ui_context = self._handle_popup(
+                task, session, step, ui_context, revision
+            )
         try:
             screenshot = self.device.screenshot()
         except Exception as exc:
@@ -253,7 +272,6 @@ class Runner:
         self._checkpoint(revision)
         screenshot = downscale(screenshot)
         screenshot_path = session.save_screenshot(step, screenshot, attempt)
-        ui_context = self._read_ui_context()
         unchanged = self._observe_screen_change(screenshot, ui_context)
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
@@ -278,6 +296,8 @@ class Runner:
                     "\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；"
                     "点击优先使用对应控件的 center）：\n" + ui_context
                 )
+            if popup_note:
+                instruction += "\n\n" + popup_note
             if unchanged >= 2:
                 last_type = session.history[-1].action.type if session.history else "上一步"
                 instruction += (
@@ -773,7 +793,8 @@ class Runner:
 
     def _safe_current_app(self) -> str | None:
         try:
-            return self.device.current_app()
+            value = self.device.current_app()
+            return value if isinstance(value, str) else None
         except Exception as exc:
             logger.warning("device.current_app() failed: %s", exc)
             return None
@@ -788,6 +809,105 @@ class Runner:
         except Exception as exc:
             logger.warning("ui_context failed: %s", exc)
             return ""
+
+    def _handle_popup(
+        self,
+        task: Task,
+        session: Session,
+        step: int,
+        ui_context: str,
+        revision: int | None,
+    ) -> tuple[str, str]:
+        """识别弹窗;安全弹窗自动关闭,其余返回给模型处理的提示。
+
+        Returns:
+            (给模型的提示, 处理后的 ui_context)。自动关闭成功时提示为空。
+        """
+        if not ui_context:
+            return "", ui_context
+        package = self._safe_current_app()
+        popup = detect_popup(ui_context, package)
+        if popup is None:
+            return "", ui_context
+
+        if should_auto_dismiss(popup, task.instruction):
+            attempts = self._popup_attempts.get(popup.signature, 0)
+            if attempts < self.max_popup_dismissals:
+                self._popup_attempts[popup.signature] = attempts + 1
+                return self._dismiss_popup(popup, session, step, revision)
+
+        session.record_interaction({
+            "type": "popup", "step": step, "kind": popup.kind,
+            "package": popup.package, "action": "surface",
+            "signature": popup.signature,
+            "buttons": [n.label for n in popup.buttons],
+        })
+        logger.info(
+            "popup surfaced at step %d: kind=%s package=%s",
+            step, popup.kind, popup.package,
+        )
+        return popup_hint(popup), ui_context
+
+    def _dismiss_popup(
+        self,
+        popup,
+        session: Session,
+        step: int,
+        revision: int | None,
+    ) -> tuple[str, str]:
+        node = popup.dismiss
+        assert node is not None
+        before_fg = self._safe_current_app()
+        self._check_takeover()
+        self._checkpoint(revision)
+        status, dispatched, error_code = STATUS_OK, True, None
+        t0 = time.perf_counter()
+        try:
+            self.device.click(node.center[0], node.center[1])
+        except (RunStopped, ReobserveRequired):
+            raise
+        except Exception as exc:
+            status, dispatched, error_code = STATUS_FAILED, False, "popup_click_failed"
+            logger.warning("popup dismiss failed at step %d: %s", step, exc)
+        if dispatched:
+            self._sleep(self.action_settle_seconds)
+
+        after_ctx = self._read_ui_context()
+        after_fg = self._safe_current_app()
+        remaining = detect_popup(after_ctx, after_fg)
+        if not dispatched:
+            effect = EFFECT_NOT_CHECKED
+        elif remaining is None or remaining.signature != popup.signature:
+            effect = EFFECT_CHANGED
+        else:
+            effect = EFFECT_UNCHANGED
+
+        result = ActionResult(
+            action_type=ACTION_CLICK,
+            status=status,
+            dispatched=dispatched,
+            effect=effect,
+            latency_ms=int((time.perf_counter() - t0) * 1000),
+            error_code=error_code,
+            detail=f"popup:{popup.kind}",
+            foreground_before=before_fg,
+            foreground_after=after_fg,
+        )
+        session.record_interaction({
+            "type": "popup", "step": step, "kind": popup.kind,
+            "package": popup.package, "action": "dismiss",
+            "signature": popup.signature, "target": node.label,
+            "point": [node.center[0], node.center[1]],
+            "execution": result.to_dict(),
+        })
+        logger.info(
+            "popup dismiss at step %d: kind=%s target=%s effect=%s",
+            step, popup.kind, node.label, effect,
+        )
+        if effect == EFFECT_CHANGED:
+            return "", after_ctx
+        # 没关掉(或设备报错)就交给模型,避免反复点同一位置
+        return popup_hint(remaining or popup), after_ctx
 
     def _read_focused_text(self) -> str | None:
         read = getattr(self.device, "focused_text", None)

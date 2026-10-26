@@ -73,6 +73,8 @@ Doubao 从 message.reasoning_content 提取模型返回的推理字段并传给 
 
 执行结果与效果校验：CLICK/LONG_PRESS/SCROLL/BACK 在执行前后各读一次 UI 树和前台包名，TYPE 回读焦点输入框；`unchanged` 会以中文 notes 进入下一步历史。校验不调用模型，`SEETOUCH_VALIDATE_EFFECTS=0` 可关闭额外采样（effect=not_checked）。`execution_success` 仍表示控制流程是否处理成功，`status=rejected`（OPEN 未命中转候选/视觉兜底）不计为设备失败；效果结论只是启发式，不等于任务成功。
 
+弹窗处理：`core/popups.py` 从 `ui_context()` 文本识别权限、更新、评分、广告和普通提示五类弹窗。Runner 在截图前处理：仅“以后再说/稍后/跳过/我知道了”等明确按钮会自动点击，权限弹窗只生成提示，不自动授权；任务文案含更新、评分、权限、跳过等词时不自动关闭。同一签名最多自动关 2 次（`max_popup_dismissals`），关闭结果复用 ActionResult 写入 `interactions.jsonl` 的 `popup` 事件；关闭后重新读取 UI 树再截图，避免模型看到旧画面。识别依赖中文按钮文案，英文系统弹窗暂不识别；`SEETOUCH_POPUP_HANDLING=0` 可关闭。
+
 Session 目录为 `<runs_dir>/<task_id>`，总结文件名是 summary.json，包含答案及来源字段；interactions.jsonl 保存控制、追问和接管边界，trace 也附带相关交互。暂停期间收到的旧预测可能连同 raw_output 保存在交互日志中，但普通步骤 trace 未保存完整输出；不能笼统宣称所有记录均无原始模型文本。记录不自动脱敏。
 
 暂停关闭新动作入口；恢复时重新截图和推理，旧预测不会继续执行。ASK_USER 支持选项与文本，5 分钟未回答暂停；TAKE_OVER 在用户确认继续后重观察。CLI/Web 未接入 interaction 回调，遇到交互动作以 interaction_unavailable 中止。
