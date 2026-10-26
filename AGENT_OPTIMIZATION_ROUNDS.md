@@ -103,13 +103,41 @@ The APK multi-step baseline was worse: `进入设置，找到关于手机页面�
   (`nanomuse/phone/operator.py:317-330`); SeeTouch now applies the same principle
   to completion claims.
 - Change: for instructions with multiple action clauses, a successful `COMPLETE`
-  is rejected until at least one meaningful action (CLICK/TYPE/SCROLL/BACK) has
+  is rejected until at least one meaningful action (CLICK/LONG_PRESS/TYPE/SCROLL/BACK) has
   executed. One rejection is fed back; a second rejection aborts with
   `premature_completion` rather than reporting success.
 - Tests: `test_multi_step_task_rejects_completion_right_after_open`,
   `test_single_step_task_accepts_completion_after_open`.
 - Result: the dark-theme task now continues and passes (6 steps) instead of
   falsely completing in 2 steps.
+
+## R7 — Harness 分层：观测 / 落点校准 / 账本 / 策略
+
+- Failure: the loop treated observation, change detection, coordinates and budgeting as
+  three unrelated values inside `_step_once`. A click that missed by a few dozen units
+  looked the same as a model ignoring feedback, and R4's bucket quantisation mis-judged
+  points that straddled a bucket boundary (299 vs 301 → different buckets).
+- Reference: nanoMuse's harness layering (image first, node table as an aid; tolerant
+  same-tap check; explicit idle budget; failure text fed back into the next prompt).
+  Independent implementation — no source copied (GPL-3.0 vs Apache-2.0).
+- Change:
+  - `seetouch/harness/` adds `nodes`, `observation`, `protocol`, `ledger`, `budget` and
+    `policy`: one structured observation per step, reused by prompt / trace / grounding.
+  - Both device controllers expose `ui_elements()`; `ui_context()` becomes a thin render
+    over it, so a frame is dumped once.
+  - `ground_action()` snaps a `CLICK` to the nearest actionable node centre within 60
+    normalised units and records `click_grounded` in the trace;
+    `SEETOUCH_CLICK_GROUNDING=0` disables it.
+  - `same_action()` replaces R4's bucketing with a distance comparison, and
+    `Session.consecutive_identical_actions()` now shares it.
+  - `LoopPolicy` adds the missing middle tier: nudge (2) → escalate (4) → abort
+    `idle_exhausted` (8), plus a `RunBudget` for steps / wall clock / tokens.
+- Tests: `tests/unit/test_harness_*.py` and `tests/unit/test_runner_grounding.py`
+  (59 new tests); full suite 284 passed / 1 skipped.
+- Result: **not yet benchmarked on a device.** Behaviour defaults match the pre-R7 loop
+  (same nudge threshold and wording, idle budget placed after the existing
+  5-identical-action guard), so task outcomes should not shift until a device run with
+  grounding enabled vs disabled is compared. See `docs/harness-design.md`.
 
 ## Final Complex-Suite Result
 
@@ -176,3 +204,26 @@ The implemented rounds align with these mechanisms:
   and latency are too high for SeeTouch's loop.
 - **Model-driven history folding** (MemGUI): promising for tasks beyond ~30
   steps, but it changes the action protocol and needs its own regression suite.
+
+## R8 — 上下文成本：前缀缓存 / 64k 压缩 / 用户输入保真
+
+- Failure: every step rebuilt one prompt string with the task at the top, so no prefix was
+  ever stable across steps and provider prefix caching could never hit. History was capped
+  at 8 steps regardless of how much context the model could take, and ASK_USER answers
+  lived only inside the current instruction, where a long task could push them out.
+- Reference: the context handling typical of Codex/Hermes-style agents (stable prefix,
+  budget-driven compaction, user instructions pinned). Independent implementation.
+- Change:
+  - `SYSTEM_PROMPT_STATIC` split out of the template; adapters send it as `messages[0]`,
+    with task/history/observation in `messages[1]`.
+  - `harness/context.py`: token estimator, `ContextBudget` (64k, 2k output reserve, 60%
+    trigger), deterministic `compact_history` (recent 12 verbatim, older digested into
+    action distribution / screens / failures), `PinnedInputs` for user answers.
+  - `usage.cached_tokens` recorded and accumulated into `RunResult.total_cached_tokens`.
+  - Screenshots default to JPEG q=85; thinking defaults to `disabled`.
+- Tests: `tests/unit/test_context_compression.py`, `test_prefix_cache.py`,
+  `test_runner_pinned_inputs.py`, `test_screen_encoding.py` (28 cases);
+  full suite 326 passed / 1 skipped.
+- Result: **not yet measured on device.** The expected effect is a lower per-step token
+  bill (cache hits + JPEG) and no loss of user instructions in long tasks; both need an
+  A/B E2E run before being quoted as numbers.

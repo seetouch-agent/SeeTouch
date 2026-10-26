@@ -18,21 +18,18 @@ from typing import Any
 from .base import StepRecord
 
 
-SYSTEM_PROMPT_TEMPLATE = """\
+# 静态前缀：变量全部移到末尾，保证每一步发给模型的这段字节完全相同，
+# provider 的 prefix cache（OpenAI/DeepSeek 自动缓存、Gemini 隐式缓存）才能命中。
+SYSTEM_PROMPT_STATIC = """\
 你是移动端 GUI Agent。根据用户任务、历史动作和当前手机截图,只决定当前这一步应该执行的一个动作。
-
-用户任务:
-{instruction}
-
-历史动作摘要:
-{history}
 
 规则:
 1. 只能输出当前截图下的下一步动作,不要输出多步计划。
 2. 所有坐标必须是 0-1000 的归一化坐标,不是像素坐标。
 3. CLICK 时点击目标控件的中心位置,避免靠近边缘。
-4. TYPE 时只输入需要键入的文本,不要额外解释。
-5. 如果任务已经完成,输出 COMPLETE。
+4. 需要长按(桌面图标菜单、应用信息、多选、拖拽前的选中)时输出 LONG_PRESS,不要用 CLICK 代替;LONG_PRESS 的 point 同样取控件中心。
+5. TYPE 时只输入需要键入的文本,不要额外解释。
+6. 如果任务已经完成,输出 COMPLETE。
 
 附录:
 1. 任务进行到危险或敏感操作(支付、下单确认、确认叫车、发送消息、删除等)时,正常输出该步动作;系统会在执行前向用户确认,无需自行回避。
@@ -84,12 +81,13 @@ SYSTEM_PROMPT_TEMPLATE = """\
 {{
   "screen_summary": "<根据当前截图、用户任务总结当前界面和任务进度>",
   "action_summary": "<根据当前截图、用户任务总结本步要执行的操作>",
-  "action": "<CLICK|TYPE|SCROLL|OPEN|BACK|WAIT|COMPLETE|ASK_USER|TAKE_OVER|ANSWER>",
+  "action": "<CLICK|LONG_PRESS|TYPE|SCROLL|OPEN|BACK|WAIT|COMPLETE|ASK_USER|TAKE_OVER|ANSWER>",
   "parameters": {{}}
 }}
 
 parameters 参数规则:
 - CLICK:    {{"point":[x,y]}}
+- LONG_PRESS: {{"point":[x,y]}}    # 长按目标控件,用于唤出上下文菜单、进入应用信息等
 - TYPE:     {{"text":"要输入的文本"}}
 - SCROLL:   {{"start_point":[x1,y1],"end_point":[x2,y2]}}
 - OPEN:     {{"app_name":"应用桌面显示名(不要包名)"}}
@@ -126,16 +124,52 @@ few-shot 示例(仅用于理解格式,实际输出必须根据当前截图重新
 示例6(进错页面,需要返回):
 {{"screen_summary":"打开 B 站后停在上次的搜索结果页,不是首页,无法直接发起新搜索。","action_summary":"按返回键回到上一层,准备重新进入搜索。","action":"BACK","parameters":{{}}}}
 
+示例7(需要在桌面长按图标打开菜单):
+{{"screen_summary":"当前在系统桌面,目标应用图标可见。","action_summary":"长按设置图标,唤出应用菜单。","action":"LONG_PRESS","parameters":{{"point":[500,820]}}}}
+
 请只输出一个 JSON 对象,不要 Markdown,不要解释,不要输出多余文本。
+"""
+# 静态串里原来用 {{ }} 转义，现在改为字面大括号
+SYSTEM_PROMPT_STATIC = SYSTEM_PROMPT_STATIC.replace("{{", "{").replace("}}", "}")
+
+# 动态段：任务 + 记忆/用户补充 + 历史 + 观测。顺序固定，越靠前越稳定。
+USER_PROMPT_TEMPLATE = """\
+用户任务:
+{instruction}
+{extra}
+历史动作摘要:
+{history}
 """
 
 
-def build_system_prompt(instruction: str, history_text: str) -> str:
-    """填充 system prompt 模板。"""
-    return SYSTEM_PROMPT_TEMPLATE.format(
+def static_system_prompt() -> str:
+    """每一步都完全相同的系统前缀（用于前缀缓存）。"""
+    return SYSTEM_PROMPT_STATIC
+
+
+def build_user_block(
+    instruction: str,
+    history_text: str,
+    *,
+    extra: str = "",
+    pinned_inputs: str = "",
+) -> str:
+    """拼动态段。``pinned_inputs`` 是用户明确给出的补充，永远放在历史之前。"""
+    blocks: list[str] = []
+    if extra.strip():
+        blocks.append(extra.strip())
+    if pinned_inputs.strip():
+        blocks.append(pinned_inputs.strip())
+    return USER_PROMPT_TEMPLATE.format(
         instruction=instruction.strip(),
+        extra=("\n" + "\n".join(blocks) + "\n") if blocks else "",
         history=history_text.strip() if history_text.strip() else "无",
     )
+
+
+def build_system_prompt(instruction: str, history_text: str) -> str:
+    """兼容旧接口：静态前缀 + 动态段拼成一段文本。"""
+    return static_system_prompt() + "\n" + build_user_block(instruction, history_text)
 
 
 def build_history_summary(history: list[StepRecord], n_recent: int = 8) -> str:
