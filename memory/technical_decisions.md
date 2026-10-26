@@ -88,3 +88,9 @@ Android 任务页入口先 go_home；悬浮球入口从当前应用开始。无�
 App 版本为 1.4 / versionCode 5，与 Python 包版本独立。无障碍浮窗在截图和自动操作前隐藏，避免遮挡；结果卡片、结束通知、本地评价和可选 TTS 已实现，完整说明及真机验收范围见 [Android 交互说明](../docs/android-interactions.md)。
 
 SharedPreferences key 尚未应用层加密，备份配置未排除凭据/运行记录，诊断 Activity 仍 exported。具体风险和待办见 [隐私审计](../docs/privacy-audit.md) 与 [路线图](future_roadmap.md)。
+
+## 2026-10-26 成员 C 兼容集成
+
+主线 Harness v2 的结构化观测先过滤密码字段及 SeeTouch 控制节点，再用于提示词、落点校准和签名。敏感确认绑定校准后的最终 CLICK / LONG_PRESS 目标；用户同意后重新检查节点上下文。保留主线 PinnedInputs、ProgressLedger、RunBudget 和 LoopPolicy。
+
+成员 B 的 ActionResult / focused_text 接口继续沿用。效果校验在暂停、接管或停止后不追加 UI / 焦点采样；已派发动作仍保留真实 dispatched 状态。Android focusedText 复用 TaskControl 屏障并拒绝密码节点，PC 回读先进行凭据页检查。结构化 execution_result 在进入内存历史及写盘前脱敏；固定回答、账本 notes、步骤日志和已知模型密钥使用同一 Session 隐私边界。来源、10 项新增集成回归和测试范围见 [兼容集成说明](../docs/member-c-integration.md)。
