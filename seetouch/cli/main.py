@@ -121,6 +121,8 @@ def _cmd_run(args: argparse.Namespace, settings: AppSettings) -> int:
             int(os.environ["SEETOUCH_MAX_TOKENS"])
             if int(os.environ.get("SEETOUCH_MAX_TOKENS", "0")) > 0 else None
         ),
+        validate_effects=os.environ.get("SEETOUCH_VALIDATE_EFFECTS", "1").strip().lower()
+        not in ("0", "false", "no", "off"),
     )
 
     task = Task(instruction=args.instruction, max_steps=max_steps)

@@ -69,7 +69,9 @@ Runner 默认连续执行失败 2 次、相同动作 3 次中止。OPEN 候选�
 
 EventBus 提供 screenshot_taken、reasoning_started、reasoning_done、executing 和 log。调试器分阶段显示截图、推理和执行结果；LogBridge 生命周期与任务绑定。
 
-Doubao 从 message.reasoning_content 提取模型返回的推理字段并传给 StepResult/调试器。`trace.jsonl` 目前保存动作参数、摘要、执行标记、notes、截图路径、usage、prompt_text 与计时，未保存完整 raw_output 或 reasoning_content；不能承诺离线回放可恢复全部模型输出。
+Doubao 从 message.reasoning_content 提取模型返回的推理字段并传给 StepResult/调试器。`trace.jsonl` 目前保存动作参数、摘要、执行标记、结构化 `execution`（状态、是否派发、效果、耗时、错误码、前后前台包名）、notes、截图路径、usage、prompt_text 与计时，未保存完整 raw_output 或 reasoning_content；不能承诺离线回放可恢复全部模型输出。
+
+执行结果与效果校验：CLICK/LONG_PRESS/SCROLL/BACK 在执行前后各读一次 UI 树和前台包名，TYPE 回读焦点输入框；`unchanged` 会以中文 notes 进入下一步历史。校验不调用模型，`SEETOUCH_VALIDATE_EFFECTS=0` 可关闭额外采样（effect=not_checked）。`execution_success` 仍表示控制流程是否处理成功，`status=rejected`（OPEN 未命中转候选/视觉兜底）不计为设备失败；效果结论只是启发式，不等于任务成功。
 
 Session 目录为 `<runs_dir>/<task_id>`，总结文件名是 summary.json，包含答案及来源字段；interactions.jsonl 保存控制、追问和接管边界，trace 也附带相关交互。暂停期间收到的旧预测可能连同 raw_output 保存在交互日志中，但普通步骤 trace 未保存完整输出；不能笼统宣称所有记录均无原始模型文本。2026-10-24 成员 C 的本地候选增加文本凭据脱敏和交互写入锁；不处理图片像素或清理旧数据，保护范围见 `docs/member-c-delivery.md`。
 

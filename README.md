@@ -150,7 +150,7 @@ python -m seetouch run "打开设置" --reasoner openai --max-steps 3
    `python scripts/replay.py runs/<task_id>`。输出解析失败会降级 WAIT；API 错误、空文本或
    输出截断会终止任务，结果为 `completed=False`，而不会误报完成。
 
-`trace.jsonl` 保存动作、摘要、执行结果、提示词、用量和交互等信息，普通步骤不保存完整模型原始输出或推理内容，离线回放不能恢复这些字段。启用任务控制时，暂停期间收到的旧预测可能连同原始输出保存在 `interactions.jsonl`；分享记录前同样需要检查。
+`trace.jsonl` 保存动作、摘要、执行标记、结构化 `execution` 结果、提示词、用量和交互等信息，普通步骤不保存完整模型原始输出或推理内容，离线回放不能恢复这些字段。启用任务控制时，暂停期间收到的旧预测可能连同原始输出保存在 `interactions.jsonl`；分享记录前同样需要检查。
 
 已有进程环境变量优先于 `.env`；修改 `.env` 后重新启动命令。截图和任务会发送到配置的服务商。
 分享日志和运行产物前请去除密钥及屏幕中的私人信息。Web 调试器用 `python -m seetouch debug --reasoner openai` 选择此后端。
@@ -239,6 +239,8 @@ tests/              # 当前维护的 Python 测试入口
 | `ANSWER` | `{"answer":"查询结果", "source_step":1}` | 返回答案并结束；可关联本次保存的步骤截图 |
 
 `COMPLETE` 也可携带 `answer` / `source_step`；`COMPLETE` 和 `ANSWER` 均支持 `status="failed"` 与 `reason` 表达失败。截图关联不等于答案经过事实核验。CLI/Web 尚无追问和接管交互入口，遇到这两类动作会以 `interaction_unavailable` 中止；答案写入结果摘要，Android 提供结果卡片展示。
+
+设备动作执行后生成结构化结果并写入 `trace.jsonl` 的 `execution` 字段：`status`（ok / failed / rejected）、`dispatched`、`effect`（changed / verified / unchanged / unknown / not_checked）、耗时、错误码和前后前台包名。CLICK、LONG_PRESS、SCROLL、BACK 比较执行前后的 UI 树与前台应用判断是否生效；TYPE 回读焦点输入框文本校验。判定为 `unchanged` 时，原因写入下一步历史，提示模型换位置或换策略。校验只复用已有观察，不额外调用模型；额外的前后采样可用 `SEETOUCH_VALIDATE_EFFECTS=0` 关闭，此时 `effect` 为 `not_checked`。
 
 坐标采用 0–1000 归一化；设备层按实际屏幕尺寸换算。Runner 将截图宽度降至最多 720 像素，保持比例，供模型和本地记录使用。
 

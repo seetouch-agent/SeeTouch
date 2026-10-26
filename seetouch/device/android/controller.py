@@ -124,6 +124,19 @@ class AndroidController:
             except Exception as exc2:
                 raise DeviceError(f"type_text failed: {exc2}") from exc2
 
+    def focused_text(self) -> str | None:
+        try:
+            if self.takeover_reason() is not None:
+                return None
+            info = self._d(focused=True).info
+            if isinstance(info, dict) and (info.get("password") or info.get("isPassword")):
+                return None
+            text = info.get("text") if isinstance(info, dict) else None
+            return text if isinstance(text, str) else None
+        except Exception as exc:
+            logger.debug("focused_text unavailable: %s", exc)
+            return None
+
     def scroll(
         self,
         start_norm: Tuple[int, int],

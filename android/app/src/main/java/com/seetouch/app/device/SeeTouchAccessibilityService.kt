@@ -294,6 +294,14 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     /** 向当前焦点输入框写入文本(替换原内容),支持中文。 */
     fun setTextOnFocused(text: String): Boolean = withoutProgressOverlay { setUnobstructedText(text) }
 
+    /** 读取当前焦点输入框的文本,供 Python 端校验 TYPE 是否生效。 */
+    fun focusedText(): String? = controlled(blockOwnUi = true) {
+        val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            ?: findEditableNode(rootInActiveWindow)
+            ?: return@controlled null
+        if (node.isPassword) null else node.text?.toString()
+    }
+
     private fun setUnobstructedText(text: String): Boolean {
         val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
             ?: findEditableNode(rootInActiveWindow)
