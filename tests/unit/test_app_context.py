@@ -7,6 +7,7 @@ from seetouch.core.app_context import (
     AppTracker,
     is_desktop_package,
 )
+from seetouch.harness.context import ContextBudget, compact_history
 from seetouch.reasoning.base import StepRecord
 from seetouch.reasoning.prompts import build_history_summary
 
@@ -185,3 +186,26 @@ def test_history_summary_omits_empty_app():
     record = StepRecord(step=1, action=Action(type=ACTION_CLICK, parameters={"point": [1, 2]}))
 
     assert "应用:" not in build_history_summary([record])
+
+
+def test_compact_history_keeps_app_attribution():
+    history = [
+        StepRecord(step=1, action=Action(type=ACTION_CLICK, parameters={"point": [1, 2]}),
+                   app="设置", screen_summary="蓝牙页"),
+    ]
+
+    assert "- 应用: 设置" in compact_history(history).text
+
+
+def test_compact_history_keeps_app_attribution_when_compressed():
+    budget = ContextBudget(max_tokens=1024, reserve_output_tokens=0)
+    history = [
+        StepRecord(step=i, action=Action(type=ACTION_CLICK, parameters={"point": [1, 2]}),
+                   app=f"应用{i}", screen_summary="字" * 200)
+        for i in range(1, 11)
+    ]
+
+    result = compact_history(history, budget=budget)
+
+    assert result.compressed is True
+    assert "- 应用: 应用10" in result.text
