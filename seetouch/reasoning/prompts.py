@@ -81,6 +81,11 @@ SYSTEM_PROMPT_TEMPLATE = """\
     这些控件的 center 已经是 0-1000 归一化坐标，可直接作为 CLICK 的 point。
     列表中找不到目标时才依赖纯截图判断，不要把列表里的控件名当作任务答案。
 
+15. 跨应用任务:输入中的“当前前台应用”说明本步在哪个应用里;历史每步标注了所属应用。
+    - 需要在应用之间传递信息时,以历史中已经读到的文字为准(例如在 A 里看到的名称、编号、关键词),不要凭空编造。
+    - 离开某个应用时,系统会附上它最后一步的界面摘要;切到新应用后用它回忆来源,不要因为看不到旧截图就重新打开旧应用翻找。
+    - 需要回到之前用过的应用时,用 OPEN 输出该应用的显示名;若必须保留原页面状态,先考虑 BACK 或系统多任务切换,不要盲目重开。
+
 唯一允许的 JSON Schema:
 {{
   "screen_summary": "<根据当前截图、用户任务总结当前界面和任务进度>",
@@ -151,6 +156,8 @@ def build_history_summary(history: list[StepRecord], n_recent: int = 8) -> str:
     lines: list[str] = []
     for rec in history[-n_recent:]:
         step_lines = [f"Step {rec.step}:"]
+        if rec.app:
+            step_lines.append(f"- 应用: {rec.app}")
         if rec.screen_summary:
             step_lines.append(f"- 界面描述: {rec.screen_summary}")
         if rec.action_summary:

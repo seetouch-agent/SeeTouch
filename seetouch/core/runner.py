@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
+from .app_context import AppTracker
 from .control import ExecutionControl, ReobserveRequired, RunStopped
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
@@ -106,6 +107,7 @@ class Runner:
         validate_effects: bool = True,
         handle_popups: bool = True,
         max_popup_dismissals: int = 2,
+        track_apps: bool = True,
     ):
         self.device = device
         self.reasoner = reasoner
@@ -133,6 +135,7 @@ class Runner:
         self.validate_effects = validate_effects
         self.handle_popups = handle_popups
         self.max_popup_dismissals = max_popup_dismissals
+        self.track_apps = track_apps
         self._interaction_context: list[str] = []
 
         # 运行状态(start() 初始化,step() 推进)
@@ -148,6 +151,7 @@ class Runner:
         self._no_change_streak = 0
         self._completion_rejections = 0
         self._popup_attempts: dict[str, int] = {}
+        self._app_tracker: AppTracker | None = None
 
     # ======================== 公开 API ========================
 
@@ -178,6 +182,9 @@ class Runner:
         self._no_change_streak = 0
         self._completion_rejections = 0
         self._popup_attempts = {}
+        self._app_tracker = (
+            AppTracker(label_for=self._safe_app_label) if self.track_apps else None
+        )
         self._deadline = (
             time.monotonic() + self.task_timeout_seconds
             if self.task_timeout_seconds is not None else None
@@ -238,9 +245,11 @@ class Runner:
         session = self._session
         assert task is not None and session is not None
 
-        # 1. 观察 UI + 弹窗处理 + 截屏
-        # 先处理弹窗再截图,保证模型看到的是关闭弹窗后的界面。
+        # 1. 应用上下文 + 观察 UI + 弹窗处理 + 截屏
+        # 先记录前台应用,再处理弹窗,最后截图,保证模型看到的是当前应用的最终界面。
         self._checkpoint(revision)
+        app_note = self._observe_app(session, step)
+        app_label = self._current_app_label()
         ui_context = self._read_ui_context()
         popup_note = ""
         if self.handle_popups:
@@ -291,6 +300,8 @@ class Runner:
                 instruction += "\n\n用户补充（以用户回答为准）：\n" + "\n".join(self._interaction_context)
             remaining = max(0, task.max_steps - step + 1)
             instruction += f"\n\n任务进度：已完成 {step - 1} 步，剩余最多 {remaining} 步。"
+            if app_note:
+                instruction += "\n\n" + app_note
             if ui_context:
                 instruction += (
                     "\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；"
@@ -305,6 +316,8 @@ class Runner:
                     f"上一步是 {last_type}。不要重复相同操作；改用其他控件、滚动、返回或等待。"
                 )
             out = self._predict_with_retry(instruction, screenshot, session, step, revision)
+            # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
+            self._remember_screen_summary(out.screen_summary)
         except VLMAPIError as exc:
             self._checkpoint(revision)
             from .action import ActionOutput
@@ -321,6 +334,7 @@ class Runner:
                 screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
+                app=app_label,
             )
             session.mark_aborted(reason)
             self._finished = True
@@ -351,6 +365,7 @@ class Runner:
                 reasoning_time=reasoning_time,
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
+                app=app_label,
             )
             return self._timeout_result(step, out, screenshot, screenshot_path)
         self._emit(
@@ -395,7 +410,7 @@ class Runner:
             session.record_step(step, out, usage_already_counted=True, execution_success=None,
                                 screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                                 notes=interaction_notes, ui_context=ui_context,
-                                screen_unchanged_streak=unchanged)
+                                screen_unchanged_streak=unchanged, app=app_label)
             if step >= task.max_steps:
                 session.mark_aborted("max_steps_reached")
                 self._finished = True
@@ -423,6 +438,7 @@ class Runner:
                         notes=[note, "repeated_premature_completion"],
                         screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                         ui_context=ui_context, screen_unchanged_streak=unchanged,
+                        app=app_label,
                     )
                     session.mark_aborted("premature_completion")
                     self._finished = True
@@ -440,7 +456,7 @@ class Runner:
                     step, out, usage_already_counted=True, execution_success=None,
                     notes=[note], screenshot_path=screenshot_path,
                     reasoning_time=reasoning_time, ui_context=ui_context,
-                    screen_unchanged_streak=unchanged,
+                    screen_unchanged_streak=unchanged, app=app_label,
                 )
                 return StepResult(
                     step=step, screenshot=screenshot, screenshot_path=screenshot_path,
@@ -460,6 +476,7 @@ class Runner:
                 reasoning_time=reasoning_time, execution_time=0.0,
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
+                app=app_label,
             )
             if failed:
                 session.mark_aborted(str(terminal_reason))
@@ -494,6 +511,7 @@ class Runner:
                     reasoning_time=reasoning_time, execution_time=0.0,
                     ui_context=ui_context,
                     screen_unchanged_streak=unchanged,
+                    app=app_label,
                 )
                 session.mark_aborted("user_denied")
                 self._finished = True
@@ -606,6 +624,7 @@ class Runner:
             ui_context=ui_context,
             screen_unchanged_streak=unchanged,
             execution_result=action_result.to_dict(),
+            app=app_label,
         )
 
         # 9. 检查终止条件
@@ -798,6 +817,47 @@ class Runner:
         except Exception as exc:
             logger.warning("device.current_app() failed: %s", exc)
             return None
+
+    def _safe_app_label(self, package: str) -> str | None:
+        """包名 -> 显示名。设备层没有索引时返回 None,由 AppTracker 退回包名。"""
+        resolve = getattr(self.device, "app_label", None)
+        if not callable(resolve):
+            return None
+        try:
+            value = resolve(package)
+            return value if isinstance(value, str) else None
+        except Exception as exc:
+            logger.warning("device.app_label() failed: %s", exc)
+            return None
+
+    def _observe_app(self, session: Session, step: int) -> str:
+        """记录本步前台应用,返回给模型的应用上下文(未启用时为空串)。"""
+        tracker = self._app_tracker
+        if tracker is None:
+            return ""
+        switch = tracker.observe(self._safe_current_app())
+        if switch is not None:
+            session.record_interaction({
+                "type": "app_switch", "step": step,
+                "from": switch.before.package, "to": switch.after.package,
+                "from_label": switch.before.label, "to_label": switch.after.label,
+                "left_screen_summary": switch.left_summary,
+            })
+            logger.info(
+                "app switch at step %d: %s -> %s",
+                step, switch.before.package, switch.after.package,
+            )
+        return tracker.prompt_note(switch)
+
+    def _remember_screen_summary(self, summary: str) -> None:
+        if self._app_tracker is not None:
+            self._app_tracker.record_summary(summary)
+
+    def _current_app_label(self) -> str:
+        tracker = self._app_tracker
+        if tracker is None or tracker.current is None:
+            return ""
+        return tracker.current.label
 
     def _read_ui_context(self) -> str:
         read = getattr(self.device, "ui_context", None)

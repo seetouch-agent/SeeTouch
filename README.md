@@ -248,6 +248,8 @@ tests/              # 当前维护的 Python 测试入口
 
 OPEN 按应用显示名查找并启动应用；无法匹配时反馈候选或通过屏幕查找。实现细节见 [技术决策](memory/technical_decisions.md)。
 
+跨应用任务中，每步提示词会标注当前前台应用；发生切换时附带“从哪个应用切到哪个应用”和离开前最后一步的界面摘要，历史摘要也逐步标注所属应用，供模型在应用之间传递已读到的信息。显示名由本机应用索引反查，索引缺失时回退为包名；`SEETOUCH_APP_CONTEXT=0` 可关闭。切换事件写入 `interactions.jsonl` 的 `app_switch`，`trace.jsonl` 每步新增 `app` 字段。
+
 ## 已知限制与数据处理
 
 - **Gemini 完成状态可能误报**：Gemini Reasoner 在捕获 API 异常时仍返回 `COMPLETE`，Runner 随后会记为 completed；这是待修问题。OpenAI 和 Doubao 适配器抛出 `VLMAPIError`，由 Runner 中止并记录失败。模型输出解析失败降级为 `WAIT` 与 API 失败处理不同。

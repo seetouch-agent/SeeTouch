@@ -137,6 +137,10 @@ class NativeAndroidController:
         except Exception:
             return None
 
+    def app_label(self, package: str) -> str | None:
+        """包名 -> 显示名;索引来自 PackageManager 的可启动应用列表。"""
+        return self._launcher.label_for(package)
+
     def learn_app_from_visual(self, request: str, package: str) -> None:
         self._launcher.learn_from_visual(request, package)
 

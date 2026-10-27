@@ -117,6 +117,8 @@ def _cmd_run(args: argparse.Namespace, settings: AppSettings) -> int:
         not in ("0", "false", "no", "off"),
         handle_popups=os.environ.get("SEETOUCH_POPUP_HANDLING", "1").strip().lower()
         not in ("0", "false", "no", "off"),
+        track_apps=os.environ.get("SEETOUCH_APP_CONTEXT", "1").strip().lower()
+        not in ("0", "false", "no", "off"),
     )
 
     task = Task(instruction=args.instruction, max_steps=max_steps)
