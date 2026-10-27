@@ -144,6 +144,16 @@ class AppLauncher:
         """视觉兜底成功后回写 learned cache。Runner 在前台变化时调用。"""
         self.learn(request, package, source="visual")
 
+    def label_for(self, package: str) -> str | None:
+        """包名 -> 应用显示名;索引不可用或未收录时返回 None。"""
+        if self._index is None:
+            return None
+        try:
+            return self._index.label_for(package)
+        except Exception as exc:
+            logger.warning("app label lookup failed for %s: %s", package, exc)
+            return None
+
     def learn(self, request: str, package: str, source: str = "manual") -> None:
         """把已验证的 (request -> package) 映射写入持久化缓存。"""
         if not request or not package:

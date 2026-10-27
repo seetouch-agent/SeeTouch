@@ -167,6 +167,10 @@ class AndroidController:
         except Exception:
             return None
 
+    def app_label(self, package: str) -> str | None:
+        """包名 -> 显示名;PC 端依赖 applist.json,缺失时返回 None。"""
+        return self._launcher.label_for(package)
+
     def learn_app_from_visual(self, request: str, package: str) -> None:
         """转给 AppLauncher 写入 learned cache。"""
         self._launcher.learn_from_visual(request, package)

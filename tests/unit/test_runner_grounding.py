@@ -72,7 +72,7 @@ def test_off_center_click_is_snapped_to_real_control(tmp_path):
     assert result.completed
     # 模型点 (450,330)，吸附到控件中心 (500,250)
     assert device.clicks == [(500, 250)]
-    trace = (tmp_path / "ground" / "trace.jsonl").read_text()
+    trace = (tmp_path / "ground" / "trace.jsonl").read_text(encoding="utf-8")
     assert "click_grounded" in trace
 
 

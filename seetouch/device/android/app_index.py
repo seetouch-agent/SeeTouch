@@ -155,6 +155,16 @@ class AppIndex:
         scored.sort(key=lambda s: s.score, reverse=True)
         return scored[:limit]
 
+    def label_for(self, package: str) -> str | None:
+        """包名反查显示名(跨应用上下文用)。未收录时返回 None。"""
+        wanted = (package or "").strip()
+        if not wanted:
+            return None
+        for entry in self._entries():
+            if entry.package == wanted:
+                return entry.label
+        return None
+
     def resolve(self, query: str) -> tuple[AppIndexEntry | None, list[ScoredEntry]]:
         """一次性解析:返回 (可直接启动的高置信条目, 候选列表)。
 

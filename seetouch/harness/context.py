@@ -125,6 +125,8 @@ class PinnedInputs:
 def _render_step(record: Any) -> str:
     """单步渲染，尽量与 prompts.build_history_summary 保持一致。"""
     lines = [f"Step {record.step}:"]
+    if getattr(record, "app", ""):
+        lines.append(f"- 应用: {record.app}")
     if getattr(record, "screen_summary", ""):
         lines.append(f"- 界面描述: {record.screen_summary}")
     if getattr(record, "action_summary", ""):

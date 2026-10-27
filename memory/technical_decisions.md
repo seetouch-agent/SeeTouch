@@ -49,6 +49,14 @@ PC 索引由 helper 导出并同步；Android 通过 DeviceBridge.launchableApps
 
 旧静态表/alias 已不在 AppLauncher 路径中，`app_table.py` 文件仍保留。旧包名 fuzzy 的假阳性不能与当前显示名候选机制混为一谈。
 
+## 跨应用上下文
+
+`core/app_context.py` 的 `AppTracker` 每步读一次 `current_app()`：识别应用→应用、应用→桌面、桌面→应用的切换，维护本次任务访问过的应用序列（有界、按最近访问排序），离开应用时保留该应用最后一步的 `screen_summary`（截断 200 字）。
+
+提示词新增“当前前台应用”；发生切换时追加来源应用和离开时的界面摘要。`StepRecord.app` 与 `trace.jsonl` 的 `app` 字段记录每步所属应用，历史摘要逐步输出 `- 应用:`，跨应用归属不受 8 步窗口影响。切换写入 `interactions.jsonl` 的 `app_switch` 事件（from/to/显示名/离开摘要）。
+
+显示名反查走 `DeviceController.app_label()` → `AppIndex.label_for()`；PC 依赖 `~/.seetouch/applist.json`，缺失时退回包名。桌面按已知 launcher 包名或包名含 `launcher`/以 `.home` 结尾识别，统一显示为“桌面”。`track_apps` / `SEETOUCH_APP_CONTEXT=0` 可关闭。该机制只传递上下文，不替模型搬运数据；切回应用仍用 OPEN，`app_start` 走主 Activity，可能丢失原页面状态。
+
 ## 动作、图像与等待
 
 动作枚举为 CLICK/LONG_PRESS/TYPE/SCROLL/OPEN/BACK/WAIT/COMPLETE/ASK_USER/TAKE_OVER/ANSWER。设备操作由设备层执行，追问和接管交给 interaction 回调，ANSWER/COMPLETE 由 Runner 结束任务。增加动作时需核对 action、Runner、parser、prompt、相关入口及针对性测试；只有设备动作才需要扩展设备 Protocol 和实现。
@@ -69,9 +77,11 @@ Runner 默认连续执行失败 2 次、相同动作 3 次中止。OPEN 候选�
 
 EventBus 提供 screenshot_taken、reasoning_started、reasoning_done、executing 和 log。调试器分阶段显示截图、推理和执行结果；LogBridge 生命周期与任务绑定。
 
-Doubao 从 message.reasoning_content 提取模型返回的推理字段并传给 StepResult/调试器。`trace.jsonl` 目前保存动作参数、摘要、执行标记、结构化 `execution`（状态、是否派发、效果、耗时、错误码、前后前台包名）、notes、截图路径、usage、prompt_text 与计时，未保存完整 raw_output 或 reasoning_content；不能承诺离线回放可恢复全部模型输出。
+Doubao 从 message.reasoning_content 提取模型返回的推理字段并传给 StepResult/调试器。`trace.jsonl` 目前保存动作参数、摘要、执行标记、结构化 `execution`（状态、是否派发、效果、耗时、错误码、前后前台包名）、每步前台应用 `app`、notes、截图路径、usage、prompt_text 与计时，未保存完整 raw_output 或 reasoning_content；不能承诺离线回放可恢复全部模型输出。
 
 执行结果与效果校验：CLICK/LONG_PRESS/SCROLL/BACK 在执行前后各读一次 UI 树和前台包名，TYPE 回读焦点输入框；`unchanged` 会以中文 notes 进入下一步历史。校验不调用模型，`SEETOUCH_VALIDATE_EFFECTS=0` 可关闭额外采样（effect=not_checked）。`execution_success` 仍表示控制流程是否处理成功，`status=rejected`（OPEN 未命中转候选/视觉兜底）不计为设备失败；效果结论只是启发式，不等于任务成功。
+
+弹窗处理：`core/popups.py` 从 `ui_context()` 文本识别权限、更新、评分、广告和普通提示五类弹窗。Runner 在截图前处理：仅“以后再说/稍后/跳过/我知道了”等明确按钮会自动点击，权限弹窗只生成提示，不自动授权；任务文案含更新、评分、权限、跳过等词时不自动关闭。同一签名最多自动关 2 次（`max_popup_dismissals`），关闭结果复用 ActionResult 写入 `interactions.jsonl` 的 `popup` 事件；关闭后重新读取 UI 树再截图。截图后 Runner 用关闭后的界面重建 Observation 并覆盖 ui_context，prompt 里的控件列表与截图保持一致。识别依赖中文按钮文案，英文系统弹窗暂不识别；`SEETOUCH_POPUP_HANDLING=0` 可关闭。
 
 Session 目录为 `<runs_dir>/<task_id>`，总结文件名是 summary.json，包含答案及来源字段；interactions.jsonl 保存控制、追问和接管边界，trace 也附带相关交互。暂停期间收到的旧预测可能连同 raw_output 保存在交互日志中，但普通步骤 trace 未保存完整输出；不能笼统宣称所有记录均无原始模型文本。2026-10-24 成员 C 的本地候选增加文本凭据脱敏和交互写入锁；不处理图片像素或清理旧数据，保护范围见 `docs/member-c-delivery.md`。
 

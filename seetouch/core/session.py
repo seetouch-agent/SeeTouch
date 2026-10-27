@@ -157,6 +157,7 @@ class Session:
         ui_context: str = "",
         screen_unchanged_streak: int = 1,
         execution_result: dict[str, Any] | None = None,
+        app: str = "",
     ) -> StepRecord:
         action_out = self.privacy.output(action_out)
         notes = self.privacy.clean(list(notes or []))
@@ -177,6 +178,7 @@ class Session:
             raw_output=action_out.raw_output,
             notes=notes,
             execution_result=self.privacy.clean(execution_result),
+            app=app,
         )
         self.history.append(record)
         if not usage_already_counted:
@@ -299,6 +301,7 @@ class Session:
             "model_id": self.metadata.get("model_id"),
             "reasoner": self.metadata.get("reasoner"),
             "step": record.step,
+            "app": record.app,
             "action_type": record.action.type,
             "parameters": record.action.parameters,
             "screen_summary": record.screen_summary,

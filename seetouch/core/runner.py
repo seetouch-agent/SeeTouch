@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
+from .app_context import AppTracker
 from .control import ExecutionControl, ReobserveRequired, RunStopped
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
@@ -60,6 +61,8 @@ from ..reasoning.base import Reasoner
 from ..safety.guard import Guard
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
 from .execution import (
+    EFFECT_CHANGED,
+    EFFECT_NOT_CHECKED,
     EFFECT_OBSERVED_ACTIONS,
     EFFECT_UNCHANGED,
     STATUS_FAILED,
@@ -70,6 +73,7 @@ from .execution import (
     open_result,
     unchanged_note,
 )
+from .popups import detect_popup, popup_hint, should_auto_dismiss
 from .session import RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
@@ -118,6 +122,9 @@ class Runner:
         click_grounding_radius: float = DEFAULT_GROUNDING_RADIUS,
         max_tokens: int | None = None,
         validate_effects: bool = True,
+        handle_popups: bool = True,
+        max_popup_dismissals: int = 2,
+        track_apps: bool = True,
     ):
         self.device = device
         self.reasoner = reasoner
@@ -137,6 +144,8 @@ class Runner:
             raise ValueError("max_model_retries must be >= 0")
         if model_retry_backoff_seconds < 0:
             raise ValueError("model_retry_backoff_seconds must be >= 0")
+        if max_popup_dismissals < 0:
+            raise ValueError("max_popup_dismissals must be >= 0")
         if max_tokens is not None and max_tokens <= 0:
             raise ValueError("max_tokens must be positive or None")
         self.task_timeout_seconds = task_timeout_seconds
@@ -146,6 +155,9 @@ class Runner:
         self.enable_click_grounding = enable_click_grounding
         self.click_grounding_radius = click_grounding_radius
         self.validate_effects = validate_effects
+        self.handle_popups = handle_popups
+        self.max_popup_dismissals = max_popup_dismissals
+        self.track_apps = track_apps
         self._interaction_context: list[str] = []
         self._pinned_inputs = PinnedInputs()
 
@@ -168,6 +180,8 @@ class Runner:
         self._last_screen_signature: str | None = None
         self._no_change_streak = 0
         self._completion_rejections = 0
+        self._popup_attempts: dict[str, int] = {}
+        self._app_tracker: AppTracker | None = None
 
     # ======================== 公开 API ========================
 
@@ -204,6 +218,10 @@ class Runner:
         self._last_screen_signature = None
         self._no_change_streak = 0
         self._completion_rejections = 0
+        self._popup_attempts = {}
+        self._app_tracker = (
+            AppTracker(label_for=self._safe_app_label) if self.track_apps else None
+        )
         self._deadline = (
             time.monotonic() + self.task_timeout_seconds
             if self.task_timeout_seconds is not None else None
@@ -272,7 +290,17 @@ class Runner:
         session = self._session
         assert task is not None and session is not None
 
-        # 1. 截屏
+        # 1. 应用上下文 + 观察 UI + 弹窗处理 + 截屏
+        # 先记录前台应用,再处理弹窗,最后截图,保证模型看到的是当前应用的最终界面。
+        self._checkpoint(revision)
+        app_note = self._observe_app(session, step)
+        app_label = self._current_app_label()
+        ui_context = self._read_ui_context()
+        popup_note = ""
+        if self.handle_popups:
+            popup_note, ui_context = self._handle_popup(
+                task, session, step, ui_context, revision
+            )
         try:
             screenshot = self.device.screenshot()
         except Exception as exc:
@@ -299,8 +327,10 @@ class Runner:
         screenshot = downscale(screenshot)
         screenshot_path = session.save_screenshot(step, screenshot, attempt)
         # 一帧观测：结构节点 + 签名。prompt、trace、点击校准共用这一份数据。
+        # 弹窗已在截图前处理；设备提供结构化节点时用它覆盖文本树，没有时复用
+        # 本步已读到的 ui_context，避免同一步重复读取界面。
         self._observation = self._build_observation(screenshot)
-        ui_context = session.privacy.text(self._observation.render() or self._read_ui_context())
+        ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
@@ -321,11 +351,15 @@ class Runner:
                 instruction += "\n\n" + self._pinned_inputs.render()
             remaining = max(0, task.max_steps - step + 1)
             instruction += f"\n\n任务进度：已完成 {step - 1} 步，剩余最多 {remaining} 步。"
+            if app_note:
+                instruction += "\n\n" + app_note
             if ui_context:
                 instruction += (
                     "\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；"
                     "点击优先使用对应控件的 center）：\n" + ui_context
                 )
+            if popup_note:
+                instruction += "\n\n" + popup_note
             hint = self._policy.evaluate(
                 step=step,
                 unchanged_streak=unchanged,
@@ -338,6 +372,8 @@ class Runner:
                     hint_text += f"上一步是 {session.history[-1].action.type}。"
                 instruction += "\n\n" + hint_text
             out = self._predict_with_retry(instruction, screenshot, session, step, revision)
+            # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
+            self._remember_screen_summary(out.screen_summary)
         except VLMAPIError as exc:
             self._checkpoint(revision)
             from .action import ActionOutput
@@ -354,6 +390,7 @@ class Runner:
                 screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
+                app=app_label,
             )
             session.mark_aborted(reason)
             self._finished = True
@@ -425,6 +462,7 @@ class Runner:
                 reasoning_time=reasoning_time,
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
+                app=app_label,
             )
             return self._timeout_result(step, out, screenshot, screenshot_path)
         self._emit(
@@ -469,7 +507,7 @@ class Runner:
             session.record_step(step, out, usage_already_counted=True, execution_success=None,
                                 screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                                 notes=interaction_notes, ui_context=ui_context,
-                                screen_unchanged_streak=unchanged)
+                                screen_unchanged_streak=unchanged, app=app_label)
             if step >= task.max_steps:
                 session.mark_aborted("max_steps_reached")
                 self._finished = True
@@ -497,6 +535,7 @@ class Runner:
                         notes=[note, "repeated_premature_completion"],
                         screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                         ui_context=ui_context, screen_unchanged_streak=unchanged,
+                        app=app_label,
                     )
                     session.mark_aborted("premature_completion")
                     self._finished = True
@@ -514,7 +553,7 @@ class Runner:
                     step, out, usage_already_counted=True, execution_success=None,
                     notes=[note], screenshot_path=screenshot_path,
                     reasoning_time=reasoning_time, ui_context=ui_context,
-                    screen_unchanged_streak=unchanged,
+                    screen_unchanged_streak=unchanged, app=app_label,
                 )
                 return StepResult(
                     step=step, screenshot=screenshot, screenshot_path=screenshot_path,
@@ -534,6 +573,7 @@ class Runner:
                 reasoning_time=reasoning_time, execution_time=0.0,
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
+                app=app_label,
             )
             if failed:
                 session.mark_aborted(str(terminal_reason))
@@ -568,6 +608,7 @@ class Runner:
                     reasoning_time=reasoning_time, execution_time=0.0,
                     ui_context=ui_context,
                     screen_unchanged_streak=unchanged,
+                    app=app_label,
                 )
                 session.mark_aborted("user_denied")
                 self._finished = True
@@ -690,6 +731,7 @@ class Runner:
             ui_context=ui_context,
             screen_unchanged_streak=unchanged,
             execution_result=action_result.to_dict(),
+            app=app_label,
         )
         self._ledger.record(StepEntry(
             step=step,
@@ -933,10 +975,52 @@ class Runner:
 
     def _safe_current_app(self) -> str | None:
         try:
-            return self.device.current_app()
+            value = self.device.current_app()
+            return value if isinstance(value, str) else None
         except Exception as exc:
             logger.warning("device.current_app() failed: %s", exc)
             return None
+
+    def _safe_app_label(self, package: str) -> str | None:
+        """包名 -> 显示名。设备层没有索引时返回 None,由 AppTracker 退回包名。"""
+        resolve = getattr(self.device, "app_label", None)
+        if not callable(resolve):
+            return None
+        try:
+            value = resolve(package)
+            return value if isinstance(value, str) else None
+        except Exception as exc:
+            logger.warning("device.app_label() failed: %s", exc)
+            return None
+
+    def _observe_app(self, session: Session, step: int) -> str:
+        """记录本步前台应用,返回给模型的应用上下文(未启用时为空串)。"""
+        tracker = self._app_tracker
+        if tracker is None:
+            return ""
+        switch = tracker.observe(self._safe_current_app())
+        if switch is not None:
+            session.record_interaction({
+                "type": "app_switch", "step": step,
+                "from": switch.before.package, "to": switch.after.package,
+                "from_label": switch.before.label, "to_label": switch.after.label,
+                "left_screen_summary": switch.left_summary,
+            })
+            logger.info(
+                "app switch at step %d: %s -> %s",
+                step, switch.before.package, switch.after.package,
+            )
+        return tracker.prompt_note(switch)
+
+    def _remember_screen_summary(self, summary: str) -> None:
+        if self._app_tracker is not None:
+            self._app_tracker.record_summary(summary)
+
+    def _current_app_label(self) -> str:
+        tracker = self._app_tracker
+        if tracker is None or tracker.current is None:
+            return ""
+        return tracker.current.label
 
     def _read_ui_context(self) -> str:
         read = getattr(self.device, "ui_context", None)
@@ -948,6 +1032,105 @@ class Runner:
         except Exception as exc:
             logger.warning("ui_context failed: %s", exc)
             return ""
+
+    def _handle_popup(
+        self,
+        task: Task,
+        session: Session,
+        step: int,
+        ui_context: str,
+        revision: int | None,
+    ) -> tuple[str, str]:
+        """识别弹窗;安全弹窗自动关闭,其余返回给模型处理的提示。
+
+        Returns:
+            (给模型的提示, 处理后的 ui_context)。自动关闭成功时提示为空。
+        """
+        if not ui_context:
+            return "", ui_context
+        package = self._safe_current_app()
+        popup = detect_popup(ui_context, package)
+        if popup is None:
+            return "", ui_context
+
+        if should_auto_dismiss(popup, task.instruction):
+            attempts = self._popup_attempts.get(popup.signature, 0)
+            if attempts < self.max_popup_dismissals:
+                self._popup_attempts[popup.signature] = attempts + 1
+                return self._dismiss_popup(popup, session, step, revision)
+
+        session.record_interaction({
+            "type": "popup", "step": step, "kind": popup.kind,
+            "package": popup.package, "action": "surface",
+            "signature": popup.signature,
+            "buttons": [n.label for n in popup.buttons],
+        })
+        logger.info(
+            "popup surfaced at step %d: kind=%s package=%s",
+            step, popup.kind, popup.package,
+        )
+        return popup_hint(popup), ui_context
+
+    def _dismiss_popup(
+        self,
+        popup,
+        session: Session,
+        step: int,
+        revision: int | None,
+    ) -> tuple[str, str]:
+        node = popup.dismiss
+        assert node is not None
+        before_fg = self._safe_current_app()
+        self._check_takeover()
+        self._checkpoint(revision)
+        status, dispatched, error_code = STATUS_OK, True, None
+        t0 = time.perf_counter()
+        try:
+            self.device.click(node.center[0], node.center[1])
+        except (RunStopped, ReobserveRequired):
+            raise
+        except Exception as exc:
+            status, dispatched, error_code = STATUS_FAILED, False, "popup_click_failed"
+            logger.warning("popup dismiss failed at step %d: %s", step, exc)
+        if dispatched:
+            self._sleep(self.action_settle_seconds)
+
+        after_ctx = self._read_ui_context()
+        after_fg = self._safe_current_app()
+        remaining = detect_popup(after_ctx, after_fg)
+        if not dispatched:
+            effect = EFFECT_NOT_CHECKED
+        elif remaining is None or remaining.signature != popup.signature:
+            effect = EFFECT_CHANGED
+        else:
+            effect = EFFECT_UNCHANGED
+
+        result = ActionResult(
+            action_type=ACTION_CLICK,
+            status=status,
+            dispatched=dispatched,
+            effect=effect,
+            latency_ms=int((time.perf_counter() - t0) * 1000),
+            error_code=error_code,
+            detail=f"popup:{popup.kind}",
+            foreground_before=before_fg,
+            foreground_after=after_fg,
+        )
+        session.record_interaction({
+            "type": "popup", "step": step, "kind": popup.kind,
+            "package": popup.package, "action": "dismiss",
+            "signature": popup.signature, "target": node.label,
+            "point": [node.center[0], node.center[1]],
+            "execution": result.to_dict(),
+        })
+        logger.info(
+            "popup dismiss at step %d: kind=%s target=%s effect=%s",
+            step, popup.kind, node.label, effect,
+        )
+        if effect == EFFECT_CHANGED:
+            return "", after_ctx
+        # 没关掉(或设备报错)就交给模型,避免反复点同一位置
+        return popup_hint(remaining or popup), after_ctx
 
     def _device_screen_size(self, screenshot) -> tuple[int, int]:
         """设备真实分辨率（节点 bounds 用的是像素，必须按它归一化）。"""
@@ -981,6 +1164,7 @@ class Runner:
                 except Exception as exc:
                     logger.warning("observation build failed: %s", exc)
         return Observation(screen_size=screen)
+
     def _read_focused_text(self) -> str | None:
         read = getattr(self.device, "focused_text", None)
         if not callable(read):

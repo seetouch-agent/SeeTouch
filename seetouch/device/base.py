@@ -86,6 +86,14 @@ class DeviceController(Protocol):
         """
         ...
 
+    def app_label(self, package: str) -> str | None:
+        """把包名反查为应用显示名,用于跨应用上下文。
+
+        基于本机应用索引;索引不可用或未收录该包时返回 None,
+        调用方退回包名本身。
+        """
+        ...
+
     def learn_app_from_visual(self, request: str, package: str) -> None:
         """视觉兜底成功后,把(用户/模型给出的名字 -> 实际 package)记入持久化缓存。
 
