@@ -15,7 +15,9 @@ data class NotificationContent(val title: String, val text: String, val importan
             }
             val safeInstruction = CredentialPrivacy().redact(state.instruction)
                 .replace(Regex("\\s+"), " ").take(60)
-            return NotificationContent(title, safeInstruction.ifBlank { "打开 SeeTouch 查看任务详情" },
+            val text = if (state.status == TaskStatus.PAUSED && state.controlReason == TaskScreenPolicy.PAUSE_REASON)
+                TaskScreenPolicy.PAUSE_REASON else safeInstruction.ifBlank { "打开 SeeTouch 查看任务详情" }
+            return NotificationContent(title, text,
                 state.pendingConfirmation != null || state.status != TaskStatus.RUNNING)
         }
     }

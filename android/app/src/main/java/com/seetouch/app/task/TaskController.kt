@@ -2,6 +2,7 @@ package com.seetouch.app.task
 
 import android.util.Log
 import android.content.Context
+import android.os.PowerManager
 import com.seetouch.app.settings.AppSettings
 import com.chaquo.python.Python
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,10 +43,32 @@ object TaskController {
     }
 
     fun expectRevision(revision: Long) { expectedRevision.set(revision) }
-    fun <T> withDeviceAction(operation: () -> T): T = control.dispatch(expectedRevision.get(), operation)
+    fun <T> withDeviceAction(operation: () -> T): T = synchronized(control) {
+        // Broadcast delivery may lag behind the power-state change. Check at the final dispatch gate too.
+        pauseIfNonInteractive(_state.value.taskGeneration)
+        control.dispatch(expectedRevision.get(), operation)
+    }
     fun controlJson(): String = JSONObject(control.snapshot()).toString()
 
-    fun executeBlocking(instruction: String, taskConfigJson: String) {
+    // UiState can be reset between tasks; its generation is not the lifetime counter.
+    internal fun nextTaskGeneration(): Long = synchronized(control) { taskGeneration + 1 }
+
+    internal fun onScreenOff(generation: Long) = synchronized(control) {
+        if (control.active && control.mode == TaskStatus.RUNNING &&
+            TaskScreenPolicy.shouldPause(_state.value, generation)) {
+            pause(TaskScreenPolicy.PAUSE_REASON)
+        }
+    }
+
+    private fun pauseIfNonInteractive(generation: Long) {
+        if (TaskScreenPolicy.shouldPauseWhileNonInteractive(_state.value, generation, isDeviceInteractive()))
+            onScreenOff(generation)
+    }
+
+    private fun isDeviceInteractive(): Boolean =
+        appContext?.getSystemService(PowerManager::class.java)?.isInteractive == true
+
+    fun executeBlocking(instruction: String, taskConfigJson: String, screenOffBeforeStart: () -> Boolean = { false }) {
         if (!running.compareAndSet(false, true)) return
         try {
             synchronized(control) {
@@ -58,6 +81,9 @@ object TaskController {
                 _state.value = TaskUiState(status = TaskStatus.RUNNING, instruction = privacy.redact(instruction),
                     workerActive = true, taskGeneration = ++taskGeneration,
                     maxSteps = JSONObject(taskConfigJson).optInt("max_steps", 45).coerceIn(1, 200))
+                // Preserve a screen-off event received before initialization, even after a quick wake-up.
+                if (screenOffBeforeStart()) onScreenOff(taskGeneration)
+                else pauseIfNonInteractive(taskGeneration)
             }
             val result = Python.getInstance().getModule("seetouchapp.task_entry").callAttr(
                 "run_task", instruction, JSONObject(taskConfigJson).put("task_id", runId).toString(),
@@ -86,15 +112,16 @@ object TaskController {
         }
     }
 
-    fun pause() = synchronized(control) {
+    fun pause(reason: String = "已暂停，继续后重新观察屏幕") = synchronized(control) {
         if (control.mode !in setOf(TaskStatus.RUNNING, TaskStatus.WAITING_USER)) return@synchronized
-        changeMode(TaskStatus.PAUSED, "已暂停，继续后重新观察屏幕")
+        changeMode(TaskStatus.PAUSED, reason)
         confirmGate?.cancel("interrupted")
         _state.update { it.copy(pendingConfirmation = null) }
     }
 
     fun resume() = synchronized(control) {
         if (control.mode !in setOf(TaskStatus.PAUSED, TaskStatus.TAKEOVER)) return@synchronized
+        if (!isDeviceInteractive()) return@synchronized
         val target = if (_state.value.pendingQuestion != null) TaskStatus.WAITING_USER else TaskStatus.RUNNING
         changeMode(target)
         interactionFuture?.takeIf { target == TaskStatus.RUNNING }?.complete(reply("resumed"))
@@ -124,7 +151,11 @@ object TaskController {
             return@synchronized
         val resume = control.mode == TaskStatus.WAITING_USER || _state.value.controlReason == QUESTION_TIMEOUT
         _state.update { it.copy(pendingQuestion = null) }
-        if (resume) changeMode(TaskStatus.RUNNING)
+        if (resume) {
+            if (isDeviceInteractive()) changeMode(TaskStatus.RUNNING)
+            else if (control.mode == TaskStatus.WAITING_USER)
+                changeMode(TaskStatus.PAUSED, TaskScreenPolicy.PAUSE_REASON)
+        }
         interactionFuture?.complete(reply("answered", privacy.redact(answer.trim())))
     }
 

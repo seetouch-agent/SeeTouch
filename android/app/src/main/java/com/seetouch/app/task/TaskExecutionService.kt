@@ -7,10 +7,13 @@ import android.app.PendingIntent
 import android.app.RemoteInput
 import android.app.Service
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import androidx.core.content.ContextCompat
 import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.ui.MainActivity
 import com.seetouch.app.ui.VoiceReplyActivity
@@ -21,11 +24,13 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
+import java.util.concurrent.atomic.AtomicBoolean
 
 class TaskExecutionService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var workerStarted = false
     private var lastEvent = ""
+    private var screenOffReceiver: BroadcastReceiver? = null
     private val manager by lazy { getSystemService(NotificationManager::class.java) }
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onCreate() {
@@ -59,7 +64,8 @@ class TaskExecutionService : Service() {
                 }
                 if (workerStarted || TaskController.isRunning) return START_NOT_STICKY
                 workerStarted = true
-                val generation = TaskController.state.value.taskGeneration + 1
+                val generation = TaskController.nextTaskGeneration()
+                val screenOffReceived = registerScreenOffReceiver(generation)
                 startForeground(PROGRESS_ID, build(TaskUiState(status = TaskStatus.RUNNING,
                     instruction = instruction, workerActive = true), false))
                 scope.launch { TaskController.state.collect { state ->
@@ -73,8 +79,9 @@ class TaskExecutionService : Service() {
                     }
                 }
                 thread(name = "seetouch-task") {
-                    try { TaskController.executeBlocking(instruction, config) }
+                    try { TaskController.executeBlocking(instruction, config, screenOffReceived::get) }
                     finally { Handler(Looper.getMainLooper()).post {
+                        unregisterScreenOffReceiver()
                         TaskController.state.value.result?.let { postResult(TaskController.state.value) }
                         workerStarted = false
                         manager.cancel(EVENT_ID)
@@ -87,7 +94,31 @@ class TaskExecutionService : Service() {
         if (!workerStarted && !TaskController.isRunning) stopSelf()
         return START_NOT_STICKY
     }
-    override fun onDestroy() { TaskController.stop(); scope.cancel(); super.onDestroy() }
+    override fun onDestroy() {
+        unregisterScreenOffReceiver()
+        TaskController.stop(); scope.cancel(); super.onDestroy()
+    }
+
+    private fun registerScreenOffReceiver(generation: Long): AtomicBoolean {
+        val received = AtomicBoolean(false)
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                    received.set(true)
+                    TaskController.onScreenOff(generation)
+                }
+            }
+        }
+        ContextCompat.registerReceiver(this, receiver, IntentFilter(Intent.ACTION_SCREEN_OFF),
+            ContextCompat.RECEIVER_NOT_EXPORTED)
+        screenOffReceiver = receiver
+        return received
+    }
+
+    private fun unregisterScreenOffReceiver() {
+        screenOffReceiver?.let { unregisterReceiver(it) }
+        screenOffReceiver = null
+    }
 
     private fun renderNotifications(state: TaskUiState) {
         if (state.workerActive) notify(PROGRESS_ID, build(state, false))
