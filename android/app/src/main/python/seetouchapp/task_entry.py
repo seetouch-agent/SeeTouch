@@ -52,14 +52,20 @@ def run_task(
         progress_callback: 可选阶段回调 callback(progress_json: str)，不包含截图或凭据
     """
     _ensure_logging()
+    from seetouch.safety.privacy import CredentialRedactor
+    privacy = CredentialRedactor(instruction)
     try:
-        return _run_task(
-            instruction, json.loads(config_json), step_callback, confirm_callback, progress_callback,
-            control_callback, interaction_callback,
-        )
+        config = json.loads(config_json)
+        if config.get("api_key"):
+            privacy.text("api_key=" + str(config["api_key"]))
+        with privacy.logs():
+            return _run_task(
+                instruction, config, step_callback, confirm_callback, progress_callback,
+                control_callback, interaction_callback,
+            )
     except Exception:
         return json.dumps(
-            {"status": "error", "detail": traceback.format_exc()},
+            {"status": "error", "detail": privacy.text(traceback.format_exc())},
             ensure_ascii=False,
         )
 

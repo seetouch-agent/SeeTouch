@@ -6,6 +6,7 @@
     <title>SeeTouch Debugger</title>
     <meta name="description" content="SeeTouch GUI Agent 图形化调试器 — 实时截图、prompt 查看、单步执行">
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/interaction.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
@@ -200,10 +201,24 @@
         </div>
     </footer>
 
+    <dialog id="humanDialog" aria-labelledby="humanTitle">
+        <h2 id="humanTitle"></h2>
+        <p id="humanDescription"></p>
+        <p id="humanConsequence"></p>
+        <p id="humanCountdown" role="status" aria-live="polite"></p>
+        <canvas id="humanScreenshot" aria-label="待确认操作的截图与目标位置"></canvas>
+        <div id="humanOptions"></div>
+        <label id="humanAnswerLabel">你的回答
+            <textarea id="humanAnswer" maxlength="8192" rows="3"></textarea>
+        </label>
+        <div id="humanActions"></div>
+    </dialog>
+
     <!-- Toast 通知 -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/vendor/socket.io.min.js"></script>
     <script src="/static/app.js"></script>
+    <script src="/static/interaction.js"></script>
 </body>
 </html>

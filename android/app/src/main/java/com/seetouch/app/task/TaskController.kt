@@ -2,6 +2,7 @@ package com.seetouch.app.task
 
 import android.util.Log
 import android.content.Context
+import android.os.PowerManager
 import com.seetouch.app.settings.AppSettings
 import com.chaquo.python.Python
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,7 @@ object TaskController {
     private var questionId = 0L
     private var confirmationId = 0L
     private var taskGeneration = 0L
+    private var privacy = CredentialPrivacy()
     val isRunning: Boolean get() = running.get()
 
     fun init(context: Context) {
@@ -41,21 +43,47 @@ object TaskController {
     }
 
     fun expectRevision(revision: Long) { expectedRevision.set(revision) }
-    fun <T> withDeviceAction(operation: () -> T): T = control.dispatch(expectedRevision.get(), operation)
+    fun <T> withDeviceAction(operation: () -> T): T = synchronized(control) {
+        // Broadcast delivery may lag behind the power-state change. Check at the final dispatch gate too.
+        pauseIfNonInteractive(_state.value.taskGeneration)
+        control.dispatch(expectedRevision.get(), operation)
+    }
     fun controlJson(): String = JSONObject(control.snapshot()).toString()
 
-    fun executeBlocking(instruction: String, taskConfigJson: String) {
+    // UiState can be reset between tasks; its generation is not the lifetime counter.
+    internal fun nextTaskGeneration(): Long = synchronized(control) { taskGeneration + 1 }
+
+    internal fun onScreenOff(generation: Long) = synchronized(control) {
+        if (control.active && control.mode == TaskStatus.RUNNING &&
+            TaskScreenPolicy.shouldPause(_state.value, generation)) {
+            pause(TaskScreenPolicy.PAUSE_REASON)
+        }
+    }
+
+    private fun pauseIfNonInteractive(generation: Long) {
+        if (TaskScreenPolicy.shouldPauseWhileNonInteractive(_state.value, generation, isDeviceInteractive()))
+            onScreenOff(generation)
+    }
+
+    private fun isDeviceInteractive(): Boolean =
+        appContext?.getSystemService(PowerManager::class.java)?.isInteractive == true
+
+    fun executeBlocking(instruction: String, taskConfigJson: String, screenOffBeforeStart: () -> Boolean = { false }) {
         if (!running.compareAndSet(false, true)) return
         try {
             synchronized(control) {
                 startedNanos = System.nanoTime()
                 runId = "task_${System.currentTimeMillis() / 1000}_${UUID.randomUUID().toString().take(6)}"
-                confirmationTimeout = JSONObject(taskConfigJson).optInt("confirmation_timeout", 60).coerceIn(10, 600)
+                privacy = CredentialPrivacy(instruction)
+                confirmationTimeout = ConfirmationPolicy.normalize(JSONObject(taskConfigJson).optInt("confirmation_timeout", 60))
                 appContext?.let { AppSettings(it).rememberInstruction(instruction) }
                 control.start()
-                _state.value = TaskUiState(status = TaskStatus.RUNNING, instruction = instruction,
+                _state.value = TaskUiState(status = TaskStatus.RUNNING, instruction = privacy.redact(instruction),
                     workerActive = true, taskGeneration = ++taskGeneration,
                     maxSteps = JSONObject(taskConfigJson).optInt("max_steps", 45).coerceIn(1, 200))
+                // Preserve a screen-off event received before initialization, even after a quick wake-up.
+                if (screenOffBeforeStart()) onScreenOff(taskGeneration)
+                else pauseIfNonInteractive(taskGeneration)
             }
             val result = Python.getInstance().getModule("seetouchapp.task_entry").callAttr(
                 "run_task", instruction, JSONObject(taskConfigJson).put("task_id", runId).toString(),
@@ -67,9 +95,9 @@ object TaskController {
             ).toString()
             onFinished(result)
         } catch (t: Throwable) {
-            Log.e(TAG, "task crashed", t)
+            Log.e(TAG, "task crashed: ${t.javaClass.simpleName}")
             synchronized(control) {
-                finishResult(JSONObject().put("status", "error").put("detail", t.toString()).toString())
+                finishResult(JSONObject().put("status", "error").put("detail", privacy.redact(t.toString())).toString())
             }
         } finally {
             synchronized(control) {
@@ -84,15 +112,16 @@ object TaskController {
         }
     }
 
-    fun pause() = synchronized(control) {
+    fun pause(reason: String = "已暂停，继续后重新观察屏幕") = synchronized(control) {
         if (control.mode !in setOf(TaskStatus.RUNNING, TaskStatus.WAITING_USER)) return@synchronized
-        changeMode(TaskStatus.PAUSED, "已暂停，继续后重新观察屏幕")
+        changeMode(TaskStatus.PAUSED, reason)
         confirmGate?.cancel("interrupted")
         _state.update { it.copy(pendingConfirmation = null) }
     }
 
     fun resume() = synchronized(control) {
         if (control.mode !in setOf(TaskStatus.PAUSED, TaskStatus.TAKEOVER)) return@synchronized
+        if (!isDeviceInteractive()) return@synchronized
         val target = if (_state.value.pendingQuestion != null) TaskStatus.WAITING_USER else TaskStatus.RUNNING
         changeMode(target)
         interactionFuture?.takeIf { target == TaskStatus.RUNNING }?.complete(reply("resumed"))
@@ -116,14 +145,18 @@ object TaskController {
         _state.update { it.copy(pendingConfirmation = null, pendingQuestion = null) }
     }
 
-    fun submitAnswer(answer: String, id: Long? = null) = synchronized(control) {
+    fun submitAnswer(answer: String, id: Long) = synchronized(control) {
         val question = _state.value.pendingQuestion ?: return@synchronized
-        if (answer.isBlank() || (id != null && question.id != id) || control.mode == TaskStatus.STOPPED)
+        if (answer.isBlank() || question.id != id || control.mode == TaskStatus.STOPPED)
             return@synchronized
         val resume = control.mode == TaskStatus.WAITING_USER || _state.value.controlReason == QUESTION_TIMEOUT
         _state.update { it.copy(pendingQuestion = null) }
-        if (resume) changeMode(TaskStatus.RUNNING)
-        interactionFuture?.complete(reply("answered", answer.trim()))
+        if (resume) {
+            if (isDeviceInteractive()) changeMode(TaskStatus.RUNNING)
+            else if (control.mode == TaskStatus.WAITING_USER)
+                changeMode(TaskStatus.PAUSED, TaskScreenPolicy.PAUSE_REASON)
+        }
+        interactionFuture?.complete(reply("answered", privacy.redact(answer.trim())))
     }
 
     fun setVoiceDraft(id: Long, draft: String) = synchronized(control) {
@@ -134,9 +167,9 @@ object TaskController {
         }
     }
 
-    fun respondToConfirmation(approved: Boolean, id: Long? = null) = synchronized(control) {
+    fun respondToConfirmation(approved: Boolean, id: Long) = synchronized(control) {
         val pending = _state.value.pendingConfirmation ?: return@synchronized
-        if ((id != null && pending.id != id) || control.mode != TaskStatus.RUNNING) return@synchronized
+        if (!ConfirmationPolicy.accepts(id, pending.id, control.mode == TaskStatus.RUNNING)) return@synchronized
         confirmGate?.respond(approved)
         _state.update { it.copy(pendingConfirmation = null) }
     }
@@ -148,13 +181,13 @@ object TaskController {
     }
 
     private fun onStep(json: String) {
-        val info = StepInfo.fromJson(json)
+        val info = StepInfo.fromJson(privacy.redactJson(json))
         _state.update { it.copy(steps = it.steps + info, progress = TaskProgress(info.step,
             TaskPhase.BETWEEN_STEPS, info.action, info.actionSummary)) }
     }
 
     private fun onProgress(json: String) {
-        runCatching { TaskProgress.fromJson(json) }.onSuccess { progress ->
+        runCatching { TaskProgress.fromJson(privacy.redactJson(json)) }.onSuccess { progress ->
             _state.update { state -> if (state.status != TaskStatus.RUNNING) state else state.copy(
                 progress = if (progress.step == state.progress.step && progress.phase == TaskPhase.EXECUTING)
                     progress.copy(actionSummary = state.progress.actionSummary) else progress) }
@@ -168,7 +201,7 @@ object TaskController {
                 gate.cancel("interrupted"); return gate.await()
             }
             confirmGate = gate
-            _state.update { it.copy(pendingConfirmation = PendingConfirmation.fromRequest(message)
+            _state.update { it.copy(pendingConfirmation = PendingConfirmation.fromRequest(privacy.redactJson(message))
                 .copy(id = ++confirmationId, deadlineNanos = gate.deadlineNanos)) }
         }
         return try { gate.await() }
@@ -178,7 +211,7 @@ object TaskController {
     }
 
     private fun awaitInteraction(json: String): String {
-        val request = JSONObject(json)
+        val request = JSONObject(privacy.redactJson(json))
         val future = CompletableFuture<String>()
         val question = request.optString("type") == "ASK_USER"
         synchronized(control) {
@@ -206,7 +239,7 @@ object TaskController {
     private fun onFinished(json: String) = synchronized(control) { finishResult(json) }
 
     private fun finishResult(json: String) {
-        val parsed = TaskResult.fromRunner(json, runId, _state.value.instruction, _state.value.steps.size,
+        val parsed = TaskResult.fromRunner(privacy.redactJson(json), runId, _state.value.instruction, _state.value.steps.size,
             (System.nanoTime() - startedNanos) / 1e9, control.mode == TaskStatus.STOPPED)
         val previous = _state.value.result
         val result = if (parsed.status == TaskStatus.STOPPED && previous?.taskId == parsed.taskId)

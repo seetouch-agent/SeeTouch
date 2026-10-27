@@ -1,0 +1,128 @@
+"""Socket-level C integration; all device/model calls are mocks."""
+import time
+from unittest.mock import Mock
+
+import pytest
+from PIL import Image
+
+from seetouch.config import AppSettings
+from seetouch.core.action import Action, ActionOutput
+from seetouch.debugger.app import create_app
+
+
+def receive(client, event, predicate=lambda _: True):
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        for message in client.get_received():
+            if message["name"] == event and predicate(message["args"][0]):
+                return message["args"][0]
+        time.sleep(0.005)
+    raise AssertionError(f"Missing event: {event}")
+
+
+@pytest.fixture
+def debugger(tmp_path, monkeypatch):
+    device = Mock()
+    device.screenshot.side_effect = lambda: Image.new("RGB", (100, 200), "white")
+    device.takeover_reason.return_value = None
+    monkeypatch.setattr("seetouch.debugger.app.AndroidController", lambda **_: device)
+    model = Mock()
+    monkeypatch.setattr("seetouch.debugger.app.create_reasoner", lambda *_: model)
+    app, socket = create_app(AppSettings(None, tmp_path, 45, "INFO"))
+    owner, other = socket.test_client(app), socket.test_client(app)
+    owner.get_received()
+    other.get_received()
+    yield owner, other, model, device, app
+    if owner.is_connected():
+        owner.emit("stop")
+        owner.disconnect()
+    other.disconnect()
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_real_confirmation_owner_only_and_no_automatic_approval(debugger, approved):
+    owner, other, model, device, _ = debugger
+    model.predict.side_effect = [
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息"),
+        ActionOutput(Action("COMPLETE")),
+    ]
+    owner.emit("start", {"instruction": "跟张三说明天开会"})
+    owner.emit("run")
+    pending = receive(owner, "interaction", lambda d: not d.get("closed"))
+    device.click.assert_not_called()
+    assert pending["type"] == "CONFIRM"
+    assert not any(message["name"] in {"interaction", "step_progress", "log"} for message in other.get_received())
+    other.emit("interaction_reply", {"id": pending["id"], "approved": True})
+    receive(other, "error")
+    other.emit("get_history")
+    assert not any(message["name"] == "history" for message in other.get_received())
+    owner.emit("interaction_reply", {"id": pending["id"], "approved": approved})
+    summary = receive(owner, "task_finished")
+    assert summary["completed"] is approved
+    assert device.click.call_count == int(approved)
+
+
+def test_disconnect_while_waiting_stops_without_click(debugger):
+    owner, _, model, device, _ = debugger
+    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认支付")
+    owner.emit("start", {"instruction": "处理订单"})
+    owner.emit("run")
+    receive(owner, "interaction", lambda d: not d.get("closed"))
+    owner.disconnect()
+    time.sleep(0.1)
+    device.click.assert_not_called()
+
+
+def test_web_pause_discards_late_prediction_and_reobserves(debugger):
+    import threading
+    owner, _, model, device, _ = debugger
+    ready, release = threading.Event(), threading.Event()
+    def predict(*_):
+        if model.predict.call_count == 1:
+            ready.set()
+            assert release.wait(2)
+            return ActionOutput(Action("CLICK", {"point": [500, 200]}))
+        return ActionOutput(Action("COMPLETE"))
+    model.predict.side_effect = predict
+    owner.emit("start", {"instruction": "打开时钟"})
+    owner.emit("run")
+    try:
+        assert ready.wait(1)
+        owner.emit("pause")
+        release.set()
+        time.sleep(0.08)
+        device.click.assert_not_called()
+        assert device.screenshot.call_count == 1
+        owner.emit("run")
+        assert receive(owner, "task_finished")["completed"]
+        assert device.screenshot.call_count == 2
+        device.click.assert_not_called()
+    finally:
+        release.set()
+
+
+def test_web_question_answer_is_used_only_after_response(debugger):
+    owner, _, model, device, _ = debugger
+    instructions = []
+    def predict(instruction, *_):
+        instructions.append(instruction)
+        return ActionOutput(Action("ASK_USER", {"question": "选哪个？", "options": ["A", "B"]})) if len(instructions) == 1 else ActionOutput(Action("COMPLETE"))
+    model.predict.side_effect = predict
+    owner.emit("start", {"instruction": "选择一个方案"})
+    owner.emit("run")
+    pending = receive(owner, "interaction", lambda d: not d.get("closed"))
+    assert pending["type"] == "ASK_USER"
+    assert device.screenshot.call_count == 1 and model.predict.call_count == 1
+    owner.emit("interaction_reply", {"id": pending["id"], "answer": "选 B"})
+    assert receive(owner, "task_finished")["completed"]
+    assert "选 B" in instructions[1]
+
+
+def test_stopping_before_first_step_still_emits_and_saves_terminal_result(debugger):
+    owner, _, model, device, _ = debugger
+    owner.emit("start", {"instruction": "尚未执行的任务"})
+    owner.emit("stop")
+    summary = receive(owner, "task_finished")
+    assert summary["aborted_reason"] == "user_stopped" and summary["total_steps"] == 0
+    model.predict.assert_not_called()
+    device.screenshot.assert_not_called()

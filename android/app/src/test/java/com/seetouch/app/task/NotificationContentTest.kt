@@ -30,4 +30,22 @@ class NotificationContentTest {
         for (status in listOf(TaskStatus.PAUSED, TaskStatus.TAKEOVER, TaskStatus.WAITING_USER, TaskStatus.STOPPED))
             assertTrue(NotificationContent.from(TaskUiState(status = status)).important)
     }
+
+    @Test fun screenOffNotificationShowsOnlyTheFixedPauseReason() {
+        val privateText = "private-screen-secret"
+        val paused = TaskUiState(status = TaskStatus.PAUSED, instruction = "查询天气",
+            controlReason = TaskScreenPolicy.PAUSE_REASON,
+            progress = TaskProgress(2, TaskPhase.EXECUTING, "CLICK", privateText))
+        val content = NotificationContent.from(paused)
+        assertEquals(TaskScreenPolicy.PAUSE_REASON, content.text)
+        assertEquals("SeeTouch · 已暂停", content.title)
+        assertTrue(content.important)
+        assertFalse(content.text.contains(privateText))
+
+        // Similar or user-supplied reasons must retain the existing privacy boundary.
+        val modifiedReason = paused.copy(controlReason = TaskScreenPolicy.PAUSE_REASON + privateText)
+        assertEquals("查询天气", NotificationContent.from(modifiedReason).text)
+        for (mode in listOf(TaskStatus.RUNNING, TaskStatus.WAITING_USER, TaskStatus.TAKEOVER, TaskStatus.STOPPED))
+            assertEquals("查询天气", NotificationContent.from(paused.copy(status = mode)).text)
+    }
 }

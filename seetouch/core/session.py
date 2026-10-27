@@ -5,16 +5,19 @@ from __future__ import annotations
 import json
 import logging
 import time
-from dataclasses import asdict, dataclass, field
+import threading
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
 
 from ..core.action import Action, ActionOutput
+from ..harness.ledger import same_action
 from ..reasoning.base import StepRecord
 from .task import Task
 from .outcome import failure_code
+from ..safety.privacy import CredentialRedactor
 
 
 logger = logging.getLogger(__name__)
@@ -70,6 +73,7 @@ class RunResult:
     started_at: float | None = None
     finished_at: float | None = None
     total_tokens: int = 0
+    total_cached_tokens: int = 0
 
 
 class Session:
@@ -85,7 +89,9 @@ class Session:
     """
 
     def __init__(self, task: Task, base_dir: Path | str, metadata: dict[str, Any] | None = None):
-        self.task = task
+        self.privacy = CredentialRedactor(task.instruction)
+        self._io_lock = threading.RLock()
+        self.task = replace(task, instruction=self.privacy.text(task.instruction))
         self.metadata = dict(metadata or {})
         self.dir = Path(base_dir) / task.task_id
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -97,6 +103,7 @@ class Session:
         self._start_ts: float = time.time()
         self._tokens_in: int = 0
         self._tokens_out: int = 0
+        self._cached_tokens: int = 0
         self._pending_interactions: list[dict[str, Any]] = []
         self._screenshots: dict[int, Path] = {}
         self._answer = ""
@@ -117,7 +124,7 @@ class Session:
         return path
 
     def set_answer(self, parameters: dict[str, Any], current_step: int) -> None:
-        self._answer = parameters.get("answer", parameters.get("text", "")) or ""
+        self._answer = self.privacy.text(parameters.get("answer", parameters.get("text", "")) or "")
         if not self._answer:
             return
         source = parameters.get("source_step", current_step)
@@ -131,10 +138,11 @@ class Session:
 
     def record_interaction(self, event: dict[str, Any]) -> None:
         """Questions/control boundaries only; never records a human's device operations."""
-        record = {"timestamp": time.time(), **event}
-        self._pending_interactions.append(record)
-        with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        with self._io_lock:
+            record = self.privacy.clean({"timestamp": time.time(), **event})
+            self._pending_interactions.append(record)
+            with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     def record_step(
         self,
@@ -151,7 +159,8 @@ class Session:
         execution_result: dict[str, Any] | None = None,
         app: str = "",
     ) -> StepRecord:
-        notes = list(notes or [])
+        action_out = self.privacy.output(action_out)
+        notes = self.privacy.clean(list(notes or []))
         if action_out.parse_error:
             snippet = " ".join((action_out.raw_output or "").split())[:160]
             notes.append(
@@ -168,7 +177,7 @@ class Session:
             execution_success=execution_success,
             raw_output=action_out.raw_output,
             notes=notes,
-            execution_result=execution_result,
+            execution_result=self.privacy.clean(execution_result),
             app=app,
         )
         self.history.append(record)
@@ -200,15 +209,18 @@ class Session:
         return count
 
     def consecutive_identical_actions(self) -> int:
-        """末尾连续多少步动作完全相同(action.type + parameters)。"""
+        """末尾连续多少步动作相同（坐标按手指宽度容差比较）。
+
+        原实现把坐标向下取整到 20 的桶里再比字符串，跨桶边界时会漏判
+        （例如 299 与 301 只差 2，却落进 280 和 300 两个桶）。这里改用
+        :func:`seetouch.harness.ledger.same_action` 的距离比较，与账本共用一套判定。
+        """
         if not self.history:
             return 0
-        last = self.history[-1]
-        last_key = _action_key(last.action)
+        last = self.history[-1].action
         count = 0
         for rec in reversed(self.history):
-            key = _action_key(rec.action)
-            if key == last_key:
+            if same_action(last.type, last.parameters, rec.action.type, rec.action.parameters):
                 count += 1
             else:
                 break
@@ -252,8 +264,9 @@ class Session:
             started_at=self._start_ts,
             finished_at=time.time(),
             total_tokens=self._tokens_in + self._tokens_out,
+            total_cached_tokens=self._cached_tokens,
         )
-        summary_obj: dict[str, Any] = asdict(result)
+        summary_obj: dict[str, Any] = self.privacy.clean(asdict(result))
         try:
             self.summary_path.write_text(
                 json.dumps(summary_obj, ensure_ascii=False, indent=2),
@@ -270,6 +283,7 @@ class Session:
             return
         self._tokens_in += int(usage.get("input_tokens") or 0)
         self._tokens_out += int(usage.get("output_tokens") or 0)
+        self._cached_tokens += int(usage.get("cached_tokens") or 0)
 
     def _append_trace(
         self,
@@ -305,25 +319,10 @@ class Session:
             "interactions": self._pending_interactions[:],
         }
         try:
-            with self.trace_path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(line, ensure_ascii=False) + "\n")
-            self._pending_interactions.clear()
+            with self._io_lock:
+                line["interactions"] = self._pending_interactions[:]
+                with self.trace_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(self.privacy.clean(line), ensure_ascii=False) + "\n")
+                self._pending_interactions.clear()
         except Exception as exc:
             logger.warning("append trace failed: %s", exc)
-
-
-def _quantize(value: Any, step: int = 20) -> int:
-    return int(value) // step * step
-
-
-def _action_key(action: Action) -> tuple[str, str]:
-    params = dict(action.parameters)
-    if action.type in ("CLICK", "LONG_PRESS") and isinstance(params.get("point"), (list, tuple)):
-        x, y = params["point"][:2]
-        params["point"] = [_quantize(x), _quantize(y)]
-    elif action.type == "SCROLL":
-        for key in ("start_point", "end_point"):
-            point = params.get(key)
-            if isinstance(point, (list, tuple)) and len(point) >= 2:
-                params[key] = [_quantize(point[0]), _quantize(point[1])]
-    return action.type, json.dumps(params, sort_keys=True, ensure_ascii=False)

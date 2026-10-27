@@ -13,7 +13,11 @@ data class NotificationContent(val title: String, val text: String, val importan
                 state.status == TaskStatus.STOPPED -> "SeeTouch · 已终止"
                 else -> "SeeTouch · 第 ${state.progress.step.coerceAtLeast(1)} 步 · ${state.progress.phase.label}"
             }
-            return NotificationContent(title, state.instruction.replace(Regex("\\s+"), " ").take(60),
+            val safeInstruction = CredentialPrivacy().redact(state.instruction)
+                .replace(Regex("\\s+"), " ").take(60)
+            val text = if (state.status == TaskStatus.PAUSED && state.controlReason == TaskScreenPolicy.PAUSE_REASON)
+                TaskScreenPolicy.PAUSE_REASON else safeInstruction.ifBlank { "打开 SeeTouch 查看任务详情" }
+            return NotificationContent(title, text,
                 state.pendingConfirmation != null || state.status != TaskStatus.RUNNING)
         }
     }
