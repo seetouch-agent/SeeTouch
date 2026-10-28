@@ -44,11 +44,10 @@ fun ResultCard(result: TaskResult) {
             Text("共 ${result.totalSteps} 步 · 用时 ${"%.1f".format(result.elapsedSeconds)} 秒")
             MemoryResultSection(result)
             if (result.answer.isNotBlank()) {
-                Text("查询答案", style = MaterialTheme.typography.titleMedium)
+                Text("执行结果", style = MaterialTheme.typography.titleMedium)
                 Text(result.answer)
                 if (MarkedScreenshotView.privateImage(context, result.sourceScreenshot) != null)
                     OutlinedButton(onClick = { sourceOpen = true }) { Text("查看来源截图（第 ${result.sourceStep} 步）") }
-                else Text("模型未提供有效的来源截图，请核对答案")
             }
             Row {
                 FilterChip(selected = positive == true, onClick = { positive = true; saved = false }, label = { Text("完成得好") })
