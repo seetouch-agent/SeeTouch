@@ -17,10 +17,12 @@ enum class FailureReason(val title: String, val suggestion: String) {
     DEVICE_ERROR("设备操作异常", "请检查无障碍服务和当前页面后重试");
 
     companion object {
-        fun from(code: String?): FailureReason? = entries.firstOrNull { it.name.equals(code, true) }
+        fun from(code: String?): FailureReason? = if (code.equals("confirmation_timeout", true)) USER_DENIED
+            else entries.firstOrNull { it.name.equals(code, true) }
         fun classify(raw: String): FailureReason {
             val text = raw.lowercase()
             return when {
+                "user_denied" in text || "confirmation_timeout" in text -> USER_DENIED
                 listOf("quota", "balance", "billing", "overdue").any { it in text } -> QUOTA
                 listOf("permission", "accessibility", "401", "403").any { it in text } -> PERMISSION_MISSING
                 "timeout" in text || "timed out" in text -> TIMEOUT
@@ -29,7 +31,6 @@ enum class FailureReason(val title: String, val suggestion: String) {
                 "app_not_installed" in text -> APP_NOT_INSTALLED
                 "blacklist" in text -> BLACKLISTED_APP
                 "model_unable" in text || "interaction_unavailable" in text -> MODEL_UNABLE
-                "user_denied" in text || "confirmation_timeout" in text -> USER_DENIED
                 "user_stopped" in text -> USER_STOPPED
                 "reasoning_failed" in text || "model_error" in text -> MODEL_ERROR
                 else -> DEVICE_ERROR
@@ -55,6 +56,8 @@ data class TaskResult(
     val learnedMemoryId: String? = null,
     val learningStatus: String = "disabled",
     val memorySuggestions: String = "[]",
+    val historyStatus: String = "saved",
+    val historyError: String = "",
 ) {
     val statusLabel: String get() = when (status) {
         TaskStatus.COMPLETED -> "已完成"
@@ -69,27 +72,30 @@ data class TaskResult(
         .put("source_step", sourceStep).put("source_screenshot", sourceScreenshot).put("finished_at", finishedAt)
         .put("used_memory_ids", org.json.JSONArray(usedMemoryIds)).put("learned_memory_id", learnedMemoryId)
         .put("learning_status", learningStatus).put("memory_suggestions", org.json.JSONArray(memorySuggestions))
+        .put("history_status", historyStatus).put("history_error", historyError)
 
     companion object {
         fun fromJson(o: JSONObject): TaskResult = TaskResult(
-            o.getString("task_id"), o.optString("instruction"), TaskStatus.valueOf(o.getString("status")),
+            o.getString("task_id"), o.optString("instruction"), normalizeStatus(
+                TaskStatus.valueOf(o.getString("status")), FailureReason.from(o.optString("reason_code"))),
             FailureReason.from(o.optString("reason_code")), o.optInt("total_steps"),
             o.optDouble("elapsed_seconds", 0.0).coerceAtLeast(0.0),
             o.optLong("input_usage"), o.optLong("output_usage"), o.optString("answer"),
             o.optInt("source_step").takeIf { it > 0 },
             o.optString("source_screenshot").takeIf { it.isNotBlank() && it != "null" }, o.optLong("finished_at"),
             memoryIds(o), o.optString("learned_memory_id").takeIf { it.isNotBlank() && it != "null" },
-            o.optString("learning_status", "disabled"), o.optJSONArray("memory_suggestions")?.toString() ?: "[]")
+            o.optString("learning_status", "disabled"), o.optJSONArray("memory_suggestions")?.toString() ?: "[]",
+            o.optString("history_status", "saved"), o.optString("history_error"))
 
         fun fromRunner(json: String, fallbackId: String, instruction: String, steps: Int,
             elapsed: Double, stopped: Boolean = false): TaskResult {
             val o = JSONObject(json)
             val reason = if (stopped) FailureReason.USER_STOPPED else if (o.optBoolean("completed")) null
                 else FailureReason.from(o.optString("reason_code")) ?: FailureReason.classify(
-                    o.optString("aborted_reason") + " " + o.optString("detail"))
+                    o.optString("reason_code") + " " + o.optString("aborted_reason") + " " + o.optString("detail"))
             val tokens = o.optJSONObject("tokens")
             return TaskResult(o.optString("task_id").ifBlank { fallbackId }, instruction,
-                if (stopped || reason == FailureReason.USER_STOPPED) TaskStatus.STOPPED
+                if (stopped || reason == FailureReason.USER_STOPPED || reason == FailureReason.USER_DENIED) TaskStatus.STOPPED
                 else if (o.optBoolean("completed")) TaskStatus.COMPLETED else TaskStatus.ABORTED,
                 reason, o.optInt("total_steps", steps), o.optDouble("elapsed_seconds", elapsed),
                 tokens?.optLong("input") ?: o.optLong("total_input_tokens"),
@@ -98,10 +104,14 @@ data class TaskResult(
                 o.optString("answer_screenshot").takeIf { it.isNotBlank() && it != "null" },
                 usedMemoryIds = memoryIds(o), learnedMemoryId = o.optString("learned_memory_id")
                     .takeIf { it.isNotBlank() && it != "null" }, learningStatus = o.optString("learning_status", "disabled"),
-                memorySuggestions = o.optJSONArray("memory_suggestions")?.toString() ?: "[]")
+                memorySuggestions = o.optJSONArray("memory_suggestions")?.toString() ?: "[]",
+                historyStatus = o.optString("history_status", "saved"), historyError = o.optString("history_error"))
         }
         private fun memoryIds(o: JSONObject): List<String> = o.optJSONArray("used_memory_ids")?.let { a ->
             (0 until a.length()).map { a.getString(it) }
         } ?: emptyList()
+        private fun normalizeStatus(status: TaskStatus, reason: FailureReason?): TaskStatus =
+            if (status != TaskStatus.COMPLETED && reason in setOf(FailureReason.USER_DENIED, FailureReason.USER_STOPPED))
+                TaskStatus.STOPPED else status
     }
 }

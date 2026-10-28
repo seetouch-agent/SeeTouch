@@ -1,0 +1,103 @@
+package com.seetouch.app.history
+
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Assume.assumeNoException
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.nio.file.Files
+
+class HistoryModelsTest {
+    @get:Rule val temporary = TemporaryFolder()
+
+    @Test fun detailKeepsRetryImagesAndControlEventsWhenAScreenshotIsMissing() {
+        val detail = HistoryDetail.fromJson(JSONObject("""{
+            "task":{"task_id":"task_1","instruction":"查询","status":"INTERRUPTED","started_at":100,
+                "source_screenshot":null,"history_status":"partial","feedback":{"positive":false,"comment":"需要调整"}},
+            "steps":[{"step":1,"action_type":"click","execution":{"status":"blocked","dispatched":false,
+                "error":"已暂停"},"screenshot":null}],
+            "events":[{"sequence":2,"type":"pause","timestamp":103,"step":1,"reason":"用户暂停"}],
+            "screenshots":[{"step":1,"attempt":0,"path":"step_001.png","missing":true,"expired":true},
+                {"step":1,"attempt":1,"path":"step_001_retry_1.png","missing":false}],
+            "warnings":["部分截图已缺失"]} """))
+        assertEquals("执行已中断", detail.task.statusLabel)
+        assertEquals("partial", detail.task.historyStatus)
+        assertNull(detail.task.sourceScreenshot)
+        assertEquals(false, detail.task.feedback!!.positive)
+        assertEquals(2, detail.screenshots.size)
+        assertTrue(detail.screenshots.first().missing)
+        assertTrue(detail.screenshots.first().expired)
+        assertEquals(1, detail.screenshots.last().attempt)
+        assertTrue(detail.steps.single().execution.contains("本步遇到问题"))
+        assertTrue(detail.events.single().body.contains("用户暂停"))
+        assertEquals("部分截图已缺失", detail.warnings.single())
+    }
+
+    @Test fun ordinaryEventSummariesKeepAnswersButNeverDumpModelOutput() {
+        val model = HistoryEvent.fromJson(JSONObject("""{"type":"model_decision","raw_output":"secret-model-text",
+            "prompt":"private-prompt","reasoning":"private-reasoning","summary":"fake-fallback"}"""))
+        assertEquals("已根据当前页面确定下一步操作", model.body)
+        assertFalse(model.body.contains("secret"))
+        val answer = HistoryEvent.fromJson(JSONObject("""{"type":"user_answer","question":"选哪家？","answer":"最近的一家",
+            "raw_output":"must-not-appear"}"""))
+        assertTrue(answer.body.contains("最近的一家"))
+        assertFalse(answer.body.contains("must-not-appear"))
+        val unknown = HistoryEvent.fromJson(JSONObject("""{"type":"unknown_event","reason":"private-debug-text"}"""))
+        assertEquals("已保存此运行事件", unknown.body)
+        val refused = HistoryPresentation.eventSummary(JSONObject("""{"type":"confirmation","approved":false}"""))
+        assertTrue(refused.contains("任务已终止"))
+    }
+
+    @Test fun actionMarksAcceptOnlyFiniteNormalizedCoordinates() {
+        val click = HistoryActionMarks.from("CLICK", """{"point":[250,750]}""")
+        assertEquals(HistoryPoint(0.25f, 0.75f), click.points.single())
+        assertFalse(click.swipe)
+        val swipe = HistoryActionMarks.from("SCROLL", """{"start_point":[500,800],"end_point":[500,200]}""")
+        assertTrue(swipe.swipe)
+        assertEquals(2, swipe.points.size)
+        assertTrue(HistoryActionMarks.from("CLICK", """{"point":[1001,0]}""").points.isEmpty())
+        assertTrue(HistoryActionMarks.from("CLICK", """{"point":["NaN",0]}""").points.isEmpty())
+        assertTrue(HistoryActionMarks.from("TYPE", """{"point":[500,500]}""").points.isEmpty())
+    }
+
+    @Test fun applicationNamesAreOptionalForLegacyHistory() {
+        val old = HistoryTask.fromJson(JSONObject("""{"task_id":"old"}"""))
+        val current = HistoryTask.fromJson(JSONObject("""{"task_id":"new","apps":["时钟","设置"]}"""))
+        assertTrue(old.apps.isEmpty())
+        assertEquals(listOf("时钟", "设置"), current.apps)
+    }
+
+    @Test fun imageResolverAllowsOnlyRegularImagesFromTheSelectedTask() {
+        val files = temporary.newFolder("files")
+        val run = File(files, "runs/task_1").apply { mkdirs() }
+        val image = File(run, "step_001.png").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val other = File(files, "runs/task_2/step_001.png").apply { parentFile.mkdirs(); writeBytes(byteArrayOf(1)) }
+        assertEquals(image, HistoryImageFiles.resolve(files, "task_1", image.absolutePath))
+        assertEquals(image, HistoryImageFiles.resolve(files, "task_1", "step_001.png"))
+        assertNull(HistoryImageFiles.resolve(files, "task_1", other.absolutePath))
+        assertNull(HistoryImageFiles.resolve(files, "task_1", "../task_2/step_001.png"))
+        assertNull(HistoryImageFiles.resolve(files, "../task_1", image.absolutePath))
+        assertNull(HistoryImageFiles.resolve(files, "task_1", run.absolutePath))
+        assertNull(HistoryImageFiles.resolve(files, "task_1", File(run, "missing.png").absolutePath))
+        assertNull(HistoryImageFiles.resolve(files, "task_1", File(run, "config.json").apply { writeText("{}") }.absolutePath))
+    }
+
+    @Test fun imageResolverRejectsSymlinksForImagesAndRunDirectories() {
+        val files = temporary.newFolder("linked-files")
+        val run = File(files, "runs/task_1").apply { mkdirs() }
+        val outside = temporary.newFile("outside.png").apply { writeBytes(byteArrayOf(1)) }
+        val linkedImage = File(run, "linked.png")
+        try { Files.createSymbolicLink(linkedImage.toPath(), outside.toPath()) }
+        catch (e: Exception) { assumeNoException("Host cannot create symlinks", e); return }
+        assertNull(HistoryImageFiles.resolve(files, "task_1", linkedImage.absolutePath))
+        val inside = File(run, "real.png").apply { writeBytes(byteArrayOf(1)) }
+        val internalLink = File(run, "internal.png")
+        Files.createSymbolicLink(internalLink.toPath(), inside.toPath())
+        assertNull(HistoryImageFiles.resolve(files, "task_1", internalLink.absolutePath))
+        val linkedRun = File(files, "runs/task_2")
+        Files.createSymbolicLink(linkedRun.toPath(), run.toPath())
+        assertNull(HistoryImageFiles.resolve(files, "task_2", File(linkedRun, "real.png").absolutePath))
+    }
+}

@@ -26,6 +26,7 @@ object TaskController {
     private var confirmationTimeout = 60
     private var appContext: Context? = null
     private val persistence = Executors.newSingleThreadExecutor()
+    private val pendingHistorySaves = mutableMapOf<String, Int>()
     private var runId = ""
     private var startedNanos = 0L
     private var interactionFuture: CompletableFuture<String>? = null
@@ -34,6 +35,18 @@ object TaskController {
     private var taskGeneration = 0L
     private var privacy = CredentialPrivacy()
     val isRunning: Boolean get() = running.get()
+    val activeTaskId: String? get() = synchronized(control) {
+        runId.takeIf { running.get() && it.isNotBlank() }
+    }
+    val historyProtectionIds: List<String> get() = synchronized(control) {
+        (pendingHistorySaves.keys + listOfNotNull(activeTaskId)).distinct()
+    }
+
+    fun discardDeletedHistory(taskIds: Collection<String>) = synchronized(control) {
+        if (!running.get() && _state.value.result?.taskId in taskIds) {
+            _state.value = TaskUiState()
+        }
+    }
 
     fun init(context: Context) {
         appContext = context.applicationContext
@@ -248,8 +261,24 @@ object TaskController {
             pendingConfirmation = null, pendingQuestion = null,
             resultSummary = "${result.statusLabel}，共 ${result.totalSteps} 步") }
         appContext?.let { context ->
-            persistence.execute { runCatching { TaskResultStore(context).save(result) }
-                .onFailure { Log.w(TAG, "cannot save task result", it) } }
+            pendingHistorySaves[result.taskId] = (pendingHistorySaves[result.taskId] ?: 0) + 1
+            persistence.execute {
+                try {
+                    TaskResultStore(context).save(result)
+                } catch (error: Exception) {
+                    Log.w(TAG, "cannot save task result: ${error.javaClass.simpleName}")
+                    _state.update { state ->
+                        if (state.result?.taskId != result.taskId) state else state.copy(
+                            result = state.result?.copy(historyStatus = "partial", historyError = "result_file_write_failed"))
+                    }
+                } finally {
+                    synchronized(control) {
+                        val remaining = (pendingHistorySaves[result.taskId] ?: 1) - 1
+                        if (remaining <= 0) pendingHistorySaves.remove(result.taskId)
+                        else pendingHistorySaves[result.taskId] = remaining
+                    }
+                }
+            }
             ResultSpeaker.speak(context, result, AppSettings(context).speakResults)
         }
     }

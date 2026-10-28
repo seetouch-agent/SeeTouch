@@ -5,15 +5,17 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="file" path="runs/" />
+        <exclude domain="file" path="results/" />
+        <exclude domain="file" path="history_settings.json" />
         <!-- TODO: Use <include> and <exclude> to control what is backed up.
         <include .../>
         <exclude .../>
         -->
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="file" path="runs/" />
+        <exclude domain="file" path="results/" />
+        <exclude domain="file" path="history_settings.json" />
     </device-transfer>
-    -->
 </data-extraction-rules>

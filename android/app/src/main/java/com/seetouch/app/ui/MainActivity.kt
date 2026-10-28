@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -109,6 +110,8 @@ class MainActivity : ComponentActivity() {
 private fun SeeTouchApp(settings: AppSettings, requestedId: String?, onHandled: () -> Unit) {
     var showSettings by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
+    var resultError by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<TaskResult?>(null) }
     var lastResultId by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
@@ -117,34 +120,49 @@ private fun SeeTouchApp(settings: AppSettings, requestedId: String?, onHandled: 
         if (requestedId != null) {
             result = state.result?.takeIf { it.taskId == requestedId }
                 ?: withContext(Dispatchers.IO) { TaskResultStore(context).load(requestedId) }
+            if (result == null) resultError = "任务不存在或已被删除，请到任务历史中查看其他记录。"
             showSettings = false
             showMemory = false
+            showHistory = false
             onHandled()
         }
     }
     LaunchedEffect(state.result) {
         val updated = state.result
         if (state.taskGeneration > 0 && updated != null) {
-            if (result?.taskId == updated.taskId || lastResultId != updated.taskId) {
+            if (!showHistory && (result?.taskId == updated.taskId || lastResultId != updated.taskId)) {
                 result = updated; showSettings = false; showMemory = false
             }
             lastResultId = updated.taskId
         }
     }
     when {
+        showHistory -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            TaskInteractionControls(state)
+            HistoryScreen(onBack = { showHistory = false }, modifier = Modifier.weight(1f))
+        }
         result != null -> Column { TaskInteractionControls(state); ResultDetails(result!!) { result = null } }
         showMemory -> Column { TaskInteractionControls(state); AgentMemoryScreen { showMemory = false } }
         showSettings -> Column(Modifier.safeDrawingPadding()) { TaskInteractionControls(state); SettingsScreen(settings, { showMemory = true }) { showSettings = false } }
-        else -> TaskScreen(settings, { showSettings = true }, { result = it })
+        else -> TaskScreen(settings, { showSettings = true }, { result = it }, {
+            result = null; showSettings = false; showMemory = false; showHistory = true
+        })
     }
     state.pendingConfirmation?.let { ConfirmationCard(it) }
+    resultError?.let { message ->
+        AlertDialog(onDismissRequest = { resultError = null }, title = { Text("无法打开任务结果") },
+            text = { Text(message) }, confirmButton = {
+                TextButton(onClick = { resultError = null; result = null; showHistory = true }) { Text("查看任务历史") }
+            }, dismissButton = { TextButton(onClick = { resultError = null }) { Text("关闭") } })
+    }
 }
 
 // ============================ 任务页 ============================
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TaskScreen(settings: AppSettings, onOpenSettings: () -> Unit, onOpenResult: (TaskResult) -> Unit) {
+private fun TaskScreen(settings: AppSettings, onOpenSettings: () -> Unit, onOpenResult: (TaskResult) -> Unit,
+    onOpenHistory: () -> Unit) {
     val context = LocalContext.current
     val state by TaskController.state.collectAsState()
     var instruction by remember { mutableStateOf("") }
@@ -155,6 +173,7 @@ private fun TaskScreen(settings: AppSettings, onOpenSettings: () -> Unit, onOpen
             TopAppBar(
                 title = { Text("SeeTouch") },
                 actions = {
+                    TextButton(onClick = onOpenHistory) { Text("历史") }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Default.Settings, contentDescription = "设置")
                     }

@@ -70,6 +70,20 @@ def test_api_failure_does_not_report_execution_or_completion(entry, monkeypatch)
     device.click.assert_not_called()
 
 
+def test_unexpected_callback_failure_releases_history_protection(entry, monkeypatch, tmp_path):
+    from seetouch.history import HistoryStore
+    module, _ = entry
+    monkeypatch.setattr(module, "_create_reasoner", lambda _: SimpleNamespace(
+        predict=lambda *_: ActionOutput(Action("COMPLETE"))))
+    def broken_callback(_):
+        raise RuntimeError("display callback failed")
+    result = json.loads(module.run_task("测试", '{"task_id":"task_failed_callback"}', broken_callback))
+    assert result["status"] == "error"
+    store = HistoryStore(tmp_path / "runs")
+    assert store.get_detail("task_failed_callback")["task"]["active"] is False
+    assert store.delete_task("task_failed_callback")["ok"] is True
+
+
 @pytest.mark.parametrize("with_progress", [False, True])
 def test_missing_or_broken_progress_observer_does_not_change_task(entry, monkeypatch, with_progress):
     module, _ = entry

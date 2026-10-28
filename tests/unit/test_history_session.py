@@ -1,0 +1,194 @@
+"""The real recorder writes replay data, not just a UI-only history mock."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import time
+
+from PIL import Image
+import pytest
+
+from seetouch.core.action import Action, ActionOutput
+from seetouch.core.session import Session
+from seetouch.core.task import Task
+from seetouch.history import HistoryStore
+
+
+def _bridge():
+    path = Path(__file__).resolve().parents[2] / "android/app/src/main/python/seetouchapp/history_entry.py"
+    spec = importlib.util.spec_from_file_location("history_entry_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _call(module, root, action, **fields):
+    return json.loads(module.handle(str(root / "files"), str(root / "cache"),
+                                   json.dumps({"action": action, **fields})))
+
+
+def test_real_session_survives_reopen_with_steps_events_attempts_and_feedback(tmp_path):
+    runs = tmp_path / "files" / "runs"
+    session = Session(Task("检查设置", task_id="history_session"), runs,
+                      metadata={"model_id": "mock-model", "reasoner": "mock"})
+    session.save_screenshot(1, Image.new("RGB", (8, 8), "blue"))
+    screenshot = session.save_screenshot(1, Image.new("RGB", (8, 8), "green"), attempt=1)
+    session.record_interaction({"type": "paused", "step": 1, "reason": "用户暂停"})
+    session.record_interaction({"type": "running", "step": 1})
+    session.record_step(1, ActionOutput(Action("CLICK", {"point": [500, 500]}),
+                        screen_summary="设置页面", action_summary="打开选项"), True,
+                        screenshot_path=screenshot, execution_result={
+                            "status": "ok", "dispatched": True, "effect": "changed"})
+    session.mark_completed()
+    result = session.summarize()
+    assert result.completed and result.history_status == "saved"
+    store = HistoryStore(runs)
+    detail = store.get_detail("history_session")
+    assert detail["task"]["status"] == "COMPLETED"
+    assert detail["steps"][0]["execution"]["effect"] == "changed"
+    assert len(detail["screenshots"]) == 2
+    assert len(detail["events"]) == 2
+    store.sync_legacy()
+    assert len(store.get_detail("history_session")["events"]) == 2
+    store.save_feedback("history_session", True, "符合预期")
+    assert HistoryStore(runs).get_detail("history_session")["task"]["feedback"]["positive"] is True
+
+
+def test_storage_failure_does_not_turn_execution_success_into_failure(tmp_path, monkeypatch):
+    session = Session(Task("测试", task_id="history_failure"), tmp_path / "runs")
+    def fail(*args, **kwargs):
+        raise OSError("database unavailable")
+    monkeypatch.setattr(session._history, "save_step", fail)
+    session.record_step(1, ActionOutput(Action("COMPLETE", {})), None)
+    session.mark_completed()
+    result = session.summarize()
+    assert result.completed
+    assert result.history_status == "partial"
+    assert "history_database_write_failed" in result.history_error
+    summary = json.loads(session.summary_path.read_text(encoding="utf-8"))
+    assert summary["history_status"] == "partial"
+
+
+def test_nonterminal_summary_keeps_task_protected(tmp_path):
+    runs = tmp_path / "runs"
+    session = Session(Task("正在执行", task_id="history_active"), runs)
+    session.summarize()
+    store = HistoryStore(runs)
+    outcome = store.delete_task("history_active")
+    assert outcome.get("ok") is False
+    session.mark_aborted("user_stopped")
+    session.summarize()
+    assert store.delete_task("history_active").get("ok") is True
+
+
+def test_android_bridge_recovery_and_safe_local_settings(tmp_path):
+    module = _bridge()
+    files = tmp_path / "files"
+    store = HistoryStore(files / "runs", files / "results")
+    store.start_task("history_crashed", "旧进程任务", {}, 100)
+    store.release_task("history_crashed")
+    settings = _call(module, tmp_path, "settings_get")["data"]
+    assert settings["retention_days"] == 7
+    assert settings["retention_policy"] == "screenshots_only"
+    assert _call(module, tmp_path, "settings_set", days=30)["ok"]
+    assert not _call(module, tmp_path, "settings_set", days=-1)["ok"]
+    assert not _call(module, tmp_path, "settings_set", days=0)["ok"]
+    assert not _call(module, tmp_path, "settings_set", days=31)["ok"]
+    page = _call(module, tmp_path, "list")
+    assert page["ok"]
+    assert page["data"]["tasks"][0]["status"] == "INTERRUPTED"
+    assert not _call(module, tmp_path, "detail", task_id="../outside")["ok"]
+
+
+def test_android_bridge_feedback_export_delete_and_active_protection(tmp_path):
+    module = _bridge()
+    store = HistoryStore(tmp_path / "files" / "runs")
+    store.start_task("history_done", "完成的任务", {}, 100)
+    store.finish_task("history_done", {"completed": True, "finished_at": 101})
+    assert _call(module, tmp_path, "feedback", task_id="history_done", positive=False, comment="需改进")["ok"]
+    assert not _call(module, tmp_path, "delete", task_id="history_done", protected_task_id="history_done")["ok"]
+    assert not _call(module, tmp_path, "delete", task_id="history_done", protected_task_ids=["history_done"])["ok"]
+    exported = _call(module, tmp_path, "export", task_id="history_done", include_screenshots=False)
+    assert exported["ok"]
+    assert Path(exported["data"]["path"]).is_file()
+    assert _call(module, tmp_path, "delete", task_id="history_done")["ok"]
+    assert not _call(module, tmp_path, "detail", task_id="history_done")["ok"]
+
+
+@pytest.mark.parametrize("fields", [{"limit": 0}, {"offset": -1}, {"limit": True}])
+def test_bridge_rejects_invalid_pagination(tmp_path, fields):
+    assert not _call(_bridge(), tmp_path, "list", **fields)["ok"]
+
+
+def test_bridge_preserves_committed_deletion_ids(tmp_path, monkeypatch):
+    module = _bridge()
+    store = HistoryStore(tmp_path / "files" / "runs")
+    store.start_task("partial_delete", "清理测试", {}, 100)
+    store.finish_task("partial_delete", {"completed": True})
+    monkeypatch.setattr(module.HistoryStore, "delete_task", lambda *args, **kwargs: {
+        "ok": False, "deleted": True, "deleted_task_ids": ["partial_delete"],
+        "cleanup_pending": True, "error": "quarantine removal failed", "warnings": []})
+    response = _call(module, tmp_path, "delete", task_id="partial_delete")
+    assert response["ok"] is False
+    assert response["data"]["deleted_task_ids"] == ["partial_delete"]
+
+
+@pytest.mark.parametrize("old_days,new_days", [(0, 7), (15, 15), (3650, 30)])
+def test_bridge_migrates_legacy_task_retention_to_screenshot_only(tmp_path, old_days, new_days):
+    files = tmp_path / "files"
+    files.mkdir()
+    (files / "history_settings.json").write_text(json.dumps({"retention_days": old_days}), encoding="utf-8")
+    result = _call(_bridge(), tmp_path, "settings_get")
+    assert result["ok"]
+    assert result["data"]["retention_days"] == new_days
+    assert result["data"]["retention_policy"] == "screenshots_only"
+    saved = json.loads((files / "history_settings.json").read_text(encoding="utf-8"))
+    assert saved["settings_version"] == 2
+    assert saved["retention_days"] == new_days
+
+
+def test_bridge_cleanup_keeps_text_feedback_and_protected_screenshot(tmp_path):
+    module = _bridge()
+    files = tmp_path / "files"
+    store = HistoryStore(files / "runs")
+    images = {}
+    for identifier in ("old_done", "still_saving"):
+        folder = files / "runs" / identifier
+        folder.mkdir()
+        image = folder / "step_001.png"
+        Image.new("RGB", (8, 8), "blue").save(image)
+        old_time = time.time() - 10 * 86400
+        os.utime(image, (old_time, old_time))
+        store.start_task(identifier, "检查设置", {}, old_time)
+        store.save_step(identifier, {"step": 1, "action_type": "CLICK", "action_summary": "打开设置",
+                                     "screenshot": str(image)})
+        store.finish_task(identifier, {"completed": True, "answer": "已完成"})
+        store.save_feedback(identifier, True, "保留评价")
+        images[identifier] = image
+    config = files / "history_settings.json"
+    config.write_text('{"retention_days":0}', encoding="utf-8")
+    result = _call(module, tmp_path, "cleanup", protected_task_ids=["still_saving"])
+    assert result["ok"]
+    assert result["data"]["deleted_screenshots"] == 1
+    assert "deleted_task_ids" not in result["data"]
+    assert not images["old_done"].exists()
+    assert images["still_saving"].exists()
+    task = store.get_detail("old_done")
+    assert task["task"]["answer"] == "已完成"
+    assert task["task"]["feedback"]["comment"] == "保留评价"
+    assert task["steps"][0]["action_summary"] == "打开设置"
+
+
+def test_bridge_partial_image_cleanup_has_readable_error_and_no_task_deletion(tmp_path, monkeypatch):
+    module = _bridge()
+    monkeypatch.setattr(module.HistoryStore, "cleanup_expired", lambda *args, **kwargs: {
+        "ok": False, "deleted_screenshots": 1, "cleaned_task_ids": ["example"],
+        "error": "PermissionError private-path", "warnings": []})
+    response = _call(module, tmp_path, "cleanup")
+    assert not response["ok"]
+    assert "文字和评价仍保留" in response["error"]
+    assert "private-path" not in response["error"]
+    assert response["data"]["deleted_screenshots"] == 1
+    assert "deleted_task_ids" not in response["data"]
