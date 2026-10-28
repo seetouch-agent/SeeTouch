@@ -227,6 +227,7 @@ def _run_task(instruction, config: dict, step_callback, confirm_callback, progre
         )
 
     finally:
+        runner.session.close_history()
         if control:
             control.snapshot()
         client = getattr(reasoner, "_client", None)

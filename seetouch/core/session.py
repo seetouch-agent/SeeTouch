@@ -6,6 +6,7 @@ import json
 import logging
 import time
 import threading
+import uuid
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -74,6 +75,8 @@ class RunResult:
     finished_at: float | None = None
     total_tokens: int = 0
     total_cached_tokens: int = 0
+    history_status: str = "saved"
+    history_error: str = ""
 
 
 class Session:
@@ -113,6 +116,33 @@ class Session:
         self.learned_memory_id: str | None = None
         self.learning_status = "disabled"
         self.memory_suggestions: list[dict] = []
+        self._history = None
+        self._history_errors: list[str] = []
+        try:
+            from ..history import HistoryStore
+
+            self._history = HistoryStore(base_dir)
+            self._history.start_task(
+                self.task.task_id, self.task.instruction, self.metadata, self._start_ts
+            )
+        except Exception as exc:
+            self._history_problem("history_database_unavailable", exc)
+
+    def _history_problem(self, code: str, exc: Exception) -> None:
+        if code not in self._history_errors:
+            self._history_errors.append(code)
+        logger.warning("task history storage incomplete (%s): %s", code,
+                       self.privacy.text(str(exc)))
+
+    def _history_write(self, method: str, *args) -> None:
+        if self._history is None:
+            return
+        try:
+            outcome = getattr(self._history, method)(self.task.task_id, *args)
+            if isinstance(outcome, dict) and outcome.get("ok") is False:
+                raise OSError(outcome.get("error", "history write failed"))
+        except Exception as exc:
+            self._history_problem("history_database_write_failed", exc)
 
     # ----------------------- 保存产物 -----------------------
 
@@ -121,6 +151,7 @@ class Session:
         path = self.dir / f"step_{step:03d}{suffix}.png"
         image.save(path, format="PNG")
         self._screenshots[step] = path
+        self._history_write("add_screenshot", step, attempt, str(path))
         return path
 
     def set_answer(self, parameters: dict[str, Any], current_step: int) -> None:
@@ -139,10 +170,16 @@ class Session:
     def record_interaction(self, event: dict[str, Any]) -> None:
         """Questions/control boundaries only; never records a human's device operations."""
         with self._io_lock:
-            record = self.privacy.clean({"timestamp": time.time(), **event})
+            record = self.privacy.clean({
+                "timestamp": time.time(), "event_id": uuid.uuid4().hex, **event
+            })
             self._pending_interactions.append(record)
-            with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            try:
+                with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            except Exception as exc:
+                self._history_problem("interaction_file_write_failed", exc)
+            self._history_write("save_interaction", record)
 
     def record_step(
         self,
@@ -232,6 +269,16 @@ class Session:
     def mark_aborted(self, reason: str) -> None:
         self._aborted_reason = reason
 
+    def close_history(self) -> None:
+        """Release storage protection when the owner leaves the execution loop.
+
+        Unexpected exceptions must not leave a dead worker protected forever.
+        This changes the stored lifecycle only, not the returned execution result.
+        """
+        if not self.is_finished:
+            self._history_write("set_task_state", "ERROR", "execution_interrupted")
+        self._history_write("release_task")
+
     @property
     def is_finished(self) -> bool:
         return self._completed or self._aborted_reason is not None
@@ -265,6 +312,8 @@ class Session:
             finished_at=time.time(),
             total_tokens=self._tokens_in + self._tokens_out,
             total_cached_tokens=self._cached_tokens,
+            history_status="partial" if self._history_errors else "saved",
+            history_error=", ".join(self._history_errors),
         )
         summary_obj: dict[str, Any] = self.privacy.clean(asdict(result))
         try:
@@ -273,7 +322,23 @@ class Session:
                 encoding="utf-8",
             )
         except Exception as exc:
-            logger.warning("save summary failed: %s", exc)
+            self._history_problem("summary_file_write_failed", exc)
+        summary_obj["history_status"] = "partial" if self._history_errors else "saved"
+        summary_obj["history_error"] = ", ".join(self._history_errors)
+        if self.is_finished:
+            self._history_write("finish_task", summary_obj)
+            self.close_history()
+        result.history_status = "partial" if self._history_errors else "saved"
+        result.history_error = ", ".join(self._history_errors)
+        if self._history_errors:
+            # Execution outcome and recording health are independent. Keep both visible.
+            try:
+                self.summary_path.write_text(
+                    json.dumps(self.privacy.clean(asdict(result)), ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+            except Exception:
+                pass
         return result
 
     # ----------------------- 内部 -----------------------
@@ -297,6 +362,7 @@ class Session:
         screen_unchanged_streak: int = 1,
     ) -> None:
         line: dict[str, Any] = {
+            "timestamp": time.time(),
             "task_id": self.task.task_id,
             "model_id": self.metadata.get("model_id"),
             "reasoner": self.metadata.get("reasoner"),
@@ -318,11 +384,12 @@ class Session:
             "execution": record.execution_result,
             "interactions": self._pending_interactions[:],
         }
-        try:
-            with self._io_lock:
-                line["interactions"] = self._pending_interactions[:]
+        with self._io_lock:
+            line["interactions"] = self._pending_interactions[:]
+            try:
                 with self.trace_path.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(self.privacy.clean(line), ensure_ascii=False) + "\n")
-                self._pending_interactions.clear()
-        except Exception as exc:
-            logger.warning("append trace failed: %s", exc)
+            except Exception as exc:
+                self._history_problem("trace_file_write_failed", exc)
+            self._history_write("save_step", self.privacy.clean(line))
+            self._pending_interactions.clear()

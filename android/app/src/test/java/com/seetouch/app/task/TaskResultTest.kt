@@ -5,6 +5,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TaskResultTest {
+    @Test fun deniedAndExpiredConfirmationAreTerminationsAndOldResultsRemainReadable() {
+        for (code in listOf("user_denied", "confirmation_timeout")) {
+            val result = TaskResult.fromRunner(JSONObject().put("completed", false)
+                .put("reason_code", code).toString(), "task_denied", "发送测试", 1, 1.0)
+            assertEquals(TaskStatus.STOPPED, result.status)
+            assertEquals(FailureReason.USER_DENIED, result.reason)
+            val old = result.toJson().put("status", "ABORTED")
+            assertEquals(TaskStatus.STOPPED, TaskResult.fromJson(old).status)
+        }
+        assertEquals(FailureReason.USER_DENIED, FailureReason.classify("confirmation_timeout"))
+        assertEquals(FailureReason.TIMEOUT, FailureReason.classify("request_timeout"))
+    }
+    @Test fun incompleteHistoryDoesNotChangeTheTaskOutcome() {
+        val result = TaskResult.fromRunner("""{"completed":true,"history_status":"partial",
+            "history_error":"history_database_write_failed"}""", "task_history", "任务", 1, 1.0)
+        assertEquals(TaskStatus.COMPLETED, result.status)
+        assertEquals("partial", result.historyStatus)
+        assertEquals(result, TaskResult.fromJson(result.toJson()))
+    }
     @Test fun eachRequiredFailureReasonProducesAReadableCauseAndSuggestion() {
         for (reason in FailureReason.entries) {
             val result = TaskResult.fromRunner(JSONObject().put("completed", false)

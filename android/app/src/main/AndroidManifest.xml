@@ -54,6 +54,22 @@
                 android:value="GUI agent 任务执行:用户发起的自动化操作需要在目标 app 处于前台时持续运行推理与手势注入" />
         </service>
 
+        <!-- 系统调度超期截图清理，任务文本始终保留 -->
+        <service
+            android:name=".history.HistoryCleanupService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.history-files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/history_share_paths" />
+        </provider>
+
         <!-- 设备层核心:手势注入/截图/前台 app 跟踪/BACK/HOME -->
         <service
             android:name=".device.SeeTouchAccessibilityService"
