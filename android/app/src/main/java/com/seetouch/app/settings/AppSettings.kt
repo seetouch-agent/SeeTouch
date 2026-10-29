@@ -12,6 +12,14 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         context.getSharedPreferences("seetouch_settings", Context.MODE_PRIVATE),
     )
 
+    var onboardingComplete: Boolean
+        get() = prefs.getBoolean("onboarding_complete", false)
+        set(value) = prefs.edit().putBoolean("onboarding_complete", value).apply()
+
+    var privacyAccepted: Boolean
+        get() = prefs.getBoolean("privacy_accepted", false)
+        set(value) = prefs.edit().putBoolean("privacy_accepted", value).apply()
+
     var reasoner: String
         get() = prefs.getString("reasoner", null)
             ?: if (listOf("doubao_api_key", "doubao_model_id", "doubao_base_url", "thinking_mode")

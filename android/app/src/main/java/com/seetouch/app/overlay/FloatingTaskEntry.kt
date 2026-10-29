@@ -16,10 +16,13 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.doOnLayout
+import com.seetouch.app.R
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.task.TaskController
 import com.seetouch.app.task.TaskExecutionService
@@ -45,11 +48,21 @@ class FloatingTaskEntry(private val service: AccessibilityService) {
     private var lastState = TaskUiState()
     private val input = EditText(service).apply {
         hint = "从当前页面开始，让手机做什么？"; setTextColor(Color.WHITE); setHintTextColor(Color.LTGRAY)
-        minLines = 2; maxLines = 4; textSize = 14f; minHeight = dp(48)
+        minLines = 2; maxLines = 4; textSize = 14f; minHeight = dp(56); setPadding(dp(14), dp(10), dp(14), dp(10))
+        background = GradientDrawable().apply {
+            setColor(Color.argb(210, 43, 41, 58)); cornerRadius = dp(16).toFloat()
+            setStroke(dp(1), Color.argb(130, 199, 191, 255))
+        }
     }
     private val message = TextView(service).apply { setTextColor(Color.rgb(255, 195, 100)); textSize = 12f }
     private val common = LinearLayout(service).apply { orientation = LinearLayout.VERTICAL }
-    private val ball = button("S") { expanded = !expanded; if (expanded) sessionId++; render(lastState) }.apply {
+    private val ball = ImageButton(service).apply {
+        setImageResource(R.drawable.seetouch_orb)
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        setPadding(0, 0, 0, 0)
+        background = GradientDrawable().apply { setColor(Color.TRANSPARENT); shape = GradientDrawable.OVAL }
+        elevation = dp(8).toFloat()
+        setOnClickListener { expanded = !expanded; if (expanded) sessionId++; render(lastState) }
         contentDescription = "SeeTouch 悬浮球，点击输入任务，拖动移动"
     }
     private val panelBody = ScrollView(service).apply {
@@ -69,7 +82,7 @@ class FloatingTaskEntry(private val service: AccessibilityService) {
     }
     private val root = LinearLayout(service).apply {
         orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply { setColor(Color.argb(245, 22, 30, 44)); cornerRadius = dp(28).toFloat() }
+        setPadding(0, 0, 0, 0)
         addView(ball, LinearLayout.LayoutParams(dp(56), dp(56)))
         addView(panel)
     }
@@ -91,6 +104,11 @@ class FloatingTaskEntry(private val service: AccessibilityService) {
         visibility.requested = settings.floatingEntryEnabled && !state.workerActive && !starting && !voiceActive
         if (!visibility.requested) { hide(); return }
         panel.visibility = if (expanded) View.VISIBLE else View.GONE
+        root.background = GradientDrawable().apply {
+            setColor(if (expanded) Color.argb(248, 27, 25, 35) else Color.TRANSPARENT)
+            cornerRadius = dp(if (expanded) 24 else 28).toFloat()
+            if (expanded) setStroke(dp(1), Color.argb(90, 199, 191, 255))
+        }
         params.width = dp(if (expanded) 300 else 56)
         params.flags = if (expanded) params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
             else params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
