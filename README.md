@@ -45,6 +45,7 @@ D 模块提供本地任务历史：按应用、状态、日期或关键词筛选
 - [端到端测试指南](E2E_TEST_GUIDE.md) / [端到端测试报告](E2E_TEST_REPORT.md)：模拟器、真实模型、独立设备状态判定及 PC/APK 两条路径结果。
 - [Android 构建与使用](android/README.md)：安装、模型设置、浮窗及任务结果。
 - [Android 交互说明](docs/android-interactions.md)：连接测试、暂停/继续、追问、接管、确认与回放。
+- [密码框保护与接口说明](docs/member-c-password-protection.md)：password 元数据、人工接管和弹窗后的控制边界。
 - [OpenAI 兼容接口指南](docs/openai-compatible.md) / [Gemini 指南](docs/gemini-integration.md)：后端配置与验证范围。
 - [产品概览](memory/product_overview.md) / [技术决策](memory/technical_decisions.md) / [路线图](memory/future_roadmap.md)：当前能力、实现细节与待办。
 - [开发历程](memory/development_history.md)：保留旧版本演化，已替换的方案不作为当前功能说明。

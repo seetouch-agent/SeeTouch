@@ -60,6 +60,8 @@ from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
+from ..safety.screen import inspect_screen, ScreenCheckRequired, PASSWORD_REASON
+from ..safety.privacy import CREDENTIAL_INPUT
 from .execution import (
     EFFECT_CHANGED,
     EFFECT_NOT_CHECKED,
@@ -137,6 +139,9 @@ class Runner:
         self.action_settle_seconds = action_settle_seconds
         self.control = control
         self.interaction = interaction
+        bind = getattr(type(device), "bind_control", None)
+        if callable(bind):
+            device.bind_control(control)
         self.memory_store = memory_store
         if task_timeout_seconds is not None and task_timeout_seconds <= 0:
             raise ValueError("task_timeout_seconds must be positive or None")
@@ -189,6 +194,7 @@ class Runner:
         """初始化一次任务执行。后续通过 step() 逐步推进。"""
         self._task = task
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
+        self._pending_screen_check = None
         config = getattr(self.reasoner, "_config", None)
         model_id = getattr(config, "model_id", None)
         if not isinstance(model_id, str):
@@ -265,7 +271,7 @@ class Runner:
         while True:
             try:
                 revision = self._checkpoint()
-                self._check_takeover()
+                self._check_takeover(check_nodes=True)
                 result = self._step_once(step, revision, attempt)
                 if result.terminal and self.memory_store:
                     try:
@@ -274,6 +280,15 @@ class Runner:
                         self._session.learning_status = "error"
                         logger.warning("experience save failed; task result preserved")
                 return result
+            except ScreenCheckRequired as exc:
+                try:
+                    self._request_screen_takeover(exc.check.reason)
+                except ReobserveRequired:
+                    attempt += 1
+                except RunStopped:
+                    return self._stopped_result(step)
+                except InteractionUnavailable:
+                    return self._stopped_result(step, "interaction_unavailable")
             except ReobserveRequired:
                 attempt += 1
             except RunStopped:
@@ -301,8 +316,14 @@ class Runner:
             popup_note, ui_context = self._handle_popup(
                 task, session, step, ui_context, revision
             )
+        # A popup may reveal a credential screen or transfer control to the user.
+        # Revalidate before capture rather than waiting until after the image exists.
+        self._checkpoint(revision)
+        self._check_takeover(check_nodes=True)
         try:
             screenshot = self.device.screenshot()
+        except (ScreenCheckRequired, RunStopped, ReobserveRequired):
+            raise
         except Exception as exc:
             self._checkpoint(revision)
             logger.error("screenshot failed: %s", exc)
@@ -324,6 +345,7 @@ class Runner:
         # 降分辨率:上传给 VLM、落盘日志统一用这张 720P 图。坐标走归一化,
         # 设备层用真实分辨率换算像素,缩放不影响点击精度,只省带宽与磁盘。
         self._checkpoint(revision)
+        self._check_takeover(check_nodes=True)
         screenshot = downscale(screenshot)
         screenshot_path = session.save_screenshot(step, screenshot, attempt)
         # 一帧观测：结构节点 + 签名。prompt、trace、点击校准共用这一份数据。
@@ -404,16 +426,21 @@ class Runner:
             )
         reasoning_time = time.perf_counter() - t0
         credential_input = requires_credential_takeover(out)
+        if out.action.type == ACTION_ASK_USER:
+            question = str(out.action.parameters.get("question", ""))
+            credential_input = credential_input or bool(CREDENTIAL_INPUT.search(question))
         if out.action.type == ACTION_TYPE:
             text = str(out.action.parameters.get("text", ""))
             credential_input = credential_input or "[已隐藏]" in text or session.privacy.text(text) != text
         if credential_input:
-            session.privacy.remember(str(out.action.parameters.get("text", "")))
+            value = out.action.parameters.get("text", "")
+            if value:
+                session.privacy.remember(str(value))
         out = session.privacy.output(out)
         if credential_input:
             # Never send even a masked credential TYPE to the device. Ask for
             # manual completion; a fresh observation follows the user's return.
-            out.action = Action(ACTION_TAKE_OVER, {"reason": "凭据输入必须由用户手动完成"})
+            out.action = Action(ACTION_TAKE_OVER, {"reason": PASSWORD_REASON})
             out.raw_output = "[凭据动作已拦截]"
 
 
@@ -465,6 +492,7 @@ class Runner:
                 app=app_label,
             )
             return self._timeout_result(step, out, screenshot, screenshot_path)
+        self._check_takeover(check_nodes=True)
         self._emit(
             STEP_REASONING_DONE,
             step=step,
@@ -644,11 +672,11 @@ class Runner:
         self._emit(STEP_EXECUTING, step=step, action=out.action)
         t1 = time.perf_counter()
         try:
-            self._check_takeover()
+            self._check_takeover(check_nodes=True)
             self._checkpoint(revision)
             self._execute(out.action)
             success = True
-        except (RunStopped, ReobserveRequired):
+        except (RunStopped, ReobserveRequired, ScreenCheckRequired):
             raise
         except OpenAppNotFound as exc:
             reject_code = "open_app_not_found"
@@ -695,7 +723,7 @@ class Runner:
             self._sleep(self.action_settle_seconds)
 
         # 6. 动作执行结果与效果校验(在 settle 之后采样,避免读到旧画面)
-        action_result = self._build_action_result(
+        action_result = self._safe_action_result(
             out.action,
             success=bool(success),
             before_ctx=before_ctx,
@@ -704,6 +732,7 @@ class Runner:
             error_code=error_code,
             error_detail=error_detail,
             latency_ms=int(execution_time * 1000),
+            revision=revision,
         )
         if action_result.effect == EFFECT_UNCHANGED:
             notes.append(unchanged_note(out.action))
@@ -853,6 +882,8 @@ class Runner:
     def _predict_with_retry(self, instruction, screenshot, session, step, revision):
         attempts = self.max_model_retries + 1
         for attempt in range(attempts):
+            self._checkpoint(revision)
+            self._check_takeover(check_nodes=True)
             try:
                 with session.privacy.logs():
                     return self.reasoner.predict(instruction, screenshot, session.history)
@@ -909,7 +940,7 @@ class Runner:
         else:
             time.sleep(seconds)
 
-    def _check_takeover(self) -> None:
+    def _check_takeover(self, *, check_nodes: bool = False) -> None:
         if self._credential_instruction_pending:
             if self.interaction is None:
                 raise InteractionUnavailable()
@@ -919,17 +950,25 @@ class Runner:
             if reply.get("status") == "stopped":
                 raise RunStopped()
             raise ReobserveRequired()
-        detect = getattr(self.device, "takeover_reason", None)
-        reason = detect() if callable(detect) else None
-        if not isinstance(reason, str) or not reason.strip():
-            return
+        if self._pending_screen_check is not None:
+            pending, self._pending_screen_check = self._pending_screen_check, None
+            self._request_screen_takeover(pending.reason, pending.status)
+        started = time.perf_counter()
+        check = inspect_screen(self.device, check_nodes=check_nodes)
+        self._session.record_interaction({"type": "screen_safety_check", "status": check.status,
+                                          "latency_ms": round((time.perf_counter() - started) * 1000, 3)})
+        if check.status != "clear":
+            self._request_screen_takeover(check.reason, check.status)
+
+    def _request_screen_takeover(self, reason: str, status: str = "sensitive") -> None:
         if self.interaction is None:
             raise InteractionUnavailable()
         assert self._session is not None
-        self._session.record_interaction({"type": "sensitive_screen", "reason": reason})
+        self._session.record_interaction({"type": "sensitive_screen", "status": status, "reason": reason})
         reply = self.interaction({"type": "TAKE_OVER", "reason": reason})
         if reply.get("status") == "stopped":
             raise RunStopped()
+        # Every response, including "resumed", discards the old prediction.
         raise ReobserveRequired()
 
     def _stopped_result(self, step: int, reason: str = "user_stopped") -> StepResult:
@@ -959,6 +998,8 @@ class Runner:
         if go_home:
             try:
                 self.device.go_home()
+            except (ScreenCheckRequired, RunStopped, ReobserveRequired):
+                raise
             except Exception as exc:
                 logger.warning("go_home before visual fallback failed: %s", exc)
         self._pending_visual_request = requested
@@ -1029,6 +1070,8 @@ class Runner:
         try:
             value = read()
             return value if isinstance(value, str) else ""
+        except ScreenCheckRequired:
+            raise
         except Exception as exc:
             logger.warning("ui_context failed: %s", exc)
             return ""
@@ -1081,13 +1124,13 @@ class Runner:
         node = popup.dismiss
         assert node is not None
         before_fg = self._safe_current_app()
-        self._check_takeover()
+        self._check_takeover(check_nodes=True)
         self._checkpoint(revision)
         status, dispatched, error_code = STATUS_OK, True, None
         t0 = time.perf_counter()
         try:
             self.device.click(node.center[0], node.center[1])
-        except (RunStopped, ReobserveRequired):
+        except (RunStopped, ReobserveRequired, ScreenCheckRequired):
             raise
         except Exception as exc:
             status, dispatched, error_code = STATUS_FAILED, False, "popup_click_failed"
@@ -1095,15 +1138,23 @@ class Runner:
         if dispatched:
             self._sleep(self.action_settle_seconds)
 
-        after_ctx = self._read_ui_context()
-        after_fg = self._safe_current_app()
-        remaining = detect_popup(after_ctx, after_fg)
-        if not dispatched:
-            effect = EFFECT_NOT_CHECKED
-        elif remaining is None or remaining.signature != popup.signature:
-            effect = EFFECT_CHANGED
-        else:
-            effect = EFFECT_UNCHANGED
+        after_ctx, after_fg = "", None
+        remaining, effect = popup, EFFECT_NOT_CHECKED
+        interrupted = None
+        mode, current = self.control.snapshot() if self.control else ("running", revision)
+        if mode == "running" and current == revision:
+            try:
+                self._check_takeover(check_nodes=True)
+                self._checkpoint(revision)
+                after_ctx = self._session.privacy.text(self._read_ui_context())
+                after_fg = self._safe_current_app()
+                remaining = detect_popup(after_ctx, after_fg)
+                if dispatched:
+                    effect = EFFECT_CHANGED if remaining is None or remaining.signature != popup.signature else EFFECT_UNCHANGED
+            except (RunStopped, ReobserveRequired, InteractionUnavailable, ScreenCheckRequired) as exc:
+                # Preserve the real dispatched result even when the new screen
+                # requires takeover. Never replay this click on recovery.
+                interrupted = exc
 
         result = ActionResult(
             action_type=ACTION_CLICK,
@@ -1127,6 +1178,8 @@ class Runner:
             "popup dismiss at step %d: kind=%s target=%s effect=%s",
             step, popup.kind, node.label, effect,
         )
+        if interrupted is not None:
+            raise interrupted
         if effect == EFFECT_CHANGED:
             return "", after_ctx
         # 没关掉(或设备报错)就交给模型,避免反复点同一位置
@@ -1153,6 +1206,8 @@ class Runner:
         if callable(read):
             try:
                 elements = read()
+            except ScreenCheckRequired:
+                raise
             except Exception as exc:
                 logger.warning("ui_elements failed: %s", exc)
                 elements = None
@@ -1172,9 +1227,19 @@ class Runner:
         try:
             value = read()
             return self._session.privacy.text(value) if isinstance(value, str) else None
+        except ScreenCheckRequired:
+            raise
         except Exception as exc:
             logger.warning("focused_text failed: %s", exc)
             return None
+
+    def _safe_action_result(self, action: Action, **kwargs) -> ActionResult:
+        try:
+            return self._build_action_result(action, **kwargs)
+        except ScreenCheckRequired as exc:
+            self._pending_screen_check = exc.check
+            return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
+                                latency_ms=kwargs["latency_ms"], detail="已派发；界面变化，未回读")
 
     def _build_action_result(
         self,
@@ -1187,6 +1252,7 @@ class Runner:
         error_code: str | None,
         error_detail: str,
         latency_ms: int,
+        revision: int | None = None,
     ) -> ActionResult:
         """把“执行是否成功”和“界面是否真的变化”合并成结构化结果。"""
         if success and reject_code:
@@ -1217,13 +1283,26 @@ class Runner:
                 dispatched=True,
                 latency_ms=latency_ms,
             )
-        if self.control and self.control.snapshot()[0] != "running":
+        if self.control and (self.control.snapshot()[0] != "running" or
+                             (revision is not None and self.control.snapshot()[1] != revision)):
             # The already-dispatched gesture may finish, but user control must
             # also suspend the newly added post-action observation/readback.
             return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
                                 latency_ms=latency_ms, detail="已派发；暂停或接管期间不读取执行后的界面")
+        check = inspect_screen(self.device)
+        if check.status != "clear":
+            # Do not report a rollback or discard a gesture that already ran.
+            self._pending_screen_check = check
+            self._session.record_interaction({"type": "post_action_read_blocked", "status": check.status})
+            return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
+                                latency_ms=latency_ms, detail="已派发；界面需人工检查，未回读")
         if action.type == ACTION_TYPE:
-            readback = self._read_focused_text()
+            try:
+                readback = self._read_focused_text()
+            except ScreenCheckRequired as exc:
+                self._pending_screen_check = exc.check
+                return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
+                                    latency_ms=latency_ms, detail="已派发；焦点变化，未回读")
             effect, detail = evaluate_effect(
                 action,
                 before_ctx="",

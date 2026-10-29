@@ -50,6 +50,12 @@ class UiNode:
     editable: bool = False
     focused: bool = False
     package: str = ""
+    password: bool = False
+
+    def __post_init__(self) -> None:
+        if self.password:
+            object.__setattr__(self, "text", "")
+            object.__setattr__(self, "desc", "")
 
     # ------------------------------------------------ 派生属性
 
@@ -69,7 +75,7 @@ class UiNode:
     @property
     def actionable(self) -> bool:
         """值得让模型瞄准的节点：可点、可滚、可编辑。"""
-        return self.clickable or self.scrollable or self.editable
+        return not self.password and (self.clickable or self.scrollable or self.editable)
 
     def center(self, screen: tuple[int, int]) -> tuple[int, int]:
         x1, y1, x2, y2 = self.bounds
@@ -106,6 +112,8 @@ class UiNode:
             flags.append("edit")
         if self.focused:
             flags.append("focus")
+        if self.password:
+            flags.append("password")
         resource = self.resource.rsplit("/", 1)[-1]
         klass = self.cls.rsplit(".", 1)[-1]
         x1, y1, x2, y2 = self.bounds
@@ -118,7 +126,8 @@ class UiNode:
     def stable_key(self) -> str:
         """用于界面签名：只保留"用户能看到的差异"，忽略焦点等瞬时抖动。"""
         x1, y1, x2, y2 = self.bounds
-        return f"{self.text}|{self.desc}|{self.resource}|{x1},{y1},{x2},{y2}"
+        key = f"{self.text}|{self.desc}|{self.resource}|{x1},{y1},{x2},{y2}"
+        return key + ("|password" if self.password else "")
 
 
 # ---------------------------------------------------------------- 构造
@@ -163,6 +172,11 @@ def _as_flags(value: Any) -> set[str]:
     return set()
 
 
+def is_password_element(element: Mapping[str, Any]) -> bool:
+    """Read password metadata without reading values or parsing geometry."""
+    return _as_bool(element.get("password")) or "password" in _as_flags(element.get("flags"))
+
+
 def node_from_element(element: Mapping[str, Any]) -> UiNode:
     """把设备层的一条结构记录转成 ``UiNode``。
 
@@ -170,6 +184,7 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
     零尺寸矩形）、以及 ``flags`` 字符串 / 布尔字段混用。
     """
     flags = _as_flags(element.get("flags"))
+    password = is_password_element(element)
     cls = str(element.get("class") or element.get("cls") or "")
     editable = _as_bool(element.get("editable")) or "edit" in flags or cls.endswith("EditText")
     bounds = _as_bounds(element.get("bounds"))
@@ -179,8 +194,8 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
             # 只有归一化中心时，构造一个 1×1 的退化矩形（仍可用于签名与去重）
             bounds = (int(center[0]), int(center[1]), int(center[0]) + 1, int(center[1]) + 1)
     return UiNode(
-        text="" if _as_bool(element.get("password")) else _clean_text(element.get("text")),
-        desc="" if _as_bool(element.get("password")) else _clean_text(element.get("desc") or element.get("content-desc")),
+        text="" if password else _clean_text(element.get("text")),
+        desc="" if password else _clean_text(element.get("desc") or element.get("content-desc")),
         resource=_clean_text(element.get("resource") or element.get("resource-id")),
         cls=_clean_text(cls),
         bounds=bounds,
@@ -189,6 +204,7 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
         editable=editable,
         focused=_as_bool(element.get("focused")) or "focus" in flags,
         package=str(element.get("package") or "").strip(),
+        password=password,
     )
 
 
@@ -211,7 +227,7 @@ def nodes_from_elements(
             continue
         if node.width <= 0 or node.height <= 0:
             continue
-        if skip_empty and not (node.text or node.desc or node.actionable):
+        if skip_empty and not (node.text or node.desc or node.actionable or node.password):
             continue
         key = node.to_line(screen)
         if key in seen:

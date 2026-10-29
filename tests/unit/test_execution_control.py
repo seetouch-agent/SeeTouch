@@ -142,7 +142,8 @@ def test_automatic_takeover_precedes_first_screenshot(running_task):
     interactions = []
 
     def before(control, device, runner):
-        device.takeover_reason.side_effect = ["需要密码", None]
+        reasons = iter(["需要密码"])
+        device.takeover_reason.side_effect = lambda: next(reasons, None)
         def interact(request):
             device.screenshot.assert_not_called()
             interactions.append(request)
