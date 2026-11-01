@@ -67,6 +67,7 @@ SYSTEM_PROMPT_STATIC = """\
 11. 当前页面不是任务需要的页面时(例如打开 app 后停在了上次的搜索结果页、误进了详情页 / 子页面、或想重新开始一个流程),输出 BACK 返回上一层,不要卡在原地、也不要反复点击同一个控件。
     - BACK 用于"退一层"或"关掉当前弹窗 / 页面",回到上一个界面。
     - 注意:在 app 首页再按 BACK 可能直接退出 app;需要重新进入时改用 OPEN。
+    - 需要回到手机系统桌面时输出 HOME;不要用多次 BACK 代替,以免误退应用或触发其他页面。
 
     - 关闭开屏广告 / 弹窗优先点 X 或"跳过";只有找不到关闭按钮时才考虑 BACK。
 12. 滚动或滑动后先重新看当前截图:一旦目标项、目标按钮或页面入口已经可见,立即点击它,
@@ -86,7 +87,7 @@ SYSTEM_PROMPT_STATIC = """\
 {{
   "screen_summary": "<根据当前截图、用户任务总结当前界面和任务进度>",
   "action_summary": "<根据当前截图、用户任务总结本步要执行的操作>",
-  "action": "<CLICK|LONG_PRESS|TYPE|SCROLL|OPEN|BACK|WAIT|COMPLETE|ASK_USER|TAKE_OVER|ANSWER>",
+  "action": "<CLICK|LONG_PRESS|TYPE|SCROLL|OPEN|BACK|HOME|WAIT|COMPLETE|ASK_USER|TAKE_OVER|ANSWER>",
   "parameters": {{}}
 }}
 
@@ -97,6 +98,7 @@ parameters 参数规则:
 - SCROLL:   {{"start_point":[x1,y1],"end_point":[x2,y2]}}
 - OPEN:     {{"app_name":"应用桌面显示名(不要包名)"}}
 - BACK:     {{}}    # 系统返回键,回到上一层页面 / 关闭当前弹窗
+- HOME:     {{}}    # 回到手机系统桌面
 - WAIT:     {{}} 或 {{"seconds":1.5}}    # 等待界面加载、动画、弹窗消失;不要乱用,只在确实需要等待时用
 - COMPLETE: {{}}
 - ASK_USER: {{"question":"请选择哪一个收件人？","options":["张三","张三丰"]}}

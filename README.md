@@ -236,6 +236,7 @@ tests/              # 当前维护的 Python 测试入口
 | `SCROLL` | `{"start_point": [x, y], "end_point": [x, y]}` | 滑动 |
 | `OPEN` | `{"app_name": "设置"}` | 按本机显示名启动应用 |
 | `BACK` | `{}` | 系统返回 |
+| `HOME` | `{}` | 回到手机系统桌面 |
 | `WAIT` | `{}` 或 `{"seconds": 1.5}` | 默认 1.5 秒，执行时限制在 0.5–5 秒 |
 | `COMPLETE` | `{}` | 模型声明结束；不是独立验证的成功指标 |
 | `ASK_USER` | `{"question":"问题", "options":["甲","乙"]}` | 安卓端暂停并等待回答 |
@@ -244,7 +245,7 @@ tests/              # 当前维护的 Python 测试入口
 
 `COMPLETE` 也可携带 `answer` / `source_step`；`COMPLETE` 和 `ANSWER` 均支持 `status="failed"` 与 `reason` 表达失败。截图关联不等于答案经过事实核验。CLI/Web 尚无追问和接管交互入口，遇到这两类动作会以 `interaction_unavailable` 中止；答案写入结果摘要，Android 提供结果卡片展示。
 
-设备动作执行后生成结构化结果并写入 `trace.jsonl` 的 `execution` 字段：`status`（ok / failed / rejected）、`dispatched`、`effect`（changed / verified / unchanged / unknown / not_checked）、耗时、错误码和前后前台包名。CLICK、LONG_PRESS、SCROLL、BACK 比较执行前后的 UI 树与前台应用判断是否生效；TYPE 回读焦点输入框文本校验。判定为 `unchanged` 时，原因写入下一步历史，提示模型换位置或换策略。校验只复用已有观察，不额外调用模型；额外的前后采样可用 `SEETOUCH_VALIDATE_EFFECTS=0` 关闭，此时 `effect` 为 `not_checked`。
+设备动作执行后生成结构化结果并写入 `trace.jsonl` 的 `execution` 字段：`status`（ok / failed / rejected）、`dispatched`、`effect`（changed / verified / unchanged / unknown / not_checked）、耗时、错误码和前后前台包名。CLICK、LONG_PRESS、SCROLL、BACK、HOME 比较执行前后的 UI 树与前台应用判断是否生效；TYPE 回读焦点输入框文本校验。判定为 `unchanged` 时，原因写入下一步历史，提示模型换位置或换策略。校验只复用已有观察，不额外调用模型；额外的前后采样可用 `SEETOUCH_VALIDATE_EFFECTS=0` 关闭，此时 `effect` 为 `not_checked`。
 
 每步截图前会检查 UI 树中的常见弹窗。更新、评分、广告和“我知道了”类提示，只要出现语义明确的“以后再说 / 跳过 / 我知道了”按钮，Runner 会先关闭再截图，并把结果写入 `interactions.jsonl`；权限弹窗永不自动同意，只会把按钮和坐标写进提示词交给模型。同一弹窗最多自动关闭 2 次，任务本身在说更新、评分、权限、跳过等内容时也不抢答。可用 `SEETOUCH_POPUP_HANDLING=0` 关闭。识别基于中文按钮文案；英文系统弹窗目前只作为普通界面交给模型。
 

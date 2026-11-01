@@ -30,6 +30,7 @@ from ..core.action import (
     ACTION_COMPLETE,
     ACTION_OPEN,
     ACTION_BACK,
+    ACTION_HOME,
     ACTION_SCROLL,
     ACTION_TYPE,
     ACTION_WAIT,
@@ -1263,7 +1264,7 @@ class Runner:
     def _premature_completion(self, task, session) -> bool:
         if not _instruction_is_multi_step(task.instruction):
             return False
-        meaningful = {"CLICK", "LONG_PRESS", "TYPE", "SCROLL", "BACK"}
+        meaningful = {"CLICK", "LONG_PRESS", "TYPE", "SCROLL", "BACK", "HOME"}
         return not any(record.action.type in meaningful for record in session.history)
 
     def _observe_screen_change(self, screenshot, ui_context: str) -> int:
@@ -1301,6 +1302,8 @@ class Runner:
             self.device.open_app(action.parameters["app_name"])
         elif action.type == ACTION_BACK:
             self.device.back()
+        elif action.type == ACTION_HOME:
+            self.device.go_home()
         elif action.type == ACTION_WAIT:
             seconds = action.parameters.get("seconds", 1.5)
             seconds = max(0.5, min(5.0, float(seconds)))  # 兜底:0.5-5 秒
