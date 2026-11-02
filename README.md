@@ -239,11 +239,12 @@ tests/              # 当前维护的 Python 测试入口
 | `HOME` | `{}` | 回到手机系统桌面 |
 | `WAIT` | `{}` 或 `{"seconds": 1.5}` | 默认 1.5 秒，执行时限制在 0.5–5 秒 |
 | `COMPLETE` | `{}` | 模型声明结束；不是独立验证的成功指标 |
+| `FAIL` | `{"reason": "..."}` | 模型判断任务无法完成，主动结束并说明原因 |
 | `ASK_USER` | `{"question":"问题", "options":["甲","乙"]}` | 安卓端暂停并等待回答 |
 | `TAKE_OVER` | `{"reason":"请完成登录"}` | 安卓端等待人工操作，继续后重观察 |
 | `ANSWER` | `{"answer":"查询结果", "source_step":1}` | 返回答案并结束；可关联本次保存的步骤截图 |
 
-`COMPLETE` 也可携带 `answer` / `source_step`；`COMPLETE` 和 `ANSWER` 均支持 `status="failed"` 与 `reason` 表达失败。截图关联不等于答案经过事实核验。CLI/Web 尚无追问和接管交互入口，遇到这两类动作会以 `interaction_unavailable` 中止；答案写入结果摘要，Android 提供结果卡片展示。
+`COMPLETE` 也可携带 `answer` / `source_step`；`FAIL` 用于模型判断任务无法完成并说明原因；`COMPLETE` 和 `ANSWER` 仍支持 `status="failed"` 与 `reason` 以兼容旧输出。截图关联不等于答案经过事实核验。CLI/Web 尚无追问和接管交互入口，遇到这两类动作会以 `interaction_unavailable` 中止；答案写入结果摘要，Android 提供结果卡片展示。
 
 设备动作执行后生成结构化结果并写入 `trace.jsonl` 的 `execution` 字段：`status`（ok / failed / rejected）、`dispatched`、`effect`（changed / verified / unchanged / unknown / not_checked）、耗时、错误码和前后前台包名。CLICK、LONG_PRESS、SCROLL、BACK、HOME 比较执行前后的 UI 树与前台应用判断是否生效；TYPE 回读焦点输入框文本校验。判定为 `unchanged` 时，原因写入下一步历史，提示模型换位置或换策略。校验只复用已有观察，不额外调用模型；额外的前后采样可用 `SEETOUCH_VALIDATE_EFFECTS=0` 关闭，此时 `effect` 为 `not_checked`。
 

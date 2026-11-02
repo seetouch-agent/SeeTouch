@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 
-ActionType = Literal["CLICK", "LONG_PRESS", "TYPE", "SCROLL", "OPEN", "BACK", "HOME", "WAIT", "COMPLETE", "ASK_USER", "TAKE_OVER", "ANSWER"]
+ActionType = Literal["CLICK", "LONG_PRESS", "TYPE", "SCROLL", "OPEN", "BACK", "HOME", "WAIT", "COMPLETE", "FAIL", "ASK_USER", "TAKE_OVER", "ANSWER"]
 
 
 ACTION_CLICK: ActionType = "CLICK"
@@ -21,13 +21,14 @@ ACTION_BACK: ActionType = "BACK"
 ACTION_HOME: ActionType = "HOME"
 ACTION_WAIT: ActionType = "WAIT"
 ACTION_COMPLETE: ActionType = "COMPLETE"
+ACTION_FAIL: ActionType = "FAIL"
 ACTION_ASK_USER: ActionType = "ASK_USER"
 ACTION_TAKE_OVER: ActionType = "TAKE_OVER"
 ACTION_ANSWER: ActionType = "ANSWER"
 
 VALID_ACTIONS: frozenset[str] = frozenset(
     {ACTION_CLICK, ACTION_LONG_PRESS, ACTION_TYPE, ACTION_SCROLL, ACTION_OPEN, ACTION_BACK,
-     ACTION_HOME, ACTION_WAIT, ACTION_COMPLETE, ACTION_ASK_USER, ACTION_TAKE_OVER,
+     ACTION_HOME, ACTION_WAIT, ACTION_COMPLETE, ACTION_FAIL, ACTION_ASK_USER, ACTION_TAKE_OVER,
      ACTION_ANSWER}
 )
 
@@ -46,6 +47,7 @@ class Action:
         HOME:     {}                       # 系统桌面键:回到手机主屏幕
         WAIT:     {} 或 {"seconds": float}  # 等待界面加载 / 动画 / 弹窗消失
         COMPLETE: {}
+        FAIL:     {"reason": "..."}        # 模型判断任务无法完成,主动结束
     """
 
     type: ActionType
@@ -87,6 +89,10 @@ class Action:
             reason = self.parameters.get("reason")
             if not isinstance(reason, str) or not reason.strip():
                 raise ValueError("TAKE_OVER requires a nonempty reason")
+        elif self.type == ACTION_FAIL:
+            reason = self.parameters.get("reason")
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError("FAIL requires a nonempty reason")
         elif self.type in (ACTION_COMPLETE, ACTION_ANSWER):
             answer = self.parameters.get("answer", self.parameters.get("text"))
             if self.type == ACTION_ANSWER and (not isinstance(answer, str) or not answer.strip()):

@@ -14,6 +14,7 @@ from ..core.action import (
     ACTION_CLICK,
     ACTION_LONG_PRESS,
     ACTION_COMPLETE,
+    ACTION_FAIL,
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
@@ -148,6 +149,12 @@ def _normalize_parsed_action(
             return None
         return action
 
+    if action_type == ACTION_FAIL:
+        reason = params.get("reason") or params.get("value") or params.get("text")
+        if not isinstance(reason, str) or not reason.strip():
+            return None
+        return Action(type=ACTION_FAIL, parameters={"reason": reason.strip()})
+
     if action_type in (ACTION_ASK_USER, ACTION_TAKE_OVER):
         action = Action(type=action_type, parameters={
             "question": params.get("question"), "options": params.get("options", []),
@@ -178,7 +185,7 @@ def _normalize_parsed_action(
 
 def _parse_simple_action(text: str, image_size: Tuple[int, int]) -> Action | None:
     match = re.search(
-        r"\b(LONG_PRESS|LONG_CLICK|LONGPRESS|CLICK|TYPE|OPEN|SCROLL|BACK|HOME|WAIT|COMPLETE)\b\s*[:：]\s*(.*)",
+        r"\b(LONG_PRESS|LONG_CLICK|LONGPRESS|CLICK|TYPE|OPEN|SCROLL|BACK|HOME|WAIT|COMPLETE|FAIL)\b\s*[:：]\s*(.*)",
         text,
         re.IGNORECASE | re.DOTALL,
     )
@@ -220,6 +227,12 @@ def _parse_simple_action(text: str, image_size: Tuple[int, int]) -> Action | Non
 
     if action_type == ACTION_COMPLETE:
         return Action(type=ACTION_COMPLETE, parameters={})
+
+    if action_type == ACTION_FAIL:
+        reason = payload.get("reason") if isinstance(payload, dict) else payload
+        if not isinstance(reason, str) or not reason.strip():
+            return None
+        return Action(type=ACTION_FAIL, parameters={"reason": reason.strip()})
 
     if action_type == ACTION_BACK:
         return Action(type=ACTION_BACK, parameters={})
