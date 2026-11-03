@@ -59,7 +59,7 @@ Kotlin JVM 为 **90 passed / 1 skipped**，逐类型核对的纯逻辑业务核�
 
 ## APK 候选与平台状态
 
-Debug 与本地签名 Release 候选均通过 ZIP CRC、官方签名、版本、双 ABI、175 项源码输入、79 个实际 Python 模块字节码及九项运行资源完整校验：
+Debug 与本地签名 Release 候选均通过 ZIP CRC、APK 签名有效性、版本、双 ABI、175 项源码输入、79 个实际 Python 模块字节码及九项运行资源完整校验：
 
 | 候选 | SHA-256 |
 |---|---|
@@ -67,6 +67,8 @@ Debug 与本地签名 Release 候选均通过 ZIP CRC、官方签名、版本、
 | 1.6.0-rc.1 Release，本地候选签名 | `7c339b46c511278e67ce00169a9c163b3e4bf8aa0f8107a49b6e454041138f85` |
 
 Release 候选 87,775,221 字节、非 debuggable，签名证书摘要 `25fca2ca20e5f8ed27c67e891f668b1fe6988555447d9b669513ef2d65154a74`。这是本地候选身份，未声称与既有稳定包签名相同，未发布正式 tag/Release；密钥不进入仓库。公共 1.4 下载与开发/RC 源码有意分开，#29 的关闭不等于本轮工具或功能已验收。
+
+当前 Debug 证书为 `4f40526af75b4b6c0a5be46ab8b83d9bd6e741440da7dedbc9e2cad9bc9a5cfa`，与前驱 Debug 的 `ef313e446f4213a21c8ff70aa3fbe0d4b00ed05bf77a3bf06e7e1ac1bb428d4e` 不同，不能作为该前驱包的直接签名兼容升级。此处仅披露候选身份，未为解决当前签名差异执行卸载；Release 前驱与当前候选的本地签名证书相同。
 
 上表为换行对齐后的当前候选：重新执行 Debug、androidTest、签名 Release 构建（1分12秒），并再次严格校验两包。Debug 为 117,519,966 字节；两包协议输入均为当前 LF 文件摘要 `c2add46ae323f714e411a4896af6e4b2069434c197ac8b13c5dcdc54fcb21069`。旧 `5fc33c73…` Debug / `62299ff0…` Release 保留为前驱证据，不能冒称当前源码的同来源候选。原模拟器执行记录属于各自绑定的历史包；格式对齐后的构建与载荷校验另列，不能冒充重新运行了全部原生测试。
 
