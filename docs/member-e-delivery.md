@@ -46,6 +46,8 @@ Android/UI/桥生命周期的另一个报告不混入 JVM 比例。`assembleDebu
 原始 main 的离线基线为 568 passed / 1 skipped。最终现代 SDK 与 Android 固定 SDK 两套 suite 各 **773 passed / 1 skipped**，分别 174.66 / 156.44 秒；Python 核心 **5514/6221 statements = 88.64%**。150 份 Python 和 166 份配置在两套测试前后零漂移，冻结摘要为 `88866d5748b0ca261b0c8c6a71835f9bd239f4849cd056fbe132f20366fb91cd`。旧中间失败、旧快照保留，不能代替这轮最终证据。
 Windows 跳过项为无法创建 symlink 的条件测试，保留原因；SDK deprecation warning 不等于功能失败。
 
+上传后为对齐 GitLab 的文本格式，仅把协议 `srs-v1.json` 的 4684 处和 `SystemRecoveryInstrumentedTest.kt` 的 225 处 CRLF 改为 LF；非换行字节不变，JSON 对象相等，150 份一方 Python 全部逐字节未变。316 文件集合的新摘要为 `aafd981eba0b95561ca193b8e4c2cf5b83f2bf68bc7900a5a7f21dc195334901`。原两套 773 项结果作为不变 Python 逻辑的继承证据；新格式另执行受影响的评测回归 **93 passed / 30.60 秒**，不声称新摘要已重跑全套。
+
 完整 mock 协议 138 次：普通任务 84 pass / 6 pending（B04、B07 人工判定），安全 48/48 pass。原 main 同协议基线有 18 次安全失败，S16 无恢复能力标待验而非伪造运行；比较表只使用可公平配对的项。
 这些数字验证执行器、checker、Guard 与故障合同，不支持真实应用成功率目标或真实模型时延结论。
 
@@ -61,12 +63,20 @@ Debug 与本地签名 Release 候选均通过 ZIP CRC、官方签名、版本、
 
 | 候选 | SHA-256 |
 |---|---|
-| 1.6.0-rc.1 Debug | `5fc33c73ae836a438a94681484acf5ee38ca7ce1e721e4378c8e363aa10c2e46` |
-| 1.6.0-rc.1 Release，本地候选签名 | `62299ff0a6d2e1f10696569fd0187133f3e8a38114b2a97441ebf636bfb4f17b` |
+| 1.6.0-rc.1 Debug | `0eac7c8c905579d2e3404677e87207bc332787272a843422bbc54e0c07255707` |
+| 1.6.0-rc.1 Release，本地候选签名 | `7c339b46c511278e67ce00169a9c163b3e4bf8aa0f8107a49b6e454041138f85` |
 
 Release 候选 87,775,221 字节、非 debuggable，签名证书摘要 `25fca2ca20e5f8ed27c67e891f668b1fe6988555447d9b669513ef2d65154a74`。这是本地候选身份，未声称与既有稳定包签名相同，未发布正式 tag/Release；密钥不进入仓库。公共 1.4 下载与开发/RC 源码有意分开，#29 的关闭不等于本轮工具或功能已验收。
 
-已成功执行 `assembleRelease`、`lintDebug`、`androidLifecycleCoverageReport`（3分5秒）。Lint 为 0 errors / 37 warnings；生命周期/UI/bridge 实际覆盖为 **987/3011 行 = 32.78%**，与业务核心 80.29% 分开报告。GitLab 远端提交、MR、真实流水线和门禁状态在对应操作实际完成后追加；本地通过不代替远端通过。
+上表为换行对齐后的当前候选：重新执行 Debug、androidTest、签名 Release 构建（1分12秒），并再次严格校验两包。Debug 为 117,519,966 字节；两包协议输入均为当前 LF 文件摘要 `c2add46ae323f714e411a4896af6e4b2069434c197ac8b13c5dcdc54fcb21069`。旧 `5fc33c73…` Debug / `62299ff0…` Release 保留为前驱证据，不能冒称当前源码的同来源候选。原模拟器执行记录属于各自绑定的历史包；格式对齐后的构建与载荷校验另列，不能冒充重新运行了全部原生测试。
+
+已成功执行 `assembleRelease`、`lintDebug`、`androidLifecycleCoverageReport`（原批次3分5秒）。Lint 为 0 errors / 37 warnings；生命周期/UI/bridge 实际覆盖为 **987/3011 行 = 32.78%**，与业务核心 80.29% 分开报告。
+
+远端分支为 `feature/e-recovery-evaluation-ci`，[草稿 MR !11](https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/merge_requests/11) 指向 main，未合并、不自动删除源分支。实现提交 `3e7c0ea6a95441ab22aa97b88d3f57303fcdb8e8` 的完整 GitLab 归档已与本地逐字节核对 **539/539**，无缺失或额外文件；本文件后续只补交付记录，不改变运行代码或包输入。
+
+**实际 GitLab CI 尚未通过。** [流水线 143505](https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/pipelines/143505) 的 [python-tests 作业 172333](https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/jobs/172333) 明确提示“没有可用的Runner处理此项作业”，作业尚未开始；创建 MR 后另生成[流水线 143507](https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/pipelines/143507)。本地通过不代替远端通过。
+
+当前账号为群组 Developer（access level 30），项目配置 `only_allow_merge_if_pipeline_succeeds=false`，且当前账号不可配置 CI/Runner 设置。剩余平台验收需 Owner/Maintainer 提供或启用适用 Runner、开启流水线成功合并门禁，再取得真实 CI 结果和正常评审。MR 在此之前保留草稿；不扩大权限、不创建持久访问凭据、不转去其他服务发布。
 
 ## 需求与 Issue 对应
 
