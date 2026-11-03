@@ -10,6 +10,7 @@ from typing import Callable
 
 from ..core.action import ActionOutput
 from ..core.task import Task
+from .policy import SafetyPolicy
 
 
 logger = logging.getLogger(__name__)
@@ -111,17 +112,20 @@ class Guard:
     """Confirm the current action independently of the original instruction."""
 
     def __init__(self, prompt_fn: Callable[[str], bool] | None = None,
-                 request_fn: Callable[[dict], dict | bool] | None = None):
+                 request_fn: Callable[[dict], dict | bool] | None = None,
+                 *, policy: SafetyPolicy | None = None):
         self._prompt = prompt_fn or _default_cli_prompt
         self._request = request_fn
         self.last_decision: dict = {}
         self.last_assessment = RiskAssessment(False)
+        self.policy = policy if policy is not None else SafetyPolicy()
 
     def needs_confirmation(self, task: Task, out: ActionOutput, *, ui_context: str = "") -> bool:
         self.last_assessment = assess_action(out, ui_context)
         return self.last_assessment.required
 
-    def ask(self, out: ActionOutput, *, screenshot_path: str | None = None) -> bool:
+    def ask(self, out: ActionOutput, *, screenshot_path: str | None = None,
+            repeat_warning: str | None = None) -> bool:
         """向用户呈现动作并询问是否放行。同意返回 True。"""
         params_str = ", ".join(f"{k}={v}" for k, v in out.action.parameters.items())
         lines = [
@@ -136,6 +140,8 @@ class Guard:
             lines.append(f"界面状态:{out.screen_summary}")
         if screenshot_path:
             lines.append(f"截图路径:{screenshot_path}")
+        if repeat_warning:
+            lines.append(f"重复操作提醒:{repeat_warning}")
         lines.append("继续执行?[y/N]: ")
         message = "\n".join(lines)
         if self._request:
@@ -152,7 +158,9 @@ class Guard:
             reply = self._request({"action": out.action.type, "parameters": out.action.parameters,
                 "description": description, "risk_source": self.last_assessment.source,
                 "risk_reason": self.last_assessment.reason,
-                "consequences": consequence, "screenshot_path": screenshot_path})
+                "consequences": consequence, "screenshot_path": screenshot_path,
+                "repeat_warning": repeat_warning,
+                "repeated_sensitive_action": bool(repeat_warning)})
             self.last_decision = reply if isinstance(reply, dict) else {"approved": bool(reply)}
             approved = self.last_decision.get("approved") is True
         else:

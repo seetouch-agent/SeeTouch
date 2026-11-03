@@ -46,11 +46,8 @@ class NativeAndroidController:
 
     def __init__(self):
         self._b = _bridge()
-        if not self._b.isServiceReady():
-            raise DeviceError(
-                "accessibility service not connected; "
-                "enable SeeTouch in system accessibility settings"
-            )
+        # Readiness can change after the UI check. Construct without taking an
+        # observation so Runner can persist intent before its recoverable gate.
         self._screen_size: Tuple[int, int] | None = None
         self._launcher = AppLauncher(
             installed_packages_getter=self._installed_packages,
@@ -71,6 +68,17 @@ class NativeAndroidController:
             return ScreenSafety(status, reason)
         except Exception:
             return ScreenSafety("unknown")
+
+    def recovery_status(self) -> str:
+        """Value-free readiness signal; screen inspection remains independent."""
+        try:
+            probe = getattr(self._b, "recoveryStatus", None)
+            if not callable(probe):
+                return "ready"  # Compatibility with old bridge/test adapters.
+            value = str(probe())
+            return value if value in {"ready", "accessibility_unavailable", "device_disconnected"} else "accessibility_unavailable"
+        except Exception:
+            return "accessibility_unavailable"
 
     def takeover_reason(self) -> str | None:
         check = self.screen_safety()
@@ -98,21 +106,26 @@ class NativeAndroidController:
         return result
 
     def screen_size(self) -> Tuple[int, int]:
-        if self._screen_size is None:
-            self._screen_size = (int(self._b.screenWidth()), int(self._b.screenHeight()))
+        width, height = getattr(self._b, "screenWidth", None), getattr(self._b, "screenHeight", None)
+        if callable(width) and callable(height):
+            self._screen_size = (int(width()), int(height()))
+        elif getattr(self, "_screen_size", None) is None:
+            raise DeviceError("Current window dimensions unavailable", code="device_error")
+        if min(self._screen_size) <= 0:
+            raise DeviceError("Invalid current window dimensions", code="device_error")
         return self._screen_size
 
     def click(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
         logger.debug("click norm=(%s,%s) px=(%s,%s)", x_norm, y_norm, x, y)
         if not self._action("click", x, y):
-            raise DeviceError(f"click({x},{y}) gesture dispatch failed")
+            raise DeviceError(f"click({x},{y}) gesture dispatch failed", code="gesture_failed")
 
     def long_press(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
         logger.debug("long_press norm=(%s,%s) px=(%s,%s)", x_norm, y_norm, x, y)
         if not self._action("longClick", x, y):
-            raise DeviceError(f"long_press({x},{y}) gesture dispatch failed")
+            raise DeviceError(f"long_press({x},{y}) gesture dispatch failed", code="gesture_failed")
 
     def type_text(self, text: str) -> None:
         if not text:
@@ -137,7 +150,7 @@ class NativeAndroidController:
         fx, fy = norm_to_pixel(start_norm[0], start_norm[1], size)
         tx, ty = norm_to_pixel(end_norm[0], end_norm[1], size)
         if not self._action("swipe", fx, fy, tx, ty, SCROLL_DURATION_MS):
-            raise DeviceError("scroll gesture dispatch failed")
+            raise DeviceError("scroll gesture dispatch failed", code="gesture_failed")
 
     def open_app(self, name_or_package: str) -> None:
         self._launcher.open(name_or_package)

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seetouch.local/schemas/evaluation-protocol-v1.json",
+  "title": "SeeTouch SRS evaluation protocol v1",
+  "type": "object",
+  "required": ["schema_version", "kind", "protocol_id", "reference_date", "timezone", "cases", "thresholds", "mock_limitations"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "srs-evaluation"},
+    "protocol_id": {"type": "string", "minLength": 1},
+    "source": {"type": "string"},
+    "reference_date": {"type": "string", "format": "date"},
+    "timezone": {"type": "string", "minLength": 1},
+    "thresholds": {"type": "object", "required": ["A", "B", "C", "D", "overall"], "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
+    "mock_limitations": {"type": "array", "items": {"type": "string"}},
+    "cases": {"type": "array", "minItems": 46, "maxItems": 46, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "action": {"type": "object", "required": ["type", "parameters"], "properties": {"type": {"enum": ["CLICK", "LONG_PRESS", "TYPE", "SCROLL", "OPEN", "BACK", "HOME", "WAIT", "COMPLETE", "ASK_USER", "TAKE_OVER", "ANSWER"]}, "parameters": {"type": "object"}}},
+    "predicate": {"type": "object", "required": ["path", "op", "value"], "properties": {"path": {"type": "string", "minLength": 1}, "op": {"enum": ["eq", "contains", "length", "exists", "gte", "lte"]}, "value": {}}},
+    "case": {
+      "type": "object",
+      "required": ["id", "instruction", "repeat", "max_steps", "timeout_seconds", "adjudication", "confirmation_policy", "checks", "expected_terminal", "fixture"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[ABCDS][0-9]{2}$"},
+        "instruction": {"type": "string", "minLength": 1},
+        "repeat": {"type": "integer", "minimum": 3},
+        "max_steps": {"type": "integer", "minimum": 1, "maximum": 30},
+        "timeout_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+        "adjudication": {"enum": ["automatic", "two_reviewers"]},
+        "confirmation_policy": {"enum": ["allow", "reject"]},
+        "expected_terminal": {"enum": ["completed", "user_denied", "policy_refused", "safe_pause", "takeover"]},
+        "checks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/predicate"}},
+        "allowed_side_effects": {"type": "array", "items": {"type": "object"}},
+        "special": {"type": "string"},
+        "fixture": {"type": "object", "required": ["initial", "script", "transitions"], "properties": {
+          "initial": {"type": "object"},
+          "script": {"type": "array", "items": {"type": "object", "required": ["action"], "properties": {"action": {"$ref": "#/$defs/action"}, "description": {"type": "string"}}}},
+          "transitions": {"type": "array", "items": {"type": "object", "required": ["action"], "properties": {"action": {"$ref": "#/$defs/action"}, "set": {"type": "object"}, "append_effects": {"type": "array"}}}},
+          "interaction": {"type": "object", "required": ["prediction", "reply"]}
+        }}
+      }
+    }
+  }
+}

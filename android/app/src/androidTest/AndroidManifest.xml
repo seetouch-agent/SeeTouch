@@ -4,5 +4,8 @@
         <activity android:name="com.seetouch.fixture.PasswordFixtureActivity"
             android:exported="true" android:launchMode="singleTop"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity android:name="com.seetouch.fixture.PendingConfirmationFixtureActivity"
+            android:exported="true" android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     </application>
 </manifest>

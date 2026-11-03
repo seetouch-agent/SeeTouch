@@ -5,6 +5,7 @@ import android.accessibilityservice.GestureDescription
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.content.res.Configuration
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +18,7 @@ import com.seetouch.app.overlay.TaskProgressOverlay
 import com.seetouch.app.overlay.FloatingTaskEntry
 import com.seetouch.app.overlay.OverlayOperationGate
 import com.seetouch.app.task.TaskController
+import com.seetouch.app.task.SystemWindowPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,6 +51,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     @Volatile
     private var foregroundPackage: String? = null
+    @Volatile private var foregroundClass: String = ""
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -66,7 +69,8 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
-        TaskController.pause()
+        TaskController.pauseForRecovery("accessibility_unavailable",
+            "无障碍服务已断开，已暂停。请到权限中心重新开启服务，返回目标应用后显式继续。")
         overlayScope.cancel()
         progressOverlay?.close()
         progressOverlay = null
@@ -75,20 +79,39 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        TaskController.pauseForRecovery("accessibility_unavailable",
+            "无障碍服务已断开。请重新开启服务，返回目标应用后显式继续。")
+        if (instance === this) instance = null
+        return super.onUnbind(intent)
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
         if (windows.any { it.id == event.windowId &&
                 it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }) return
         val pkg = event.packageName?.toString() ?: return
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            foregroundClass = event.className?.toString().orEmpty()
+            SystemWindowPolicy.issue(pkg, foregroundClass)?.let {
+                TaskController.pauseForRecovery(it.category, it.reason)
+            }
+        }
         val state = TaskController.state.value
-        if (state.status == com.seetouch.app.task.TaskStatus.RUNNING && pkg != packageName && sensitiveScanJob?.isActive != true) {
+        if (state.status == com.seetouch.app.task.TaskStatus.RUNNING && state.pendingConfirmation == null &&
+            pkg != packageName && sensitiveScanJob?.isActive != true) {
             // Node reads can involve hundreds of remote calls. Never block overlay removal/callbacks on main.
             val generation = state.taskGeneration
             sensitiveScanJob = overlayScope.launch(Dispatchers.IO) {
+                // A target event can precede focus moving to our confirmation
+                // overlay. Our own UI is not a target-screen safety finding.
+                // Native dispatch still performs its mandatory safety check.
+                if (rootInActiveWindow?.packageName?.toString() == packageName) return@launch
                 val reason = screenSafety().reason.takeIf { it.isNotEmpty() }
                 val current = TaskController.state.value
                 if (reason != null && current.taskGeneration == generation &&
-                    current.status == com.seetouch.app.task.TaskStatus.RUNNING) TaskController.requestTakeover(reason)
+                    current.status == com.seetouch.app.task.TaskStatus.RUNNING && current.pendingConfirmation == null &&
+                    rootInActiveWindow?.packageName?.toString() != packageName) TaskController.requestTakeover(reason)
             }
         }
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -157,6 +180,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         return try {
             val root = rootInActiveWindow ?: return ScreenSafety.unknown()
             val pkg = root.packageName?.toString()
+            SystemWindowPolicy.issue(pkg.orEmpty(), foregroundClass)?.let {
+                return ScreenSafety("sensitive", it.reason)
+            }
             if (pkg == packageName || pkg == "com.android.systemui")
                 return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
             ScreenSafetyScanner.inspect(root, read = { node ->

@@ -5,6 +5,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TaskResultTest {
+    @Test fun persistentTargetPageLoadFailureHasAnExplicitActionableResult() {
+        val result = TaskResult.fromRunner("{\"completed\":false,\"reason_code\":\"target_app_load_failed\"}",
+            "task_load_failure", "打开页面", 2, 3.0)
+        assertEquals(FailureReason.TARGET_APP_LOAD_FAILED, result.reason)
+        assertEquals("目标页面加载失败", result.reason!!.title)
+        assertTrue(result.reason!!.suggestion.contains("检查网络"))
+        assertEquals(FailureReason.TARGET_APP_LOAD_FAILED, TaskResult.fromJson(result.toJson()).reason)
+    }
+    @Test fun interruptedConfigurationRestartRemainsRecoverableThroughResultSerialization() {
+        val result = TaskResult.fromRunner("{\"status\":\"INTERRUPTED\",\"reason_code\":\"process_interrupted\"}",
+            "task_restart", "任务", 2, 1.0)
+        assertEquals(TaskStatus.INTERRUPTED, result.status)
+        assertEquals(FailureReason.PROCESS_INTERRUPTED, result.reason)
+        assertEquals(TaskStatus.INTERRUPTED, TaskResult.fromJson(result.toJson()).status)
+        assertEquals("已中断，可恢复", result.statusLabel)
+    }
     @Test fun deniedAndExpiredConfirmationAreTerminationsAndOldResultsRemainReadable() {
         for (code in listOf("user_denied", "confirmation_timeout")) {
             val result = TaskResult.fromRunner(JSONObject().put("completed", false)

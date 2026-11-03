@@ -31,6 +31,9 @@ object DeviceBridge {
     @JvmStatic
     fun isServiceReady(): Boolean = SeeTouchAccessibilityService.instance != null
 
+    @JvmStatic fun recoveryStatus(): String =
+        if (isServiceReady()) "ready" else "accessibility_unavailable"
+
     @JvmStatic fun expectRevision(revision: Long) = TaskController.expectRevision(revision)
     @JvmStatic fun takeoverReason(): String? = service().takeoverReason()
     @JvmStatic fun screenSafety(): Array<String> {

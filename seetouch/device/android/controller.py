@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+from inspect import getattr_static
 import time
 from typing import Tuple
 
@@ -83,6 +84,22 @@ class AndroidController:
     def bind_control(self, control) -> None:
         self._control = control
 
+    def recovery_status(self) -> str:
+        """Probe the ADB transport before interpreting an unreadable UI tree.
+
+        An attached transport does not imply a safe screen: the independent
+        screen_safety inspection still runs and unknown remains fail-closed.
+        """
+        if getattr_static(self._d, "adb_device", None) is None:
+            return "ready"  # Legacy adapters without a transport-state API.
+        try:
+            adb = self._d.adb_device
+            if getattr_static(adb, "get_state", None) is None:
+                return "ready"
+            return "ready" if adb.get_state() == "device" else "device_disconnected"
+        except Exception:
+            return "device_disconnected"
+
     def set_control_revision(self, revision: int) -> None:
         self._revision = revision
 
@@ -132,9 +149,16 @@ class AndroidController:
         return check.reason or None
 
     def screen_size(self) -> Tuple[int, int]:
-        if self._screen_size is None:
-            w, h = self._d.window_size()
+        # Rotation, split screen and emulator resize may change dimensions
+        # during a task. Never dispatch using the first frame's cached size.
+        query = getattr(self._d, "window_size", None) if getattr_static(self._d, "window_size", None) is not None else None
+        if callable(query):
+            w, h = query()
             self._screen_size = (int(w), int(h))
+        elif getattr(self, "_screen_size", None) is None:
+            raise DeviceError("Current window dimensions unavailable", code="device_error")
+        if min(self._screen_size) <= 0:
+            raise DeviceError("Invalid current window dimensions", code="device_error")
         return self._screen_size
 
     def click(self, x_norm: int, y_norm: int) -> None:

@@ -6,6 +6,7 @@ import logging
 import math
 import os
 from dataclasses import dataclass
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -200,9 +201,11 @@ class OpenAIReasoner:
 def _cached_tokens(usage: Any) -> int:
     """读取 provider 报回来的前缀缓存命中量（不同协议字段名不同）。"""
     for attr in ("prompt_tokens_details", "input_tokens_details"):
-        details = getattr(usage, attr, None)
+        details = usage.get(attr) if isinstance(usage, Mapping) else getattr(usage, attr, None)
         if details is not None:
-            value = getattr(details, "cached_tokens", 0)
-            if isinstance(value, int) and value > 0:
+            # openai 1.30 / Pydantic 1 preserves unrecognised provider fields as
+            # dictionaries; newer SDKs parse the same field into model objects.
+            value = details.get("cached_tokens", 0) if isinstance(details, Mapping) else getattr(details, "cached_tokens", 0)
+            if isinstance(value, int) and not isinstance(value, bool) and value > 0:
                 return value
     return 0

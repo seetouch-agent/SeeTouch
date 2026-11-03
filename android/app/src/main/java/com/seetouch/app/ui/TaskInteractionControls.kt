@@ -66,6 +66,17 @@ fun TaskInteractionControls(state: TaskUiState) {
             }
         }
     } else if (active) {
+        if (state.status == TaskStatus.PAUSED && state.controlReason.isNotBlank()) {
+            Text(state.controlReason)
+            Text("恢复后重新观察屏幕；条件恢复不会自动继续。")
+            if (state.recoveryCategory == "accessibility_unavailable") TextButton(onClick = {
+                context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }) { Text("重新开启无障碍服务") }
+            if (state.recoveryCategory in setOf("model_auth", "model_quota")) {
+                Text("模型配置在当前任务中不会热更新。需要修改密钥或模型时，请先保存恢复点，再到设置修改。")
+                TextButton(onClick = { TaskController.interruptForRestart() }) { Text("保存恢复点并结束当前执行") }
+            }
+        }
         Row {
             if (state.status in setOf(TaskStatus.PAUSED, TaskStatus.TAKEOVER)) {
                 OutlinedButton(onClick = { returnToTarget(context) { TaskController.resume() } }) { Text("继续") }

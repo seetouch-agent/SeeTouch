@@ -77,6 +77,9 @@ class RunResult:
     total_cached_tokens: int = 0
     history_status: str = "saved"
     history_error: str = ""
+    epoch: str = ""
+    parent_task_id: str | None = None
+    status: str = ""
 
 
 class Session:
@@ -103,6 +106,7 @@ class Session:
         self.history: list[StepRecord] = []
         self._completed: bool = False
         self._aborted_reason: str | None = None
+        self._interrupted = False
         self._start_ts: float = time.time()
         self._tokens_in: int = 0
         self._tokens_out: int = 0
@@ -118,6 +122,14 @@ class Session:
         self.memory_suggestions: list[dict] = []
         self._history = None
         self._history_errors: list[str] = []
+        self.epoch = uuid.uuid4().hex
+        self.parent_task_id: str | None = None
+        self.dispatched_fingerprints: set[str] = set()
+        self.target_package: str | None = None
+        self.target_reopens: set[str] = set()
+        self._checkpoint_status = "RUNNING"
+        self._checkpoint_reason = ""
+        self._inflight: dict | None = None
         try:
             from ..history import HistoryStore
 
@@ -127,6 +139,66 @@ class Session:
             )
         except Exception as exc:
             self._history_problem("history_database_unavailable", exc)
+        self.checkpoint()
+
+    def checkpoint(self, status: str | None = None, reason: str | None = None) -> None:
+        """Persist only restart metadata; no prediction, credential or approval."""
+        from .recovery import CHECKPOINT_VERSION, write_checkpoint
+        with self._io_lock:
+            if status:
+                self._checkpoint_status = status
+            if reason is not None:
+                self._checkpoint_reason = reason
+            payload = {"version": CHECKPOINT_VERSION, "task_id": self.task.task_id,
+                       "instruction": self.task.instruction, "max_steps": self.task.max_steps,
+                       "epoch": self.epoch, "parent_task_id": self.parent_task_id,
+                       "status": self._checkpoint_status, "reason": self._checkpoint_reason,
+                       "updated_at": time.time(), "current_step": max((r.step for r in self.history), default=0),
+                       "inflight": self._inflight,
+                       "target_package": self.target_package,
+                       "target_reopens": sorted(self.target_reopens),
+                       "dispatched_fingerprints": sorted(self.dispatched_fingerprints)}
+            try:
+                write_checkpoint(self.dir.parent, self.privacy.clean(payload))
+            except Exception as exc:
+                self._history_problem("checkpoint_write_failed", exc)
+
+    def dispatch_started(self, action: Action, fingerprint: str | None = None) -> None:
+        # Write ahead of the adapter call. A process death between this write
+        # and the completed trace leaves an explicitly uncertain side effect.
+        self._inflight = {"action_type": action.type, "dispatched": "unknown"}
+        if fingerprint:
+            self.dispatched_fingerprints.add(fingerprint)
+        self.checkpoint()
+
+    def restore_context(self, checkpoint) -> None:
+        """Copy completed observations into a new run, never executable decisions."""
+        self.parent_task_id = checkpoint.task_id
+        self.target_package = checkpoint.target_package
+        self.target_reopens.update(checkpoint.target_reopens)
+        for item in checkpoint.steps:
+            action = Action(str(item.get("action_type", "WAIT")), dict(item.get("parameters") or {}))
+            record = StepRecord(step=int(item["step"]), action=action,
+                                screen_summary=str(item.get("screen_summary") or ""),
+                                action_summary=str(item.get("action_summary") or ""),
+                                execution_success=item.get("execution_success"),
+                                notes=list(item.get("notes") or []) + ["historical_context_only"],
+                                execution_result=item.get("execution"), app=str(item.get("app") or ""))
+            self.history.append(record)
+            self._accumulate_usage(item.get("usage"))
+            self._append_trace(record, None, item.get("usage"))
+        # Carry conservative duplicate warnings, never a previous approval.
+        self.dispatched_fingerprints.update(checkpoint.dispatched_fingerprints)
+        # Restore explicit task facts, never confirmation/takeover authority.
+        for event in checkpoint.events:
+            if event.get("type") == "user_answer" and isinstance(event.get("answer"), str):
+                self.record_interaction({"type": "user_answer", "question": str(event.get("question") or ""),
+                                         "answer": event["answer"], "historical_context": True})
+        self.record_interaction({"type": "process_resumed", "parent_task_id": checkpoint.task_id,
+                                 "epoch": self.epoch, "previous_epoch": checkpoint.epoch,
+                                 "discarded_inflight": bool(checkpoint.inflight),
+                                 "fresh_observation_required": True})
+        self.checkpoint("RUNNING", "process_resumed")
 
     def _history_problem(self, code: str, exc: Exception) -> None:
         if code not in self._history_errors:
@@ -180,6 +252,16 @@ class Session:
             except Exception as exc:
                 self._history_problem("interaction_file_write_failed", exc)
             self._history_write("save_interaction", record)
+            state = {"paused": "PAUSED", "running": "RUNNING", "waiting_user": "WAITING_USER",
+                     "takeover_start": "TAKEOVER", "stopped": "STOPPED",
+                     "user_stopped": "STOPPED", "interrupted": "INTERRUPTED"}.get(record.get("type"))
+            if state:
+                reason = str(record.get("reason") or "")
+                changed = state != self._checkpoint_status or reason != self._checkpoint_reason
+                if changed:
+                    self.checkpoint(state, reason)
+                if state == "INTERRUPTED" and changed:
+                    self._history_write("set_task_state", state, "restart_requested")
 
     def record_step(
         self,
@@ -228,6 +310,8 @@ class Session:
             ui_context=ui_context,
             screen_unchanged_streak=screen_unchanged_streak,
         )
+        self._inflight = None
+        self.checkpoint()
         return record
 
     # ----------------------- 状态 -----------------------
@@ -265,9 +349,17 @@ class Session:
 
     def mark_completed(self) -> None:
         self._completed = True
+        self.checkpoint("COMPLETED", "completed")
 
     def mark_aborted(self, reason: str) -> None:
         self._aborted_reason = reason
+        self.checkpoint("STOPPED" if reason == "user_stopped" else "ABORTED", reason)
+
+    def mark_interrupted(self, reason: str = "process_interrupted") -> None:
+        self._interrupted = True
+        self._aborted_reason = "process_interrupted"
+        self.checkpoint("INTERRUPTED", reason)
+        self._history_write("set_task_state", "INTERRUPTED", reason)
 
     def close_history(self) -> None:
         """Release storage protection when the owner leaves the execution loop.
@@ -277,6 +369,7 @@ class Session:
         """
         if not self.is_finished:
             self._history_write("set_task_state", "ERROR", "execution_interrupted")
+            self.checkpoint("ERROR", "execution_interrupted")
         self._history_write("release_task")
 
     @property
@@ -314,6 +407,12 @@ class Session:
             total_cached_tokens=self._cached_tokens,
             history_status="partial" if self._history_errors else "saved",
             history_error=", ".join(self._history_errors),
+            epoch=self.epoch,
+            parent_task_id=self.parent_task_id,
+            status=("INTERRUPTED" if self._interrupted else "COMPLETED" if self._completed else
+                    "RUNNING" if self._aborted_reason is None else
+                    "STOPPED" if self._aborted_reason in {"user_stopped", "user_denied", "confirmation_timeout"}
+                    else "ABORTED"),
         )
         summary_obj: dict[str, Any] = self.privacy.clean(asdict(result))
         try:
@@ -383,6 +482,9 @@ class Session:
             "screen_unchanged_streak": screen_unchanged_streak,
             "execution": record.execution_result,
             "interactions": self._pending_interactions[:],
+            "historical_context": "historical_context_only" in record.notes,
+            "epoch": self.epoch,
+            "parent_task_id": self.parent_task_id,
         }
         with self._io_lock:
             line["interactions"] = self._pending_interactions[:]

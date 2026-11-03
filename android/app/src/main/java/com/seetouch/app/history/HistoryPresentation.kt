@@ -41,6 +41,12 @@ object HistoryPresentation {
         "premature_completion" -> "继续核对结果"
         "memory_loaded" -> "读取已保存经验"
         "click_grounded" -> "调整操作位置"
+        "recovery_pause" -> "异常暂停"
+        "recovery_resumed" -> "恢复执行"
+        "device_recovery_attempt" -> "检查设备连接"
+        "target_app_reopen" -> "重新打开目标应用"
+        "recovery_failed" -> "异常处理未完成"
+        "interrupted" -> "执行已中断"
         else -> "运行记录"
     }
 
@@ -81,6 +87,13 @@ object HistoryPresentation {
             "task_timeout" -> "任务用时达到限制，已停止执行"
             "app_switch" -> "已切换到任务所需的应用"
             "popup" -> "记录了一次弹窗处理"
+            "recovery_pause" -> text("reason").takeIf { it.any { c -> c in '\u3400'..'\u9fff' } }
+                ?: "异常导致任务暂停，请检查条件后显式继续"
+            "recovery_resumed" -> "你已选择继续，将重新观察当前页面，不重放旧动作"
+            "device_recovery_attempt" -> "正在检查设备或无障碍连接，未重复下发旧操作"
+            "target_app_reopen" -> "已尝试重新打开目标应用，将重新检查当前页面"
+            "recovery_failed" -> "自动处理异常未完成，请检查设备或目标应用后重试"
+            "interrupted" -> "执行阶段已中断，历史和恢复点保留，可使用当前设置恢复"
             else -> "已保存此运行事件"
         }
     }

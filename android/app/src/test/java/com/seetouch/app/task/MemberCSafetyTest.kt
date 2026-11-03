@@ -5,6 +5,27 @@ import org.junit.Test
 import org.json.JSONObject
 
 class MemberCSafetyTest {
+    @Test fun structuredRepeatWarningReachesTheActualCardAndOverlayDisplayText() {
+        val warning = "此前已执行过类似操作，请先检查是否已经发送"
+        val pending = PendingConfirmation.fromRequest(JSONObject()
+            .put("description", "发送消息").put("repeat_warning", warning)
+            .put("repeated_sensitive_action", true).toString())
+        val state = TaskUiState(status = TaskStatus.RUNNING, workerActive = true, pendingConfirmation = pending)
+        // Compose renders pending.message; the native overlay renders this
+        // shared display.detail. Both must retain the structured Guard warning.
+        assertTrue(pending.message.contains(warning))
+        assertTrue(TaskProgressDisplay.from(state).detail.contains(warning))
+        assertTrue(TaskProgressDisplay.from(state).confirmation!!.message.contains(warning))
+        assertTrue(NotificationContent.from(state).text.contains("此前"))
+    }
+
+    @Test fun duplicateFlagWithoutTextStillWarnsButNullWarningDoesNotLeakAsText() {
+        val duplicate = PendingConfirmation.fromRequest("""{"description":"提交订单","repeated_sensitive_action":true,"repeat_warning":null}""")
+        assertTrue(duplicate.message.contains("此前已执行过类似操作"))
+        val ordinary = PendingConfirmation.fromRequest("""{"description":"发送一次","repeated_sensitive_action":false,"repeat_warning":null}""")
+        assertEquals("发送一次", ordinary.message)
+        assertFalse(ordinary.message.contains("null"))
+    }
     @Test fun timeoutConfigurationUsesSrsBounds() {
         assertEquals(60, ConfirmationPolicy.DEFAULT_SECONDS)
         assertEquals(30, ConfirmationPolicy.normalize(10))

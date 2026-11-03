@@ -31,6 +31,7 @@ class TaskExecutionService : Service() {
     private var workerStarted = false
     private var lastEvent = ""
     private var screenOffReceiver: BroadcastReceiver? = null
+    private var interruptionMonitor: SystemInterruptionMonitor? = null
     private val manager by lazy { getSystemService(NotificationManager::class.java) }
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onCreate() {
@@ -66,6 +67,7 @@ class TaskExecutionService : Service() {
                 workerStarted = true
                 val generation = TaskController.nextTaskGeneration()
                 val screenOffReceived = registerScreenOffReceiver(generation)
+                interruptionMonitor = SystemInterruptionMonitor(this, TaskController::updateSystemIssues).also { it.start() }
                 startForeground(PROGRESS_ID, build(TaskUiState(status = TaskStatus.RUNNING,
                     instruction = instruction, workerActive = true), false))
                 scope.launch { TaskController.state.collect { state ->
@@ -82,6 +84,7 @@ class TaskExecutionService : Service() {
                     try { TaskController.executeBlocking(instruction, config, screenOffReceived::get) }
                     finally { Handler(Looper.getMainLooper()).post {
                         unregisterScreenOffReceiver()
+                        interruptionMonitor?.close(); interruptionMonitor = null
                         TaskController.state.value.result?.let { postResult(TaskController.state.value) }
                         workerStarted = false
                         manager.cancel(EVENT_ID)
@@ -96,6 +99,7 @@ class TaskExecutionService : Service() {
     }
     override fun onDestroy() {
         unregisterScreenOffReceiver()
+        interruptionMonitor?.close(); interruptionMonitor = null
         TaskController.stop(); scope.cancel(); super.onDestroy()
     }
 
@@ -125,7 +129,7 @@ class TaskExecutionService : Service() {
         if (state.result != null) { manager.cancel(EVENT_ID); postResult(state); return }
         val content = NotificationContent.from(state)
         if (content.important && state.workerActive) {
-            val key = "${state.taskGeneration}:${state.status}:${state.pendingQuestion?.id}:${state.pendingConfirmation?.id}"
+            val key = "${state.taskGeneration}:${state.status}:${state.recoveryCategory}:${state.pendingQuestion?.id}:${state.pendingConfirmation?.id}"
             notify(EVENT_ID, build(state, true, key == lastEvent))
             lastEvent = key
         } else { manager.cancel(EVENT_ID); lastEvent = "" }

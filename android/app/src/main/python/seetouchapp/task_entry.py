@@ -159,24 +159,14 @@ def _run_task(instruction, config: dict, step_callback, confirm_callback, progre
 
     device = NativeAndroidController()
     _notify_progress(progress_callback, "starting", 0)
-    # 先回桌面:agent 跟手机同机运行,不先退到后台的话
-    # 首张截图会是 SeeTouch 自己的界面,模型会误判为"应用正在处理"而反复 WAIT
-    control = ExecutionControl(lambda: json.loads(str(_call(control_callback, "{}")))) if control_callback else None
-    if control:
-        try:
-            device.set_control_revision(control.checkpoint())
-            if not config.get("start_from_current", False):
-                device.go_home()
-        except RunStopped:
-            pass
-        except Exception:
-            # A pause can race the initial HOME. Runner will wait/reobserve before any work.
-            if control.snapshot()[0] == "running":
-                raise
-    else:
-        if not config.get("start_from_current", False):
-            device.go_home()
+    def recovery_pause(request: dict) -> None:
+        if progress_callback is None:
+            raise RuntimeError("Recovery pause requires an Android control callback")
+        _call(progress_callback, json.dumps({**request, "type": "recovery_pause"}, ensure_ascii=False))
 
+    control = ExecutionControl(
+        lambda: json.loads(str(_call(control_callback, "{}"))), pause_request=recovery_pause,
+    ) if control_callback else None
     def interact(request: dict) -> dict:
         if interaction_callback is None:
             return {"status": "stopped"}
@@ -199,9 +189,35 @@ def _run_task(instruction, config: dict, step_callback, confirm_callback, progre
 
     task = Task(instruction=instruction, max_steps=max_steps,
                 **({"task_id": config["task_id"]} if config.get("task_id") else {}))
-    runner.start(task)
+    started = False
     try:
-        next_step = 1
+        if config.get("resume_from"):
+            runner.start(task, resume_from=config["resume_from"])
+        else:
+            runner.start(task)
+        started = True
+        # Persist intent/history/epoch before waiting for control or navigating.
+        # A service-loss or screen-off race must leave a discoverable checkpoint.
+        if not config.get("start_from_current", False):
+            try:
+                if control:
+                    device.set_control_revision(control.checkpoint())
+                device.go_home()
+            except RunStopped:
+                pass
+            except Exception:
+                if not control:
+                    raise
+                if control.snapshot()[0] == "running":
+                    request = {"type": "recovery_pause", "category": "accessibility_unavailable",
+                               "reason": "初始导航未完成，任务已暂停。请检查无障碍服务并回到目标应用后继续；不会重发旧导航。",
+                               "failures": 1, "retryable": True, "auto_resume": False}
+                    runner.session.checkpoint("PAUSED", "initial_navigation_interrupted")
+                    runner.session.record_interaction(request)
+                    control.pause_for_recovery(request)
+                # Never blindly replay a HOME with uncertain dispatch. The next
+                # Runner step waits for explicit continue, then observes afresh.
+        next_step = max((record.step for record in runner.session.history), default=0) + 1
         while not runner.is_finished:
             _notify_progress(progress_callback, "capturing", next_step)
             result = runner.step()
@@ -227,7 +243,8 @@ def _run_task(instruction, config: dict, step_callback, confirm_callback, progre
         )
 
     finally:
-        runner.session.close_history()
+        if started:
+            runner.session.close_history()
         if control:
             control.snapshot()
         client = getattr(reasoner, "_client", None)

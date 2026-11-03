@@ -1,5 +1,9 @@
 # SeeTouch
 
+当前开发候选：**1.6.0-rc.1 / versionCode 8**。E 模块新增中断安全暂停、检查点与新运行恢复、30 项任务/16 项安全协议、mock 评测和 CI/发布校验。当前入口：[交付与验收记录](docs/member-e-delivery.md)、[恢复机制](docs/member-e-recovery.md)、[Android 中断与恢复](docs/member-e-android.md)、[评测说明](docs/member-e-evaluation.md)、[构建候选](release/README.md)。
+
+本分支的离线测试、模拟器结果、GitLab 流水线、项目合并门禁、他人评审及正式 Release 分层记录。mock 通过不代表真实应用成功率；本轮不包含真机调试或验收。下文 1.4/1.5/1.5.1 下载与验证数字保留历史来源，不能用作当前候选的验收证据。
+
 Vision-driven mobile GUI agent that sees your screen and operates your phone via natural language.
 
 SeeTouch 通过屏幕截图和视觉语言模型（VLM）理解手机界面，将自然语言指令转换为 Android 操作。项目仓库：[seetouch-agent/SeeTouch](https://github.com/seetouch-agent/SeeTouch)。
@@ -9,7 +13,7 @@ SeeTouch 通过屏幕截图和视觉语言模型（VLM）理解手机界面，�
 | 入口 | 设备控制 | 当前推理后端 | 敏感动作确认 |
 |---|---|---|---|
 | PC 命令行 `run` | ADB + uiautomator2 | 默认 Gemini；可选 `--reasoner doubao` 或 `--reasoner openai` | 命中关键词规则后在终端确认 |
-| PC Web 调试器 `debug` | ADB + uiautomator2 | 默认 Doubao，可用 `--reasoner` 选择 Gemini / OpenAI | **当前自动批准，尚未接入交互确认** |
+| PC Web 调试器 `debug` | ADB + uiautomator2 | 默认 Doubao，可用 `--reasoner` 选择 Gemini / OpenAI | Web UI 显式确认 |
 | Android 独立 App | 无障碍服务 + Kotlin/Python 桥接 | 新安装默认 OpenAI 兼容接口，支持 Chat Completions / Responses；保留旧豆包配置 | App、浮窗或通知确认，默认 60 秒超时拒绝 |
 
 Android App 不依赖电脑执行任务，但仍需联网调用云端模型。悬浮球可从当前应用发起任务；进度窗显示当前步骤、阶段及最近 5 步。App、浮窗和通知支持暂停、继续、终止、追问与接管；敏感确认显示截图标注和倒计时。设备进入非交互状态（通常是息屏）时，正在执行的任务自动暂停；亮屏后仍需手动继续，息屏期间不能启动执行或通过继续、回答追问恢复执行，详见[息屏暂停说明](docs/member-e-screen-off.md)。任务结束提供持久化结果卡片、查询答案来源、完成通知、本地评价及可选语音播报；通知不展示屏幕摘要或答案。构建与安装见 [Android 指南](android/README.md)。
@@ -24,7 +28,7 @@ D 模块提供本地任务历史：按应用、状态、日期或关键词筛选
 
 1.5.1 修复截图前等待浮窗隐藏导致的 `screenshot failed: Check failed` 路径：主线程统一移除两个浮窗、使用定时回调代替帧等待，并把无障碍事件节点扫描移到后台。此修复仍需在发生问题的手机上复验，见[安卓说明](android/README.md)。
 
-本说明对应 2026-10-19 的工作树，包含 Android OpenAI 兼容接口、连接测试、执行控制及追问/人工接管；运行验证范围见文末。
+下方保留 1.x 功能与历史构建记录；本候选的验证范围以页首 E 模块交付入口为准。
 
 ## 下载与安装
 
@@ -208,7 +212,7 @@ python -m seetouch debug --port 5000
 
 浏览器访问 `http://localhost:5000`。支持 Step / Run / Pause / Stop、截图动作标注、步骤时间线、模型输入输出、模型返回的推理内容、token 统计和实时日志。
 
-调试器默认使用 Doubao；通过 `--reasoner gemini` 或 `--reasoner openai` 显式切换，单独设置 key 不会切换后端。服务监听 `0.0.0.0`，允许任意 CORS 来源且没有用户认证；敏感动作确认回调直接返回同意。应仅在受控开发环境运行，避免暴露到不可信网络，不用它执行支付、发消息或删除等敏感任务。
+调试器默认使用 Doubao；通过 `--reasoner gemini` 或 `--reasoner openai` 显式切换，单独设置 key 不会切换后端。当前服务监听 `127.0.0.1`，SocketIO 控制绑定当前会话；敏感动作通过 Web UI 提交确认请求。运行入口是本地开发调试器。
 
 ## 架构与动作
 
@@ -258,7 +262,7 @@ OPEN 按应用显示名查找并启动应用；无法匹配时反馈候选或通
 
 ## 已知限制与数据处理
 
-- **Gemini 完成状态可能误报**：Gemini Reasoner 在捕获 API 异常时仍返回 `COMPLETE`，Runner 随后会记为 completed；这是待修问题。OpenAI 和 Doubao 适配器抛出 `VLMAPIError`，由 Runner 中止并记录失败。模型输出解析失败降级为 `WAIT` 与 API 失败处理不同。
+- **API 错误与完成状态分开**：Gemini、OpenAI 和 Doubao 适配器的 API 错误抛出 `VLMAPIError`，由 Runner 按失败类别记录或进入恢复暂停，不当作 `COMPLETE`。模型输出解析失败降级为 `WAIT` 与 API 失败处理不同。
 - Guard 依赖任务文本和模型摘要中的关键词，可能漏判；各入口的确认方式不同，见首表。
 - 截图、任务指令及历史摘要会发送给所选云端模型；本地截图、日志、trace 也可能包含聊天内容、账号或输入文本，当前没有自动脱敏。
 - Android key 使用普通 SharedPreferences 保存；备份规则和 exported 诊断入口尚待加固，见 [隐私审计](docs/privacy-audit.md)。
