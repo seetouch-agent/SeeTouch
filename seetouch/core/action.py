@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 
-ActionType = Literal["CLICK", "LONG_PRESS", "TYPE", "SCROLL", "OPEN", "BACK", "WAIT", "COMPLETE", "ASK_USER", "TAKE_OVER", "ANSWER"]
+ActionType = Literal["CLICK", "LONG_PRESS", "TYPE", "SCROLL", "OPEN", "BACK", "HOME", "WAIT", "COMPLETE", "ASK_USER", "TAKE_OVER", "ANSWER"]
 
 
 ACTION_CLICK: ActionType = "CLICK"
@@ -18,6 +18,7 @@ ACTION_TYPE: ActionType = "TYPE"
 ACTION_SCROLL: ActionType = "SCROLL"
 ACTION_OPEN: ActionType = "OPEN"
 ACTION_BACK: ActionType = "BACK"
+ACTION_HOME: ActionType = "HOME"
 ACTION_WAIT: ActionType = "WAIT"
 ACTION_COMPLETE: ActionType = "COMPLETE"
 ACTION_ASK_USER: ActionType = "ASK_USER"
@@ -26,7 +27,8 @@ ACTION_ANSWER: ActionType = "ANSWER"
 
 VALID_ACTIONS: frozenset[str] = frozenset(
     {ACTION_CLICK, ACTION_LONG_PRESS, ACTION_TYPE, ACTION_SCROLL, ACTION_OPEN, ACTION_BACK,
-     ACTION_WAIT, ACTION_COMPLETE, ACTION_ASK_USER, ACTION_TAKE_OVER, ACTION_ANSWER}
+     ACTION_HOME, ACTION_WAIT, ACTION_COMPLETE, ACTION_ASK_USER, ACTION_TAKE_OVER,
+     ACTION_ANSWER}
 )
 
 
@@ -41,6 +43,7 @@ class Action:
         SCROLL:   {"start_point": [x, y], "end_point": [x, y]}
         OPEN:     {"app_name": "..."}    # 中文名 或 Android package
         BACK:     {}                       # 系统返回键:回上一层 / 关弹窗
+        HOME:     {}                       # 系统桌面键:回到手机主屏幕
         WAIT:     {} 或 {"seconds": float}  # 等待界面加载 / 动画 / 弹窗消失
         COMPLETE: {}
     """

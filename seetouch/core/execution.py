@@ -17,6 +17,7 @@ from typing import Any
 from .action import (
     ACTION_BACK,
     ACTION_CLICK,
+    ACTION_HOME,
     ACTION_LONG_PRESS,
     ACTION_SCROLL,
     ACTION_TYPE,
@@ -26,7 +27,7 @@ from .action import (
 
 # 需要观察界面前后变化的动作(有明确的即时界面反馈)
 EFFECT_OBSERVED_ACTIONS = frozenset(
-    {ACTION_CLICK, ACTION_LONG_PRESS, ACTION_SCROLL, ACTION_BACK}
+    {ACTION_CLICK, ACTION_LONG_PRESS, ACTION_SCROLL, ACTION_BACK, ACTION_HOME}
 )
 
 # 执行状态
@@ -132,6 +133,11 @@ def unchanged_note(action: Action) -> str:
         return (
             "返回后界面无变化,可能已在最外层;"
             "继续返回可能退出应用,请改用其他方式。"
+        )
+    if action.type == ACTION_HOME:
+        return (
+            "回到桌面后界面无变化,可能已经在桌面或 HOME 未生效;"
+            "下一步请重新观察当前界面。"
         )
     if action.type == ACTION_TYPE:
         return (
