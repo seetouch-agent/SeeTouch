@@ -4,7 +4,7 @@ package com.seetouch.app.device
 object SensitiveScreenDetector {
     data class Node(val text: String, val password: Boolean, val editable: Boolean)
     fun reason(nodes: List<Node>): String? {
-        if (nodes.any { it.password }) return "检测到密码输入，请在目标应用手动完成"
+        if (nodes.any { it.password }) return ScreenSafety.PASSWORD_REASON
         val text = nodes.joinToString(" ") { it.text }.lowercase()
         if (listOf("支付密码", "payment password", "pay password").any { it in text })
             return "需要用户输入支付密码"

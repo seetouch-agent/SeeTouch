@@ -25,6 +25,8 @@ from pathlib import Path
 from typing import Callable
 
 from ..base import OpenAppNeedsVisual, OpenAppNotFound
+from ...core.control import RunStopped, ReobserveRequired
+from ...safety.screen import ScreenCheckRequired
 from .app_index import AppIndex, AppIndexSource
 
 
@@ -136,6 +138,8 @@ class AppLauncher:
         logger.info("[OPEN][visual] %r -> go_home and signal runner", request)
         try:
             self._go_home()
+        except (ScreenCheckRequired, RunStopped, ReobserveRequired):
+            raise
         except Exception as exc:
             logger.warning("go_home before visual fallback failed: %s", exc)
         raise OpenAppNeedsVisual(request)
@@ -168,6 +172,8 @@ class AppLauncher:
         logger.info("[OPEN][%s] %r -> %s (verifying...)", tag, request, package)
         try:
             self._start_app(package)
+        except (ScreenCheckRequired, RunStopped, ReobserveRequired):
+            raise
         except Exception as exc:
             logger.warning("start_app(%s) failed: %s", package, exc)
             return False

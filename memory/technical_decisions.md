@@ -104,3 +104,14 @@ SharedPreferences key 尚未应用层加密，备份配置未排除凭据/运行
 主线 Harness v2 的结构化观测先过滤密码字段及 SeeTouch 控制节点，再用于提示词、落点校准和签名。敏感确认绑定校准后的最终 CLICK / LONG_PRESS 目标；用户同意后重新检查节点上下文。保留主线 PinnedInputs、ProgressLedger、RunBudget 和 LoopPolicy。
 
 成员 B 的 ActionResult / focused_text 接口继续沿用。效果校验在暂停、接管或停止后不追加 UI / 焦点采样；已派发动作仍保留真实 dispatched 状态。Android focusedText 复用 TaskControl 屏障并拒绝密码节点，PC 回读先进行凭据页检查。结构化 execution_result 在进入内存历史及写盘前脱敏；固定回答、账本 notes、步骤日志和已知模型密钥使用同一 Session 隐私边界。来源、10 项新增集成回归和测试范围见 [兼容集成说明](../docs/member-c-integration.md)。
+
+## 2026-10-29 password 元数据与人工接管
+
+Issue #13 的本地候选在既有九列 uiNodes 的 flags 中增加 password，并通过 XML / rows / elements、两个设备适配器和 UiNode 保留为布尔值。节点正文与描述继续屏蔽，密码节点不作为自动落点候选。Runner 在观察、截图保存和实际派发边界补结构化标志检查，命中后复用 TAKE_OVER；不支持交互时明确中止。
+
+弹窗派发后先复核控制状态和轮次，暂停/接管/停止时不新增 UI 回读；弹窗消失后出现密码页时，在接管前不继续截图，记录保留已经派发的真实结果。截图调用中发生页面切换则在保存前丢弃该图，不声称消除物理竞态。兼容、测试与限制见 [密码框保护说明](../docs/member-c-password-protection.md)。
+
+
+### 2026-10-29 · #13 补强检查失败与最终派发
+
+界面检查区分 clear / sensitive / unknown。生产设备不可读或扫描不完整时复用 TAKE_OVER，不判安全；bridge 增加只读 screenSafety 二项数组，九字段 uiNodes 仍兼容。Runner 不为同一检查重复读树，跨推理/截图/恢复边界仍重新检查。最终 Native 输入重新获取焦点并结合 inputType；截图结果晚到时检查原轮次。PC 入口检查失败不执行，输入错误不回退 send_keys。应用启动回退不得吞掉控制/安全拒绝；已派发动作保留记录，敏感页不再回读。测试 APK 的真实 Android 控件与确定性模型替身分开验证设备和决策路径，结果不冒充真机或真实模型验收。接口和限制见 docs/member-c-password-protection.md。

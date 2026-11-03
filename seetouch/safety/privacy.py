@@ -134,7 +134,7 @@ def has_explicit_credentials(text: str) -> bool:
 
 
 def credential_screen_reason(nodes: list[dict]) -> str | None:
-    if any(node.get("password") == "true" for node in nodes):
+    if any(str(node.get("password", "")).strip().lower() in {"true", "1", "yes"} for node in nodes):
         return "检测到密码输入，请手动完成"
     text = " ".join(str(node.get(key, "")) for node in nodes
                     for key in ("text", "content-desc", "hint")).lower()

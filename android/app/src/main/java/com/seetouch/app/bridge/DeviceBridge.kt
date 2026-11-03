@@ -33,6 +33,11 @@ object DeviceBridge {
 
     @JvmStatic fun expectRevision(revision: Long) = TaskController.expectRevision(revision)
     @JvmStatic fun takeoverReason(): String? = service().takeoverReason()
+    @JvmStatic fun screenSafety(): Array<String> {
+        val check = runCatching { service().screenSafety() }
+            .getOrElse { com.seetouch.app.device.ScreenSafety.unknown() }
+        return arrayOf(check.status, check.reason)
+    }
 
     // ------------------------- 屏幕 -------------------------
 

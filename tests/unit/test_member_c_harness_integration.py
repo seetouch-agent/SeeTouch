@@ -72,11 +72,12 @@ def test_structured_observations_filter_password_and_own_controls(tmp_path):
         {"text": "允许本次", "package": "com.seetouch.app", "bounds": [450, 200, 550, 300], "clickable": True},
         {"text": "查询", "bounds": [450, 400, 550, 500], "clickable": True},
     ]
-    runner.run(Task("查看页面"))
-    instruction = model.predict.call_args.args[0]
-    assert "NodeSecret" not in instruction and "允许本次" not in instruction
-    assert "查询" in instruction and "NodeSecret" not in runner._observation.render()
-    assert "NodeSecret" not in runner.session.trace_path.read_text(encoding="utf-8")
+    runner.start(Task("查看页面"))
+    observation = runner._build_observation(Image.new("RGB", (100, 200)))
+    assert "NodeSecret" not in observation.render() and "允许本次" not in observation.render()
+    assert "查询" in observation.render()
+    assert runner.step().terminal_reason == "interaction_unavailable"
+    model.predict.assert_not_called()
 
 
 def test_pc_structured_xml_preserves_credential_guard_and_filters_values():
