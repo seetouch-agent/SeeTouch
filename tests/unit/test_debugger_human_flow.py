@@ -29,7 +29,10 @@ def debugger(tmp_path, monkeypatch):
     model = Mock()
     monkeypatch.setattr("seetouch.debugger.app.create_reasoner", lambda *_: model)
     app, socket = create_app(AppSettings(None, tmp_path, 45, "INFO"))
-    owner, other = socket.test_client(app), socket.test_client(app)
+    http = app.test_client()
+    token = app.extensions["debugger_access"].bootstrap_token
+    assert http.post("/api/auth", json={"token": token}).status_code == 200
+    owner, other = socket.test_client(app, flask_test_client=http), socket.test_client(app, flask_test_client=http)
     owner.get_received()
     other.get_received()
     yield owner, other, model, device, app
@@ -59,6 +62,16 @@ def test_real_confirmation_owner_only_and_no_automatic_approval(debugger, approv
     owner.emit("interaction_reply", {"id": pending["id"], "approved": approved})
     summary = receive(owner, "task_finished")
     assert summary["completed"] is approved
+    assert pending["action"] == "CLICK" and pending["parameters"]["point"] == [500, 200]
+    assert pending["screenshot_b64"]
+    if not approved:
+        import json
+        from pathlib import Path
+        assert summary["aborted_reason"] == "user_denied"
+        run = Path(summary["runs_dir"])
+        assert "user_denied" in (run / "trace.jsonl").read_text("utf-8")
+        events = [json.loads(line) for line in (run / "interactions.jsonl").read_text("utf-8").splitlines()]
+        assert any(e.get("type") == "confirmation" and e.get("approved") is False for e in events)
     assert device.click.call_count == int(approved)
 
 
@@ -126,3 +139,53 @@ def test_stopping_before_first_step_still_emits_and_saves_terminal_result(debugg
     assert summary["aborted_reason"] == "user_stopped" and summary["total_steps"] == 0
     model.predict.assert_not_called()
     device.screenshot.assert_not_called()
+
+
+def test_authenticated_single_step_executes_only_one_action(debugger):
+    owner, other, model, device, _ = debugger
+    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="打开时钟")
+    owner.emit("start", {"instruction": "打开时钟"})
+    owner.emit("step")
+    result = receive(owner, "step_result")
+    assert result["action_type"] == "CLICK"
+    assert model.predict.call_count == 1
+    device.click.assert_called_once()
+    assert not any(m["name"] in {"step_result", "step_progress", "log"} for m in other.get_received())
+
+
+def test_stale_or_non_boolean_confirmation_cannot_approve(debugger):
+    owner, _, model, device, _ = debugger
+    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息")
+    owner.emit("start", {"instruction": "说明会议时间"})
+    owner.emit("run")
+    pending = receive(owner, "interaction", lambda d: not d.get("closed"))
+    for reply in ({"id": "old-request", "approved": True},
+                  {"id": pending["id"], "approved": "true"}):
+        owner.emit("interaction_reply", reply)
+        receive(owner, "error")
+        device.click.assert_not_called()
+    owner.emit("interaction_reply", {"id": pending["id"], "approved": False})
+    assert receive(owner, "task_finished")["aborted_reason"] == "user_denied"
+
+
+def test_authorization_expiry_stops_pending_confirmation_without_an_event(tmp_path, monkeypatch):
+    device, model = Mock(), Mock()
+    device.screenshot.side_effect = lambda: Image.new("RGB", (100, 200), "white")
+    device.takeover_reason.return_value = None
+    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="支付订单")
+    monkeypatch.setattr("seetouch.debugger.app.AndroidController", lambda **_: device)
+    monkeypatch.setattr("seetouch.debugger.app.create_reasoner", lambda *_: model)
+    app, socket = create_app(AppSettings(None, tmp_path, 45, "INFO"))
+    access = app.extensions["debugger_access"]
+    access._ttl = 0.5
+    http = app.test_client()
+    assert http.post("/api/auth", json={"token": access.bootstrap_token}).status_code == 200
+    owner = socket.test_client(app, flask_test_client=http)
+    owner.emit("start", {"instruction": "处理订单"})
+    owner.emit("run")
+    receive(owner, "interaction", lambda d: not d.get("closed"))
+    time.sleep(0.6)
+    device.click.assert_not_called()
+    assert http.get("/api/status").status_code == 401
+    assert "session_expired" in access.audit_path.read_text("utf-8")
+    owner.disconnect()

@@ -35,6 +35,7 @@ socket.on("interaction", data => {
     const question = data.type === "ASK_USER";
     $("humanTitle").textContent = confirm ? "敏感操作待确认" : question ? "需要你的回答" : "请手动操作";
     $("humanDescription").textContent = data.description || data.question || data.reason || "";
+    $("humanTarget").textContent = confirm ? `动作：${data.action || "—"}；目标：${JSON.stringify(data.parameters || {})}` : "";
     $("humanConsequence").textContent = confirm ?
         `${data.consequences || "此操作可能改变应用中的数据"}。本次同意仅适用于当前操作。` :
         "等待期间不会开始新的自动截图、模型请求或设备操作。";

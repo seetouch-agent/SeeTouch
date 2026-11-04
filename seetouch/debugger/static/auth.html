@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeeTouch · 访问验证</title>
+<style>
+body{font:16px system-ui;background:#11151d;color:#e3e9f3;display:grid;place-items:center;min-height:95vh}
+main{max-width:420px;padding:32px;border:1px solid #354052;border-radius:16px}
+input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:12px;border-radius:8px}
+button{background:#4269c7;color:white;border:0;cursor:pointer}p{line-height:1.6;color:#b8c5d8}
+</style>
+<main><h1>连接本地调试器</h1><p>首次访问需要本次启动的一次性令牌。验证成功后，当前浏览器可继续使用；重启服务后需重新授权。</p>
+<form id="authForm"><label>访问令牌<input id="accessToken" type="password" autocomplete="off" maxlength="512" required></label><button>验证并进入</button></form>
+<p id="authStatus" role="status">请使用启动服务时自动打开的页面；令牌失效时重新启动服务。</p></main>
+<script src="/static/auth.js"></script>
+</html>

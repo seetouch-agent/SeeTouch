@@ -206,9 +206,9 @@ python -m pip install -e ".[debugger]"
 python -m seetouch debug --port 5000
 ```
 
-浏览器访问 `http://localhost:5000`。支持 Step / Run / Pause / Stop、截图动作标注、步骤时间线、模型输入输出、模型返回的推理内容、token 统计和实时日志。
+启动时自动打开 `/auth#token=…`，一次性令牌在浏览器内清除并交换为会话；服务日志不显示令牌。没有授权直接访问首页、状态或 Socket 握手返回 401；若浏览器未打开，请在有本机浏览器的环境重启服务。支持 Step / Run / Pause / Stop、截图动作标注、步骤时间线、模型输入输出、模型返回的推理内容、token 统计和实时日志。
 
-调试器默认使用 Doubao；通过 `--reasoner gemini` 或 `--reasoner openai` 显式切换，单独设置 key 不会切换后端。服务监听 `0.0.0.0`，允许任意 CORS 来源且没有用户认证；敏感动作确认回调直接返回同意。应仅在受控开发环境运行，避免暴露到不可信网络，不用它执行支付、发消息或删除等敏感任务。
+调试器默认使用 Doubao；通过 `--reasoner gemini` 或 `--reasoner openai` 显式切换，单独设置 key 不会切换后端。服务仅监听 `127.0.0.1`，默认同源。可用 `SEETOUCH_DEBUGGER_ORIGINS` 设置额外完整 Origin 白名单（逗号分隔，禁止通配符）。HTTP、Socket 握手和控制事件均鉴权；敏感动作须由任务所属连接在确认卡中明确允许，拒绝即终止。授权码有效 10 分钟且只可成功使用一次，浏览器会话有效 8 小时，服务重启后失效。访问审计只记授权编号及结果，不记录凭据。此功能用于本机开发，不是多用户远程部署方案。详见[调试器访问控制](docs/debugger-access-control.md)。
 
 ## 架构与动作
 
@@ -262,7 +262,7 @@ OPEN 按应用显示名查找并启动应用；无法匹配时反馈候选或通
 - Guard 依赖任务文本和模型摘要中的关键词，可能漏判；各入口的确认方式不同，见首表。
 - 截图、任务指令及历史摘要会发送给所选云端模型；本地截图、日志、trace 也可能包含聊天内容、账号或输入文本，当前没有自动脱敏。
 - Android key 使用普通 SharedPreferences 保存；备份规则和 exported 诊断入口尚待加固，见 [隐私审计](docs/privacy-audit.md)。
-- Android 已接入模型追问与人工接管，详见 [交互说明](docs/android-interactions.md)；CLI/Web 调试器尚未提供对应交互入口。Android 与 PC CLI 支持本地偏好和经验检索；快速 Playbook、Web/iOS/桌面控制尚未实现，Python Protocol 提供扩展点。
+- Android 已接入模型追问与人工接管，详见 [交互说明](docs/android-interactions.md)；CLI 尚未提供对应交互入口；Web 已提供经鉴权的确认、追问和人工接管入口。Android 与 PC CLI 支持本地偏好和经验检索；快速 Playbook、Web/iOS/桌面控制尚未实现，Python Protocol 提供扩展点。
 
 ## 开发与验证
 
