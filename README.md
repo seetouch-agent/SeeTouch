@@ -197,7 +197,7 @@ python scripts/pull_applist.py
 python scripts/replay.py runs/<task_id>
 ```
 
-环境诊断入口为 `python scripts/doctor.py`。它会连接设备，当前仅检查 Doubao 凭据且打印 key 前缀；仅配置 Gemini 或 OpenAI 时可能报缺少 key，不能据此判断这些后端配置无效，分享输出前应脱敏。
+环境诊断入口为 `python scripts/doctor.py`。它会连接设备，凭据检查只识别 `VLM_API_KEY` / `DOUBAO_API_KEY`，仅报告是否配置，不显示密钥及其片段；自定义地址和模型 ID 也只报告配置状态。它不会测试模型连接；仅配置其他后端变量时可能报缺少 key，不能据此判断这些后端配置无效。设备信息等其他诊断输出分享前仍需检查。
 
 ## Web 调试器
 
@@ -261,7 +261,7 @@ OPEN 按应用显示名查找并启动应用；无法匹配时反馈候选或通
 - **Gemini 完成状态可能误报**：Gemini Reasoner 在捕获 API 异常时仍返回 `COMPLETE`，Runner 随后会记为 completed；这是待修问题。OpenAI 和 Doubao 适配器抛出 `VLMAPIError`，由 Runner 中止并记录失败。模型输出解析失败降级为 `WAIT` 与 API 失败处理不同。
 - Guard 依赖任务文本和模型摘要中的关键词，可能漏判；各入口的确认方式不同，见首表。
 - 截图、任务指令及历史摘要会发送给所选云端模型；本地截图、日志、trace 也可能包含聊天内容、账号或输入文本，当前没有自动脱敏。
-- Android key 使用普通 SharedPreferences 保存；备份规则和 exported 诊断入口尚待加固，见 [隐私审计](docs/privacy-audit.md)。
+- Android key 仍使用应用私有的普通 SharedPreferences 保存，尚未接入应用层静态加密。`seetouch_settings.xml` 已从 Android 11 及以下备份、Android 12+ 云备份及设备迁移中排除，原有任务记录排除规则保留。正常退出、重启仍保留配置；在新设备或重装后通过系统备份恢复时，需要重新完成引导并配置服务（该文件还包含引导、偏好和最近指令）。规则不清除既有备份，也不能抵御 root/调试读取或自行复制应用数据。exported 诊断入口仍待单独加固。详见 [API Key 加固说明](docs/api-key-hardening.md)及 [历史隐私审计](docs/privacy-audit.md)。
 - Android 已接入模型追问与人工接管，详见 [交互说明](docs/android-interactions.md)；CLI/Web 调试器尚未提供对应交互入口。Android 与 PC CLI 支持本地偏好和经验检索；快速 Playbook、Web/iOS/桌面控制尚未实现，Python Protocol 提供扩展点。
 
 ## 开发与验证
