@@ -305,6 +305,8 @@ class Runner:
         task = self._task
         session = self._session
         assert task is not None and session is not None
+        session.phase_timings = {}
+        observation_started = time.perf_counter()
 
         # 1. 应用上下文 + 观察 UI + 弹窗处理 + 截屏
         # 先记录前台应用,再处理弹窗,最后截图,保证模型看到的是当前应用的最终界面。
@@ -321,6 +323,7 @@ class Runner:
         # Revalidate before capture rather than waiting until after the image exists.
         self._checkpoint(revision)
         self._check_takeover(check_nodes=True)
+        screenshot_started = time.perf_counter()
         try:
             screenshot = self.device.screenshot()
         except (ScreenCheckRequired, RunStopped, ReobserveRequired):
@@ -343,6 +346,7 @@ class Runner:
                 terminal=True, terminal_reason=f"screenshot_failed: {exc}",
             )
 
+        session.phase_timings["screenshot"] = time.perf_counter() - screenshot_started
         # 降分辨率:上传给 VLM、落盘日志统一用这张 720P 图。坐标走归一化,
         # 设备层用真实分辨率换算像素,缩放不影响点击精度,只省带宽与磁盘。
         self._checkpoint(revision)
@@ -355,6 +359,9 @@ class Runner:
         self._observation = self._build_observation(screenshot)
         ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
+        session.phase_timings["observation"] = (
+            time.perf_counter() - observation_started - session.phase_timings["screenshot"]
+        )
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
 
@@ -426,6 +433,7 @@ class Runner:
                 terminal=True, terminal_reason=reason,
             )
         reasoning_time = time.perf_counter() - t0
+        session.phase_timings["reasoning"] = reasoning_time
         credential_input = requires_credential_takeover(out)
         if out.action.type == ACTION_ASK_USER:
             question = str(out.action.parameters.get("question", ""))
@@ -623,7 +631,10 @@ class Runner:
             )
 
         # 4. 敏感动作拦截
-        if self.guard.needs_confirmation(task, out, ui_context=ui_context):
+        safety_started = time.perf_counter()
+        needs_confirmation = self.guard.needs_confirmation(task, out, ui_context=ui_context)
+        session.phase_timings["safety"] = time.perf_counter() - safety_started
+        if needs_confirmation:
             approved = self.guard.ask(out, screenshot_path=str(screenshot_path))
             session.record_interaction({"type": "confirmation", "step": step,
                 "action": out.action.type, "parameters": out.action.parameters,
@@ -717,11 +728,14 @@ class Runner:
             notes.append(f"unexpected_error: {error_detail}")
             success = False
         execution_time = time.perf_counter() - t1
+        session.phase_timings["execution"] = execution_time
 
         # 等待手机界面响应动作后稳定(页面跳转/动画/内容加载),
         # 避免下一轮截图拿到旧画面导致模型误判重复操作。
+        settle_started = time.perf_counter()
         if success and out.action.type not in (ACTION_WAIT, ACTION_COMPLETE):
             self._sleep(self.action_settle_seconds)
+        session.phase_timings["settle"] = time.perf_counter() - settle_started
 
         # 6. 动作执行结果与效果校验(在 settle 之后采样,避免读到旧画面)
         action_result = self._safe_action_result(

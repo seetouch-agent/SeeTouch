@@ -1,5 +1,7 @@
 """Runner 与 harness 的集成：点击落点校准、界面签名、空转终止。"""
 
+import json
+
 from PIL import Image
 
 from seetouch.core.action import ACTION_CLICK, ACTION_COMPLETE, Action, ActionOutput
@@ -74,6 +76,9 @@ def test_off_center_click_is_snapped_to_real_control(tmp_path):
     assert device.clicks == [(500, 250)]
     trace = (tmp_path / "ground" / "trace.jsonl").read_text(encoding="utf-8")
     assert "click_grounded" in trace
+    timings = json.loads(trace.splitlines()[0])["phase_timings"]
+    assert set(timings) == {"screenshot", "observation", "reasoning", "safety", "execution", "settle"}
+    assert all(value >= 0 for value in timings.values())
 
 
 def test_grounding_can_be_disabled(tmp_path):

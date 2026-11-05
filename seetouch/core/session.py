@@ -96,6 +96,7 @@ class Session:
         self._io_lock = threading.RLock()
         self.task = replace(task, instruction=self.privacy.text(task.instruction))
         self.metadata = dict(metadata or {})
+        self.phase_timings: dict[str, float] = {}
         self.dir = Path(base_dir) / task.task_id
         self.dir.mkdir(parents=True, exist_ok=True)
         self.trace_path = self.dir / "trace.jsonl"
@@ -379,6 +380,7 @@ class Session:
             "prompt_text": prompt_text,
             "reasoning_time": reasoning_time,
             "execution_time": execution_time,
+            "phase_timings": dict(self.phase_timings),
             "ui_context": ui_context,
             "screen_unchanged_streak": screen_unchanged_streak,
             "execution": record.execution_result,
