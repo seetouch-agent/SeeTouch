@@ -9,6 +9,7 @@ from seetouch.core.action import ACTION_CLICK, ACTION_COMPLETE, Action, ActionOu
 from seetouch.core.runner import Runner
 from seetouch.core.session import Session
 from seetouch.core.task import Task
+from seetouch.safety.guard import Guard
 from seetouch.device.android.controller import AndroidController
 from seetouch.device.android_native.controller import NativeAndroidController
 from seetouch.reasoning.base import StepRecord
@@ -127,7 +128,8 @@ def test_multi_step_task_rejects_completion_right_after_open(tmp_path):
 
     device = MagicMock()
     device.screenshot.return_value = Image.new("RGB", (100, 200))
-    result = Runner(device, Reasoner(), runs_dir=tmp_path).run(
+    device.resolve_app.return_value = "com.android.settings"
+    result = Runner(device, Reasoner(), guard=Guard(request_fn=lambda _: {"approved": True}), runs_dir=tmp_path).run(
         Task("打开设置，进入显示，开启深色主题，然后返回首页", task_id="premature")
     )
     assert result.completed is False
@@ -148,7 +150,8 @@ def test_single_step_task_accepts_completion_after_open(tmp_path):
 
     device = MagicMock()
     device.screenshot.return_value = Image.new("RGB", (100, 200))
-    result = Runner(device, Reasoner(), runs_dir=tmp_path).run(
+    device.resolve_app.return_value = "com.android.settings"
+    result = Runner(device, Reasoner(), guard=Guard(request_fn=lambda _: {"approved": True}), runs_dir=tmp_path).run(
         Task("打开手机设置", task_id="simple")
     )
     assert result.completed is True
