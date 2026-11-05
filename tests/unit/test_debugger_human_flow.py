@@ -189,3 +189,35 @@ def test_authorization_expiry_stops_pending_confirmation_without_an_event(tmp_pa
     assert http.get("/api/status").status_code == 401
     assert "session_expired" in access.audit_path.read_text("utf-8")
     owner.disconnect()
+
+
+def test_web_takeover_waits_for_explicit_completion(debugger):
+    owner, other, model, device, _ = debugger
+    model.predict.side_effect = [
+        ActionOutput(Action("TAKE_OVER", {"reason": "请手动登录"})),
+        ActionOutput(Action("COMPLETE")),
+    ]
+    owner.emit("start", {"instruction": "查看页面"})
+    owner.emit("run")
+    pending = receive(owner, "interaction", lambda d: not d.get("closed"))
+    assert pending["type"] == "TAKE_OVER" and pending["reason"] == "请手动登录"
+    time.sleep(0.08)
+    assert device.screenshot.call_count == 1 and model.predict.call_count == 1
+    other.emit("interaction_reply", {"id": pending["id"], "resume": True})
+    receive(other, "error")
+    assert device.screenshot.call_count == 1
+    owner.emit("interaction_reply", {"id": pending["id"], "resume": True})
+    assert receive(owner, "task_finished")["completed"]
+    assert device.screenshot.call_count == 2
+
+
+def test_web_question_cancel_stops_without_next_prediction(debugger):
+    owner, _, model, device, _ = debugger
+    model.predict.return_value = ActionOutput(Action("ASK_USER", {"question": "选择哪个？", "options": ["甲", "乙"]}))
+    owner.emit("start", {"instruction": "选择方案"})
+    owner.emit("run")
+    pending = receive(owner, "interaction", lambda d: not d.get("closed"))
+    assert pending["question"] == "选择哪个？" and pending["options"] == ["甲", "乙"]
+    owner.emit("interaction_reply", {"id": pending["id"], "cancel": True})
+    assert receive(owner, "task_finished")["aborted_reason"] == "user_stopped"
+    assert model.predict.call_count == 1 and device.screenshot.call_count == 1
