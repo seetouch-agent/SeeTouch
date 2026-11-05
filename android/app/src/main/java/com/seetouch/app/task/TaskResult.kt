@@ -8,6 +8,9 @@ enum class FailureReason(val title: String, val suggestion: String) {
     STUCK_LOOP("连续重复操作，已停止", "请调整当前页面或补充更明确的任务说明"),
     MODEL_ERROR("模型调用失败", "请在设置中测试连接，检查模型和接口配置"),
     QUOTA("模型服务额度不足", "请检查服务商余额、配额或计费状态"),
+    NETWORK_ERROR("网络连接失败", "请检查网络或代理连接，恢复后重试"),
+    SERVER_ERROR("模型服务暂时异常", "请稍后重试；若持续失败，请检查服务商状态"),
+    RATE_LIMIT("模型请求过于频繁", "请稍后重试，或降低请求频率"),
     PERMISSION_MISSING("权限或模型访问权限缺失", "请检查无障碍服务、API Key 和模型访问权限"),
     APP_NOT_INSTALLED("未找到目标应用", "请先安装应用，并使用桌面显示的应用名称"),
     BLACKLISTED_APP("目标应用在禁止访问名单中", "请在设置中检查应用访问范围"),
@@ -25,6 +28,9 @@ enum class FailureReason(val title: String, val suggestion: String) {
                 "user_denied" in text || "confirmation_timeout" in text -> USER_DENIED
                 listOf("quota", "balance", "billing", "overdue").any { it in text } -> QUOTA
                 listOf("permission", "accessibility", "401", "403").any { it in text } -> PERMISSION_MISSING
+                listOf("rate_limit", "429", "too many requests").any { it in text } -> RATE_LIMIT
+                listOf("server_error", "502", "503", "504").any { it in text } -> SERVER_ERROR
+                listOf("network_error", "connection", "network", "dns").any { it in text } -> NETWORK_ERROR
                 "timeout" in text || "timed out" in text -> TIMEOUT
                 "max_steps" in text -> MAX_STEPS
                 "stuck_loop" in text -> STUCK_LOOP
