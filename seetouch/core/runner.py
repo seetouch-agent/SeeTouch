@@ -394,7 +394,35 @@ class Runner:
                 if hint.code.startswith("unchanged") and session.history:
                     hint_text += f"上一步是 {session.history[-1].action.type}。"
                 instruction += "\n\n" + hint_text
-            out = self._predict_with_retry(instruction, screenshot, session, step, revision)
+            for parse_attempt in range(3):
+                retry_instruction = instruction
+                if parse_attempt:
+                    retry_instruction += "\n\n上次响应无法解析。请只输出一个符合动作协议的 JSON 对象。"
+                out = self._predict_with_retry(retry_instruction, screenshot, session, step, revision)
+                if not out.parse_error:
+                    break
+                if parse_attempt < 2:
+                    session.record_interaction({
+                        "type": "parse_retry", "step": step, "attempt": parse_attempt + 1,
+                    })
+            if out.parse_error:
+                reasoning_time = time.perf_counter() - t0
+                session.record_step(
+                    step, out, execution_success=False, notes=["模型响应无法解析"],
+                    screenshot_path=screenshot_path, reasoning_time=reasoning_time,
+                    ui_context=ui_context, screen_unchanged_streak=unchanged, app=app_label,
+                )
+                session.mark_aborted("unparsable_response")
+                self._finished = True
+                return StepResult(
+                    step=step, screenshot=screenshot, screenshot_path=screenshot_path,
+                    prompt_text="", raw_output=session.privacy.text(out.raw_output),
+                    reasoning_content="", action=out.action, screen_summary="",
+                    action_summary="模型响应无法解析", execution_success=False,
+                    notes=["模型响应无法解析"], usage=out.usage,
+                    reasoning_time=reasoning_time, execution_time=0.0,
+                    terminal=True, terminal_reason="unparsable_response",
+                )
             # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
             self._remember_screen_summary(out.screen_summary)
         except VLMAPIError as exc:
