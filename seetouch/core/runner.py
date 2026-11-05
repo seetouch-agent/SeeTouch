@@ -110,7 +110,7 @@ class Runner:
         guard: Guard | None = None,
         runs_dir: Path | str = "runs",
         max_consecutive_failures: int = 2,
-        max_consecutive_identical_actions: int = 5,
+        max_consecutive_identical_actions: int = 3,
         max_open_misses: int = 3,
         event_bus: EventBus | None = None,
         action_settle_seconds: float = 1.0,
@@ -120,7 +120,7 @@ class Runner:
         task_timeout_seconds: float | None = None,
         max_model_retries: int = 1,
         model_retry_backoff_seconds: float = 2.0,
-        max_idle_steps: int = 8,
+        max_idle_steps: int = 5,
         enable_click_grounding: bool = True,
         click_grounding_radius: float = DEFAULT_GROUNDING_RADIUS,
         max_tokens: int | None = None,
@@ -313,7 +313,9 @@ class Runner:
         app_label = self._current_app_label()
         ui_context = self._read_ui_context()
         popup_note = ""
-        if self.handle_popups:
+        if self.handle_popups and self._no_change_streak < min(
+            self.max_idle_steps, self.max_consecutive_identical_actions
+        ):
             popup_note, ui_context = self._handle_popup(
                 task, session, step, ui_context, revision
             )
@@ -355,6 +357,28 @@ class Runner:
         self._observation = self._build_observation(screenshot)
         ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
+
+        # The first observation establishes a baseline; each additional identical
+        # observation proves one completed action left the screen unchanged.
+        unchanged_actions = unchanged - 1
+        reason = None
+        if unchanged_actions >= self.max_consecutive_identical_actions and (
+            session.consecutive_identical_actions() >= self.max_consecutive_identical_actions
+        ):
+            reason = "stuck_loop"
+        elif unchanged_actions >= self.max_idle_steps:
+            reason = "idle_exhausted"
+        if reason:
+            session.mark_aborted(reason)
+            session.record_interaction({"type": "execution_guard", "step": step, "reason": reason})
+            self._finished = True
+            return StepResult(
+                step=step, screenshot=screenshot, screenshot_path=screenshot_path,
+                prompt_text="", raw_output="", reasoning_content="",
+                action=Action(type=ACTION_WAIT), screen_summary="", action_summary="执行保护已停止任务",
+                execution_success=None, notes=[reason], usage=None,
+                reasoning_time=0.0, execution_time=0.0, terminal=True, terminal_reason=reason,
+            )
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
 
@@ -788,14 +812,6 @@ class Runner:
             session.mark_aborted("consecutive_failures")
             terminal = True
             terminal_reason = "consecutive_failures"
-        elif session.consecutive_identical_actions() >= self.max_consecutive_identical_actions:
-            logger.warning(
-                "stuck in loop: same action repeated %d times, abort",
-                session.consecutive_identical_actions(),
-            )
-            session.mark_aborted("stuck_loop")
-            terminal = True
-            terminal_reason = "stuck_loop"
         elif step >= task.max_steps:
             session.mark_aborted("max_steps_reached")
             terminal = True
@@ -805,7 +821,7 @@ class Runner:
         if not terminal:
             hint = self._policy.evaluate(
                 step=step,
-                unchanged_streak=unchanged,
+                unchanged_streak=0,
                 repeated_streak=self._ledger.repeated_streak(),
                 budget_reason=self._budget.exhausted(step),
             )
