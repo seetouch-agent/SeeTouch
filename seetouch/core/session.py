@@ -176,7 +176,7 @@ class Session:
             self._pending_interactions.append(record)
             try:
                 with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    f.write(json.dumps(self.privacy.artifact(record), ensure_ascii=False) + "\n")
             except Exception as exc:
                 self._history_problem("interaction_file_write_failed", exc)
             self._history_write("save_interaction", record)
@@ -315,7 +315,7 @@ class Session:
             history_status="partial" if self._history_errors else "saved",
             history_error=", ".join(self._history_errors),
         )
-        summary_obj: dict[str, Any] = self.privacy.clean(asdict(result))
+        summary_obj: dict[str, Any] = self.privacy.artifact(asdict(result))
         try:
             self.summary_path.write_text(
                 json.dumps(summary_obj, ensure_ascii=False, indent=2),
@@ -334,7 +334,7 @@ class Session:
             # Execution outcome and recording health are independent. Keep both visible.
             try:
                 self.summary_path.write_text(
-                    json.dumps(self.privacy.clean(asdict(result)), ensure_ascii=False, indent=2),
+                    json.dumps(self.privacy.artifact(asdict(result)), ensure_ascii=False, indent=2),
                     encoding="utf-8",
                 )
             except Exception:
@@ -388,7 +388,7 @@ class Session:
             line["interactions"] = self._pending_interactions[:]
             try:
                 with self.trace_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(self.privacy.clean(line), ensure_ascii=False) + "\n")
+                    f.write(json.dumps(self.privacy.artifact(line), ensure_ascii=False) + "\n")
             except Exception as exc:
                 self._history_problem("trace_file_write_failed", exc)
             self._history_write("save_step", self.privacy.clean(line))
