@@ -719,29 +719,14 @@ class Runner:
             success = True
         except (RunStopped, ReobserveRequired, ScreenCheckRequired):
             raise
-        except OpenAppNotFound as exc:
-            reject_code = "open_app_not_found"
-            self._open_miss_count += 1
-            if self._open_miss_count >= self.max_open_misses:
-                # 多次反馈仍未命中,升级为视觉兜底
-                notes.append(self._arm_visual_fallback(exc.request, go_home=True))
-            elif exc.suggestions:
-                names = "、".join(exc.suggestions)
-                notes.append(
-                    f"OPEN '{exc.request}' 未匹配到应用。本机相似应用名:{names}。"
-                    f"下一步请从中挑一个准确名字重新 OPEN;都不相关时,"
-                    f"改用更短的核心关键词重新 OPEN(系统会按关键词搜索)。"
-                )
-            else:
-                notes.append(
-                    f"OPEN '{exc.request}' 未匹配到应用,也没有相似候选。"
-                    f"请改用更短的核心关键词重新 OPEN(系统会按关键词搜索)。"
-                )
-            success = True
-        except OpenAppNeedsVisual as exc:
-            reject_code = "open_app_needs_visual"
-            notes.append(self._arm_visual_fallback(exc.request))
-            success = True
+        except (OpenAppNotFound, OpenAppNeedsVisual):
+            # Approval binds a package, not a fallback search. Uninstall/launch
+            # failure must never trigger HOME, another candidate or visual retry.
+            reject_code = "approved_target_unavailable"
+            error_code = "app_not_installed"
+            error_detail = "已确认的目标不可用，未切换候选或执行视觉兜底"
+            notes.append(error_detail)
+            success = False
         except DeviceError as exc:
             self._checkpoint(revision)
             logger.warning("device error at step %d: %s", step, exc)

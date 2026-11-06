@@ -174,5 +174,8 @@ class Guard:
         self.last_decision["decided_at"] = time.time()
         self.last_decision["risk_source"] = self.last_assessment.source
         self.last_decision["risk_reason"] = self.last_assessment.reason
+        self.last_decision.update({key: value for key, value in self.confirmation_context.items()
+                                   if key in {"category", "source_app", "target_package", "recipient_count",
+                                              "count_source", "selection_fingerprint"}})
         logger.info("guard.ask -> %s", "approved" if approved else "denied")
         return approved

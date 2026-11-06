@@ -9,6 +9,7 @@ from seetouch.core.task import Task
 from seetouch.core.control import ExecutionControl
 from seetouch.safety.guard import Guard
 from seetouch.safety.action_context import bulk_context
+from seetouch.device.base import OpenAppNotFound, OpenAppNeedsVisual
 
 
 def build(tmp_path, actions, reply=None, ui=""):
@@ -161,3 +162,26 @@ def test_unexpected_financial_switch_has_no_post_action_ui_read(tmp_path):
     assert model.predict.call_count == 1 and device.screenshot.call_count == 1
     assert requests[0]["type"] == "TAKE_OVER"
     assert "policy_foreground_blocked" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
+
+
+@pytest.mark.parametrize("error", [OpenAppNotFound("org.target", []), OpenAppNeedsVisual("org.target")])
+def test_approved_target_failure_never_falls_back_to_home(tmp_path, error):
+    runner, device, _, _ = build(tmp_path, [ActionOutput(Action("OPEN", {"app_name": "目标"})),
+                                          ActionOutput(Action("COMPLETE"))], {"approved": True})
+    runner.max_open_misses = 1
+    device.open_resolved_app.side_effect = error
+    runner.run(Task("查看页面"))
+    device.go_home.assert_not_called()
+    device.open_app.assert_not_called()
+    device.open_resolved_app.assert_called_once_with("org.target")
+
+
+def test_device_count_triggers_bulk_gate_without_task_keywords(tmp_path):
+    runner, device, _, requests = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200]}),
+        action_summary="发送")], {"approved": False}, '发送(3)')
+    assert runner.run(Task("跟同事说明情况")).aborted_reason == "user_denied"
+    assert requests[0]["recipient_count"] == 3
+    device.click.assert_not_called()
+    import json
+    events = [json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
+    assert any(e.get("type") == "confirmation" and e.get("recipient_count") == 3 for e in events)
