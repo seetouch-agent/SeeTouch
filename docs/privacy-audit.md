@@ -4,6 +4,10 @@
 
 > 本文以下审计数量、分支和验证结果均为当时快照，本次未重做完整隐私或 Git 历史审计。2026-10-19 文档同步：OpenAI/Doubao API 失败已改为中止，Gemini 仍有误报缺口；许可证正文已按原 Apache-2.0 声明补齐。当前能力及待办见 [产品概览](../memory/product_overview.md) 与 [路线图](../memory/future_roadmap.md)。历史正文中的“缺少 LICENSE”等结论不再描述当前状态。
 
+## 2026-11-04：#45 定向修订
+
+当前备份 XML 已排除 `seetouch_settings.xml`（旧版、云备份和设备迁移三条通道），并保留 runs/results/history 排除；`scripts/doctor.py` 不再输出 key 前缀或原始服务配置。普通 SharedPreferences 尚未应用层加密，exported 入口等其他发现不在 #45 范围。本节仅更新这些项，下方为原审计快照，不代表重新完成全仓库审计。设计、验证方式及限制见 [API Key 加固说明](api-key-hardening.md)。
+
 ## 范围和方法
 
 检查了 136 个受 Git 跟踪文件的当前内容、339 个本地可达历史 blob、Git 作者/提交者邮箱和当前远程分支/标签清单。文本规则包含常见凭据格式、私钥、邮箱、个人路径、身份标识、私网 IP 和电话号码候选；额外将本地 `.env` 中 1 项凭据与历史对象做精确匹配。
