@@ -30,7 +30,7 @@ XML = """<?xml version="1.0"?>
 def test_android_controller_ui_context_has_centers_and_skips_status_bar():
     controller = AndroidController.__new__(AndroidController)
     controller._d = SimpleNamespace(dump_hierarchy=lambda compressed=True: XML)
-    controller._screen_size = (1000, 1000)
+    controller._screen_geometry = (1000, 1000, 0)
     text = controller.ui_context()
     assert "深色主题" in text
     assert "center=[500,250]" in text
@@ -87,7 +87,7 @@ def test_native_controller_formats_bridge_nodes():
         "深色主题\t\tswitch_widget\tSwitch\t100\t200\t900\t300\tclick,scroll",
         "搜索\t\tsearch\tEditText\t100\t400\t900\t500\tedit,focus",
     ])
-    controller._screen_size = (1000, 1000)
+    controller._screen_geometry = (1000, 1000, 0)
     text = controller.ui_context()
     assert "center=[500,250]" in text
     assert "flags=edit,focus" in text

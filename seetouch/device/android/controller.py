@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from typing import Tuple
 
@@ -46,7 +47,8 @@ class AndroidController:
         except Exception as exc:
             raise DeviceError(f"connect to android device failed: {exc}") from exc
 
-        self._screen_size: Tuple[int, int] | None = None
+        # (width, height, rotation);截图是坐标空间的权威来源,每次截图后刷新。
+        self._screen_geometry: Tuple[int, int, int] | None = None
         self._launcher = AppLauncher(
             installed_packages_getter=self._safe_app_list,
             start_app=self._start_app,
@@ -78,7 +80,17 @@ class AndroidController:
         # u2 的 screenshot() 在新版本返回 PIL Image,旧版本可能返回 numpy
         if not isinstance(img, Image.Image):
             img = Image.fromarray(img)
+        self._remember_screenshot(img)
         return img
+
+    def _remember_screenshot(self, image: Image.Image) -> None:
+        """截图尺寸就是手势注入的坐标空间,旋转/折叠/分屏后以此为准。"""
+        rotation = self._screen_geometry[2] if self._screen_geometry else self._query_rotation()
+        geometry = (int(image.width), int(image.height), rotation % 4)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry updated from screenshot: %s -> %s",
+                        self._screen_geometry, geometry)
+        self._screen_geometry = geometry
 
     def bind_control(self, control) -> None:
         self._control = control
@@ -132,10 +144,42 @@ class AndroidController:
         return check.reason or None
 
     def screen_size(self) -> Tuple[int, int]:
-        if self._screen_size is None:
-            w, h = self._d.window_size()
-            self._screen_size = (int(w), int(h))
-        return self._screen_size
+        width, height, _ = self.screen_geometry()
+        return width, height
+
+    def screen_geometry(self) -> Tuple[int, int, int]:
+        if self._screen_geometry is None:
+            return self.refresh_screen_geometry()
+        return self._screen_geometry
+
+    def refresh_screen_geometry(self) -> Tuple[int, int, int]:
+        """向设备重新查询几何。旋转/折叠/分屏后由 Runner 在派发前调用。"""
+        width, height = self._d.window_size()
+        geometry = (int(width), int(height), self._query_rotation() % 4)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry refreshed: %s -> %s", self._screen_geometry, geometry)
+        self._screen_geometry = geometry
+        return geometry
+
+    def _query_rotation(self) -> int:
+        """0/1/2/3 -> 0°/90°/180°/270°。u2 未公开 rotation,走 adbutils。"""
+        device = getattr(self._d, "_dev", None)
+        rotation = getattr(device, "rotation", None)
+        if callable(rotation):
+            try:
+                return int(rotation()) % 4
+            except Exception as exc:
+                logger.debug("rotation query failed: %s", exc)
+        return self._screen_geometry[2] if self._screen_geometry else 0
+
+    def _note_rotation(self, rotation: int) -> None:
+        """用层级 XML 根节点的 rotation 免费更新缓存;宽高互换只在奇偶变化时做。"""
+        if self._screen_geometry is None:
+            return
+        width, height, previous = self._screen_geometry
+        if rotation % 2 != previous % 2:
+            width, height = height, width
+        self._screen_geometry = (width, height, rotation % 4)
 
     def click(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
@@ -242,6 +286,9 @@ class AndroidController:
         except Exception as exc:
             logger.warning("dump_hierarchy failed: %s", exc)
             return []
+        rotation = _rotation_from_xml(xml_text)
+        if rotation is not None:
+            self._note_rotation(rotation)
         width, height = self.screen_size()
         nodes = nodes_from_xml(xml_text, screen=(width, height), limit=limit)
         return [
@@ -263,8 +310,9 @@ class AndroidController:
 
     def ui_context(self, limit: int = 90, max_chars: int = 6000) -> str:
         """Compact accessibility tree for model grounding (PC uiautomator2 path)."""
-        width, height = self.screen_size()
+        # 先 dump:ui_elements 会从层级 XML 顺带更新 rotation,再读尺寸才是最新的。
         elements = self.ui_elements(limit=max(limit, 1))
+        width, height = self.screen_size()
         nodes = nodes_from_elements(elements, screen=(width, height), limit=limit)
         return render_nodes(nodes, (width, height), limit=limit, max_chars=max_chars)
 
@@ -285,3 +333,9 @@ class AndroidController:
 def _clean(value: str | None, limit: int = 80) -> str:
     text = " ".join((value or "").split()).replace('"', "'")
     return text[:limit]
+
+
+def _rotation_from_xml(xml_text: str) -> int | None:
+    """uiautomator2 的层级根节点带 rotation,解析它可免一次 dumpsys 调用。"""
+    match = re.search(r'<hierarchy[^>]*\brotation="(\d+)"', (xml_text or "")[:512])
+    return int(match.group(1)) % 4 if match else None
