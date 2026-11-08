@@ -31,6 +31,7 @@ from ..core.action import (
     ACTION_CLICK,
     ACTION_LONG_PRESS,
     ACTION_COMPLETE,
+    ACTION_FAIL,
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
@@ -641,9 +642,13 @@ class Runner:
                               None, interaction_notes, out.usage, reasoning_time, 0.0, self._finished,
                               "max_steps_reached" if self._finished else None)
 
-        # 3. COMPLETE 不需要 guard,也不执行任何设备动作
-        if out.action.type in (ACTION_COMPLETE, ACTION_ANSWER):
-            failed = out.action.parameters.get("status") == "failed"
+        # 3. COMPLETE / FAIL 不需要 guard,也不执行任何设备动作
+        if out.action.type in (ACTION_COMPLETE, ACTION_ANSWER, ACTION_FAIL):
+            failed = (
+                out.action.type == ACTION_FAIL
+                or out.action.parameters.get("status") == "failed"
+            )
+            fail_reason = str(out.action.parameters.get("reason") or "").strip()
             if (
                 out.action.type == ACTION_COMPLETE
                 and not failed
@@ -694,8 +699,12 @@ class Runner:
             terminal_reason = (out.action.parameters.get("reason") or "model_unable") if failed else "completed"
             if failed and terminal_reason not in ("model_unable", "app_not_installed", "blacklisted_app"):
                 terminal_reason = "model_unable"
+            notes: list[str] = []
+            if out.action.type == ACTION_FAIL:
+                notes.append(f"模型判断任务无法完成：{fail_reason}")
             session.record_step(
                 step, out, usage_already_counted=True, execution_success=not failed,
+                notes=notes,
                 screenshot_path=screenshot_path,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 ui_context=ui_context,
@@ -716,7 +725,7 @@ class Runner:
                 reasoning_content=out.reasoning_content,
                 action=out.action, screen_summary=out.screen_summary,
                 action_summary=out.action_summary, execution_success=not failed,
-                notes=[], usage=out.usage,
+                notes=notes, usage=out.usage,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 terminal=True, terminal_reason=terminal_reason,
             )
@@ -1638,7 +1647,7 @@ class Runner:
             seconds = max(0.5, min(5.0, float(seconds)))  # 兜底:0.5-5 秒
             logger.info("WAIT %.1fs", seconds)
             self._sleep(seconds)
-        elif action.type == ACTION_COMPLETE:
+        elif action.type in (ACTION_COMPLETE, ACTION_FAIL):
             pass
         else:
             raise DeviceError(f"unknown action type: {action.type}")
