@@ -40,3 +40,11 @@ key.properties
 
 # Local IDE configuration (already-tracked files are not removed)
 android/.idea/
+
+# 评测产物：只保留被文档引用的运行目录，避免仓库被历史截图撑大
+e2e/results/*/
+!e2e/results/20261022T153309Z/
+!e2e/results/20261022T155029Z/
+!e2e/results/20261022T155151Z/
+!e2e/results/20261022T155328Z/
+!e2e/results/20261022T165449Z/
