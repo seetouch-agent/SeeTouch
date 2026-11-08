@@ -68,4 +68,39 @@ class TaskResultTest {
         assertEquals(FailureReason.QUOTA, result.reason)
         assertFalse(result.toJson().toString().contains("private-key-secret"))
     }
+    @Test fun providerFailureCodesSurviveResultAndHistoryRoundTrip() {
+        for ((code, expected) in listOf(
+            "network_error" to FailureReason.NETWORK_ERROR,
+            "server_error" to FailureReason.SERVER_ERROR,
+            "rate_limit" to FailureReason.RATE_LIMIT,
+        )) {
+            // The engine's stable code takes precedence over free-form provider details.
+            val result = TaskResult.fromRunner(JSONObject().put("completed", false)
+                .put("reason_code", code).put("detail", "timeout private-provider-detail")
+                .toString(), "task_provider", "打开设置", 2, 1.5)
+            assertEquals(expected, result.reason)
+            assertEquals(TaskStatus.ABORTED, result.status)
+            assertEquals(code, result.toJson().getString("reason_code"))
+            assertEquals(result, TaskResult.fromJson(result.toJson()))
+            assertFalse(result.reason!!.suggestion.contains("无障碍"))
+            assertFalse(result.toJson().toString().contains("private-provider-detail"))
+        }
+    }
+    @Test fun legacyProviderErrorsUseMatchingCauseInsteadOfDeviceError() {
+        val errors = listOf(
+            "reasoning_failed: network_error: connection reset" to FailureReason.NETWORK_ERROR,
+            "reasoning_failed: server_error: HTTP 503" to FailureReason.SERVER_ERROR,
+            "reasoning_failed: rate_limit: HTTP 429" to FailureReason.RATE_LIMIT,
+            "DNS resolution failed" to FailureReason.NETWORK_ERROR,
+            "Too many requests" to FailureReason.RATE_LIMIT,
+        )
+        for ((error, expected) in errors) {
+            assertEquals(expected, FailureReason.classify(error))
+            val result = TaskResult.fromRunner(JSONObject().put("completed", false)
+                .put("aborted_reason", error).toString(), "legacy_provider", "测试", 1, 0.5)
+            assertEquals(expected, result.reason)
+        }
+        assertEquals(FailureReason.MODEL_UNABLE, FailureReason.classify("interaction_unavailable"))
+        assertEquals(FailureReason.DEVICE_ERROR, FailureReason.classify("screenshot failed"))
+    }
 }
