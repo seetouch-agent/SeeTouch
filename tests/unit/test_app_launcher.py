@@ -72,6 +72,25 @@ def test_exact_label_hit(env):
     assert not mod.LEARNED_CACHE_PATH.exists()
 
 
+def test_resolution_has_no_launch_home_or_learning_side_effect(env):
+    make, started, home, _, mod = env
+    launcher = make()
+    assert launcher.resolve("哔哩哔哩") == "tv.danmaku.bili"
+    assert launcher.resolve("不存在") is None
+    assert started == [] and home == []
+    assert not mod.LEARNED_CACHE_PATH.exists()
+
+
+def test_resolved_dispatch_never_switches_to_another_candidate(env):
+    make, started, home, installed, _ = env
+    launcher = make()
+    package = launcher.resolve("哔哩哔哩")
+    installed.remove(package)
+    with pytest.raises(OpenAppNotFound):
+        launcher.open_resolved(package)
+    assert started == [] and home == []
+
+
 def test_exact_label_hit_normalized(env):
     """归一化匹配:空格/大小写差异不影响命中。"""
     make, started, _, _, _ = env
