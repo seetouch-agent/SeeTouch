@@ -29,6 +29,7 @@ from .replay import replay_html
 
 
 SCHEMA_VERSION = 3
+MAX_DELETE_TASKS = 1000
 STATUSES = frozenset({
     "RUNNING", "PAUSED", "WAITING_USER", "TAKEOVER", "STOPPED", "COMPLETED",
     "ABORTED", "ERROR", "INTERRUPTED",
@@ -1009,6 +1010,81 @@ class HistoryStore:
                         "deleted_task_ids": [task_id], "error": str(exc), "warnings": warnings}
             self._redactors.pop(task_id, None)
             return {"ok": True, "deleted_task_ids": [task_id], "warnings": warnings}
+
+    def delete_tasks(self, task_ids: list[str] | None = None, *, scope: str | None = None,
+                     protected_task_ids: Iterable[str] = ()) -> dict:
+        """Delete explicit tasks, or a frozen snapshot of all current history.
+
+        All request identifiers are checked before the first deletion. Each
+        eligible task then uses the existing journalled single-task operation,
+        so one locked or invalid artifact does not undo other completed tasks.
+        Active, nonterminal and pending-save tasks are reported as skipped.
+        """
+        if scope is not None:
+            if scope != "all" or task_ids is not None:
+                raise ValueError("Expected task identifiers or scope=all, not both")
+        elif not isinstance(task_ids, list) or not 1 <= len(task_ids) <= MAX_DELETE_TASKS:
+            raise ValueError(f"Expected 1 to {MAX_DELETE_TASKS} task identifiers")
+        if isinstance(protected_task_ids, (str, bytes)):
+            raise ValueError("Invalid protected task identifiers")
+        protected = frozenset(_task_id(value) for value in protected_task_ids)
+        selected = list(dict.fromkeys(_task_id(value) for value in task_ids)) if task_ids is not None else None
+        deleted, skipped, failures, warnings, pending = [], [], [], [], []
+        with _PROCESS_LOCK:
+            with self._connection() as db:
+                if scope == "all":
+                    selected = [_task_id(row[0]) for row in db.execute(
+                        "SELECT task_id FROM tasks ORDER BY started_at DESC,task_id DESC"
+                    ).fetchall()]
+            # A new task created later cannot enter this request's target set.
+            frozen = tuple(selected or ())
+            for task_id in frozen:
+                try:
+                    with self._connection() as db:
+                        row = db.execute("SELECT status FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+                except (ValueError, OSError, sqlite3.Error):
+                    failures.append({"task_id": task_id, "reason": "delete_failed"})
+                    continue
+                if task_id in self._active(protected) or (row and row[0] not in TERMINAL):
+                    skipped.append(task_id)
+                    continue
+                if not row:
+                    failures.append({"task_id": task_id, "reason": "not_found"})
+                    continue
+                try:
+                    result = self.delete_task(task_id, protected_task_ids=protected)
+                except (ValueError, OSError, sqlite3.Error):
+                    failures.append({"task_id": task_id, "reason": "delete_failed"})
+                    continue
+                warnings.extend(result.get("warnings", []))
+                if task_id in result.get("deleted_task_ids", []):
+                    deleted.append(task_id)
+                    if result.get("cleanup_pending"):
+                        pending.append(task_id)
+                elif not result.get("ok", False):
+                    failures.append({"task_id": task_id, "reason": "delete_failed"})
+            # A subsequent single-item operation can finish an earlier item's
+            # quarantine cleanup. Report only journals still pending now.
+            try:
+                with self._connection() as db:
+                    pending_ids = {row[0] for row in db.execute(
+                        "SELECT task_id FROM deletion_journal WHERE stage='committed'"
+                    ).fetchall()}
+                pending = [task_id for task_id in deleted if task_id in pending_ids]
+            except (ValueError, OSError, sqlite3.Error):
+                # Preserve known committed outcomes even if the database becomes
+                # unavailable after one task has already been removed.
+                warnings.append("Deletion recovery status could not be refreshed")
+        return {
+            "ok": not failures and not pending,
+            "requested_count": len(frozen),
+            "deleted_task_ids": deleted,
+            "skipped_task_ids": skipped,
+            "failed_task_ids": [failure["task_id"] for failure in failures],
+            "failures": failures,
+            "cleanup_pending_task_ids": pending,
+            "warnings": list(dict.fromkeys(warnings)),
+        }
 
     def cleanup_expired(self, days: int, protected_task_ids: Iterable[str] = ()) -> dict:
         """Expire image files by their capture mtime; task text is never removed.

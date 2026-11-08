@@ -99,7 +99,10 @@ def handle(files_dir: str, cache_dir: str, request_json: str) -> str:
             else:
                 store = HistoryStore(files / "runs", files / "results")
                 protected = request.get("protected_task_id")
-                protected_ids = list(request.get("protected_task_ids") or [])
+                protected_values = request.get("protected_task_ids")
+                if protected_values is not None and not isinstance(protected_values, list):
+                    raise ValueError("Invalid protected task identifiers")
+                protected_ids = list(protected_values or [])
                 if not all(isinstance(value, str) for value in protected_ids):
                     raise ValueError("Invalid protected task identifiers")
                 if isinstance(protected, str) and protected:
@@ -129,6 +132,17 @@ def handle(files_dir: str, cache_dir: str, request_json: str) -> str:
                                                str(request.get("comment", ""))[:4000])
                 elif action == "delete":
                     data = store.delete_task(request.get("task_id", ""), protected_task_ids=protected_ids)
+                elif action == "delete_many":
+                    if ("task_ids" in request) == ("scope" in request):
+                        raise ValueError("Expected task identifiers or scope=all, not both")
+                    if "scope" in request and request["scope"] != "all":
+                        raise ValueError("Expected scope=all")
+                    data = store.delete_tasks(request.get("task_ids"), scope=request.get("scope"),
+                                              protected_task_ids=protected_ids)
+                    # A valid batch may finish partially. Keep the entire
+                    # outcome for Android to clear committed task notifications
+                    # and retain the failed/skipped selection for a retry.
+                    data["complete"] = data.pop("ok")
                 elif action == "export":
                     include = request.get("include_screenshots", False)
                     if not isinstance(include, bool):
