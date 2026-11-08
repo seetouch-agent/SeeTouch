@@ -15,6 +15,7 @@ def failure_code(reason: str | None) -> str | None:
         ):
             return category
     groups = (
+        ("task_prohibited", ("policy_prohibited_task",)),
         ("quota", ("quota", "balance", "billing", "insufficient_credit", "overdue")),
         ("permission_missing", ("permission", "accessibility", "unauthorized", "401", "403")),
         ("rate_limit", ("rate_limit", "429", "too many requests")),

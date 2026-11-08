@@ -51,23 +51,6 @@ class NodeDevice:
         raise AssertionError("有节点时不应退回截图")
 
 
-class EmptyNodeDevice:
-    def __init__(self, colour):
-        self.colour = colour
-
-    def ui_elements(self):
-        return []
-
-    def screenshot(self):
-        return ImageStub(self.colour)
-
-
-class ImageStub:
-    def __init__(self, colour):
-        self.colour = colour
-
-    def tobytes(self):
-        return self.colour
 
 
 class BlindDevice:
@@ -109,13 +92,12 @@ def test_wait_times_out_when_screen_keeps_changing():
     assert outcome.elapsed == pytest.approx(1.0, abs=0.2)
 
 
-def test_wait_falls_back_to_screenshot_when_nodes_empty():
+def test_wait_reports_none_when_nodes_empty():
     clock = Clock()
-    device = EmptyNodeDevice(b"frame-1")
-    outcome = wait_until_stable(device, quiet=0.3, timeout=1.0, poll=0.15,
+    outcome = wait_until_stable(NodeDevice([[]]), quiet=0.3, timeout=1.0, poll=0.15,
                                 sleep=clock.sleep, monotonic=clock.monotonic)
-    assert outcome.mode == "screenshot"
-    assert outcome.stable is True
+    assert outcome.mode == "none"
+    assert outcome.stable is False
 
 
 def test_wait_reports_unsupported_when_nothing_works():

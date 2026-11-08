@@ -240,6 +240,12 @@ class AndroidController:
         self._guard_screen()
         self._d.swipe(fx, fy, tx, ty, duration=0.4)
 
+    def resolve_app(self, name: str) -> str | None:
+        return self._launcher.resolve(name)
+
+    def open_resolved_app(self, package: str) -> None:
+        self._launcher.open_resolved(package)
+
     def open_app(self, name_or_package: str) -> None:
         """通过 AppLauncher 走四级 fallback;L4 时 raise OpenAppNeedsVisual。"""
         self._guard_screen()

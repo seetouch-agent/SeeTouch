@@ -179,6 +179,12 @@ class NativeAndroidController:
         if not self._action("swipe", fx, fy, tx, ty, SCROLL_DURATION_MS):
             raise DeviceError("scroll gesture dispatch failed")
 
+    def resolve_app(self, name: str) -> str | None:
+        return self._launcher.resolve(name)
+
+    def open_resolved_app(self, package: str) -> None:
+        self._launcher.open_resolved(package)
+
     def open_app(self, name_or_package: str) -> None:
         self._launcher.open(name_or_package)
 
