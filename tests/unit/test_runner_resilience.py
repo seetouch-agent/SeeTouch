@@ -79,3 +79,21 @@ def test_auth_error_is_not_retried(tmp_path):
     assert result.completed is False
     assert result.reason_code == "permission_missing"
     assert reasoner.predict.call_count == 1
+
+
+def test_default_retry_budget_and_backoff(tmp_path, monkeypatch):
+    error = VLMAPIError("429")
+    error.status_code = 429
+    reasoner = MagicMock()
+    reasoner.predict.side_effect = [error, error, error, _complete()]
+    runner = Runner(_device(), reasoner, runs_dir=tmp_path)
+    delays = []
+    monkeypatch.setattr(runner, "_sleep", delays.append)
+    result = runner.run(Task("open settings", task_id="default-retry"))
+    assert result.completed
+    assert reasoner.predict.call_count == 4
+    assert delays[:3] == [1.0, 2.0, 4.0]
+    events = [json.loads(line) for line in
+              (tmp_path / "default-retry" / "interactions.jsonl").read_text().splitlines()]
+    retries = [event for event in events if event.get("type") == "model_retry"]
+    assert [event["delay_seconds"] for event in retries] == [1.0, 2.0, 4.0]
