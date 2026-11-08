@@ -12,8 +12,8 @@ SeeTouch 通过屏幕截图和视觉语言模型（VLM）理解手机界面，�
 
 | 入口 | 设备控制 | 当前推理后端 | 敏感动作确认 |
 |---|---|---|---|
-| PC 命令行 `run` | ADB + uiautomator2 | 默认 Gemini；可选 `--reasoner doubao` 或 `--reasoner openai` | 命中关键词规则后在终端确认 |
-| PC Web 调试器 `debug` | ADB + uiautomator2 | 默认 Doubao，可用 `--reasoner` 选择 Gemini / OpenAI | Web UI 显式确认 |
+| PC 命令行 `run` | ADB + uiautomator2 | 默认 Gemini；可选 `--reasoner doubao` 或 `--reasoner openai` | 共享交互通道；终端明确确认、追问与接管 |
+| PC Web 调试器 `debug` | ADB + uiautomator2 | 默认 Doubao，可用 `--reasoner` 选择 Gemini / OpenAI | 经本机认证后使用确认、追问与人工接管卡 |
 | Android 独立 App | 无障碍服务 + Kotlin/Python 桥接 | 新安装默认 OpenAI 兼容接口，支持 Chat Completions / Responses；保留旧豆包配置 | App、浮窗或通知确认，默认 60 秒超时拒绝 |
 
 Android App 不依赖电脑执行任务，但仍需联网调用云端模型。悬浮球可从当前应用发起任务；进度窗显示当前步骤、阶段及最近 5 步。App、浮窗和通知支持暂停、继续、终止、追问与接管；敏感确认显示截图标注和倒计时。设备进入非交互状态（通常是息屏）时，正在执行的任务自动暂停；亮屏后仍需手动继续，息屏期间不能启动执行或通过继续、回答追问恢复执行，详见[息屏暂停说明](docs/member-e-screen-off.md)。任务结束提供持久化结果卡片、查询答案来源、完成通知、本地评价及可选语音播报；通知不展示屏幕摘要或答案。构建与安装见 [Android 指南](android/README.md)。
@@ -201,7 +201,7 @@ python scripts/pull_applist.py
 python scripts/replay.py runs/<task_id>
 ```
 
-环境诊断入口为 `python scripts/doctor.py`。它会连接设备，当前仅检查 Doubao 凭据且打印 key 前缀；仅配置 Gemini 或 OpenAI 时可能报缺少 key，不能据此判断这些后端配置无效，分享输出前应脱敏。
+环境诊断入口为 `python scripts/doctor.py`。它会连接设备，凭据检查只识别 `VLM_API_KEY` / `DOUBAO_API_KEY`，仅报告是否配置，不显示密钥及其片段；自定义地址和模型 ID 也只报告配置状态。它不会测试模型连接；仅配置其他后端变量时可能报缺少 key，不能据此判断这些后端配置无效。设备信息等其他诊断输出分享前仍需检查。
 
 ## Web 调试器
 
@@ -210,9 +210,13 @@ python -m pip install -e ".[debugger]"
 python -m seetouch debug --port 5000
 ```
 
-浏览器访问 `http://localhost:5000`。支持 Step / Run / Pause / Stop、截图动作标注、步骤时间线、模型输入输出、模型返回的推理内容、token 统计和实时日志。
+启动时自动打开 `/auth#token=…`，一次性令牌在浏览器内清除并交换为会话；服务日志不显示令牌。没有授权直接访问首页、状态或 Socket 握手返回 401；若浏览器未打开，请在有本机浏览器的环境重启服务。支持 Step / Run / Pause / Stop、截图动作标注、步骤时间线、模型输入输出、模型返回的推理内容、token 统计和实时日志。
 
-调试器默认使用 Doubao；通过 `--reasoner gemini` 或 `--reasoner openai` 显式切换，单独设置 key 不会切换后端。当前服务监听 `127.0.0.1`，SocketIO 控制绑定当前会话；敏感动作通过 Web UI 提交确认请求。运行入口是本地开发调试器。
+调试器默认使用 Doubao；通过 `--reasoner gemini` 或 `--reasoner openai` 显式切换，单独设置 key 不会切换后端。服务仅监听 `127.0.0.1`，默认同源。可用 `SEETOUCH_DEBUGGER_ORIGINS` 设置额外完整 Origin 白名单（逗号分隔，禁止通配符）。HTTP、Socket 握手和控制事件均鉴权；敏感动作须由任务所属连接在确认卡中明确允许，拒绝即终止。授权码有效 10 分钟且只可成功使用一次，浏览器会话有效 8 小时，服务重启后失效。访问审计只记授权编号及结果，不记录凭据。此功能用于本机开发，不是多用户远程部署方案。详见[调试器访问控制](docs/debugger-access-control.md)。
+
+## 跨应用与批量发送边界
+
+已知OPEN先只读解析并确认来源/目标，拒绝不启动；未核实目标转人工，不自动回桌面试探。黑名单和SRS禁止任务优先拒绝，用户允许不能覆盖。普通多对象发送确认卡显示设备UI可取得的N；无法计数或显式跳转目标不明时转人工。UI变化使原确认失效。意外进入受限前台后停止继续观察和操作。详细口径、E策略来源、B/D适配及未覆盖的隐式intent/隐藏选择集见[跨应用与多对象发送说明](docs/cross-app-bulk-safety.md)。
 
 ## 架构与动作
 
@@ -244,11 +248,11 @@ tests/              # 当前维护的 Python 测试入口
 | `HOME` | `{}` | 回到手机系统桌面 |
 | `WAIT` | `{}` 或 `{"seconds": 1.5}` | 默认 1.5 秒，执行时限制在 0.5–5 秒 |
 | `COMPLETE` | `{}` | 模型声明结束；不是独立验证的成功指标 |
-| `ASK_USER` | `{"question":"问题", "options":["甲","乙"]}` | 安卓端暂停并等待回答 |
-| `TAKE_OVER` | `{"reason":"请完成登录"}` | 安卓端等待人工操作，继续后重观察 |
+| `ASK_USER` | `{"question":"问题", "options":["甲","乙"]}` | App / CLI / Web 等待回答，答复进入后续上下文 |
+| `TAKE_OVER` | `{"reason":"请完成登录"}` | App / CLI / Web 等待人工操作，明确继续后重观察 |
 | `ANSWER` | `{"answer":"查询结果", "source_step":1}` | 返回答案并结束；可关联本次保存的步骤截图 |
 
-`COMPLETE` 也可携带 `answer` / `source_step`；`COMPLETE` 和 `ANSWER` 均支持 `status="failed"` 与 `reason` 表达失败。截图关联不等于答案经过事实核验。CLI/Web 尚无追问和接管交互入口，遇到这两类动作会以 `interaction_unavailable` 中止；答案写入结果摘要，Android 提供结果卡片展示。
+`COMPLETE` 也可携带 `answer` / `source_step`；`COMPLETE` 和 `ANSWER` 均支持 `status="failed"` 与 `reason` 表达失败。截图关联不等于答案经过事实核验。CLI/Web 已接入追问及人工接管：CLI 读取终端回答，Web 使用求助卡；回答写入 PinnedInputs 后继续，接管需明确完成才恢复；详见[CLI/Web交互说明](docs/cli-web-human-interactions.md)。答案写入结果摘要，Android 提供结果卡片展示。
 
 设备动作执行后生成结构化结果并写入 `trace.jsonl` 的 `execution` 字段：`status`（ok / failed / rejected）、`dispatched`、`effect`（changed / verified / unchanged / unknown / not_checked）、耗时、错误码和前后前台包名。CLICK、LONG_PRESS、SCROLL、BACK、HOME 比较执行前后的 UI 树与前台应用判断是否生效；TYPE 回读焦点输入框文本校验。判定为 `unchanged` 时，原因写入下一步历史，提示模型换位置或换策略。校验只复用已有观察，不额外调用模型；额外的前后采样可用 `SEETOUCH_VALIDATE_EFFECTS=0` 关闭，此时 `effect` 为 `not_checked`。
 
@@ -265,8 +269,8 @@ OPEN 按应用显示名查找并启动应用；无法匹配时反馈候选或通
 - **API 错误与完成状态分开**：Gemini、OpenAI 和 Doubao 适配器的 API 错误抛出 `VLMAPIError`，由 Runner 按失败类别记录或进入恢复暂停，不当作 `COMPLETE`。模型输出解析失败降级为 `WAIT` 与 API 失败处理不同。
 - Guard 依赖任务文本和模型摘要中的关键词，可能漏判；各入口的确认方式不同，见首表。
 - 截图、任务指令及历史摘要会发送给所选云端模型；本地截图、日志、trace 也可能包含聊天内容、账号或输入文本，当前没有自动脱敏。
-- Android key 使用普通 SharedPreferences 保存；备份规则和 exported 诊断入口尚待加固，见 [隐私审计](docs/privacy-audit.md)。
-- Android 已接入模型追问与人工接管，详见 [交互说明](docs/android-interactions.md)；CLI/Web 调试器尚未提供对应交互入口。Android 与 PC CLI 支持本地偏好和经验检索；快速 Playbook、Web/iOS/桌面控制尚未实现，Python Protocol 提供扩展点。
+- Android key 仍使用应用私有的普通 SharedPreferences 保存，尚未接入应用层静态加密。`seetouch_settings.xml` 已从 Android 11 及以下备份、Android 12+ 云备份及设备迁移中排除，原有任务记录排除规则保留。正常退出、重启仍保留配置；在新设备或重装后通过系统备份恢复时，需要重新完成引导并配置服务（该文件还包含引导、偏好和最近指令）。规则不清除既有备份，也不能抵御 root/调试读取或自行复制应用数据。exported 诊断入口仍待单独加固。详见 [API Key 加固说明](docs/api-key-hardening.md)及 [历史隐私审计](docs/privacy-audit.md)。
+- Android 已接入模型追问与人工接管，详见 [交互说明](docs/android-interactions.md)；CLI 已提供终端追问、明确确认和人工接管；Web 已提供经鉴权的相同交互入口，详见[CLI/Web交互说明](docs/cli-web-human-interactions.md)。Android 与 PC CLI 支持本地偏好和经验检索；快速 Playbook、Web/iOS/桌面控制尚未实现，Python Protocol 提供扩展点。
 
 ## 开发与验证
 

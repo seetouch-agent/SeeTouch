@@ -5,8 +5,8 @@
 Appium 的 idle 等待相同的思路——反复采样界面签名,连续一段时间没有
 变化就认为稳定,并用超时上限兜底。
 
-签名优先取无障碍节点(便宜、稳定),取不到再退回截图哈希(贵但可用)。
-两条路都不通时返回 ``mode="none"``,由调用方退回固定等待。
+只采无障碍节点签名(便宜、稳定)。节点不可用时返回 ``mode="none"``,
+由调用方退回固定等待——不额外截图,避免在敏感页面留下多余读取。
 """
 
 from __future__ import annotations
@@ -71,36 +71,12 @@ def _ui_signature(device: _SnapshotDevice) -> str | None:
     return signature_from_elements(elements)
 
 
-def _screenshot_signature(device: _SnapshotDevice) -> str | None:
-    try:
-        image = device.screenshot()
-    except Exception as exc:
-        logger.debug("screenshot failed during settle: %s", exc)
-        return None
-    if image is None:
-        return None
-    try:
-        payload = image.tobytes()
-    except Exception:
-        return None
-    if not isinstance(payload, (bytes, bytearray)):
-        return None
-    return hashlib.sha1(payload).hexdigest()
 
 
-def _sample(
-    device: _SnapshotDevice,
-    fallback_screenshot: bool,
-) -> tuple[str | None, str]:
-    """采一次签名,返回 (签名, 模式)。"""
+def _sample(device: _SnapshotDevice) -> tuple[str | None, str]:
+    """采一次节点签名;拿不到就返回 none,由调用方退回固定等待。"""
     signature = _ui_signature(device)
-    if signature is not None:
-        return signature, "ui"
-    if fallback_screenshot:
-        signature = _screenshot_signature(device)
-        if signature is not None:
-            return signature, "screenshot"
-    return None, "none"
+    return (signature, "ui") if signature is not None else (None, "none")
 
 
 def wait_until_stable(
@@ -111,7 +87,6 @@ def wait_until_stable(
     poll: float = DEFAULT_POLL_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
     monotonic: Callable[[], float] = time.monotonic,
-    fallback_screenshot: bool = True,
 ) -> SettleOutcome:
     """等到界面连续 ``quiet`` 秒不变,最多等 ``timeout`` 秒。
 
@@ -121,7 +96,7 @@ def wait_until_stable(
         raise ValueError("quiet must be >= 0, timeout and poll must be > 0")
 
     start = monotonic()
-    signature, mode = _sample(device, fallback_screenshot)
+    signature, mode = _sample(device)
     polls = 1
     if signature is None:
         return SettleOutcome(False, 0.0, polls, mode, False)
@@ -139,7 +114,7 @@ def wait_until_stable(
         sleep(poll)
         polls += 1
         now = monotonic()
-        current, current_mode = _sample(device, fallback_screenshot)
+        current, current_mode = _sample(device)
         if current is None:
             return SettleOutcome(False, now - start, polls, mode, False)
         mode = current_mode

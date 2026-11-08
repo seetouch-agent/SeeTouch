@@ -10,6 +10,7 @@ enum class FailureReason(val title: String, val suggestion: String) {
     QUOTA("模型服务额度不足", "请检查服务商余额、配额或计费状态"),
     PERMISSION_MISSING("权限或模型访问权限缺失", "请检查无障碍服务、API Key 和模型访问权限"),
     APP_NOT_INSTALLED("未找到目标应用", "请先安装应用，并使用桌面显示的应用名称"),
+    TASK_PROHIBITED("该任务不允许自动执行", "请调整任务目标，确认符合允许范围"),
     BLACKLISTED_APP("目标应用在禁止访问名单中", "请在设置中检查应用访问范围"),
     MODEL_UNABLE("模型判断当前任务无法完成", "可换一种描述，或手动调整页面后重试"),
     USER_DENIED("未允许敏感操作", "任务已停止；超时未确认也会拒绝执行"),
@@ -32,7 +33,8 @@ enum class FailureReason(val title: String, val suggestion: String) {
                 "stuck_loop" in text -> STUCK_LOOP
                 "app_not_installed" in text -> APP_NOT_INSTALLED
                 "target_app_load_failed" in text -> TARGET_APP_LOAD_FAILED
-                "blacklist" in text -> BLACKLISTED_APP
+                "policy_prohibited_task" in text -> TASK_PROHIBITED
+                "blacklist" in text || "blocked_app" in text -> BLACKLISTED_APP
                 "model_unable" in text || "interaction_unavailable" in text -> MODEL_UNABLE
                 "user_stopped" in text -> USER_STOPPED
                 "reasoning_failed" in text || "model_error" in text -> MODEL_ERROR

@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable
 from .app_context import AppTracker
+from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS
+from ..safety.action_context import bulk_context, resolve_target, blocked_target_label
 from .control import ExecutionControl, ReobserveRequired, RunStopped
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
@@ -234,6 +236,11 @@ class Runner:
             task = replace(task, instruction=task.instruction or checkpoint.instruction,
                            max_steps=checkpoint.max_steps)
         self._task = task
+        # Reuse E's policy contract; narrow the bulk default to prohibited promotion,
+        # so ordinary selected-recipient notices can still request confirmation.
+        self._safety_policy = SafetyPolicy(forbidden_patterns=DEFAULT_FORBIDDEN_PATTERNS[:2] + (
+            r"(?:通讯录.{0,12}(?:所有|全部)|群发|全体).{0,30}(?:推广|广告)",))
+        self._approved_open_target = None
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
         config = getattr(self.reasoner, "_config", None)
@@ -333,6 +340,9 @@ class Runner:
 
         if self._deadline is not None and time.monotonic() >= self._deadline:
             return self._timeout_result(self._current_step + 1)
+        decision = self._safety_policy.check_task(self._task.instruction)
+        if not decision.allowed:
+            return self._stopped_result(self._current_step + 1, decision.code)
         self._current_step += 1
         step = self._current_step
         attempt = 0
@@ -735,8 +745,33 @@ class Runner:
                 terminal=True, terminal_reason=terminal_reason,
             )
 
-        # 4. 敏感动作拦截
-        if self.guard.needs_confirmation(task, out, ui_context=ui_context):
+        # 4. Device-grounded target/count evidence; never trust model-supplied N.
+        self._approved_open_target = None
+        safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type)
+        if blocked_target_label(out, ui_context):
+            return self._stopped_result(step, "policy_blocked_app")
+        if out.action.type == ACTION_OPEN:
+            name = out.action.parameters["app_name"]
+            decision = self._safety_policy.check_open(name)
+            if not decision.allowed:
+                return self._stopped_result(step, decision.code)
+            target = resolve_target(self.device, name)
+            if target is None:
+                self._request_screen_takeover("无法可靠确定跳转目标，请手动打开目标应用后继续", "unknown_app_target")
+            decision = self._safety_policy.check_open(target)
+            if not decision.allowed:
+                return self._stopped_result(step, decision.code)
+            self._approved_open_target = target
+            safety_context = {"category": "cross_app", "source_app": self._safe_current_app(),
+                              "target_name": name, "target_package": target}
+        elif out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and any(
+                word in (out.action_summary or "") for word in ("跳转", "跨应用", "打开其他应用", "open another app")):
+            self._request_screen_takeover("该跳转没有可验证的目标包，请手动完成跳转后继续", "unknown_intent_target")
+        if safety_context.get("category") == "bulk_send" and safety_context.get("recipient_count") is None:
+            self._request_screen_takeover("无法从实际界面确定发送对象数量，请手动核对并完成发送", "unknown_recipient_count")
+        self.guard.confirmation_context = safety_context
+        # Existing sensitive-action gate, now also covers OPEN and bulk targets.
+        if self.guard.needs_confirmation(task, out, ui_context=ui_context, context=safety_context):
             fingerprint = self._action_fingerprint(out.action)
             repeat_warning = (
                 "此前同类敏感操作可能已执行，请先核对结果；重复执行可能产生额外副作用。"
@@ -772,6 +807,12 @@ class Runner:
                     terminal=True, terminal_reason="user_denied",
                 )
             self._check_takeover()
+            if safety_context.get("category") == "cross_app":
+                target_now = resolve_target(self.device, safety_context["target_name"])
+                if target_now != safety_context["target_package"] or self._safe_current_app() != safety_context["source_app"]:
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step, "reason": "app_target_changed"})
+                    raise ReobserveRequired()
+            current_observation = self._build_observation(screenshot)
             current_observation = self._build_observation(screenshot, raw_size)
             current_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
             if ui_context and current_ui != ui_context:
@@ -808,29 +849,14 @@ class Runner:
             self.recovery_policy.reset("gesture_failed")
         except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
             raise
-        except OpenAppNotFound as exc:
-            reject_code = "open_app_not_found"
-            self._open_miss_count += 1
-            if self._open_miss_count >= self.max_open_misses:
-                # 多次反馈仍未命中,升级为视觉兜底
-                notes.append(self._arm_visual_fallback(exc.request, go_home=True))
-            elif exc.suggestions:
-                names = "、".join(exc.suggestions)
-                notes.append(
-                    f"OPEN '{exc.request}' 未匹配到应用。本机相似应用名:{names}。"
-                    f"下一步请从中挑一个准确名字重新 OPEN;都不相关时,"
-                    f"改用更短的核心关键词重新 OPEN(系统会按关键词搜索)。"
-                )
-            else:
-                notes.append(
-                    f"OPEN '{exc.request}' 未匹配到应用,也没有相似候选。"
-                    f"请改用更短的核心关键词重新 OPEN(系统会按关键词搜索)。"
-                )
-            success = True
-        except OpenAppNeedsVisual as exc:
-            reject_code = "open_app_needs_visual"
-            notes.append(self._arm_visual_fallback(exc.request))
-            success = True
+        except (OpenAppNotFound, OpenAppNeedsVisual):
+            # Approval binds a package, not a fallback search. Uninstall/launch
+            # failure must never trigger HOME, another candidate or visual retry.
+            reject_code = "approved_target_unavailable"
+            error_code = "app_not_installed"
+            error_detail = "已确认的目标不可用，未切换候选或执行视觉兜底"
+            notes.append(error_detail)
+            success = False
         except DeviceError as exc:
             self._checkpoint(revision)
             if self._can_recover:
@@ -1242,6 +1268,9 @@ class Runner:
         failure = self._device_recovery_failure()
         if failure is not None:
             raise RecoveryRequired(failure)
+        decision = self._safety_policy.check_foreground(None, self._safe_current_app())
+        if not decision.allowed:
+            self._request_screen_takeover(decision.reason, decision.code)
         if self._credential_instruction_pending:
             if self.interaction is None:
                 raise InteractionUnavailable()
@@ -1285,16 +1314,19 @@ class Runner:
         assert self._session is not None
         if self.control:
             self.control.snapshot()
+        explanation = ""
         if self.control and self.control.restart_requested:
             reason = "process_interrupted"
             self._session.mark_interrupted("restart_requested")
             self._session.record_interaction({"type": "interrupted", "reason": "restart_requested", "step": step})
         else:
             self._session.mark_aborted(reason)
-            self._session.record_interaction({"type": reason, "step": step})
+            explanation = {"policy_prohibited_task": "该任务属于禁止自动执行范围，不能通过确认放行",
+                           "policy_blocked_app": "不允许进入银行或支付黑名单应用"}.get(reason, "")
+            self._session.record_interaction({"type": reason, "step": step, "reason": explanation})
         self._finished = True
         return StepResult(step, Image.new("RGB", (1, 1)), None, "", "", "",
-                          Action(type=ACTION_WAIT), "", "用户终止任务" if reason == "user_stopped" else "当前入口不支持交互，请使用安卓 App", None, [], None,
+                          Action(type=ACTION_WAIT), "", "用户终止任务" if reason == "user_stopped" else explanation or "当前入口不支持交互，请使用安卓 App", None, [], None,
                           0.0, 0.0, True, reason)
 
     def _emit(self, event_type: str, **data: Any) -> None:
@@ -1391,6 +1423,9 @@ class Runner:
         return tracker.current.label
 
     def _read_ui_context(self) -> str:
+        decision = self._safety_policy.check_foreground(None, self._safe_current_app())
+        if not decision.allowed:
+            self._request_screen_takeover(decision.reason, decision.code)
         read = getattr(self.device, "ui_context", None)
         if not callable(read):
             return ""
@@ -1663,6 +1698,11 @@ class Runner:
             # also suspend the newly added post-action observation/readback.
             return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
                                 latency_ms=latency_ms, detail="已派发；暂停或接管期间不读取执行后的界面")
+        foreground = self._safety_policy.check_foreground(before_fg, self._safe_current_app())
+        if not foreground.allowed:
+            self._session.record_interaction({"type": "policy_foreground_blocked", "code": foreground.code})
+            return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
+                                latency_ms=latency_ms, detail="已派发；进入受限应用，未回读界面")
         check = inspect_screen(self.device)
         if check.status != "clear":
             # Do not report a rollback or discard a gesture that already ran.
@@ -1803,7 +1843,9 @@ class Runner:
             end = tuple(action.parameters["end_point"])
             self.device.scroll(start, end)
         elif action.type == ACTION_OPEN:
-            self.device.open_app(action.parameters["app_name"])
+            if not self._approved_open_target:
+                raise RuntimeError("OPEN has no approved target")
+            self.device.open_resolved_app(self._approved_open_target)
         elif action.type == ACTION_BACK:
             self.device.back()
         elif action.type == ACTION_HOME:

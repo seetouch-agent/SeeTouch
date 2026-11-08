@@ -62,6 +62,10 @@ socket.on("connect", () => {
     els.connectionText.textContent = "已连接";
 });
 
+socket.on("connect_error", () => {
+    els.connectionText.textContent = "授权失败或已过期，请重新打开授权页";
+});
+
 socket.on("disconnect", () => {
     els.connectionDot.classList.remove("connected");
     els.connectionText.textContent = "已断开";

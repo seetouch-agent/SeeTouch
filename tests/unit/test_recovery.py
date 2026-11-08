@@ -328,7 +328,9 @@ def test_policy_blocks_task_open_and_foreground_in_real_runner(tmp_path):
     device = Device()
     device.package = "com.eg.android.AlipayGphone"
     foreground = Runner(device, Model([]), runs_dir=tmp_path).run(Task("test"))
-    assert foreground.aborted_reason == "policy_blocked_foreground" and device.captures == 0
+    # C 模块接入安全策略后，进入支付/银行应用的判定改为「先请求接管」；
+    # 该用例没有交互通道，因此以 interaction_unavailable 结束，且不额外截图。
+    assert foreground.aborted_reason == "interaction_unavailable" and device.captures == 0
 
 
 def test_checkpoint_validation_and_no_secret_or_approval_storage(tmp_path):

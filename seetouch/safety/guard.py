@@ -11,6 +11,7 @@ from typing import Callable
 from ..core.action import ActionOutput
 from ..core.task import Task
 from .policy import SafetyPolicy
+from .action_context import bulk_context, bulk_intent
 
 
 logger = logging.getLogger(__name__)
@@ -32,7 +33,7 @@ SENSITIVE_ACTION_KEYWORDS: tuple[str, ...] = (
     "下单", "确认下单", "立即下单", "提交订单",
     "确认", "确定",
     "提交", "立即购买",
-    "发送", "发布", "发表",
+    "发送", "发布", "发表", "转发", "群发", "多选", "全选",
     "删除", "确认删除",
     "立即叫车", "确认叫车", "呼叫",
     "转账", "提现",
@@ -92,7 +93,7 @@ def task_is_sensitive(instruction: str) -> bool:
     text = (instruction or "").strip()
     if not text:
         return False
-    return any(kw in text for kw in SENSITIVE_TASK_KEYWORDS)
+    return any(kw in text for kw in SENSITIVE_TASK_KEYWORDS) or bulk_intent(text)
 
 
 def action_is_sensitive(out: ActionOutput) -> bool:
@@ -117,11 +118,14 @@ class Guard:
         self._prompt = prompt_fn or _default_cli_prompt
         self._request = request_fn
         self.last_decision: dict = {}
+        self.confirmation_context: dict = {}
         self.last_assessment = RiskAssessment(False)
         self.policy = policy if policy is not None else SafetyPolicy()
 
-    def needs_confirmation(self, task: Task, out: ActionOutput, *, ui_context: str = "") -> bool:
-        self.last_assessment = assess_action(out, ui_context)
+    def needs_confirmation(self, task: Task, out: ActionOutput, *, ui_context: str = "", context: dict | None = None) -> bool:
+        context = context or bulk_context(task.instruction if task_is_sensitive(task.instruction) else "", out.action_summary or "", ui_context, out.action.type)
+        self.confirmation_context = context
+        self.last_assessment = RiskAssessment(True, "device_context", context["category"]) if context else assess_action(out, ui_context)
         return self.last_assessment.required
 
     def ask(self, out: ActionOutput, *, screenshot_path: str | None = None,
@@ -143,6 +147,8 @@ class Guard:
         if repeat_warning:
             lines.append(f"重复操作提醒:{repeat_warning}")
         lines.append("继续执行?[y/N]: ")
+        if self.confirmation_context:
+            lines.insert(-1, "安全上下文:" + str(self.confirmation_context))
         message = "\n".join(lines)
         if self._request:
             text = " ".join((out.action_summary, self.last_assessment.reason))
@@ -155,7 +161,14 @@ class Guard:
             description = out.action_summary or f"执行 {out.action.type}"
             if self.last_assessment.source == "target_node":
                 description += f"（敏感目标：{self.last_assessment.reason}）"
-            reply = self._request({"action": out.action.type, "parameters": out.action.parameters,
+            context = self.confirmation_context
+            if context.get("category") == "cross_app":
+                description = f"将离开 {context.get('source_app') or '当前应用'} 打开 {context['target_name']}（{context['target_package']}）"
+                consequence = "仅允许本次跳转，不允许后续发送、支付或其他敏感动作"
+            elif context.get("category") == "bulk_send":
+                description = f"将向 {context['recipient_count']} 个对象发送或转发"
+                consequence = "对象包括所选联系人或群组，不代表群成员人数；仅允许当前发送"
+            reply = self._request({**context, "action": out.action.type, "parameters": out.action.parameters,
                 "description": description, "risk_source": self.last_assessment.source,
                 "risk_reason": self.last_assessment.reason,
                 "consequences": consequence, "screenshot_path": screenshot_path,
@@ -169,5 +182,8 @@ class Guard:
         self.last_decision["decided_at"] = time.time()
         self.last_decision["risk_source"] = self.last_assessment.source
         self.last_decision["risk_reason"] = self.last_assessment.reason
+        self.last_decision.update({key: value for key, value in self.confirmation_context.items()
+                                   if key in {"category", "source_app", "target_package", "recipient_count",
+                                              "count_source", "selection_fingerprint"}})
         logger.info("guard.ask -> %s", "approved" if approved else "denied")
         return approved

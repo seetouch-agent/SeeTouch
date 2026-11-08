@@ -20,6 +20,12 @@ class TaskResultTest {
         assertEquals(FailureReason.PROCESS_INTERRUPTED, result.reason)
         assertEquals(TaskStatus.INTERRUPTED, TaskResult.fromJson(result.toJson()).status)
         assertEquals("已中断，可恢复", result.statusLabel)
+    @Test fun safetyPolicyFailuresAreNotReportedAsDeviceErrors() {
+        assertEquals(FailureReason.TASK_PROHIBITED, FailureReason.classify("policy_prohibited_task"))
+        assertEquals(FailureReason.BLACKLISTED_APP, FailureReason.classify("policy_blocked_app"))
+        val result = TaskResult.fromRunner("""{"completed":false,"reason_code":"task_prohibited"}""",
+            "policy", "测试", 0, 0.0)
+        assertEquals(FailureReason.TASK_PROHIBITED, result.reason)
     }
     @Test fun deniedAndExpiredConfirmationAreTerminationsAndOldResultsRemainReadable() {
         for (code in listOf("user_denied", "confirmation_timeout")) {

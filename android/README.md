@@ -125,6 +125,6 @@ adb shell am start -n com.seetouch.app/.diag.PythonSelfTestActivity
 
 `diag.TaskRunActivity` 另有无 UI 任务入口，通过 Intent extras 接收配置，没有确认回调时拒绝敏感动作。不要把真实 key 粘贴进可保存的 shell 命令或共享日志，日常使用优先通过 App 设置输入。
 
-当前 key 使用普通 SharedPreferences，未接入应用层加密；manifest 开启备份且 XML 未明确排除设置与任务记录。诊断和应用索引导出 Activity 仍为 exported，未通过自定义权限限制为仅 ADB 使用。这些是待加固项，并不等于已经观察到泄露。详见 [隐私审计](../docs/privacy-audit.md)。
+当前 key 使用应用私有的普通 SharedPreferences，未接入应用层加密。manifest 保留备份能力，但旧版备份规则及新版云备份、设备迁移规则均已排除 `seetouch_settings.xml`，并保留任务记录排除；正常重启不影响配置，系统备份恢复后须重新引导和配置服务。这不清除既有备份，也不阻止 root/调试读取。诊断和应用索引导出 Activity 仍为 exported，未通过自定义权限限制为仅 ADB 使用，属于其他待加固项。详见 [API Key 加固说明](../docs/api-key-hardening.md)及 [历史隐私审计](../docs/privacy-audit.md)。
 
 早期模拟器闭环和本地 APK 构建记录见 [开发历程](../memory/development_history.md)；当前 Android 真机回归状态仍未在本轮核验。
