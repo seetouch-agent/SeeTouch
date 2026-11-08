@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import hashlib
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,14 @@ from ..harness import (
     build_observation,
     ground_action,
     validate_action,
+)
+from ..harness.settle import (
+    DEFAULT_POLL_SECONDS,
+    DEFAULT_QUIET_SECONDS,
+    DEFAULT_TIMEOUT_SECONDS,
+    SettleOutcome,
+    settle_note,
+    wait_until_stable,
 )
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
@@ -114,6 +123,10 @@ class Runner:
         max_open_misses: int = 3,
         event_bus: EventBus | None = None,
         action_settle_seconds: float = 1.0,
+        adaptive_settle: bool | None = None,
+        settle_quiet_seconds: float = DEFAULT_QUIET_SECONDS,
+        settle_timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
+        settle_poll_seconds: float = DEFAULT_POLL_SECONDS,
         control: ExecutionControl | None = None,
         interaction: Callable[[dict], dict] | None = None,
         memory_store: MemoryStore | None = None,
@@ -138,6 +151,12 @@ class Runner:
         self.max_open_misses = max_open_misses
         self._event_bus = event_bus
         self.action_settle_seconds = action_settle_seconds
+        if adaptive_settle is None:
+            adaptive_settle = os.environ.get("SEETOUCH_ADAPTIVE_SETTLE", "1") != "0"
+        self.adaptive_settle = adaptive_settle
+        self.settle_quiet_seconds = settle_quiet_seconds
+        self.settle_timeout_seconds = settle_timeout_seconds
+        self.settle_poll_seconds = settle_poll_seconds
         self.control = control
         self.interaction = interaction
         bind = getattr(type(device), "bind_control", None)
@@ -721,7 +740,9 @@ class Runner:
         # 等待手机界面响应动作后稳定(页面跳转/动画/内容加载),
         # 避免下一轮截图拿到旧画面导致模型误判重复操作。
         if success and out.action.type not in (ACTION_WAIT, ACTION_COMPLETE):
-            self._sleep(self.action_settle_seconds)
+            settle = self._settle_after_action()
+            if settle is not None:
+                notes.append(settle_note(settle))
 
         # 6. 动作执行结果与效果校验(在 settle 之后采样,避免读到旧画面)
         action_result = self._safe_action_result(
@@ -935,6 +956,31 @@ class Runner:
             set_revision(current)
         return current
 
+    def _settle_after_action(self) -> SettleOutcome | None:
+        """等界面稳定;关闭自适应时退回固定等待。"""
+        if not self.adaptive_settle:
+            self._sleep(self.action_settle_seconds)
+            return None
+        if self.control is not None:
+            mode, _ = self.control.snapshot()
+            if mode != "running":
+                # 用户接管/暂停期间不读设备,与原行为一致
+                self._sleep(self.action_settle_seconds)
+                return None
+        outcome = wait_until_stable(
+            self.device,
+            quiet=self.settle_quiet_seconds,
+            timeout=self.settle_timeout_seconds,
+            poll=self.settle_poll_seconds,
+            sleep=self._sleep,
+        )
+        if outcome.mode == "none":
+            # 设备既不支持节点也不支持截图时,保底用固定等待
+            self._sleep(self.action_settle_seconds)
+            return None
+        logger.debug("settle after action: %s", outcome)
+        return outcome
+
     def _sleep(self, seconds: float) -> None:
         if self.control:
             self.control.sleep(seconds)
@@ -1137,7 +1183,7 @@ class Runner:
             status, dispatched, error_code = STATUS_FAILED, False, "popup_click_failed"
             logger.warning("popup dismiss failed at step %d: %s", step, exc)
         if dispatched:
-            self._sleep(self.action_settle_seconds)
+            self._settle_after_action()
 
         after_ctx, after_fg = "", None
         remaining, effect = popup, EFFECT_NOT_CHECKED
