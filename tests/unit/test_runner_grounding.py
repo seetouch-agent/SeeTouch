@@ -1,5 +1,7 @@
 """Runner 与 harness 的集成：点击落点校准、界面签名、空转终止。"""
 
+import json
+
 from PIL import Image
 
 from seetouch.core.action import ACTION_CLICK, ACTION_COMPLETE, Action, ActionOutput
@@ -74,6 +76,9 @@ def test_off_center_click_is_snapped_to_real_control(tmp_path):
     assert device.clicks == [(500, 250)]
     trace = (tmp_path / "ground" / "trace.jsonl").read_text(encoding="utf-8")
     assert "click_grounded" in trace
+    timings = json.loads(trace.splitlines()[0])["phase_timings"]
+    assert set(timings) == {"screenshot", "observation", "reasoning", "safety", "execution", "settle"}
+    assert all(value >= 0 for value in timings.values())
 
 
 def test_grounding_can_be_disabled(tmp_path):
@@ -106,6 +111,42 @@ def test_idle_screen_aborts_after_idle_budget(tmp_path):
     assert not result.completed
     assert result.terminal_reason == "idle_exhausted"
     assert len(device.clicks) <= 3
+
+
+def test_same_action_three_times_on_unchanged_screen_stops_before_fourth(tmp_path):
+    device = FakeDevice()
+    reasoner = ScriptedReasoner([Action(ACTION_CLICK, {"point": [500, 250]})] * 4)
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0).run(
+        Task("打开深色主题", task_id="same-stuck")
+    )
+    assert result.terminal_reason == "stuck_loop"
+    assert len(device.clicks) == 3
+    assert len(reasoner.instructions) == 3
+
+
+def test_repeated_action_on_changing_screen_does_not_stop(tmp_path):
+    class ChangingDevice(FakeDevice):
+        def click(self, x, y):
+            super().click(x, y)
+            self.elements = [{"text": str(len(self.clicks)), "bounds": (0, 0, 100, 100)}]
+
+    device = ChangingDevice()
+    reasoner = ScriptedReasoner([Action(ACTION_CLICK, {"point": [500, 250]})] * 4)
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0,
+                    enable_click_grounding=False).run(Task("打开设置", task_id="changing"))
+    assert result.completed
+    assert len(device.clicks) == 4
+
+
+def test_five_different_actions_without_screen_change_stop_before_sixth(tmp_path):
+    device = FakeDevice()
+    reasoner = ScriptedReasoner([
+        Action(ACTION_CLICK, {"point": [100 + i * 100, 250]}) for i in range(6)
+    ])
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0,
+                    enable_click_grounding=False).run(Task("打开设置", task_id="idle-five"))
+    assert result.terminal_reason == "idle_exhausted"
+    assert len(device.clicks) == 5
 
 
 def test_no_elements_keeps_legacy_behaviour(tmp_path):

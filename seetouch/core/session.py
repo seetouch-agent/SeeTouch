@@ -99,6 +99,7 @@ class Session:
         self._io_lock = threading.RLock()
         self.task = replace(task, instruction=self.privacy.text(task.instruction))
         self.metadata = dict(metadata or {})
+        self.phase_timings: dict[str, float] = {}
         self.dir = Path(base_dir) / task.task_id
         self.dir.mkdir(parents=True, exist_ok=True)
         self.trace_path = self.dir / "trace.jsonl"
@@ -159,7 +160,8 @@ class Session:
                        "target_reopens": sorted(self.target_reopens),
                        "dispatched_fingerprints": sorted(self.dispatched_fingerprints)}
             try:
-                write_checkpoint(self.dir.parent, self.privacy.clean(payload))
+                # 落盘属于存储边界：除了凭据，还要按 D 模块的策略脱敏手机号/邮箱
+                write_checkpoint(self.dir.parent, self.privacy.artifact(payload))
             except Exception as exc:
                 self._history_problem("checkpoint_write_failed", exc)
 
@@ -248,7 +250,7 @@ class Session:
             self._pending_interactions.append(record)
             try:
                 with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    f.write(json.dumps(self.privacy.artifact(record), ensure_ascii=False) + "\n")
             except Exception as exc:
                 self._history_problem("interaction_file_write_failed", exc)
             self._history_write("save_interaction", record)
@@ -416,7 +418,7 @@ class Session:
                     "STOPPED" if self._aborted_reason in {"user_stopped", "user_denied", "confirmation_timeout"}
                     else "ABORTED"),
         )
-        summary_obj: dict[str, Any] = self.privacy.clean(asdict(result))
+        summary_obj: dict[str, Any] = self.privacy.artifact(asdict(result))
         try:
             self.summary_path.write_text(
                 json.dumps(summary_obj, ensure_ascii=False, indent=2),
@@ -435,7 +437,7 @@ class Session:
             # Execution outcome and recording health are independent. Keep both visible.
             try:
                 self.summary_path.write_text(
-                    json.dumps(self.privacy.clean(asdict(result)), ensure_ascii=False, indent=2),
+                    json.dumps(self.privacy.artifact(asdict(result)), ensure_ascii=False, indent=2),
                     encoding="utf-8",
                 )
             except Exception:
@@ -481,6 +483,7 @@ class Session:
             "prompt_text": prompt_text,
             "reasoning_time": reasoning_time,
             "execution_time": execution_time,
+            "phase_timings": dict(self.phase_timings),
             "ui_context": ui_context,
             "screen_unchanged_streak": screen_unchanged_streak,
             "screen_geometry": list(screen_geometry) if screen_geometry else None,
@@ -494,7 +497,7 @@ class Session:
             line["interactions"] = self._pending_interactions[:]
             try:
                 with self.trace_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(self.privacy.clean(line), ensure_ascii=False) + "\n")
+                    f.write(json.dumps(self.privacy.artifact(line), ensure_ascii=False) + "\n")
             except Exception as exc:
                 self._history_problem("trace_file_write_failed", exc)
             self._history_write("save_step", self.privacy.clean(line))

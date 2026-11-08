@@ -177,7 +177,9 @@ class ProgressLedger:
         if action_type is not None:
             streak = 1
             for entry in reversed(self.entries):
-                if entry.matches(action_type, parameters, tolerance=self.tolerance):
+                # 设备拒发/失败的一步不算「重复执行」：这是可恢复的，
+                # 由恢复策略处理，不该触发 stuck_loop。
+                if entry.outcome == "ok" and entry.matches(action_type, parameters, tolerance=self.tolerance):
                     streak += 1
                 else:
                     break
@@ -187,6 +189,8 @@ class ProgressLedger:
         last = self.entries[-1]
         streak = 0
         for entry in reversed(self.entries):
+            if entry.outcome != "ok":
+                break
             if entry.matches(last.action, last.parameters, tolerance=self.tolerance):
                 streak += 1
             else:

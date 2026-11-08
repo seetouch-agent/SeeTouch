@@ -33,6 +33,7 @@ from ..core.action import (
     ACTION_CLICK,
     ACTION_LONG_PRESS,
     ACTION_COMPLETE,
+    ACTION_FAIL,
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
@@ -127,7 +128,7 @@ class Runner:
         guard: Guard | None = None,
         runs_dir: Path | str = "runs",
         max_consecutive_failures: int = 2,
-        max_consecutive_identical_actions: int = 5,
+        max_consecutive_identical_actions: int = 3,
         max_open_misses: int = 3,
         event_bus: EventBus | None = None,
         action_settle_seconds: float = 1.0,
@@ -139,9 +140,9 @@ class Runner:
         interaction: Callable[[dict], dict] | None = None,
         memory_store: MemoryStore | None = None,
         task_timeout_seconds: float | None = None,
-        max_model_retries: int = 1,
-        model_retry_backoff_seconds: float = 2.0,
-        max_idle_steps: int = 8,
+        max_model_retries: int = 3,
+        model_retry_backoff_seconds: float = 1.0,
+        max_idle_steps: int = 5,
         enable_click_grounding: bool = True,
         click_grounding_radius: float = DEFAULT_GROUNDING_RADIUS,
         max_tokens: int | None = None,
@@ -402,6 +403,8 @@ class Runner:
         task = self._task
         session = self._session
         assert task is not None and session is not None
+        session.phase_timings = {}
+        observation_started = time.perf_counter()
 
         # 1. 应用上下文 + 观察 UI + 弹窗处理 + 截屏
         # 先记录前台应用,再处理弹窗,最后截图,保证模型看到的是当前应用的最终界面。
@@ -413,7 +416,9 @@ class Runner:
         if app_error:
             raise RecoveryRequired(classify_device_failure(DeviceError("Target application state", code=app_error)))
         popup_note = ""
-        if self.handle_popups:
+        if self.handle_popups and self._no_change_streak < min(
+            self.max_idle_steps, self.max_consecutive_identical_actions
+        ):
             popup_note, ui_context = self._handle_popup(
                 task, session, step, ui_context, revision
             )
@@ -421,6 +426,7 @@ class Runner:
         # Revalidate before capture rather than waiting until after the image exists.
         self._checkpoint(revision)
         self._check_takeover(check_nodes=True)
+        screenshot_started = time.perf_counter()
         try:
             screenshot = self.device.screenshot()
         except (ScreenCheckRequired, RunStopped, ReobserveRequired):
@@ -448,6 +454,7 @@ class Runner:
         self.recovery_policy.reset("screenshot_failed")
         self.recovery_policy.reset("device_disconnected")
 
+        session.phase_timings["screenshot"] = time.perf_counter() - screenshot_started
         # 降分辨率:上传给 VLM、落盘日志统一用这张 720P 图。坐标走归一化,
         # 设备层用真实分辨率换算像素,缩放不影响点击精度,只省带宽与磁盘。
         self._checkpoint(revision)
@@ -462,6 +469,31 @@ class Runner:
         self._observation = self._build_observation(screenshot, raw_size)
         ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
+        session.phase_timings["observation"] = (
+            time.perf_counter() - observation_started - session.phase_timings["screenshot"]
+        )
+
+        # The first observation establishes a baseline; each additional identical
+        # observation proves one completed action left the screen unchanged.
+        unchanged_actions = unchanged - 1
+        reason = None
+        if unchanged_actions >= self.max_consecutive_identical_actions and (
+            self._ledger.repeated_streak() >= self.max_consecutive_identical_actions
+        ):
+            reason = "stuck_loop"
+        elif unchanged_actions >= self.max_idle_steps:
+            reason = "idle_exhausted"
+        if reason:
+            session.mark_aborted(reason)
+            session.record_interaction({"type": "execution_guard", "step": step, "reason": reason})
+            self._finished = True
+            return StepResult(
+                step=step, screenshot=screenshot, screenshot_path=screenshot_path,
+                prompt_text="", raw_output="", reasoning_content="",
+                action=Action(type=ACTION_WAIT), screen_summary="", action_summary="执行保护已停止任务",
+                execution_success=None, notes=[reason], usage=None,
+                reasoning_time=0.0, execution_time=0.0, terminal=True, terminal_reason=reason,
+            )
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
 
@@ -503,7 +535,35 @@ class Runner:
                 if hint.code.startswith("unchanged") and session.history:
                     hint_text += f"上一步是 {session.history[-1].action.type}。"
                 instruction += "\n\n" + hint_text
-            out = self._predict_with_retry(instruction, screenshot, session, step, revision)
+            for parse_attempt in range(3):
+                retry_instruction = instruction
+                if parse_attempt:
+                    retry_instruction += "\n\n上次响应无法解析。请只输出一个符合动作协议的 JSON 对象。"
+                out = self._predict_with_retry(retry_instruction, screenshot, session, step, revision)
+                if not out.parse_error:
+                    break
+                if parse_attempt < 2:
+                    session.record_interaction({
+                        "type": "parse_retry", "step": step, "attempt": parse_attempt + 1,
+                    })
+            if out.parse_error:
+                reasoning_time = time.perf_counter() - t0
+                session.record_step(
+                    step, out, execution_success=False, notes=["模型响应无法解析"],
+                    screenshot_path=screenshot_path, reasoning_time=reasoning_time,
+                    ui_context=ui_context, screen_unchanged_streak=unchanged, app=app_label,
+                )
+                session.mark_aborted("unparsable_response")
+                self._finished = True
+                return StepResult(
+                    step=step, screenshot=screenshot, screenshot_path=screenshot_path,
+                    prompt_text="", raw_output=session.privacy.text(out.raw_output),
+                    reasoning_content="", action=out.action, screen_summary="",
+                    action_summary="模型响应无法解析", execution_success=False,
+                    notes=["模型响应无法解析"], usage=out.usage,
+                    reasoning_time=reasoning_time, execution_time=0.0,
+                    terminal=True, terminal_reason="unparsable_response",
+                )
             # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
             self._remember_screen_summary(out.screen_summary)
         except VLMAPIError as exc:
@@ -538,6 +598,7 @@ class Runner:
                 terminal=True, terminal_reason=reason,
             )
         reasoning_time = time.perf_counter() - t0
+        session.phase_timings["reasoning"] = reasoning_time
         credential_input = requires_credential_takeover(out)
         if out.action.type == ACTION_ASK_USER:
             question = str(out.action.parameters.get("question", ""))
@@ -665,9 +726,13 @@ class Runner:
                               None, interaction_notes, out.usage, reasoning_time, 0.0, self._finished,
                               "max_steps_reached" if self._finished else None)
 
-        # 3. COMPLETE 不需要 guard,也不执行任何设备动作
-        if out.action.type in (ACTION_COMPLETE, ACTION_ANSWER):
-            failed = out.action.parameters.get("status") == "failed"
+        # 3. COMPLETE / FAIL 不需要 guard,也不执行任何设备动作
+        if out.action.type in (ACTION_COMPLETE, ACTION_ANSWER, ACTION_FAIL):
+            failed = (
+                out.action.type == ACTION_FAIL
+                or out.action.parameters.get("status") == "failed"
+            )
+            fail_reason = str(out.action.parameters.get("reason") or "").strip()
             if (
                 out.action.type == ACTION_COMPLETE
                 and not failed
@@ -718,8 +783,12 @@ class Runner:
             terminal_reason = (out.action.parameters.get("reason") or "model_unable") if failed else "completed"
             if failed and terminal_reason not in ("model_unable", "app_not_installed", "blacklisted_app"):
                 terminal_reason = "model_unable"
+            notes: list[str] = []
+            if out.action.type == ACTION_FAIL:
+                notes.append(f"模型判断任务无法完成：{fail_reason}")
             session.record_step(
                 step, out, usage_already_counted=True, execution_success=not failed,
+                notes=notes,
                 screenshot_path=screenshot_path,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 ui_context=ui_context,
@@ -740,7 +809,7 @@ class Runner:
                 reasoning_content=out.reasoning_content,
                 action=out.action, screen_summary=out.screen_summary,
                 action_summary=out.action_summary, execution_success=not failed,
-                notes=[], usage=out.usage,
+                notes=notes, usage=out.usage,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 terminal=True, terminal_reason=terminal_reason,
             )
@@ -771,7 +840,11 @@ class Runner:
             self._request_screen_takeover("无法从实际界面确定发送对象数量，请手动核对并完成发送", "unknown_recipient_count")
         self.guard.confirmation_context = safety_context
         # Existing sensitive-action gate, now also covers OPEN and bulk targets.
-        if self.guard.needs_confirmation(task, out, ui_context=ui_context, context=safety_context):
+        safety_started = time.perf_counter()
+        needs_confirmation = self.guard.needs_confirmation(
+            task, out, ui_context=ui_context, context=safety_context)
+        session.phase_timings["safety"] = time.perf_counter() - safety_started
+        if needs_confirmation:
             fingerprint = self._action_fingerprint(out.action)
             repeat_warning = (
                 "此前同类敏感操作可能已执行，请先核对结果；重复执行可能产生额外副作用。"
@@ -888,11 +961,15 @@ class Runner:
             notes.append(f"unexpected_error: {error_detail}")
             success = False
         execution_time = time.perf_counter() - t1
+        session.phase_timings["execution"] = execution_time
 
         # 等待手机界面响应动作后稳定(页面跳转/动画/内容加载),
         # 避免下一轮截图拿到旧画面导致模型误判重复操作。
+        settle_started = time.perf_counter()
         if success and out.action.type not in (ACTION_WAIT, ACTION_COMPLETE):
+            settle_started = time.perf_counter()
             settle = self._settle_after_action()
+            session.phase_timings["settle"] = time.perf_counter() - settle_started
             if settle is not None:
                 notes.append(settle_note(settle))
 
@@ -962,14 +1039,6 @@ class Runner:
             session.mark_aborted("consecutive_failures")
             terminal = True
             terminal_reason = "consecutive_failures"
-        elif session.consecutive_identical_actions() >= self.max_consecutive_identical_actions:
-            logger.warning(
-                "stuck in loop: same action repeated %d times, abort",
-                session.consecutive_identical_actions(),
-            )
-            session.mark_aborted("stuck_loop")
-            terminal = True
-            terminal_reason = "stuck_loop"
         elif step >= task.max_steps:
             session.mark_aborted("max_steps_reached")
             terminal = True
@@ -979,7 +1048,7 @@ class Runner:
         if not terminal:
             hint = self._policy.evaluate(
                 step=step,
-                unchanged_streak=unchanged,
+                unchanged_streak=0,
                 repeated_streak=self._ledger.repeated_streak(),
                 budget_reason=self._budget.exhausted(step),
             )
@@ -1855,7 +1924,7 @@ class Runner:
             seconds = max(0.5, min(5.0, float(seconds)))  # 兜底:0.5-5 秒
             logger.info("WAIT %.1fs", seconds)
             self._sleep(seconds)
-        elif action.type == ACTION_COMPLETE:
+        elif action.type in (ACTION_COMPLETE, ACTION_FAIL):
             pass
         else:
             raise DeviceError(f"unknown action type: {action.type}")

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.chaquo.python.Python
+import com.seetouch.app.R
 import com.seetouch.app.task.AgentMemory
 import com.seetouch.app.task.TaskController
 import com.seetouch.app.task.TaskResultStore
@@ -63,6 +64,21 @@ class HistoryClient(context: Context) {
             discardDeletedFiles(ids?.let { (0 until it.length()).map(it::getString) } ?: listOf(id))
         }
     }
+
+    /** "All" is the entire local history, independent of the list's active filters. */
+    suspend fun deleteMany(taskIds: Collection<String> = emptyList(), all: Boolean = false): HistoryDeleteResult {
+        require(if (all) taskIds.isEmpty() else taskIds.size in 1..1000) {
+            context.getString(R.string.history_error_delete_selection)
+        }
+        val params = if (all) JSONObject().put("scope", "all")
+            else JSONObject().put("task_ids", JSONArray(taskIds.toList()))
+        val result = HistoryDeleteResult.fromJson(request("delete_many", params))
+        val localFailure = withContext(Dispatchers.IO) {
+            runCatching { discardDeletedFiles(result.deletedTaskIds) }.isFailure
+        }
+        // Preserve committed IDs so the screen refreshes correctly if local cache/notification cleanup fails.
+        return if (localFailure) result.copy(complete = false, localCleanupPending = true) else result
+    }
     suspend fun retentionDays(): Int = request("settings_get").optInt("retention_days", 7)
     suspend fun setRetentionDays(days: Int) {
         require(days in 1..30) { "截图保留天数应为 1–30" }
@@ -109,7 +125,7 @@ class HistoryClient(context: Context) {
         if ((result.optJSONArray("warnings")?.length() ?: 0) > 0) listOf("部分截图已缺失或过期，文字步骤仍已导出。") else emptyList()
 
     private fun discardDeletedFiles(ids: Collection<String>) {
-        HistoryExportFiles.removeForTasks(context.cacheDir, ids)
-        HistoryCleanupScheduler.cancelNotifications(context, ids)
+        try { HistoryExportFiles.removeForTasks(context.cacheDir, ids) }
+        finally { HistoryCleanupScheduler.cancelNotifications(context, ids) }
     }
 }
