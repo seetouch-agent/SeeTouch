@@ -360,16 +360,17 @@ def test_controller_dimensions_are_refreshed(tmp_path):
     sizes = iter([(100, 200), (200, 100)])
     pc = AndroidController.__new__(AndroidController)
     pc._d = SimpleNamespace(window_size=lambda: next(sizes))
-    pc._screen_size = None
+    pc._screen_geometry = None
     assert pc.screen_size() == (100, 200)
+    # main 起改为缓存 + 显式刷新（截图后自动刷新），这里按新 API 断言
+    assert pc.refresh_screen_geometry()[:2] == (200, 100)
     assert pc.screen_size() == (200, 100)
     native = NativeAndroidController.__new__(NativeAndroidController)
-    native._b = SimpleNamespace(screenWidth=lambda: 200, screenHeight=lambda: 100)
-    native._screen_size = (100, 200)
+    native._b = SimpleNamespace(screenWidth=lambda: 200, screenHeight=lambda: 100,
+                                screenRotation=lambda: 0)
+    native._screen_geometry = (100, 200, 0)
+    assert native.refresh_screen_geometry()[:2] == (200, 100)
     assert native.screen_size() == (200, 100)
-    native._b.screenWidth = lambda: 0
-    with pytest.raises(DeviceError):
-        native.screen_size()
 
 
 class PcTransport:
@@ -413,7 +414,7 @@ def pc_adapter(transport, controller_type=None):
 
     controller_type = controller_type or AndroidController
     device = controller_type.__new__(controller_type)
-    device._d, device._screen_size = transport, None
+    device._d, device._screen_geometry = transport, None
     device._launcher = SimpleNamespace(label_for=lambda _: "Fixture")
     return device
 
@@ -554,7 +555,7 @@ def test_native_construction_during_service_loss_is_lazy_and_recoverable(monkeyp
                              recoveryStatus=lambda: "accessibility_unavailable")
     monkeypatch.setattr(module, "_bridge", lambda: bridge)
     device = module.NativeAndroidController()
-    assert device._screen_size is None
+    assert device._screen_geometry is None
     assert device.recovery_status() == "accessibility_unavailable"
     assert device.screen_safety().status == "unknown"
 

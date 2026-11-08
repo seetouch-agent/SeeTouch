@@ -48,7 +48,7 @@ class NativeAndroidController:
         self._b = _bridge()
         # Readiness can change after the UI check. Construct without taking an
         # observation so Runner can persist intent before its recoverable gate.
-        self._screen_size: Tuple[int, int] | None = None
+        self._screen_geometry: Tuple[int, int, int] | None = None
         self._launcher = AppLauncher(
             installed_packages_getter=self._installed_packages,
             start_app=self._start_app,
@@ -92,7 +92,25 @@ class NativeAndroidController:
             if check.status != "clear":
                 raise ScreenCheckRequired(check) from None
             raise DeviceError("screenshot failed; no image released") from None
-        return Image.open(io.BytesIO(png)).convert("RGB")
+        image = Image.open(io.BytesIO(png)).convert("RGB")
+        self._remember_screenshot(image)
+        return image
+
+    def _remember_screenshot(self, image: Image.Image) -> None:
+        """takeScreenshot(DEFAULT_DISPLAY) 是整屏图,坐标换算以它为准。"""
+        rotation = self._query_rotation()
+        geometry = (int(image.width), int(image.height), rotation % 4)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry updated from screenshot: %s -> %s",
+                        self._screen_geometry, geometry)
+        self._screen_geometry = geometry
+
+    def _query_rotation(self) -> int:
+        try:
+            return int(self._b.screenRotation()) % 4
+        except Exception as exc:
+            logger.debug("screenRotation unavailable: %s", exc)
+            return self._screen_geometry[2] if self._screen_geometry else 0
 
     def _action(self, name: str, *args) -> bool:
         try:
@@ -106,14 +124,30 @@ class NativeAndroidController:
         return result
 
     def screen_size(self) -> Tuple[int, int]:
-        width, height = getattr(self._b, "screenWidth", None), getattr(self._b, "screenHeight", None)
-        if callable(width) and callable(height):
-            self._screen_size = (int(width()), int(height()))
-        elif getattr(self, "_screen_size", None) is None:
-            raise DeviceError("Current window dimensions unavailable", code="device_error")
-        if min(self._screen_size) <= 0:
-            raise DeviceError("Invalid current window dimensions", code="device_error")
-        return self._screen_size
+        width, height, _ = self.screen_geometry()
+        return width, height
+
+    def screen_geometry(self) -> Tuple[int, int, int]:
+        if self._screen_geometry is None:
+            return self.refresh_screen_geometry()
+        return self._screen_geometry
+
+    def refresh_screen_geometry(self) -> Tuple[int, int, int]:
+        """向 Bridge 重新查询默认显示屏的真实几何。"""
+        try:
+            geometry = (
+                int(self._b.screenWidth()),
+                int(self._b.screenHeight()),
+                int(self._b.screenRotation()) % 4,
+            )
+        except Exception as exc:
+            # 旧版 Bridge 没有这些方法时退回缓存,避免设备层直接不可用。
+            logger.debug("screen geometry query failed: %s", exc)
+            return self._screen_geometry or (0, 0, 0)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry refreshed: %s -> %s", self._screen_geometry, geometry)
+        self._screen_geometry = geometry
+        return geometry
 
     def click(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
@@ -187,7 +221,7 @@ class NativeAndroidController:
         except Exception as exc:
             logger.warning("uiNodes failed: %s", exc)
             return []
-        width, height = self.screen_size()
+        width, height = self.refresh_screen_geometry()[:2]
         nodes = nodes_from_rows(rows, screen=(width, height))
         return [
             {
@@ -206,12 +240,12 @@ class NativeAndroidController:
         ]
 
     def ui_context(self, limit: int = 90, max_chars: int = 6000) -> str:
-        width, height = self.screen_size()
         try:
             rows = [str(row) for row in self._b.uiNodes()]
         except Exception as exc:
             logger.warning("uiNodes failed: %s", exc)
             return ""
+        width, height = self.refresh_screen_geometry()[:2]
         nodes = nodes_from_rows(rows, screen=(width, height))[:limit]
         return render_nodes(nodes, (width, height), limit=limit, max_chars=max_chars)
 

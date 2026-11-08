@@ -6,11 +6,14 @@ import android.graphics.Bitmap
 import android.graphics.Path
 import android.content.res.Configuration
 import android.content.Intent
+import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Display
+import android.view.Surface
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -197,6 +200,32 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     }
 
     fun takeoverReason(): String? = screenSafety().reason.takeIf { it.isNotEmpty() }
+
+    /**
+     * 默认显示屏的真实尺寸。不能用 [resources] 的 displayMetrics:
+     * 分屏时它可能是本应用窗口的大小,而截图是整屏,两者不一致。
+     */
+    fun displayWidth(): Int = displayMetrics().widthPixels
+
+    fun displayHeight(): Int = displayMetrics().heightPixels
+
+    /** 0/1/2/3 对应 0°/90°/180°/270°;尺寸不变但旋转 180° 时靠它发现。 */
+    fun displayRotation(): Int = defaultDisplay()?.rotation ?: Surface.ROTATION_0
+
+    private fun defaultDisplay(): Display? =
+        getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+
+    private fun displayMetrics(): DisplayMetrics {
+        val metrics = DisplayMetrics()
+        defaultDisplay()?.let {
+            @Suppress("DEPRECATION")
+            it.getRealMetrics(metrics)
+        }
+        if (metrics.widthPixels <= 0 || metrics.heightPixels <= 0) {
+            metrics.setTo(resources.displayMetrics)
+        }
+        return metrics
+    }
 
     internal fun <T> controlled(blockOwnUi: Boolean = false, leaveOwnUi: Boolean = false, operation: () -> T): T {
         // Node traversal can make many Binder calls; do not hold the dispatch

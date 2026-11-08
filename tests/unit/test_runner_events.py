@@ -1,6 +1,6 @@
 """Runner 事件发射测试:验证 Runner 在各阶段正确触发 EventBus 事件。"""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 from PIL import Image
 
 from seetouch.core.action import ACTION_CLICK, ACTION_COMPLETE, Action, ActionOutput

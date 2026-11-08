@@ -277,6 +277,7 @@ class Session:
         screen_unchanged_streak: int = 1,
         execution_result: dict[str, Any] | None = None,
         app: str = "",
+        screen_geometry: tuple[int, int, int] | None = None,
     ) -> StepRecord:
         action_out = self.privacy.output(action_out)
         notes = self.privacy.clean(list(notes or []))
@@ -309,6 +310,7 @@ class Session:
             execution_time=execution_time,
             ui_context=ui_context,
             screen_unchanged_streak=screen_unchanged_streak,
+            screen_geometry=screen_geometry,
         )
         self._inflight = None
         self.checkpoint()
@@ -459,6 +461,7 @@ class Session:
         execution_time: float = 0.0,
         ui_context: str = "",
         screen_unchanged_streak: int = 1,
+        screen_geometry: tuple[int, int, int] | None = None,
     ) -> None:
         line: dict[str, Any] = {
             "timestamp": time.time(),
@@ -480,6 +483,7 @@ class Session:
             "execution_time": execution_time,
             "ui_context": ui_context,
             "screen_unchanged_streak": screen_unchanged_streak,
+            "screen_geometry": list(screen_geometry) if screen_geometry else None,
             "execution": record.execution_result,
             "interactions": self._pending_interactions[:],
             "historical_context": "historical_context_only" in record.notes,

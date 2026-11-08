@@ -41,7 +41,7 @@ def device_gate_probe():
     device = AndroidController.__new__(AndroidController)
     backend = InertBackend()
     device._d = backend
-    device._screen_size = (320, 640)
+    device._screen_geometry = (320, 640, 0)
     control = ExecutionControl()
     device.bind_control(control)
     device.set_control_revision(0)

@@ -84,7 +84,7 @@ def test_pc_structured_xml_preserves_credential_guard_and_filters_values():
     xml = '<hierarchy><node package="com.example" password="true" text="XmlSecret" content-desc="XmlSecret" class="android.widget.EditText" bounds="[0,0][100,100]"/><node package="com.seetouch.app" text="允许本次" clickable="true" bounds="[100,100][200,200]"/></hierarchy>'
     device = AndroidController.__new__(AndroidController)
     device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml)
-    device._screen_size = (1000, 1000)
+    device._screen_geometry = (1000, 1000, 0)
     assert device.takeover_reason() is not None
     text = json.dumps(device.ui_elements(), ensure_ascii=False)
     assert "XmlSecret" not in text and "允许本次" not in text
