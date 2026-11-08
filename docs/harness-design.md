@@ -192,3 +192,22 @@ messages[1] = user    ← 任务 + 用户补充 + 历史 + 观测 + 截图
 
 > 注意：以上改动的收益（token 下降、缓存命中率）**尚未在真机任务上量化**，需要跑一轮
 > 对比 E2E 才能写进结论。
+
+## 动作后的界面稳定等待（FR-EXE-01 第⑤步）
+
+早期实现是固定 `sleep(action_settle_seconds)`：快了会截到旧画面，慢了每步白等。
+现在改为轮询界面签名：连续 `quiet`（默认 450ms）没有变化即认为稳定，最多等
+`timeout`（默认 3s），并在 trace 里记录 `stable/capped`、采样模式、耗时和轮询次数。
+
+采样顺序：
+
+1. 无障碍节点签名（`ui_elements()` 的 text/desc/class/bounds/package 哈希），便宜且稳定
+2. 节点不可用时退回截图哈希，贵但可用
+3. 两者都不可用（Mock 设备、纯截图桩）时，Runner 退回固定等待，行为与旧版一致
+
+用户暂停、接管或终止期间不读取设备，避免在用户操作时抢截图。
+
+参考实现：Android `UiDevice.waitForIdle()` 与 Appium 的 implicit wait 都采用
+「界面空闲即继续」的语义；这里不引入新依赖，按相同思路实现。
+
+关闭方式：环境变量 `SEETOUCH_ADAPTIVE_SETTLE=0`。

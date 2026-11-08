@@ -12,6 +12,7 @@ from seetouch.core.action import (
 )
 from seetouch.core.runner import Runner
 from seetouch.core.task import Task
+from seetouch.safety.guard import Guard
 
 
 LABELS = {
@@ -54,6 +55,12 @@ class CrossAppDevice:
 
     def back(self):
         pass
+
+    def resolve_app(self, name):
+        return next((pkg for pkg, label in LABELS.items() if label == name), None)
+
+    def open_resolved_app(self, package):
+        self.open_app(LABELS[package])
 
     def open_app(self, name):
         self.opened.append(name)
@@ -102,7 +109,7 @@ def run_cross_app(tmp_path, task_id, **kwargs):
         open_app("小红书", summary="设置页：蓝牙已开启"),
         complete(summary="小红书首页"),
     ])
-    runner = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0, **kwargs)
+    runner = Runner(device, reasoner, guard=Guard(request_fn=lambda _: {"approved": True}), runs_dir=tmp_path, action_settle_seconds=0, **kwargs)
     result = runner.run(Task("打开小红书", task_id=task_id))
     return device, reasoner, runner, result
 
@@ -153,7 +160,7 @@ def test_tracking_can_be_disabled(tmp_path):
 def test_desktop_is_described_as_desktop(tmp_path):
     device = CrossAppDevice(app="com.miui.home")
     reasoner = ScriptedReasoner([complete()])
-    runner = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0)
+    runner = Runner(device, reasoner, guard=Guard(request_fn=lambda _: {"approved": True}), runs_dir=tmp_path, action_settle_seconds=0)
 
     runner.run(Task("打开设置", task_id="cross-desktop"))
 
@@ -163,7 +170,7 @@ def test_desktop_is_described_as_desktop(tmp_path):
 def test_unknown_app_falls_back_to_package_name(tmp_path):
     device = CrossAppDevice(app="com.example.unknown")
     reasoner = ScriptedReasoner([complete()])
-    runner = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0)
+    runner = Runner(device, reasoner, guard=Guard(request_fn=lambda _: {"approved": True}), runs_dir=tmp_path, action_settle_seconds=0)
 
     runner.run(Task("打开设置", task_id="cross-unknown"))
 
