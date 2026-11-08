@@ -334,7 +334,7 @@ class HistoryStore:
                     data.setdefault("_history_warnings", []).append("Unsafe answer screenshot reference was rejected")
         data.pop("active", None)
         data.pop("feedback", None)
-        clean = self._privacy(task_id, data["instruction"]).clean(data)
+        clean = self._privacy(task_id, data["instruction"]).artifact(data)
         clean["task_id"] = task_id
         return clean
 
@@ -418,7 +418,7 @@ class HistoryStore:
             self._save_screenshot(db, task_id, int(step), int(attempt), path)
 
     def _save_event(self, db, task_id: str, event: dict) -> None:
-        event = self._privacy(task_id).clean(dict(event))
+        event = self._privacy(task_id).artifact(dict(event))
         canonical = {key: value for key, value in event.items() if key not in ("event_id", "sequence")}
         key = "id:" + str(event["event_id"]) if event.get("event_id") else (
             "hash:" + hashlib.sha256(_json(canonical).encode("utf-8")).hexdigest())
@@ -454,7 +454,7 @@ class HistoryStore:
                 self._write_task(db, self._normalize_task(task_id, update, old))
 
     def _save_step(self, db, task_id: str, record: dict, warnings: list[str] | None = None) -> None:
-        record = self._privacy(task_id).clean(dict(record))
+        record = self._privacy(task_id).artifact(dict(record))
         step = record.get("step")
         if isinstance(step, bool) or not isinstance(step, int) or not 0 <= step <= 2**63 - 1:
             raise ValueError("Step record requires a nonnegative integer step")
@@ -525,7 +525,7 @@ class HistoryStore:
         data["feedback"] = {"positive": bool(vote[0]), "comment": vote[1], "updated_at": vote[2]} if vote else None
         data["active"] = data["task_id"] in self._active()
         data["apps"] = self._task_apps(db, data["task_id"])
-        clean = self._privacy(data["task_id"], data.get("instruction", "")).clean(data)
+        clean = self._privacy(data["task_id"], data.get("instruction", "")).artifact(data)
         clean["task_id"] = data["task_id"]
         return clean
 
@@ -636,7 +636,7 @@ class HistoryStore:
                         warnings.append("Unsafe screenshot reference was rejected")
             payload = {"task": task, "steps": steps, "events": events,
                        "screenshots": screenshots, "warnings": list(dict.fromkeys(warnings))}
-            clean = self._privacy(task_id, task.get("instruction", "")).clean(payload)
+            clean = self._privacy(task_id, task.get("instruction", "")).artifact(payload)
             clean["task"]["task_id"] = task_id
             return clean
 
@@ -661,7 +661,7 @@ class HistoryStore:
             if not db.execute("SELECT 1 FROM tasks WHERE task_id=?", (task_id,)).fetchone():
                 return {"ok": False, "error": "Task not found", "warnings": []}
             db.execute("BEGIN IMMEDIATE")
-            feedback = self._privacy(task_id).clean({"task_id": task_id, "positive": positive,
+            feedback = self._privacy(task_id).artifact({"task_id": task_id, "positive": positive,
                 "comment": str(comment)[:4000], "updated_at": time.time()})
             self.results_dir.mkdir(parents=True, exist_ok=True)
             target = self._result_path(task_id + "_feedback.json")
@@ -798,7 +798,7 @@ class HistoryStore:
                 if not payload["summary"] and not payload["result"]:
                     local_warnings.append("Task summary is missing or damaged; outcome is unavailable")
                 # Discover credentials across the complete run before persisting any field.
-                payload = self._privacy(task_id).clean(payload)
+                payload = self._privacy(task_id).artifact(payload)
                 with self._connection() as db:
                     old = self._ensure_task(db, task_id)
                     summary = {**payload["result"], **payload["summary"]}
@@ -1096,7 +1096,7 @@ class HistoryStore:
             path = self._assert_safe(output / f"{task_id}_{uuid.uuid4().hex[:12]}.zip", output)
             temporary = path.with_suffix(".zip.tmp")
             warnings = list(detail["warnings"])
-            manifest = _strip_private(self._privacy(task_id).clean(detail))
+            manifest = _strip_private(self._privacy(task_id).artifact(detail))
             manifest["format_version"] = 1
             manifest["exported_at"] = time.time()
             manifest["includes_screenshots"] = bool(include_screenshots)
@@ -1141,7 +1141,7 @@ class HistoryStore:
                                                if event.get("step") == step.get("step")]})
             try:
                 with zipfile.ZipFile(temporary, "x", compression=zipfile.ZIP_DEFLATED) as archive:
-                    archive.writestr("manifest.json", _json(self._privacy(task_id).clean(manifest)))
+                    archive.writestr("manifest.json", _json(self._privacy(task_id).artifact(manifest)))
                     archive.writestr("summary.json", _json(summary))
                     archive.writestr("trace.jsonl", "".join(_json(step) + "\n" for step in trace))
                     archive.writestr("interactions.jsonl", "".join(_json(event) + "\n" for event in manifest["events"]))
