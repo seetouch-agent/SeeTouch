@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 from PIL import Image
 
-from seetouch.core.action import ACTION_COMPLETE, Action, ActionOutput
+from seetouch.core.action import ACTION_COMPLETE, ACTION_WAIT, Action, ActionOutput
 from seetouch.core.exceptions import VLMAPIError
 from seetouch.core.runner import Runner
 from seetouch.core.task import Task
@@ -79,6 +79,30 @@ def test_auth_error_is_not_retried(tmp_path):
     assert result.completed is False
     assert result.reason_code == "permission_missing"
     assert reasoner.predict.call_count == 1
+
+
+def test_parse_retry_recovers_without_executing_fallback(tmp_path):
+    bad = ActionOutput(action=Action(type=ACTION_WAIT), raw_output="bad", parse_error=True)
+    reasoner = MagicMock()
+    reasoner.predict.side_effect = [bad, _complete()]
+    device = _device()
+    result = Runner(device, reasoner, runs_dir=tmp_path).run(Task("test", task_id="parse-ok"))
+    assert result.completed
+    assert reasoner.predict.call_count == 2
+    assert "无法解析" in reasoner.predict.call_args_list[1].args[0]
+    device.click.assert_not_called()
+
+
+def test_parse_retry_exhaustion_stops_without_dispatch(tmp_path):
+    bad = ActionOutput(action=Action(type=ACTION_WAIT), raw_output="bad", parse_error=True)
+    reasoner = MagicMock()
+    reasoner.predict.return_value = bad
+    device = _device()
+    result = Runner(device, reasoner, runs_dir=tmp_path).run(Task("test", task_id="parse-fail"))
+    assert not result.completed
+    assert result.aborted_reason == "unparsable_response"
+    assert reasoner.predict.call_count == 3
+    device.click.assert_not_called()
 
 
 def test_default_retry_budget_and_backoff(tmp_path, monkeypatch):

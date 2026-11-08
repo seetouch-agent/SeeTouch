@@ -29,7 +29,7 @@ def failure_code(reason: str | None) -> str | None:
         ("model_unable", ("model_unable", "interaction_unavailable")),
         ("user_denied", ("user_denied", "confirmation_timeout")),
         ("user_stopped", ("user_stopped",)),
-        ("model_error", ("reasoning_failed", "vlm api", "model_error")),
+        ("model_error", ("reasoning_failed", "vlm api", "model_error", "unparsable_response")),
         ("device_error", ("device", "screenshot", "consecutive_failures")),
     )
     return next((code for code, terms in groups if any(term in text for term in terms)), "device_error")
