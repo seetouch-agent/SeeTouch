@@ -18,6 +18,7 @@ from typing import Tuple
 from PIL import Image
 
 from ..base import DeviceError
+from ...safety.screen import ScreenSafety, ScreenCheckRequired
 from ...harness import nodes_from_rows, render_nodes
 from ...perception.screen import norm_to_pixel
 from ..android.app_index import AppIndexEntry
@@ -50,7 +51,8 @@ class NativeAndroidController:
                 "accessibility service not connected; "
                 "enable SeeTouch in system accessibility settings"
             )
-        self._screen_size: Tuple[int, int] | None = None
+        # (width, height, rotation);截图是坐标空间的权威来源,每次截图后刷新。
+        self._screen_geometry: Tuple[int, int, int] | None = None
         self._launcher = AppLauncher(
             installed_packages_getter=self._installed_packages,
             start_app=self._start_app,
@@ -64,38 +66,98 @@ class NativeAndroidController:
     def set_control_revision(self, revision: int) -> None:
         self._b.expectRevision(revision)
 
+    def screen_safety(self) -> ScreenSafety:
+        try:
+            status, reason = [str(value) for value in self._b.screenSafety()]
+            return ScreenSafety(status, reason)
+        except Exception:
+            return ScreenSafety("unknown")
+
     def takeover_reason(self) -> str | None:
-        reason = self._b.takeoverReason()
-        return str(reason) if reason else None
+        check = self.screen_safety()
+        return check.reason or None
 
     def screenshot(self) -> Image.Image:
         try:
             png = bytes(self._b.screenshotPng())
+        except Exception:
+            check = self.screen_safety()
+            if check.status != "clear":
+                raise ScreenCheckRequired(check) from None
+            raise DeviceError("screenshot failed; no image released") from None
+        image = Image.open(io.BytesIO(png)).convert("RGB")
+        self._remember_screenshot(image)
+        return image
+
+    def _remember_screenshot(self, image: Image.Image) -> None:
+        """takeScreenshot(DEFAULT_DISPLAY) 是整屏图,坐标换算以它为准。"""
+        rotation = self._query_rotation()
+        geometry = (int(image.width), int(image.height), rotation % 4)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry updated from screenshot: %s -> %s",
+                        self._screen_geometry, geometry)
+        self._screen_geometry = geometry
+
+    def _query_rotation(self) -> int:
+        try:
+            return int(self._b.screenRotation()) % 4
         except Exception as exc:
-            raise DeviceError(f"screenshot failed: {exc}") from exc
-        return Image.open(io.BytesIO(png)).convert("RGB")
+            logger.debug("screenRotation unavailable: %s", exc)
+            return self._screen_geometry[2] if self._screen_geometry else 0
+
+    def _action(self, name: str, *args) -> bool:
+        try:
+            result = bool(getattr(self._b, name)(*args))
+        except Exception:
+            result = False
+        if not result:
+            check = self.screen_safety()
+            if check.status != "clear":
+                raise ScreenCheckRequired(check) from None
+        return result
 
     def screen_size(self) -> Tuple[int, int]:
-        if self._screen_size is None:
-            self._screen_size = (int(self._b.screenWidth()), int(self._b.screenHeight()))
-        return self._screen_size
+        width, height, _ = self.screen_geometry()
+        return width, height
+
+    def screen_geometry(self) -> Tuple[int, int, int]:
+        if self._screen_geometry is None:
+            return self.refresh_screen_geometry()
+        return self._screen_geometry
+
+    def refresh_screen_geometry(self) -> Tuple[int, int, int]:
+        """向 Bridge 重新查询默认显示屏的真实几何。"""
+        try:
+            geometry = (
+                int(self._b.screenWidth()),
+                int(self._b.screenHeight()),
+                int(self._b.screenRotation()) % 4,
+            )
+        except Exception as exc:
+            # 旧版 Bridge 没有这些方法时退回缓存,避免设备层直接不可用。
+            logger.debug("screen geometry query failed: %s", exc)
+            return self._screen_geometry or (0, 0, 0)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry refreshed: %s -> %s", self._screen_geometry, geometry)
+        self._screen_geometry = geometry
+        return geometry
 
     def click(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
         logger.debug("click norm=(%s,%s) px=(%s,%s)", x_norm, y_norm, x, y)
-        if not self._b.click(x, y):
+        if not self._action("click", x, y):
             raise DeviceError(f"click({x},{y}) gesture dispatch failed")
 
     def long_press(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
         logger.debug("long_press norm=(%s,%s) px=(%s,%s)", x_norm, y_norm, x, y)
-        if not self._b.longClick(x, y):
+        if not self._action("longClick", x, y):
             raise DeviceError(f"long_press({x},{y}) gesture dispatch failed")
 
     def type_text(self, text: str) -> None:
         if not text:
             return
-        if not self._b.typeText(text):
+        if not self._action("typeText", text):
             raise DeviceError("type_text failed: no focused editable field")
 
     def focused_text(self) -> str | None:
@@ -114,21 +176,27 @@ class NativeAndroidController:
         size = self.screen_size()
         fx, fy = norm_to_pixel(start_norm[0], start_norm[1], size)
         tx, ty = norm_to_pixel(end_norm[0], end_norm[1], size)
-        if not self._b.swipe(fx, fy, tx, ty, SCROLL_DURATION_MS):
+        if not self._action("swipe", fx, fy, tx, ty, SCROLL_DURATION_MS):
             raise DeviceError("scroll gesture dispatch failed")
+
+    def resolve_app(self, name: str) -> str | None:
+        return self._launcher.resolve(name)
+
+    def open_resolved_app(self, package: str) -> None:
+        self._launcher.open_resolved(package)
 
     def open_app(self, name_or_package: str) -> None:
         self._launcher.open(name_or_package)
 
     def go_home(self) -> None:
-        if not self._b.pressHome():
+        if not self._action("pressHome"):
             raise DeviceError("press HOME failed")
         # 等窗口切换事件到达,避免紧跟其后的 current_app() 读到旧前台
         # (视觉兜底 baseline 依赖此值,读到旧值会误学 launcher 包名)
         time.sleep(0.6)
 
     def back(self) -> None:
-        if not self._b.pressBack():
+        if not self._action("pressBack"):
             raise DeviceError("press BACK failed")
 
     def current_app(self) -> str | None:
@@ -152,7 +220,7 @@ class NativeAndroidController:
         except Exception as exc:
             logger.warning("uiNodes failed: %s", exc)
             return []
-        width, height = self.screen_size()
+        width, height = self.refresh_screen_geometry()[:2]
         nodes = nodes_from_rows(rows, screen=(width, height))
         return [
             {
@@ -165,17 +233,18 @@ class NativeAndroidController:
                 "scrollable": node.scrollable,
                 "editable": node.editable,
                 "focused": node.focused,
+                "password": node.password,
             }
             for node in nodes[:limit]
         ]
 
     def ui_context(self, limit: int = 90, max_chars: int = 6000) -> str:
-        width, height = self.screen_size()
         try:
             rows = [str(row) for row in self._b.uiNodes()]
         except Exception as exc:
             logger.warning("uiNodes failed: %s", exc)
             return ""
+        width, height = self.refresh_screen_geometry()[:2]
         nodes = nodes_from_rows(rows, screen=(width, height))[:limit]
         return render_nodes(nodes, (width, height), limit=limit, max_chars=max_chars)
 
@@ -189,7 +258,7 @@ class NativeAndroidController:
             return []
 
     def _start_app(self, package: str) -> None:
-        if not self._b.startApp(package):
+        if not self._action("startApp", package):
             raise DeviceError(f"no launch intent for package: {package}")
 
     def _verify_launch(self, package: str, timeout: float = 3.0) -> bool:

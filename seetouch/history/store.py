@@ -29,6 +29,7 @@ from .replay import replay_html
 
 
 SCHEMA_VERSION = 3
+MAX_DELETE_TASKS = 1000
 STATUSES = frozenset({
     "RUNNING", "PAUSED", "WAITING_USER", "TAKEOVER", "STOPPED", "COMPLETED",
     "ABORTED", "ERROR", "INTERRUPTED",
@@ -334,7 +335,7 @@ class HistoryStore:
                     data.setdefault("_history_warnings", []).append("Unsafe answer screenshot reference was rejected")
         data.pop("active", None)
         data.pop("feedback", None)
-        clean = self._privacy(task_id, data["instruction"]).clean(data)
+        clean = self._privacy(task_id, data["instruction"]).artifact(data)
         clean["task_id"] = task_id
         return clean
 
@@ -418,7 +419,7 @@ class HistoryStore:
             self._save_screenshot(db, task_id, int(step), int(attempt), path)
 
     def _save_event(self, db, task_id: str, event: dict) -> None:
-        event = self._privacy(task_id).clean(dict(event))
+        event = self._privacy(task_id).artifact(dict(event))
         canonical = {key: value for key, value in event.items() if key not in ("event_id", "sequence")}
         key = "id:" + str(event["event_id"]) if event.get("event_id") else (
             "hash:" + hashlib.sha256(_json(canonical).encode("utf-8")).hexdigest())
@@ -454,7 +455,7 @@ class HistoryStore:
                 self._write_task(db, self._normalize_task(task_id, update, old))
 
     def _save_step(self, db, task_id: str, record: dict, warnings: list[str] | None = None) -> None:
-        record = self._privacy(task_id).clean(dict(record))
+        record = self._privacy(task_id).artifact(dict(record))
         step = record.get("step")
         if isinstance(step, bool) or not isinstance(step, int) or not 0 <= step <= 2**63 - 1:
             raise ValueError("Step record requires a nonnegative integer step")
@@ -525,7 +526,7 @@ class HistoryStore:
         data["feedback"] = {"positive": bool(vote[0]), "comment": vote[1], "updated_at": vote[2]} if vote else None
         data["active"] = data["task_id"] in self._active()
         data["apps"] = self._task_apps(db, data["task_id"])
-        clean = self._privacy(data["task_id"], data.get("instruction", "")).clean(data)
+        clean = self._privacy(data["task_id"], data.get("instruction", "")).artifact(data)
         clean["task_id"] = data["task_id"]
         return clean
 
@@ -636,7 +637,7 @@ class HistoryStore:
                         warnings.append("Unsafe screenshot reference was rejected")
             payload = {"task": task, "steps": steps, "events": events,
                        "screenshots": screenshots, "warnings": list(dict.fromkeys(warnings))}
-            clean = self._privacy(task_id, task.get("instruction", "")).clean(payload)
+            clean = self._privacy(task_id, task.get("instruction", "")).artifact(payload)
             clean["task"]["task_id"] = task_id
             return clean
 
@@ -661,7 +662,7 @@ class HistoryStore:
             if not db.execute("SELECT 1 FROM tasks WHERE task_id=?", (task_id,)).fetchone():
                 return {"ok": False, "error": "Task not found", "warnings": []}
             db.execute("BEGIN IMMEDIATE")
-            feedback = self._privacy(task_id).clean({"task_id": task_id, "positive": positive,
+            feedback = self._privacy(task_id).artifact({"task_id": task_id, "positive": positive,
                 "comment": str(comment)[:4000], "updated_at": time.time()})
             self.results_dir.mkdir(parents=True, exist_ok=True)
             target = self._result_path(task_id + "_feedback.json")
@@ -798,7 +799,7 @@ class HistoryStore:
                 if not payload["summary"] and not payload["result"]:
                     local_warnings.append("Task summary is missing or damaged; outcome is unavailable")
                 # Discover credentials across the complete run before persisting any field.
-                payload = self._privacy(task_id).clean(payload)
+                payload = self._privacy(task_id).artifact(payload)
                 with self._connection() as db:
                     old = self._ensure_task(db, task_id)
                     summary = {**payload["result"], **payload["summary"]}
@@ -1010,6 +1011,81 @@ class HistoryStore:
             self._redactors.pop(task_id, None)
             return {"ok": True, "deleted_task_ids": [task_id], "warnings": warnings}
 
+    def delete_tasks(self, task_ids: list[str] | None = None, *, scope: str | None = None,
+                     protected_task_ids: Iterable[str] = ()) -> dict:
+        """Delete explicit tasks, or a frozen snapshot of all current history.
+
+        All request identifiers are checked before the first deletion. Each
+        eligible task then uses the existing journalled single-task operation,
+        so one locked or invalid artifact does not undo other completed tasks.
+        Active, nonterminal and pending-save tasks are reported as skipped.
+        """
+        if scope is not None:
+            if scope != "all" or task_ids is not None:
+                raise ValueError("Expected task identifiers or scope=all, not both")
+        elif not isinstance(task_ids, list) or not 1 <= len(task_ids) <= MAX_DELETE_TASKS:
+            raise ValueError(f"Expected 1 to {MAX_DELETE_TASKS} task identifiers")
+        if isinstance(protected_task_ids, (str, bytes)):
+            raise ValueError("Invalid protected task identifiers")
+        protected = frozenset(_task_id(value) for value in protected_task_ids)
+        selected = list(dict.fromkeys(_task_id(value) for value in task_ids)) if task_ids is not None else None
+        deleted, skipped, failures, warnings, pending = [], [], [], [], []
+        with _PROCESS_LOCK:
+            with self._connection() as db:
+                if scope == "all":
+                    selected = [_task_id(row[0]) for row in db.execute(
+                        "SELECT task_id FROM tasks ORDER BY started_at DESC,task_id DESC"
+                    ).fetchall()]
+            # A new task created later cannot enter this request's target set.
+            frozen = tuple(selected or ())
+            for task_id in frozen:
+                try:
+                    with self._connection() as db:
+                        row = db.execute("SELECT status FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+                except (ValueError, OSError, sqlite3.Error):
+                    failures.append({"task_id": task_id, "reason": "delete_failed"})
+                    continue
+                if task_id in self._active(protected) or (row and row[0] not in TERMINAL):
+                    skipped.append(task_id)
+                    continue
+                if not row:
+                    failures.append({"task_id": task_id, "reason": "not_found"})
+                    continue
+                try:
+                    result = self.delete_task(task_id, protected_task_ids=protected)
+                except (ValueError, OSError, sqlite3.Error):
+                    failures.append({"task_id": task_id, "reason": "delete_failed"})
+                    continue
+                warnings.extend(result.get("warnings", []))
+                if task_id in result.get("deleted_task_ids", []):
+                    deleted.append(task_id)
+                    if result.get("cleanup_pending"):
+                        pending.append(task_id)
+                elif not result.get("ok", False):
+                    failures.append({"task_id": task_id, "reason": "delete_failed"})
+            # A subsequent single-item operation can finish an earlier item's
+            # quarantine cleanup. Report only journals still pending now.
+            try:
+                with self._connection() as db:
+                    pending_ids = {row[0] for row in db.execute(
+                        "SELECT task_id FROM deletion_journal WHERE stage='committed'"
+                    ).fetchall()}
+                pending = [task_id for task_id in deleted if task_id in pending_ids]
+            except (ValueError, OSError, sqlite3.Error):
+                # Preserve known committed outcomes even if the database becomes
+                # unavailable after one task has already been removed.
+                warnings.append("Deletion recovery status could not be refreshed")
+        return {
+            "ok": not failures and not pending,
+            "requested_count": len(frozen),
+            "deleted_task_ids": deleted,
+            "skipped_task_ids": skipped,
+            "failed_task_ids": [failure["task_id"] for failure in failures],
+            "failures": failures,
+            "cleanup_pending_task_ids": pending,
+            "warnings": list(dict.fromkeys(warnings)),
+        }
+
     def cleanup_expired(self, days: int, protected_task_ids: Iterable[str] = ()) -> dict:
         """Expire image files by their capture mtime; task text is never removed.
 
@@ -1096,7 +1172,7 @@ class HistoryStore:
             path = self._assert_safe(output / f"{task_id}_{uuid.uuid4().hex[:12]}.zip", output)
             temporary = path.with_suffix(".zip.tmp")
             warnings = list(detail["warnings"])
-            manifest = _strip_private(self._privacy(task_id).clean(detail))
+            manifest = _strip_private(self._privacy(task_id).artifact(detail))
             manifest["format_version"] = 1
             manifest["exported_at"] = time.time()
             manifest["includes_screenshots"] = bool(include_screenshots)
@@ -1141,7 +1217,7 @@ class HistoryStore:
                                                if event.get("step") == step.get("step")]})
             try:
                 with zipfile.ZipFile(temporary, "x", compression=zipfile.ZIP_DEFLATED) as archive:
-                    archive.writestr("manifest.json", _json(self._privacy(task_id).clean(manifest)))
+                    archive.writestr("manifest.json", _json(self._privacy(task_id).artifact(manifest)))
                     archive.writestr("summary.json", _json(summary))
                     archive.writestr("trace.jsonl", "".join(_json(step) + "\n" for step in trace))
                     archive.writestr("interactions.jsonl", "".join(_json(event) + "\n" for event in manifest["events"]))

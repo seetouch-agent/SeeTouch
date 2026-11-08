@@ -33,6 +33,11 @@ object DeviceBridge {
 
     @JvmStatic fun expectRevision(revision: Long) = TaskController.expectRevision(revision)
     @JvmStatic fun takeoverReason(): String? = service().takeoverReason()
+    @JvmStatic fun screenSafety(): Array<String> {
+        val check = runCatching { service().screenSafety() }
+            .getOrElse { com.seetouch.app.device.ScreenSafety.unknown() }
+        return arrayOf(check.status, check.reason)
+    }
 
     // ------------------------- 屏幕 -------------------------
 
@@ -47,11 +52,16 @@ object DeviceBridge {
         return out.toByteArray()
     }
 
+    /** 默认显示屏真实尺寸(整屏,分屏时不受本应用窗口大小影响)。 */
     @JvmStatic
-    fun screenWidth(): Int = service().resources.displayMetrics.widthPixels
+    fun screenWidth(): Int = service().displayWidth()
 
     @JvmStatic
-    fun screenHeight(): Int = service().resources.displayMetrics.heightPixels
+    fun screenHeight(): Int = service().displayHeight()
+
+    /** 0/1/2/3 对应 0°/90°/180°/270°。 */
+    @JvmStatic
+    fun screenRotation(): Int = service().displayRotation()
 
     // ------------------------- 输入 -------------------------
 

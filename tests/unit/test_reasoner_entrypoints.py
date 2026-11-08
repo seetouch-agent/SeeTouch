@@ -131,7 +131,9 @@ def test_debugger_passes_selected_backend_to_factory(tmp_path):
     with patch("seetouch.debugger.app.create_reasoner", side_effect=ValueError("test stop")) as factory:
         with patch("seetouch.debugger.app.AndroidController"):
             app, socket = create_app(settings, reasoner_name="openai")
-            client = socket.test_client(app)
+            http = app.test_client()
+            assert http.post("/api/auth", json={"token": app.extensions["debugger_access"].bootstrap_token}).status_code == 200
+            client = socket.test_client(app, flask_test_client=http)
             try:
                 client.emit("start", {"instruction": "test"})
                 factory.assert_called_once_with("openai")

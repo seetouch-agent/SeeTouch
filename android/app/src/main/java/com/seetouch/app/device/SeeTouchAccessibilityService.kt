@@ -5,11 +5,14 @@ import android.accessibilityservice.GestureDescription
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Display
+import android.view.Surface
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -85,7 +88,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             // Node reads can involve hundreds of remote calls. Never block overlay removal/callbacks on main.
             val generation = state.taskGeneration
             sensitiveScanJob = overlayScope.launch(Dispatchers.IO) {
-                val reason = runCatching { takeoverReason() }.getOrNull()
+                val reason = screenSafety().reason.takeIf { it.isNotEmpty() }
                 val current = TaskController.state.value
                 if (reason != null && current.taskGeneration == generation &&
                     current.status == com.seetouch.app.task.TaskStatus.RUNNING) TaskController.requestTakeover(reason)
@@ -124,22 +127,18 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             visited++
             val pkg = node.packageName?.toString() ?: ""
             if (pkg != "com.android.systemui" && pkg != packageName && node.isVisibleToUser) {
-                val text = if (node.isPassword) "" else clean(node.text)
-                val desc = if (node.isPassword) "" else clean(node.contentDescription)
+                val text = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.text)
+                val desc = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.contentDescription)
                 val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
-                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable) {
+                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || PasswordFields.matches(node.isPassword, node.inputType)) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
-                        val flags = buildList {
-                            if (clickable) add("click")
-                            if (scrollable) add("scroll")
-                            if (editable) add("edit")
-                            if (node.isFocused) add("focus")
-                        }.joinToString(",").ifEmpty { "-" }
+                        val flags = UiNodeFlags.encode(clickable, scrollable, editable,
+                            node.isFocused, PasswordFields.matches(node.isPassword, node.inputType))
                         val line = listOf(
                             text, desc, id, node.className?.toString()?.substringAfterLast('.') ?: "",
                             rect.left, rect.top, rect.right, rect.bottom, flags,
@@ -157,35 +156,62 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         return out.toTypedArray()
     }
 
-    fun takeoverReason(): String? {
-        val root = rootInActiveWindow ?: return null
-        if (root.packageName?.toString() == packageName) return null
-        val nodes = mutableListOf<SensitiveScreenDetector.Node>()
-        var visited = 0
-        fun visit(node: AccessibilityNodeInfo?, depth: Int) {
-            if (node == null || depth > 30 || visited >= 300) return
-            visited++
-            if (node.isVisibleToUser) nodes.add(SensitiveScreenDetector.Node(
-                if (node.isPassword) "" else listOfNotNull(node.text, node.contentDescription, node.hintText)
-                    .joinToString(" ") { it.take(512).toString() },
-                node.isPassword, node.isEditable))
-            for (i in 0 until node.childCount) {
-                if (visited >= 300) break
-                visit(node.getChild(i), depth + 1)
-            }
-        }
-        visit(root, 0)
-        return SensitiveScreenDetector.reason(nodes)
+    fun screenSafety(): ScreenSafety {
+        return try {
+            val root = rootInActiveWindow ?: return ScreenSafety.unknown()
+            val pkg = root.packageName?.toString()
+            if (pkg == packageName || pkg == "com.android.systemui")
+                return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
+            ScreenSafetyScanner.inspect(root, read = { node ->
+                val password = node.isVisibleToUser && PasswordFields.matches(node.isPassword, node.inputType)
+                SensitiveScreenDetector.Node(
+                    if (password || !node.isVisibleToUser) "" else
+                        listOfNotNull(node.text, node.contentDescription, node.hintText)
+                            .joinToString(" ") { it.take(512).toString() },
+                    password, node.isVisibleToUser && node.isEditable)
+            }, children = { node -> (0 until node.childCount).map { node.getChild(it) } })
+        } catch (_: Exception) { ScreenSafety.unknown() }
     }
 
-    internal fun <T> controlled(blockOwnUi: Boolean = false, operation: () -> T): T {
+    fun takeoverReason(): String? = screenSafety().reason.takeIf { it.isNotEmpty() }
+
+    /**
+     * 默认显示屏的真实尺寸。不能用 [resources] 的 displayMetrics:
+     * 分屏时它可能是本应用窗口的大小,而截图是整屏,两者不一致。
+     */
+    fun displayWidth(): Int = displayMetrics().widthPixels
+
+    fun displayHeight(): Int = displayMetrics().heightPixels
+
+    /** 0/1/2/3 对应 0°/90°/180°/270°;尺寸不变但旋转 180° 时靠它发现。 */
+    fun displayRotation(): Int = defaultDisplay()?.rotation ?: Surface.ROTATION_0
+
+    private fun defaultDisplay(): Display? =
+        getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+
+    private fun displayMetrics(): DisplayMetrics {
+        val metrics = DisplayMetrics()
+        defaultDisplay()?.let {
+            @Suppress("DEPRECATION")
+            it.getRealMetrics(metrics)
+        }
+        if (metrics.widthPixels <= 0 || metrics.heightPixels <= 0) {
+            metrics.setTo(resources.displayMetrics)
+        }
+        return metrics
+    }
+
+    internal fun <T> controlled(blockOwnUi: Boolean = false, leaveOwnUi: Boolean = false, operation: () -> T): T {
         // Node traversal can make many Binder calls; do not hold the dispatch
         // monitor while scanning, otherwise the user's pause can be delayed.
-        if (TaskController.isRunning) takeoverReason()?.let {
+        val leavingOwnWindow = leaveOwnUi && rootInActiveWindow?.packageName?.toString() == packageName
+        if (TaskController.isRunning && !leavingOwnWindow) takeoverReason()?.let {
             TaskController.requestTakeover(it)
             error("Sensitive screen requires human takeover")
         }
         return TaskController.withDeviceAction {
+            if (leavingOwnWindow && rootInActiveWindow?.packageName?.toString() != packageName)
+                error("Initial HOME target changed; reobserve before navigation")
             if (TaskController.isRunning && blockOwnUi && com.seetouch.app.task.AutomationSurfacePolicy.blocked(
                 rootInActiveWindow?.packageName?.toString(), packageName)) {
                 TaskController.requestTakeover("请离开 SeeTouch 或通知栏，回到目标应用后继续")
@@ -203,6 +229,8 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private fun takeUnobstructedScreenshot(): Bitmap? {
         val latch = CountDownLatch(1)
         var bitmap: Bitmap? = null
+        var accepting = true
+        val resultLock = Any()
         val mainExecutor: Executor = mainExecutor
         controlled(blockOwnUi = true) { takeScreenshot(
             Display.DEFAULT_DISPLAY,
@@ -210,15 +238,19 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             object : TakeScreenshotCallback {
                 override fun onSuccess(result: ScreenshotResult) {
                     try {
-                        val hw = Bitmap.wrapHardwareBuffer(
-                            result.hardwareBuffer, result.colorSpace
-                        )
-                        bitmap = hw?.copy(Bitmap.Config.ARGB_8888, false)
+                        synchronized(resultLock) {
+                            if (accepting) {
+                                val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+                                try { bitmap = hw?.copy(Bitmap.Config.ARGB_8888, false) }
+                                finally { hw?.recycle() }
+                            }
+                        }
+                    } catch (_: Exception) {
+                        Log.e(TAG, "convert screenshot failed")
+                    } finally {
                         result.hardwareBuffer.close()
-                    } catch (t: Throwable) {
-                        Log.e(TAG, "convert screenshot failed", t)
+                        latch.countDown()
                     }
-                    latch.countDown()
                 }
 
                 override fun onFailure(errorCode: Int) {
@@ -228,7 +260,14 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             }
         ) }
         latch.await(SCREENSHOT_TIMEOUT_S, TimeUnit.SECONDS)
-        return bitmap
+        val captured = synchronized(resultLock) { accepting = false; bitmap }
+        return try {
+            // On the original worker: use its expected revision, not a callback's.
+            controlled(blockOwnUi = true) { captured }
+        } catch (failure: Exception) {
+            captured?.recycle()
+            throw failure
+        }
     }
 
     // ------------------------- 手势 -------------------------
@@ -296,42 +335,35 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     /** 读取当前焦点输入框的文本,供 Python 端校验 TYPE 是否生效。 */
     fun focusedText(): String? = controlled(blockOwnUi = true) {
-        val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            ?: findEditableNode(rootInActiveWindow)
-            ?: return@controlled null
-        if (node.isPassword) null else node.text?.toString()
+        val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled null
+        if (!node.refresh() || !node.isFocused) return@controlled null
+        if (PasswordFields.matches(node.isPassword, node.inputType)) null else node.text?.toString()
     }
 
     private fun setUnobstructedText(text: String): Boolean {
-        val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            ?: findEditableNode(rootInActiveWindow)
-            ?: return false
-        if (node.isPassword && TaskController.isRunning) {
-            TaskController.requestTakeover("检测到密码输入，请手动完成")
-            return false
+        return controlled(blockOwnUi = true) {
+            // Resolve focus at dispatch time. Never reuse a node captured before
+            // the safety scan or fall back to a different editable field.
+            val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled false
+            if (!node.refresh() || !node.isEditable || !node.isFocused) return@controlled false
+            if (PasswordFields.matches(node.isPassword, node.inputType)) {
+                if (TaskController.isRunning) TaskController.requestTakeover(ScreenSafety.PASSWORD_REASON)
+                error("Sensitive focused field requires human takeover")
+            }
+            val args = Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+            }
+            node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
         }
-        val args = Bundle().apply {
-            putCharSequence(
-                AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text
-            )
-        }
-        return controlled(blockOwnUi = true) { node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) }
-    }
-
-    private fun findEditableNode(root: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
-        root ?: return null
-        if (root.isEditable && root.isFocused) return root
-        for (i in 0 until root.childCount) {
-            findEditableNode(root.getChild(i))?.let { return it }
-        }
-        return null
     }
 
     // ------------------------- 全局导航 -------------------------
 
     fun pressBack(): Boolean = withoutProgressOverlay { controlled { performGlobalAction(GLOBAL_ACTION_BACK) } }
 
-    fun pressHome(): Boolean = withoutProgressOverlay { controlled { performGlobalAction(GLOBAL_ACTION_HOME) } }
+    // The app's task entry uses HOME to leave its own window before observing.
+    // This narrow navigation exception never permits screenshots or text input.
+    fun pressHome(): Boolean = withoutProgressOverlay { controlled(leaveOwnUi = true) { performGlobalAction(GLOBAL_ACTION_HOME) } }
 
     /** Explicit notification-control navigation, outside automated task actions. */
     fun dismissNotificationShade() {

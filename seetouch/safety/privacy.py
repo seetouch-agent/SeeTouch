@@ -21,6 +21,30 @@ LABELLED = re.compile(
 KEY = re.compile(r'\b(?:sk-[A-Za-z0-9_-]{12,}|glpat-[A-Za-z0-9_-]{10,})\b')
 CREDENTIAL_INPUT = re.compile(r"密码|验证码|口令|凭据|password|passcode|\botp\b", re.I)
 SECRET_FIELD = re.compile(rf"(?:{LABEL}|payment_password|verification_code|pin)", re.I)
+EMAIL = re.compile(
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@"
+    r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+"
+    r"(?![A-Za-z0-9_-])")
+MOBILE = re.compile(r"(?<![A-Za-z0-9_])(?:\+?86[ -]?)?1[3-9][0-9]{9}(?![A-Za-z0-9_])")
+# Keep references usable for replay, imports and deletion. These are structural
+# identifiers/paths, not the user-facing text fields being scrubbed here.
+_ARTIFACT_REFERENCES = frozenset({
+    "task_id", "event_id", "screenshot", "path", "source_screenshot",
+    "answer_screenshot", "runs_dir", "db_path",
+    "memory_id", "used_memory_ids", "learned_memory_id",
+})
+
+
+def _personal_text(value: Any) -> Any:
+    if isinstance(value, str):
+        return MOBILE.sub("[已隐藏手机号]", EMAIL.sub("[已隐藏邮箱]", value))
+    if isinstance(value, dict):
+        return {key: child if str(key) in _ARTIFACT_REFERENCES else _personal_text(child)
+                for key, child in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_personal_text(child) for child in value]
+    return value
 
 
 class CredentialRedactor:
@@ -57,6 +81,16 @@ class CredentialRedactor:
         with self._lock:
             self._collect(value)
             return self._clean(value)
+
+    def artifact(self, value: Any) -> Any:
+        """Scrub phone/email text at storage boundaries without changing actions.
+
+        Runtime text/output still needs the original contact data for legitimate
+        tasks. Do not use artifact() for prompts or before device dispatch.
+        Images, arbitrary names/addresses and pre-existing raw files are outside
+        this text-only policy.
+        """
+        return _personal_text(self.clean(value))
 
     def _collect_secret(self, value: Any) -> None:
         if isinstance(value, dict):
@@ -134,7 +168,7 @@ def has_explicit_credentials(text: str) -> bool:
 
 
 def credential_screen_reason(nodes: list[dict]) -> str | None:
-    if any(node.get("password") == "true" for node in nodes):
+    if any(str(node.get("password", "")).strip().lower() in {"true", "1", "yes"} for node in nodes):
         return "检测到密码输入，请手动完成"
     text = " ".join(str(node.get(key, "")) for node in nodes
                     for key in ("text", "content-desc", "hint")).lower()

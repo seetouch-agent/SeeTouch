@@ -96,6 +96,7 @@ class Session:
         self._io_lock = threading.RLock()
         self.task = replace(task, instruction=self.privacy.text(task.instruction))
         self.metadata = dict(metadata or {})
+        self.phase_timings: dict[str, float] = {}
         self.dir = Path(base_dir) / task.task_id
         self.dir.mkdir(parents=True, exist_ok=True)
         self.trace_path = self.dir / "trace.jsonl"
@@ -176,7 +177,7 @@ class Session:
             self._pending_interactions.append(record)
             try:
                 with (self.dir / "interactions.jsonl").open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    f.write(json.dumps(self.privacy.artifact(record), ensure_ascii=False) + "\n")
             except Exception as exc:
                 self._history_problem("interaction_file_write_failed", exc)
             self._history_write("save_interaction", record)
@@ -195,6 +196,7 @@ class Session:
         screen_unchanged_streak: int = 1,
         execution_result: dict[str, Any] | None = None,
         app: str = "",
+        screen_geometry: tuple[int, int, int] | None = None,
     ) -> StepRecord:
         action_out = self.privacy.output(action_out)
         notes = self.privacy.clean(list(notes or []))
@@ -227,6 +229,7 @@ class Session:
             execution_time=execution_time,
             ui_context=ui_context,
             screen_unchanged_streak=screen_unchanged_streak,
+            screen_geometry=screen_geometry,
         )
         return record
 
@@ -315,7 +318,7 @@ class Session:
             history_status="partial" if self._history_errors else "saved",
             history_error=", ".join(self._history_errors),
         )
-        summary_obj: dict[str, Any] = self.privacy.clean(asdict(result))
+        summary_obj: dict[str, Any] = self.privacy.artifact(asdict(result))
         try:
             self.summary_path.write_text(
                 json.dumps(summary_obj, ensure_ascii=False, indent=2),
@@ -334,7 +337,7 @@ class Session:
             # Execution outcome and recording health are independent. Keep both visible.
             try:
                 self.summary_path.write_text(
-                    json.dumps(self.privacy.clean(asdict(result)), ensure_ascii=False, indent=2),
+                    json.dumps(self.privacy.artifact(asdict(result)), ensure_ascii=False, indent=2),
                     encoding="utf-8",
                 )
             except Exception:
@@ -360,6 +363,7 @@ class Session:
         execution_time: float = 0.0,
         ui_context: str = "",
         screen_unchanged_streak: int = 1,
+        screen_geometry: tuple[int, int, int] | None = None,
     ) -> None:
         line: dict[str, Any] = {
             "timestamp": time.time(),
@@ -379,8 +383,10 @@ class Session:
             "prompt_text": prompt_text,
             "reasoning_time": reasoning_time,
             "execution_time": execution_time,
+            "phase_timings": dict(self.phase_timings),
             "ui_context": ui_context,
             "screen_unchanged_streak": screen_unchanged_streak,
+            "screen_geometry": list(screen_geometry) if screen_geometry else None,
             "execution": record.execution_result,
             "interactions": self._pending_interactions[:],
         }
@@ -388,7 +394,7 @@ class Session:
             line["interactions"] = self._pending_interactions[:]
             try:
                 with self.trace_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(self.privacy.clean(line), ensure_ascii=False) + "\n")
+                    f.write(json.dumps(self.privacy.artifact(line), ensure_ascii=False) + "\n")
             except Exception as exc:
                 self._history_problem("trace_file_write_failed", exc)
             self._history_write("save_step", self.privacy.clean(line))

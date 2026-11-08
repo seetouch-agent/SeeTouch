@@ -18,6 +18,8 @@ from pathlib import Path
 
 from ..config import AppSettings, load_env
 from ..core.runner import Runner
+from ..core.control import ExecutionControl
+from .interaction import ConsoleInteraction
 from ..core.task import Task
 from ..device.android.controller import AndroidController
 from ..logging_config import configure_logging
@@ -96,10 +98,14 @@ def _cmd_run(args: argparse.Namespace, settings: AppSettings) -> int:
         print(f"[ERROR] init reasoner failed: {exc}", file=sys.stderr)
         return 1
 
+    control = ExecutionControl()
+    interaction = ConsoleInteraction(control)
     runner = Runner(
         device=device,
         reasoner=reasoner,
-        guard=Guard(),
+        guard=Guard(request_fn=interaction.request),
+        control=control,
+        interaction=interaction.request,
         runs_dir=runs_dir,
         memory_store=None if args.no_memory else MemoryStore(Path.home() / ".seetouch" / "agent_memory.json"),
         max_consecutive_failures=int(os.environ.get("SEETOUCH_MAX_CONSECUTIVE_FAILURES", "2")),
@@ -130,7 +136,15 @@ def _cmd_run(args: argparse.Namespace, settings: AppSettings) -> int:
     )
 
     task = Task(instruction=args.instruction, max_steps=max_steps)
-    result = runner.run(task)
+    try:
+        result = runner.run(task)
+    except KeyboardInterrupt:
+        control.set_mode("stopped")
+        if runner.session is not None:
+            runner.step()  # Use the existing stop checkpoint; never dispatch another action.
+            runner.session.summarize()
+        print("任务已终止。", file=sys.stderr)
+        return 130
 
     print()
     print("============== 任务结果 ==============")

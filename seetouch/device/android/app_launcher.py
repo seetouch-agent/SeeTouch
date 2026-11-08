@@ -25,6 +25,8 @@ from pathlib import Path
 from typing import Callable
 
 from ..base import OpenAppNeedsVisual, OpenAppNotFound
+from ...core.control import RunStopped, ReobserveRequired
+from ...safety.screen import ScreenCheckRequired
 from .app_index import AppIndex, AppIndexSource
 
 
@@ -91,6 +93,26 @@ class AppLauncher:
         self._index = AppIndex(index_source) if index_source is not None else None
         self._learned = _load_learned()
 
+    def resolve(self, request: str) -> str | None:
+        """Read-only high-confidence target lookup; no launch, HOME or learning."""
+        request = (request or "").strip()
+        installed = self._get_installed_packages()
+        learned = self._learned.get(request)
+        if learned and learned in installed:
+            return learned
+        if self._index is not None and not self._index.is_empty():
+            entry, _ = self._index.resolve(request)
+            if entry is not None:
+                return entry.package
+        return request if is_package_like(request) and request in installed else None
+
+    def open_resolved(self, package: str) -> None:
+        """Dispatch only the approved package; never fall back to another target."""
+        if package not in self._get_installed_packages():
+            raise OpenAppNotFound(package, [])
+        if not self._try_launch("approved", package, package):
+            raise OpenAppNotFound(package, [])
+
     def open(self, name_or_package: str) -> str:
         """启动 app,返回实际使用的 package。
 
@@ -136,6 +158,8 @@ class AppLauncher:
         logger.info("[OPEN][visual] %r -> go_home and signal runner", request)
         try:
             self._go_home()
+        except (ScreenCheckRequired, RunStopped, ReobserveRequired):
+            raise
         except Exception as exc:
             logger.warning("go_home before visual fallback failed: %s", exc)
         raise OpenAppNeedsVisual(request)
@@ -168,6 +192,8 @@ class AppLauncher:
         logger.info("[OPEN][%s] %r -> %s (verifying...)", tag, request, package)
         try:
             self._start_app(package)
+        except (ScreenCheckRequired, RunStopped, ReobserveRequired):
+            raise
         except Exception as exc:
             logger.warning("start_app(%s) failed: %s", package, exc)
             return False

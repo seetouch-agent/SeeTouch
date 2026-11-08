@@ -24,7 +24,8 @@ def test_long_press_requires_point():
 def test_android_controller_long_press_converts_normalized_coords():
     controller = AndroidController.__new__(AndroidController)
     controller._d = MagicMock()
-    controller._screen_size = (1000, 2000)
+    controller._screen_geometry = (1000, 2000, 0)
+    controller._d.dump_hierarchy.return_value = '<hierarchy><node text="ordinary"/></hierarchy>'
 
     controller.long_press(500, 250)
 
@@ -36,7 +37,7 @@ def test_android_controller_long_press_converts_normalized_coords():
 def test_native_controller_long_press_calls_bridge():
     controller = NativeAndroidController.__new__(NativeAndroidController)
     controller._b = SimpleNamespace(longClick=MagicMock(return_value=True))
-    controller._screen_size = (1000, 2000)
+    controller._screen_geometry = (1000, 2000, 0)
 
     controller.long_press(500, 250)
 
@@ -45,8 +46,9 @@ def test_native_controller_long_press_calls_bridge():
 
 def test_native_controller_long_press_raises_when_gesture_rejected():
     controller = NativeAndroidController.__new__(NativeAndroidController)
-    controller._b = SimpleNamespace(longClick=MagicMock(return_value=False))
-    controller._screen_size = (1000, 2000)
+    controller._b = SimpleNamespace(longClick=MagicMock(return_value=False),
+                                    screenSafety=lambda: ["clear", ""])
+    controller._screen_geometry = (1000, 2000, 0)
 
     with pytest.raises(DeviceError, match="long_press"):
         controller.long_press(500, 250)

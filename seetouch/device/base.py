@@ -34,6 +34,21 @@ class DeviceController(Protocol):
         """返回设备像素尺寸 (width, height)。"""
         ...
 
+    def screen_geometry(self) -> Tuple[int, int, int]:
+        """返回当前屏幕几何 (width, height, rotation)。
+
+        rotation 取 0/1/2/3,对应 0°/90°/180°/270°。尺寸相同但旋转 180° 时
+        只有 rotation 会变化,调用方据此判断坐标空间是否仍然一致。
+        """
+        ...
+
+    def refresh_screen_geometry(self) -> Tuple[int, int, int]:
+        """重新向设备查询屏幕几何并更新缓存,返回最新值。
+
+        Runner 在派发坐标类动作前调用,用于发现推理期间发生的旋转/折叠/分屏。
+        """
+        ...
+
     def click(self, x_norm: int, y_norm: int) -> None:
         """单击。坐标范围 [0, 1000]。"""
         ...

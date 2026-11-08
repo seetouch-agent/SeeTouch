@@ -6,12 +6,15 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from typing import Tuple
 
 from PIL import Image
 
 from ..base import DeviceError
+from ...safety.screen import ScreenSafety, ScreenCheckRequired, PASSWORD_REASON
+from ...core.control import RunStopped, ReobserveRequired
 from ...harness import nodes_from_elements, nodes_from_xml, render_nodes
 from ...perception.screen import norm_to_pixel
 from .app_index import AppListJsonSource
@@ -44,11 +47,12 @@ class AndroidController:
         except Exception as exc:
             raise DeviceError(f"connect to android device failed: {exc}") from exc
 
-        self._screen_size: Tuple[int, int] | None = None
+        # (width, height, rotation);截图是坐标空间的权威来源,每次截图后刷新。
+        self._screen_geometry: Tuple[int, int, int] | None = None
         self._launcher = AppLauncher(
             installed_packages_getter=self._safe_app_list,
-            start_app=self._d.app_start,
-            go_home=lambda: self._d.press("home"),
+            start_app=self._start_app,
+            go_home=self.go_home,
             verify_launch=self._verify_launch,
             # PC 端索引源:helper APK 导出的 applist.json
             # (scripts/pull_applist.py 会同步一份到 ~/.seetouch/applist.json);
@@ -70,71 +74,157 @@ class AndroidController:
     # ------------------------- DeviceController API -------------------------
 
     def screenshot(self) -> Image.Image:
+        self._guard_screen()
         img = self._d.screenshot()
+        self._guard_screen()
         # u2 的 screenshot() 在新版本返回 PIL Image,旧版本可能返回 numpy
         if not isinstance(img, Image.Image):
             img = Image.fromarray(img)
+        self._remember_screenshot(img)
         return img
 
-    def takeover_reason(self) -> str | None:
-        """Inspect nodes before Runner captures/uploads a credential screen."""
+    def _remember_screenshot(self, image: Image.Image) -> None:
+        """截图尺寸就是手势注入的坐标空间,旋转/折叠/分屏后以此为准。"""
+        rotation = self._screen_geometry[2] if self._screen_geometry else self._query_rotation()
+        geometry = (int(image.width), int(image.height), rotation % 4)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry updated from screenshot: %s -> %s",
+                        self._screen_geometry, geometry)
+        self._screen_geometry = geometry
+
+    def bind_control(self, control) -> None:
+        self._control = control
+
+    def set_control_revision(self, revision: int) -> None:
+        self._revision = revision
+
+    def _guard_screen(self) -> None:
+        check = self.screen_safety()
+        control = getattr(self, "_control", None)
+        if control is not None:
+            mode, revision = control.snapshot()
+            if mode == "stopped":
+                raise RunStopped()
+            if mode != "running" or revision != getattr(self, "_revision", revision):
+                raise ReobserveRequired()
+        if check.status != "clear":
+            raise ScreenCheckRequired(check)
+
+    def screen_safety(self) -> ScreenSafety:
+        """An unreadable, empty or truncated hierarchy is not a safe screen."""
         import xml.etree.ElementTree as ET
-
         from ...safety.privacy import credential_screen_reason
-
         try:
             root = ET.fromstring(self._d.dump_hierarchy(compressed=True))
+            nodes = []
+            stack = [(root, 0)]
+            visited = 0
+            while stack:
+                node, depth = stack.pop()
+                visited += 1
+                if visited > 1000 or depth > 32:
+                    return ScreenSafety("unknown")
+                if node.tag == "node" and node.get("visible-to-user", "true") != "false":
+                    nodes.append(node.attrib)
+                    if node.get("password", "false").lower() == "true":
+                        return ScreenSafety("sensitive")
+                stack.extend((child, depth + 1) for child in node)
+            if not nodes:
+                return ScreenSafety("unknown")
+            if any(node.get("package") in {"com.seetouch.app", "com.android.systemui"} and
+                   node.get("clickable") == "true" for node in nodes):
+                return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
+            reason = credential_screen_reason(nodes)
+            return ScreenSafety("sensitive", reason) if reason else ScreenSafety("clear")
         except Exception:
-            # A failed observation must not silently bypass credential protection.
-            return "无法检查当前界面，请手动检查后继续"
-        nodes = [node.attrib for node in root.iter("node")
-                 if node.get("visible-to-user", "true") != "false"]
-        if any(node.get("package") in {"com.seetouch.app", "com.android.systemui"} and
-               node.get("clickable") == "true" for node in nodes):
-            return "请离开 SeeTouch 或通知栏，回到目标应用后继续"
-        return credential_screen_reason(nodes)
+            return ScreenSafety("unknown")
+
+    def takeover_reason(self) -> str | None:
+        check = self.screen_safety()
+        return check.reason or None
 
     def screen_size(self) -> Tuple[int, int]:
-        if self._screen_size is None:
-            w, h = self._d.window_size()
-            self._screen_size = (int(w), int(h))
-        return self._screen_size
+        width, height, _ = self.screen_geometry()
+        return width, height
+
+    def screen_geometry(self) -> Tuple[int, int, int]:
+        if self._screen_geometry is None:
+            return self.refresh_screen_geometry()
+        return self._screen_geometry
+
+    def refresh_screen_geometry(self) -> Tuple[int, int, int]:
+        """向设备重新查询几何。旋转/折叠/分屏后由 Runner 在派发前调用。"""
+        width, height = self._d.window_size()
+        geometry = (int(width), int(height), self._query_rotation() % 4)
+        if geometry != self._screen_geometry:
+            logger.info("screen geometry refreshed: %s -> %s", self._screen_geometry, geometry)
+        self._screen_geometry = geometry
+        return geometry
+
+    def _query_rotation(self) -> int:
+        """0/1/2/3 -> 0°/90°/180°/270°。u2 未公开 rotation,走 adbutils。"""
+        device = getattr(self._d, "_dev", None)
+        rotation = getattr(device, "rotation", None)
+        if callable(rotation):
+            try:
+                return int(rotation()) % 4
+            except Exception as exc:
+                logger.debug("rotation query failed: %s", exc)
+        return self._screen_geometry[2] if self._screen_geometry else 0
+
+    def _note_rotation(self, rotation: int) -> None:
+        """用层级 XML 根节点的 rotation 免费更新缓存;宽高互换只在奇偶变化时做。"""
+        if self._screen_geometry is None:
+            return
+        width, height, previous = self._screen_geometry
+        if rotation % 2 != previous % 2:
+            width, height = height, width
+        self._screen_geometry = (width, height, rotation % 4)
 
     def click(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
         logger.debug("click norm=(%s,%s) px=(%s,%s)", x_norm, y_norm, x, y)
+        self._guard_screen()
         self._d.click(x, y)
 
     def long_press(self, x_norm: int, y_norm: int) -> None:
         x, y = norm_to_pixel(x_norm, y_norm, self.screen_size())
         logger.debug("long_press norm=(%s,%s) px=(%s,%s)", x_norm, y_norm, x, y)
+        self._guard_screen()
         self._d.long_click(x, y, duration=LONG_PRESS_DURATION_S)
 
     def type_text(self, text: str) -> None:
         # u2 在焦点输入框上 set_text 原生支持中文(走 atx-agent 调 UiAutomator)
         if not text:
             return
+        self._guard_screen()
         try:
-            # 先尝试当前焦点字段
-            self._d(focused=True).set_text(text)
-        except Exception as exc:
-            logger.warning("set_text on focused field failed: %s; fallback to send_keys", exc)
-            try:
-                self._d.send_keys(text)
-            except Exception as exc2:
-                raise DeviceError(f"type_text failed: {exc2}") from exc2
+            field = self._d(focused=True)
+            info = field.info
+            if not isinstance(info, dict) or not info:
+                raise ScreenCheckRequired(ScreenSafety("unknown"))
+            if any(str(info.get(key, "")).lower() in {"true", "1"} for key in ("password", "isPassword")):
+                raise ScreenCheckRequired(ScreenSafety("sensitive", PASSWORD_REASON))
+            self._guard_screen()
+            field.set_text(text)
+        except (ScreenCheckRequired, RunStopped, ReobserveRequired):
+            raise
+        except Exception:
+            # A failed set_text can already have taken effect. Do not send the
+            # same content again into a potentially changed/focused field.
+            raise DeviceError("type_text failed; manual verification required") from None
 
     def focused_text(self) -> str | None:
+        self._guard_screen()
         try:
-            if self.takeover_reason() is not None:
-                return None
             info = self._d(focused=True).info
-            if isinstance(info, dict) and (info.get("password") or info.get("isPassword")):
-                return None
+            if isinstance(info, dict) and (any(str(info.get(key, "")).lower() in {"true", "1"} for key in ("password", "isPassword"))):
+                raise ScreenCheckRequired(ScreenSafety("sensitive"))
             text = info.get("text") if isinstance(info, dict) else None
             return text if isinstance(text, str) else None
-        except Exception as exc:
-            logger.debug("focused_text unavailable: %s", exc)
+        except ScreenCheckRequired:
+            raise
+        except Exception:
             return None
 
     def scroll(
@@ -147,16 +237,26 @@ class AndroidController:
         tx, ty = norm_to_pixel(end_norm[0], end_norm[1], size)
         logger.debug("scroll (%s,%s)->(%s,%s) px (%s,%s)->(%s,%s)",
                      start_norm[0], start_norm[1], end_norm[0], end_norm[1], fx, fy, tx, ty)
+        self._guard_screen()
         self._d.swipe(fx, fy, tx, ty, duration=0.4)
+
+    def resolve_app(self, name: str) -> str | None:
+        return self._launcher.resolve(name)
+
+    def open_resolved_app(self, package: str) -> None:
+        self._launcher.open_resolved(package)
 
     def open_app(self, name_or_package: str) -> None:
         """通过 AppLauncher 走四级 fallback;L4 时 raise OpenAppNeedsVisual。"""
+        self._guard_screen()
         self._launcher.open(name_or_package)
 
     def go_home(self) -> None:
+        self._guard_screen()
         self._d.press("home")
 
     def back(self) -> None:
+        self._guard_screen()
         self._d.press("back")
 
     def current_app(self) -> str | None:
@@ -186,6 +286,9 @@ class AndroidController:
         except Exception as exc:
             logger.warning("dump_hierarchy failed: %s", exc)
             return []
+        rotation = _rotation_from_xml(xml_text)
+        if rotation is not None:
+            self._note_rotation(rotation)
         width, height = self.screen_size()
         nodes = nodes_from_xml(xml_text, screen=(width, height), limit=limit)
         return [
@@ -199,6 +302,7 @@ class AndroidController:
                 "scrollable": node.scrollable,
                 "editable": node.editable,
                 "focused": node.focused,
+                "password": node.password,
                 "package": node.package,
             }
             for node in nodes
@@ -206,12 +310,17 @@ class AndroidController:
 
     def ui_context(self, limit: int = 90, max_chars: int = 6000) -> str:
         """Compact accessibility tree for model grounding (PC uiautomator2 path)."""
-        width, height = self.screen_size()
+        # 先 dump:ui_elements 会从层级 XML 顺带更新 rotation,再读尺寸才是最新的。
         elements = self.ui_elements(limit=max(limit, 1))
+        width, height = self.screen_size()
         nodes = nodes_from_elements(elements, screen=(width, height), limit=limit)
         return render_nodes(nodes, (width, height), limit=limit, max_chars=max_chars)
 
     # ------------------------- 内部 helpers -------------------------
+
+    def _start_app(self, package: str) -> None:
+        self._guard_screen()
+        self._d.app_start(package)
 
     def _safe_app_list(self) -> list[str]:
         try:
@@ -224,3 +333,9 @@ class AndroidController:
 def _clean(value: str | None, limit: int = 80) -> str:
     text = " ".join((value or "").split()).replace('"', "'")
     return text[:limit]
+
+
+def _rotation_from_xml(xml_text: str) -> int | None:
+    """uiautomator2 的层级根节点带 rotation,解析它可免一次 dumpsys 调用。"""
+    match = re.search(r'<hierarchy[^>]*\brotation="(\d+)"', (xml_text or "")[:512])
+    return int(match.group(1)) % 4 if match else None
