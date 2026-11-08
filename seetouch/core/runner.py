@@ -206,6 +206,8 @@ class Runner:
         self._no_change_streak = 0
         self._completion_rejections = 0
         self._popup_attempts: dict[str, int] = {}
+        # 推理期间屏幕几何连续变化的次数;超过上限按设备不稳定处理。
+        self._geometry_reobserves = 0
         self._app_tracker: AppTracker | None = None
 
     # ======================== 公开 API ========================
@@ -366,12 +368,14 @@ class Runner:
         # 设备层用真实分辨率换算像素,缩放不影响点击精度,只省带宽与磁盘。
         self._checkpoint(revision)
         self._check_takeover(check_nodes=True)
+        # 缩放前的原始尺寸:节点 bounds 是像素坐标,必须按它归一化。
+        raw_size = screenshot.size
         screenshot = downscale(screenshot)
         screenshot_path = session.save_screenshot(step, screenshot, attempt)
         # 一帧观测：结构节点 + 签名。prompt、trace、点击校准共用这一份数据。
         # 弹窗已在截图前处理；设备提供结构化节点时用它覆盖文本树，没有时复用
         # 本步已读到的 ui_context，避免同一步重复读取界面。
-        self._observation = self._build_observation(screenshot)
+        self._observation = self._build_observation(screenshot, raw_size)
         ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
 
@@ -433,6 +437,7 @@ class Runner:
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
                 app=app_label,
+                screen_geometry=self._observation_geometry(),
             )
             session.mark_aborted(reason)
             self._finished = True
@@ -510,6 +515,7 @@ class Runner:
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
                 app=app_label,
+                screen_geometry=self._observation_geometry(),
             )
             return self._timeout_result(step, out, screenshot, screenshot_path)
         self._check_takeover(check_nodes=True)
@@ -555,7 +561,8 @@ class Runner:
             session.record_step(step, out, usage_already_counted=True, execution_success=None,
                                 screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                                 notes=interaction_notes, ui_context=ui_context,
-                                screen_unchanged_streak=unchanged, app=app_label)
+                                screen_unchanged_streak=unchanged, app=app_label,
+                                screen_geometry=self._observation_geometry())
             if step >= task.max_steps:
                 session.mark_aborted("max_steps_reached")
                 self._finished = True
@@ -584,6 +591,7 @@ class Runner:
                         screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                         ui_context=ui_context, screen_unchanged_streak=unchanged,
                         app=app_label,
+                        screen_geometry=self._observation_geometry(),
                     )
                     session.mark_aborted("premature_completion")
                     self._finished = True
@@ -602,6 +610,7 @@ class Runner:
                     notes=[note], screenshot_path=screenshot_path,
                     reasoning_time=reasoning_time, ui_context=ui_context,
                     screen_unchanged_streak=unchanged, app=app_label,
+                    screen_geometry=self._observation_geometry(),
                 )
                 return StepResult(
                     step=step, screenshot=screenshot, screenshot_path=screenshot_path,
@@ -622,6 +631,7 @@ class Runner:
                 ui_context=ui_context,
                 screen_unchanged_streak=unchanged,
                 app=app_label,
+                screen_geometry=self._observation_geometry(),
             )
             if failed:
                 session.mark_aborted(str(terminal_reason))
@@ -657,6 +667,7 @@ class Runner:
                     ui_context=ui_context,
                     screen_unchanged_streak=unchanged,
                     app=app_label,
+                    screen_geometry=self._observation_geometry(),
                 )
                 session.mark_aborted("user_denied")
                 self._finished = True
@@ -671,7 +682,7 @@ class Runner:
                     terminal=True, terminal_reason="user_denied",
                 )
             self._check_takeover()
-            current_observation = self._build_observation(screenshot)
+            current_observation = self._build_observation(screenshot, raw_size)
             current_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
             if ui_context and current_ui != ui_context:
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
@@ -783,6 +794,7 @@ class Runner:
             screen_unchanged_streak=unchanged,
             execution_result=action_result.to_dict(),
             app=app_label,
+            screen_geometry=self._observation_geometry(),
         )
         self._ledger.record(StepEntry(
             step=step,
@@ -1232,7 +1244,9 @@ class Runner:
         # 没关掉(或设备报错)就交给模型,避免反复点同一位置
         return popup_hint(remaining or popup), after_ctx
 
-    def _device_screen_size(self, screenshot) -> tuple[int, int]:
+    def _device_screen_size(
+        self, screenshot, raw_size: tuple[int, int] | None = None,
+    ) -> tuple[int, int]:
         """设备真实分辨率（节点 bounds 用的是像素，必须按它归一化）。"""
         try:
             size = self.device.screen_size()
@@ -1241,14 +1255,49 @@ class Runner:
                 return (width, height)
         except Exception:
             pass
+        # 截图已被缩到 720 宽时不能用它归一化像素 bounds，优先用缩放前的尺寸。
+        if raw_size is not None:
+            try:
+                width, height = int(raw_size[0]), int(raw_size[1])
+                if width > 0 and height > 0:
+                    return (width, height)
+            except Exception:
+                pass
         try:
             return (int(screenshot.size[0]), int(screenshot.size[1]))
         except Exception:
             return (0, 0)
 
-    def _build_observation(self, screenshot) -> Observation:
+    def _observation_geometry(self) -> tuple[int, int, int] | None:
+        """本步观测所用的坐标空间,写进 trace 便于复盘坐标问题。"""
+        observation = self._observation
+        if observation is None or observation.screen_size[0] <= 0:
+            return None
+        return observation.screen_geometry
+
+    def _device_screen_geometry(
+        self, screenshot, raw_size: tuple[int, int] | None = None,
+    ) -> tuple[int, int, int]:
+        """当前坐标空间 (width, height, rotation)。设备不支持时 rotation 记为 0。"""
+        reader = getattr(self.device, "screen_geometry", None)
+        if callable(reader):
+            try:
+                value = reader()
+                if isinstance(value, (tuple, list)) and len(value) >= 3:
+                    width, height, rotation = int(value[0]), int(value[1]), int(value[2])
+                    if width > 0 and height > 0:
+                        return (width, height, rotation % 4)
+            except Exception as exc:
+                logger.debug("screen_geometry unavailable: %s", exc)
+        width, height = self._device_screen_size(screenshot, raw_size)
+        return (width, height, 0)
+
+    def _build_observation(
+        self, screenshot, raw_size: tuple[int, int] | None = None,
+    ) -> Observation:
         """取这一帧的结构化观测；设备不支持时返回空观测（纯视觉链路照常工作）。"""
-        screen = self._device_screen_size(screenshot)
+        width, height, rotation = self._device_screen_geometry(screenshot, raw_size)
+        screen = (width, height)
         read = getattr(self.device, "ui_elements", None)
         if callable(read):
             try:
@@ -1261,11 +1310,13 @@ class Runner:
             if isinstance(elements, list) and elements:
                 try:
                     return build_observation(
-                        elements=self._session.privacy.clean(elements), screen_size=screen,
+                        elements=self._session.privacy.clean(elements),
+                        screen_size=screen,
+                        screen_rotation=rotation,
                     )
                 except Exception as exc:
                     logger.warning("observation build failed: %s", exc)
-        return Observation(screen_size=screen)
+        return Observation(screen_size=screen, screen_rotation=rotation)
 
     def _read_focused_text(self) -> str | None:
         read = getattr(self.device, "focused_text", None)
@@ -1410,7 +1461,59 @@ class Runner:
             self._last_screen_signature = signature
         return self._no_change_streak
 
+    # 推理期间屏幕几何连续变化超过这个次数,按设备不稳定处理,避免无限重观察。
+    MAX_GEOMETRY_REOBSERVES = 3
+
+    def _ensure_screen_geometry(self, action: Action) -> None:
+        """坐标类动作派发前确认几何未变。
+
+        模型推理要几秒,期间可能旋转/折叠/分屏。归一化坐标来自旧布局,
+        继续点击会落到错误位置;这里发现变化就重新观察。
+        """
+        if action.type not in (ACTION_CLICK, ACTION_LONG_PRESS, ACTION_SCROLL):
+            return
+        refresh = getattr(self.device, "refresh_screen_geometry", None)
+        if not callable(refresh):
+            return
+        observation = self._observation
+        if observation is None or observation.screen_size[0] <= 0:
+            return
+        try:
+            current = refresh()
+        except Exception as exc:
+            logger.warning("refresh_screen_geometry failed: %s", exc)
+            return
+        if not isinstance(current, (tuple, list)) or len(current) < 3:
+            return
+        try:
+            width, height = int(current[0]), int(current[1])
+            rotation = int(current[2]) % 4
+        except (TypeError, ValueError):
+            return
+        if (width, height, rotation) == observation.screen_geometry:
+            self._geometry_reobserves = 0
+            return
+        self._geometry_reobserves += 1
+        logger.info(
+            "screen geometry changed before step %d: %s -> %s",
+            self._current_step, observation.screen_geometry, (width, height, rotation),
+        )
+        if self._session is not None:
+            self._session.record_interaction({
+                "type": "geometry_changed",
+                "step": self._current_step,
+                "expected": list(observation.screen_geometry),
+                "current": [width, height, rotation],
+                "executed": False,
+            })
+        if self._geometry_reobserves > self.MAX_GEOMETRY_REOBSERVES:
+            raise DeviceError(
+                "screen geometry keeps changing; refusing to click on a stale layout"
+            )
+        raise ReobserveRequired()
+
     def _execute(self, action: Action) -> None:
+        self._ensure_screen_geometry(action)
         if action.type == ACTION_CLICK:
             x, y = action.parameters["point"]
             self.device.click(int(x), int(y))

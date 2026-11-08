@@ -71,7 +71,7 @@ def test_direct_password_node_construction_masks_values_and_changes_signature():
 
 def test_native_adapter_preserves_password_flag_in_legacy_bridge_rows():
     device = NativeAndroidController.__new__(NativeAndroidController)
-    device._screen_size = (1000, 1000)
+    device._screen_geometry = (1000, 1000, 0)
     device._b = SimpleNamespace(uiNodes=lambda: [f"{SECRET}\t{SECRET}\tfield\tEditText\t0\t100\t400\t200\tedit,password"])
     assert device.ui_elements()[0]["password"] is True
     assert SECRET not in str(device.ui_elements())
@@ -82,7 +82,7 @@ def test_native_adapter_preserves_password_flag_in_legacy_bridge_rows():
 def test_pc_adapter_preserves_password_flag_after_xml_filtering():
     xml = f'<hierarchy><node password="true" text="{SECRET}" class="EditText" bounds="[0,100][400,200]"/></hierarchy>'
     device = AndroidController.__new__(AndroidController)
-    device._screen_size = (1000, 1000)
+    device._screen_geometry = (1000, 1000, 0)
     device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml)
     assert nodes_from_xml(xml)[0].password is True
     assert device.ui_elements()[0]["password"] is True
@@ -270,7 +270,7 @@ def test_dispatched_action_opening_password_page_keeps_record_without_readback(t
 
 def pc_device(xml='<hierarchy><node text="搜索" class="EditText"/></hierarchy>'):
     device = AndroidController.__new__(AndroidController)
-    device._screen_size = (1000, 1000)
+    device._screen_geometry = (1000, 1000, 0)
     device._d = Mock()
     device._d.dump_hierarchy.return_value = xml
     device._d.screenshot.return_value = Image.new("RGB", (100, 100))

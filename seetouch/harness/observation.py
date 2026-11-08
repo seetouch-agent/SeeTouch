@@ -39,9 +39,17 @@ class Observation:
 
     nodes: tuple[UiNode, ...] = ()
     screen_size: tuple[int, int] = (0, 0)
+    # 0/1/2/3 对应 0°/90°/180°/270°。尺寸相同但旋转 180° 时，
+    # 只有 rotation 能发现"屏幕倒过来了"。
+    screen_rotation: int = 0
     signature: str = ""
     source: str = "none"
     foreground: str | None = None
+
+    @property
+    def screen_geometry(self) -> tuple[int, int, int]:
+        """坐标空间签名：宽、高、旋转角。派发动作前用它校验界面几何未变。"""
+        return (self.screen_size[0], self.screen_size[1], self.screen_rotation)
 
     @property
     def has_nodes(self) -> bool:
@@ -111,6 +119,7 @@ def build_observation(
     rows: Iterable[str] | None = None,
     xml_text: str | None = None,
     screen_size: tuple[int, int] = (0, 0),
+    screen_rotation: int = 0,
     foreground: str | None = None,
     limit: int = 120,
 ) -> Observation:
@@ -133,6 +142,7 @@ def build_observation(
     return Observation(
         nodes=tuple(nodes),
         screen_size=screen_size,
+        screen_rotation=screen_rotation % 4,
         signature=nodes_signature(nodes) if nodes else "",
         source=source if nodes else "none",
         foreground=foreground,
