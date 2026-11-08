@@ -15,6 +15,7 @@ def failure_code(reason: str | None) -> str | None:
         ):
             return category
     groups = (
+        ("task_prohibited", ("policy_prohibited_task",)),
         ("quota", ("quota", "balance", "billing", "insufficient_credit", "overdue")),
         ("permission_missing", ("permission", "accessibility", "unauthorized", "401", "403")),
         ("rate_limit", ("rate_limit", "429", "too many requests")),
@@ -22,13 +23,13 @@ def failure_code(reason: str | None) -> str | None:
         ("network_error", ("connection", "network", "dns", "unavailable")),
         ("timeout", ("timeout", "timed out")),
         ("max_steps", ("max_steps",)),
-        ("stuck_loop", ("stuck_loop", "dead_loop")),
+        ("stuck_loop", ("stuck_loop", "dead_loop", "idle_exhausted")),
         ("app_not_installed", ("app_not_installed", "app not found", "openappnotfound")),
         ("blacklisted_app", ("blacklist", "blocked_app")),
         ("model_unable", ("model_unable", "interaction_unavailable")),
         ("user_denied", ("user_denied", "confirmation_timeout")),
         ("user_stopped", ("user_stopped",)),
-        ("model_error", ("reasoning_failed", "vlm api", "model_error")),
+        ("model_error", ("reasoning_failed", "vlm api", "model_error", "unparsable_response")),
         ("device_error", ("device", "screenshot", "consecutive_failures")),
     )
     return next((code for code, terms in groups if any(term in text for term in terms)), "device_error")

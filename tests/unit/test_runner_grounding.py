@@ -113,6 +113,42 @@ def test_idle_screen_aborts_after_idle_budget(tmp_path):
     assert len(device.clicks) <= 3
 
 
+def test_same_action_three_times_on_unchanged_screen_stops_before_fourth(tmp_path):
+    device = FakeDevice()
+    reasoner = ScriptedReasoner([Action(ACTION_CLICK, {"point": [500, 250]})] * 4)
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0).run(
+        Task("打开深色主题", task_id="same-stuck")
+    )
+    assert result.terminal_reason == "stuck_loop"
+    assert len(device.clicks) == 3
+    assert len(reasoner.instructions) == 3
+
+
+def test_repeated_action_on_changing_screen_does_not_stop(tmp_path):
+    class ChangingDevice(FakeDevice):
+        def click(self, x, y):
+            super().click(x, y)
+            self.elements = [{"text": str(len(self.clicks)), "bounds": (0, 0, 100, 100)}]
+
+    device = ChangingDevice()
+    reasoner = ScriptedReasoner([Action(ACTION_CLICK, {"point": [500, 250]})] * 4)
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0,
+                    enable_click_grounding=False).run(Task("打开设置", task_id="changing"))
+    assert result.completed
+    assert len(device.clicks) == 4
+
+
+def test_five_different_actions_without_screen_change_stop_before_sixth(tmp_path):
+    device = FakeDevice()
+    reasoner = ScriptedReasoner([
+        Action(ACTION_CLICK, {"point": [100 + i * 100, 250]}) for i in range(6)
+    ])
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0,
+                    enable_click_grounding=False).run(Task("打开设置", task_id="idle-five"))
+    assert result.terminal_reason == "idle_exhausted"
+    assert len(device.clicks) == 5
+
+
 def test_no_elements_keeps_legacy_behaviour(tmp_path):
     device = FakeDevice(elements=[])
     reasoner = ScriptedReasoner([Action(ACTION_CLICK, {"point": [510, 305]})])
