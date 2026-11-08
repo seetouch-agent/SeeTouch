@@ -50,6 +50,7 @@ data class TaskProgressDisplay(
                 TaskStatus.COMPLETED -> "任务完成"
                 TaskStatus.ABORTED -> "任务中止"
                 TaskStatus.ERROR -> "任务出错"
+                TaskStatus.INTERRUPTED -> "执行已中断，可从恢复入口继续"
             }
             val detail = when {
                 confirmation != null -> confirmation.message

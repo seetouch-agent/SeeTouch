@@ -11,6 +11,13 @@ runs/
 .ruff_cache/
 .coverage
 htmlcov/
+artifacts/
+build/
+dist/
+.android-sdk/
+.gradle-ci/
+.cache/
+.coverage.*
 scratch/
 tmp1.md
 

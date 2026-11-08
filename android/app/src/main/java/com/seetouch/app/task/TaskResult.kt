@@ -18,7 +18,9 @@ enum class FailureReason(val title: String, val suggestion: String) {
     MODEL_UNABLE("模型判断当前任务无法完成", "可换一种描述，或手动调整页面后重试"),
     USER_DENIED("未允许敏感操作", "任务已停止；超时未确认也会拒绝执行"),
     USER_STOPPED("你已终止任务", "需要继续时请重新发起任务"),
-    DEVICE_ERROR("设备操作异常", "请检查无障碍服务和当前页面后重试");
+    DEVICE_ERROR("设备操作异常", "请检查无障碍服务和当前页面后重试"),
+    PROCESS_INTERRUPTED("执行已中断", "历史和恢复点已保留；请从中断任务恢复入口使用当前设置继续"),
+    TARGET_APP_LOAD_FAILED("目标页面加载失败", "重新打开后仍未恢复，请检查网络或稍后重试");
 
     companion object {
         fun from(code: String?): FailureReason? = if (code.equals("confirmation_timeout", true)) USER_DENIED
@@ -36,6 +38,7 @@ enum class FailureReason(val title: String, val suggestion: String) {
                 "max_steps" in text -> MAX_STEPS
                 "stuck_loop" in text -> STUCK_LOOP
                 "app_not_installed" in text -> APP_NOT_INSTALLED
+                "target_app_load_failed" in text -> TARGET_APP_LOAD_FAILED
                 "policy_prohibited_task" in text -> TASK_PROHIBITED
                 "blacklist" in text || "blocked_app" in text -> BLACKLISTED_APP
                 "model_unable" in text || "interaction_unavailable" in text -> MODEL_UNABLE
@@ -70,6 +73,7 @@ data class TaskResult(
     val statusLabel: String get() = when (status) {
         TaskStatus.COMPLETED -> "已完成"
         TaskStatus.STOPPED -> "已终止"
+        TaskStatus.INTERRUPTED -> "已中断，可恢复"
         else -> "未完成"
     }
     val speechText: String get() = "任务$statusLabel。" + (reason?.title?.plus("。") ?: "") + answer
@@ -98,12 +102,14 @@ data class TaskResult(
         fun fromRunner(json: String, fallbackId: String, instruction: String, steps: Int,
             elapsed: Double, stopped: Boolean = false): TaskResult {
             val o = JSONObject(json)
-            val reason = if (stopped) FailureReason.USER_STOPPED else if (o.optBoolean("completed")) null
+            val interrupted = o.optString("status").equals("INTERRUPTED", true)
+            val reason = if (interrupted) FailureReason.PROCESS_INTERRUPTED else if (stopped) FailureReason.USER_STOPPED else if (o.optBoolean("completed")) null
                 else FailureReason.from(o.optString("reason_code")) ?: FailureReason.classify(
                     o.optString("reason_code") + " " + o.optString("aborted_reason") + " " + o.optString("detail"))
             val tokens = o.optJSONObject("tokens")
             return TaskResult(o.optString("task_id").ifBlank { fallbackId }, instruction,
-                if (stopped || reason == FailureReason.USER_STOPPED || reason == FailureReason.USER_DENIED) TaskStatus.STOPPED
+                if (interrupted) TaskStatus.INTERRUPTED
+                else if (stopped || reason == FailureReason.USER_STOPPED || reason == FailureReason.USER_DENIED) TaskStatus.STOPPED
                 else if (o.optBoolean("completed")) TaskStatus.COMPLETED else TaskStatus.ABORTED,
                 reason, o.optInt("total_steps", steps), o.optDouble("elapsed_seconds", elapsed),
                 tokens?.optLong("input") ?: o.optLong("total_input_tokens"),

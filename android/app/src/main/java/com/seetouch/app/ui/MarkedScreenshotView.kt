@@ -43,14 +43,15 @@ class MarkedScreenshotView(context: Context) : View(context) {
         super.onDraw(canvas)
         canvas.drawColor(Color.rgb(30, 35, 43))
         val image = bitmap ?: return
-        val scale = minOf(width.toFloat() / image.width, height.toFloat() / image.height)
-        val w = image.width * scale; val h = image.height * scale
-        val rect = RectF((width - w) / 2, (height - h) / 2, (width + w) / 2, (height + h) / 2)
+        val viewport = ScreenshotViewport.fit(image.width, image.height, width, height)
+        val rect = RectF(viewport.left, viewport.top, viewport.left + viewport.width, viewport.top + viewport.height)
         paint.style = Paint.Style.FILL
         canvas.drawBitmap(image, null, rect, paint)
         paint.color = Color.RED; paint.style = Paint.Style.STROKE; paint.strokeWidth = 3 * resources.displayMetrics.density
-        points.forEach { (x, y) -> canvas.drawCircle(rect.left + x * w / 1000,
-            rect.top + y * h / 1000, 13 * resources.displayMetrics.density, paint) }
+        points.forEach { (x, y) ->
+            val position = viewport.point(x, y)
+            canvas.drawCircle(position.first, position.second, 13 * resources.displayMetrics.density, paint)
+        }
     }
     private fun point(a: JSONArray): Pair<Float, Float>? = if (a.length() != 2) null else
         (a.getDouble(0).toFloat().coerceIn(0f, 1000f) to a.getDouble(1).toFloat().coerceIn(0f, 1000f))

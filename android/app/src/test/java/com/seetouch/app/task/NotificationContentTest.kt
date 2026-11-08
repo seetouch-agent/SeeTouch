@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NotificationContentTest {
+    @Test fun recoveryNotificationNamesTheConditionAndRepairWithoutExposingProviderDetails() {
+        val content = NotificationContent.from(TaskUiState(status = TaskStatus.PAUSED,
+            recoveryCategory = "model_auth", controlReason = "private provider diagnostic canary",
+            instruction = "private user instruction"))
+        assertTrue(content.text.contains("模型"))
+        assertTrue(content.text.contains("设置"))
+        assertFalse(content.text.contains("canary"))
+        assertFalse(content.text.contains("private user"))
+    }
     @Test fun modelTextQuestionsScreenshotsAndAnswersNeverAppearInNotificationText() {
         val privateText = "private-screen-secret"
         val base = TaskUiState(status = TaskStatus.RUNNING, instruction = "查询天气",

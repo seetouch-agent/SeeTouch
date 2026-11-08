@@ -3,6 +3,8 @@ package com.seetouch.app.task
 import android.util.Log
 import android.content.Context
 import android.os.PowerManager
+import android.app.KeyguardManager
+import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.settings.AppSettings
 import com.chaquo.python.Python
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +36,8 @@ object TaskController {
     private var confirmationId = 0L
     private var taskGeneration = 0L
     private var privacy = CredentialPrivacy()
+    private var systemIssues: List<RecoveryIssue> = emptyList()
+    private var restartRequested = false
     val isRunning: Boolean get() = running.get()
     val activeTaskId: String? get() = synchronized(control) {
         runId.takeIf { running.get() && it.isNotBlank() }
@@ -59,9 +63,24 @@ object TaskController {
     fun <T> withDeviceAction(operation: () -> T): T = synchronized(control) {
         // Broadcast delivery may lag behind the power-state change. Check at the final dispatch gate too.
         pauseIfNonInteractive(_state.value.taskGeneration)
+        check(_state.value.pendingConfirmation == null) {
+            "Device operation blocked while sensitive confirmation is pending"
+        }
         control.dispatch(expectedRevision.get(), operation)
     }
-    fun controlJson(): String = JSONObject(control.snapshot()).toString()
+    fun controlJson(): String = synchronized(control) {
+        JSONObject(control.snapshot()).put("restart_requested", restartRequested).toString()
+    }
+
+    fun interruptForRestart() = synchronized(control) {
+        if (!control.active || control.mode != TaskStatus.PAUSED) return@synchronized
+        restartRequested = true
+        control.transition(TaskStatus.STOPPED, "restart_requested")
+        confirmGate?.cancel("interrupted")
+        interactionFuture?.complete(reply("interrupted"))
+        _state.update { it.copy(status = TaskStatus.STOPPED, pendingQuestion = null, pendingConfirmation = null,
+            controlReason = "正在保存恢复点并结束当前执行。请等待结束后从恢复入口使用当前设置继续。") }
+    }
 
     // UiState can be reset between tasks; its generation is not the lifetime counter.
     internal fun nextTaskGeneration(): Long = synchronized(control) { taskGeneration + 1 }
@@ -79,7 +98,24 @@ object TaskController {
     }
 
     private fun isDeviceInteractive(): Boolean =
-        appContext?.getSystemService(PowerManager::class.java)?.isInteractive == true
+        appContext?.let { it.getSystemService(PowerManager::class.java)?.isInteractive == true &&
+            it.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != true } == true
+
+    fun updateSystemIssues(issues: List<RecoveryIssue>) = synchronized(control) {
+        if (systemIssues == issues) return@synchronized
+        systemIssues = issues
+        if (issues.isNotEmpty() && control.active && control.mode != TaskStatus.STOPPED)
+            pauseForRecovery(issues.first().category, issues.joinToString("\n") { it.reason })
+    }
+
+    fun pauseForRecovery(category: String, reason: String) = synchronized(control) {
+        if (!control.active || control.mode == TaskStatus.STOPPED) return@synchronized
+        changeMode(TaskStatus.PAUSED, reason)
+        confirmGate?.cancel("interrupted")
+        interactionFuture?.complete(reply("interrupted"))
+        _state.update { it.copy(controlReason = reason, pendingConfirmation = null, pendingQuestion = null,
+            recoveryCategory = category) }
+    }
 
     fun executeBlocking(instruction: String, taskConfigJson: String, screenOffBeforeStart: () -> Boolean = { false }) {
         if (!running.compareAndSet(false, true)) return
@@ -88,6 +124,7 @@ object TaskController {
                 startedNanos = System.nanoTime()
                 runId = "task_${System.currentTimeMillis() / 1000}_${UUID.randomUUID().toString().take(6)}"
                 privacy = CredentialPrivacy(instruction)
+                restartRequested = false
                 confirmationTimeout = ConfirmationPolicy.normalize(JSONObject(taskConfigJson).optInt("confirmation_timeout", 60))
                 appContext?.let { AppSettings(it).rememberInstruction(instruction) }
                 control.start()
@@ -97,6 +134,8 @@ object TaskController {
                 // Preserve a screen-off event received before initialization, even after a quick wake-up.
                 if (screenOffBeforeStart()) onScreenOff(taskGeneration)
                 else pauseIfNonInteractive(taskGeneration)
+                if (systemIssues.isNotEmpty()) pauseForRecovery(systemIssues.first().category,
+                    systemIssues.joinToString("\n") { it.reason })
             }
             val result = Python.getInstance().getModule("seetouchapp.task_entry").callAttr(
                 "run_task", instruction, JSONObject(taskConfigJson).put("task_id", runId).toString(),
@@ -134,9 +173,16 @@ object TaskController {
 
     fun resume() = synchronized(control) {
         if (control.mode !in setOf(TaskStatus.PAUSED, TaskStatus.TAKEOVER)) return@synchronized
-        if (!isDeviceInteractive()) return@synchronized
+        val blocker = when {
+            !isDeviceInteractive() -> "请先解锁屏幕，再回到目标应用后继续。"
+            SeeTouchAccessibilityService.instance == null -> "无障碍服务尚未连接。请在权限中心重新开启，返回目标应用后继续。"
+            systemIssues.isNotEmpty() -> systemIssues.joinToString("\n") { it.reason }
+            else -> null
+        }
+        if (blocker != null) { _state.update { it.copy(controlReason = blocker) }; return@synchronized }
         val target = if (_state.value.pendingQuestion != null) TaskStatus.WAITING_USER else TaskStatus.RUNNING
         changeMode(target)
+        _state.update { it.copy(recoveryCategory = "") }
         interactionFuture?.takeIf { target == TaskStatus.RUNNING }?.complete(reply("resumed"))
     }
 
@@ -150,7 +196,8 @@ object TaskController {
     }
 
     fun requestTakeover(reason: String = "用户选择我来操作") = synchronized(control) {
-        if (!control.active || control.mode == TaskStatus.STOPPED || control.mode == TaskStatus.TAKEOVER)
+        if (!control.active || control.mode == TaskStatus.STOPPED || control.mode == TaskStatus.TAKEOVER ||
+            (control.mode == TaskStatus.PAUSED && _state.value.recoveryCategory.isNotBlank()))
             return@synchronized
         changeMode(TaskStatus.TAKEOVER, reason)
         confirmGate?.cancel("interrupted")
@@ -200,6 +247,12 @@ object TaskController {
     }
 
     private fun onProgress(json: String) {
+        val message = runCatching { JSONObject(privacy.redactJson(json)) }.getOrNull()
+        if (message?.optString("type") == "recovery_pause") {
+            pauseForRecovery(message.optString("category", "execution_error"),
+                message.optString("reason", "执行已暂停，请检查条件后显式继续。"))
+            return
+        }
         runCatching { TaskProgress.fromJson(privacy.redactJson(json)) }.onSuccess { progress ->
             _state.update { state -> if (state.status != TaskStatus.RUNNING) state else state.copy(
                 progress = if (progress.step == state.progress.step && progress.phase == TaskPhase.EXECUTING)
@@ -253,7 +306,7 @@ object TaskController {
 
     private fun finishResult(json: String) {
         val parsed = TaskResult.fromRunner(privacy.redactJson(json), runId, _state.value.instruction, _state.value.steps.size,
-            (System.nanoTime() - startedNanos) / 1e9, control.mode == TaskStatus.STOPPED)
+            (System.nanoTime() - startedNanos) / 1e9, control.mode == TaskStatus.STOPPED && !restartRequested)
         val previous = _state.value.result
         val result = if (parsed.status == TaskStatus.STOPPED && previous?.taskId == parsed.taskId)
             parsed.copy(elapsedSeconds = previous.elapsedSeconds) else parsed

@@ -71,7 +71,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,9 +86,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.seetouch.app.R
+import com.seetouch.app.BuildConfig
 import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.task.StepInfo
+import com.seetouch.app.task.SystemInterruptionMonitor
 import com.seetouch.app.task.TaskController
 import com.seetouch.app.task.TaskExecutionService
 import com.seetouch.app.task.TaskProgressDisplay
@@ -98,8 +99,6 @@ import com.seetouch.app.task.TaskResultStore
 import com.seetouch.app.task.TaskStatus
 import com.seetouch.app.task.TaskUiState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
 
@@ -155,7 +154,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class AppPage { HOME, SETTINGS, PERMISSIONS, HELP, MEMORY, HISTORY }
+private enum class AppPage { HOME, SETTINGS, PERMISSIONS, HELP, MEMORY, HISTORY, RECOVERY }
 
 @Composable
 private fun SeeTouchApp(
@@ -209,6 +208,7 @@ private fun SeeTouchApp(
             TaskInteractionControls(state)
             HistoryScreen(onBack = { page = AppPage.HOME }, modifier = Modifier.weight(1f))
         }
+        page == AppPage.RECOVERY -> RecoveryScreen(settings) { page = AppPage.HOME }
         page == AppPage.MEMORY -> Column(Modifier.fillMaxSize()) {
             TaskInteractionControls(state)
             AgentMemoryScreen { page = AppPage.SETTINGS }
@@ -221,7 +221,7 @@ private fun SeeTouchApp(
         page == AppPage.HELP -> HelpScreen { page = AppPage.SETTINGS }
         else -> TaskScreen(
             settings, resumeVersion, { page = AppPage.SETTINGS }, { result = it },
-            { page = AppPage.HISTORY }, { page = AppPage.PERMISSIONS },
+            { page = AppPage.HISTORY }, { page = AppPage.PERMISSIONS }, { page = AppPage.RECOVERY },
         )
     }
 
@@ -379,6 +379,7 @@ private fun OnboardingPermissionStep(
         PermissionRow("通知权限", "任务在后台时显示进度", notificationReady) {
             if (Build.VERSION.SDK_INT >= 33) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        PhoneMonitoringPermission(refresh + resumeVersion) { notificationLauncher.launch(Manifest.permission.READ_PHONE_STATE) }
         PermissionRow("悬浮球入口", "从任意应用快速发起任务", settings.floatingEntryEnabled) {
             settings.floatingEntryEnabled = true
             SeeTouchAccessibilityService.instance?.refreshFloatingEntry()
@@ -434,16 +435,15 @@ private fun TaskScreen(
     onOpenResult: (TaskResult) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenRecovery: () -> Unit,
 ) {
     val context = LocalContext.current
     val state by TaskController.state.collectAsState()
-    val scope = rememberCoroutineScope()
     var instruction by remember { mutableStateOf("") }
     var warning by remember { mutableStateOf<String?>(null) }
-    var demoState by remember { mutableStateOf<TaskUiState?>(null) }
     val accessibilityReady = remember(resumeVersion) { SeeTouchAccessibilityService.instance != null }
     val configured = settings.connectionError() == null
-    val displayState = demoState ?: state
+    val displayState = state
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -460,6 +460,7 @@ private fun TaskScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onOpenRecovery) { Icon(Icons.Rounded.Warning, "中断任务恢复") }
                     IconButton(onClick = onOpenHistory) { Icon(Icons.Rounded.History, "任务历史") }
                     IconButton(onClick = onOpenSettings) { Icon(Icons.Rounded.Settings, "设置") }
                 },
@@ -503,11 +504,9 @@ private fun TaskScreen(
                                 warning = null
                                 when {
                                     instruction.isBlank() -> warning = "请输入任务指令"
-                                    !configured || !accessibilityReady -> scope.launch {
-                                        demoState = runFrontendDemo(instruction.trim()) { demoState = it }
-                                    }
+                                    !configured -> warning = "请先在设置中完成模型配置；尚未执行任何真实任务。"
+                                    !accessibilityReady -> warning = "请先在权限中心开启无障碍服务；尚未执行任何真实任务。"
                                     else -> {
-                                        demoState = null
                                         TaskController.resetIfFinished()
                                         TaskExecutionService.start(context, instruction.trim(), settings.toTaskConfigJson())
                                     }
@@ -523,62 +522,18 @@ private fun TaskScreen(
                     }
                 }
             }
-            if ((!configured || !accessibilityReady) && demoState == null) {
+            if ((!configured || !accessibilityReady)) {
                 item { SetupAlert(configured, accessibilityReady, onOpenSettings, onOpenPermissions) }
             }
             item { TaskStatusCard(displayState, onOpenResult) }
-            if (demoState == null && (state.workerActive || state.status != TaskStatus.IDLE)) item { TaskInteractionControls(state) }
+            item { RecoveryNotice(resumeVersion, state.workerActive, onOpenRecovery) }
+            if ((state.workerActive || state.status != TaskStatus.IDLE)) item { TaskInteractionControls(state) }
             if (displayState.steps.isNotEmpty()) {
                 item { Text("执行记录", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
                 items(displayState.steps, key = { it.step }) { StepCard(it) }
             }
         }
     }
-}
-
-private suspend fun runFrontendDemo(
-    instruction: String,
-    onUpdate: (TaskUiState) -> Unit,
-): TaskUiState {
-    var current = TaskUiState(
-        status = TaskStatus.RUNNING,
-        instruction = instruction,
-        maxSteps = 8,
-        workerActive = true,
-        taskGeneration = System.currentTimeMillis(),
-    )
-    onUpdate(current)
-    val demoSteps = listOf(
-        StepInfo(1, "打开应用", "{\"app\":\"系统设置\"}", "正在打开系统设置", "已进入设置首页", true, emptyList(), 0.8),
-        StepInfo(2, "查找设置项", "{\"target\":\"显示与亮度\"}", "查找显示与亮度设置", "已定位到显示设置", true, emptyList(), 1.1),
-        StepInfo(3, "点击开关", "{\"target\":\"深色模式\"}", "打开深色模式开关", "深色模式已启用", true, emptyList(), 0.7),
-        StepInfo(4, "核对结果", "{}", "确认目标状态", "设置已生效", true, listOf("任务目标已完成"), 0.5),
-    )
-    delay(700)
-    demoSteps.forEach { step ->
-        current = current.copy(steps = current.steps + step)
-        onUpdate(current)
-        delay(850)
-    }
-    val result = TaskResult(
-        taskId = "demo-${System.currentTimeMillis()}",
-        instruction = instruction,
-        status = TaskStatus.COMPLETED,
-        reason = null,
-        totalSteps = demoSteps.size,
-        elapsedSeconds = 4.2,
-        inputUsage = 368,
-        outputUsage = 96,
-        answer = "已打开系统设置并启用深色模式。",
-    )
-    current = current.copy(
-        status = TaskStatus.COMPLETED,
-        workerActive = false,
-        resultSummary = "任务已完成，共 ${demoSteps.size} 步",
-        result = result,
-    )
-    onUpdate(current)
-    return current
 }
 
 @Composable
@@ -648,6 +603,7 @@ private fun statusText(state: TaskUiState): String = when (state.status) {
     TaskStatus.COMPLETED -> state.resultSummary ?: "任务已完成"
     TaskStatus.ABORTED -> state.resultSummary ?: "任务已中止"
     TaskStatus.ERROR -> state.errorDetail?.take(160) ?: "执行出现错误"
+    TaskStatus.INTERRUPTED -> "恢复点已保留，请从中断任务恢复入口继续"
 }
 
 @Composable
@@ -835,6 +791,7 @@ private fun PermissionCenter(settings: AppSettings, resumeVersion: Int, onBack: 
             PermissionRow("通知权限", "后台显示任务进度和结果", notificationReady) {
                 if (Build.VERSION.SDK_INT >= 33) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+            PhoneMonitoringPermission(refresh + resumeVersion) { notificationLauncher.launch(Manifest.permission.READ_PHONE_STATE) }
             PermissionRow("悬浮球入口", "在其他应用上方显示任务入口", settings.floatingEntryEnabled) {
                 settings.floatingEntryEnabled = !settings.floatingEntryEnabled
                 SeeTouchAccessibilityService.instance?.refreshFloatingEntry(); refresh++
@@ -876,7 +833,7 @@ private fun HelpScreen(onBack: () -> Unit) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(painterResource(R.drawable.seetouch_orb), null, Modifier.size(96.dp))
                     Text("SeeTouch", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("Android 1.5.1", color = MaterialTheme.colorScheme.outline)
+                    Text("Android ${BuildConfig.VERSION_NAME}", color = MaterialTheme.colorScheme.outline)
                 }
             }
             item { HelpCard("如何开始任务？", "在首页输入目标并点击“开始任务”，或者点击悬浮球从当前应用直接发起。") }
@@ -955,3 +912,14 @@ private fun hasNotificationPermission(context: android.content.Context): Boolean
         context,
         Manifest.permission.POST_NOTIFICATIONS,
     ) == PackageManager.PERMISSION_GRANTED
+
+@Composable
+private fun PhoneMonitoringPermission(refresh: Int, request: () -> Unit) {
+    val context = LocalContext.current
+    val supported = context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+    val allowed = remember(refresh) { SystemInterruptionMonitor.phoneMonitoringAvailable(context) }
+    PermissionRow("来电安全暂停", if (supported) "仅检测通话状态，不读取号码或通话记录" else "此设备没有电话功能，来电监测不适用", allowed || !supported) {
+        if (supported) request()
+    }
+    Text(SystemInterruptionMonitor.phoneMonitorStatus, style = MaterialTheme.typography.bodySmall)
+}

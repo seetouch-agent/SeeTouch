@@ -1,5 +1,7 @@
 # SeeTouch Android
 
+当前候选为 **1.6.0-rc.1 / 8**，版本统一取自 `../release/version.properties`。最新恢复机制与已知限制见 [Android 中断与恢复](../docs/member-e-android.md)，构建/签名/校验见 [发布候选入口](../release/README.md)，实测结果见 [交付记录](../docs/member-e-delivery.md)。本页较早安装包与测试数字属于各自注明的历史批次。
+
 独立 Android GUI Agent App，同时保留供 PC 导出应用索引的 helper 入口。任务在手机上执行，模型推理调用云端 Doubao 或用户选择的 OpenAI 兼容服务，不是离线模型。
 
 核对日期：2026-10-20；当前工作树为 1.5.1，包含本地记忆与经验积累，以及截图前浮窗等待修复。

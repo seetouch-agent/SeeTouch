@@ -3,7 +3,7 @@ package com.seetouch.app.task
 import org.json.JSONObject
 
 /** 任务生命周期状态。 */
-enum class TaskStatus { IDLE, RUNNING, PAUSED, WAITING_USER, TAKEOVER, STOPPED, COMPLETED, ABORTED, ERROR }
+enum class TaskStatus { IDLE, RUNNING, PAUSED, WAITING_USER, TAKEOVER, STOPPED, COMPLETED, ABORTED, ERROR, INTERRUPTED }
 
 data class PendingQuestion(val id: Long, val question: String, val options: List<String>,
     val voiceDraft: String = "", val voiceRevision: Long = 0)
@@ -45,21 +45,30 @@ data class StepInfo(
 /** 敏感动作待确认信息。 */
 data class PendingConfirmation(val message: String, val id: Long = 0,
     val screenshotPath: String? = null, val action: String = "", val parameters: String = "{}",
-    val consequences: String = "", val deadlineNanos: Long = 0) {
+    val consequences: String = "", val deadlineNanos: Long = 0, val repeatWarning: String = "") {
     companion object {
         fun fromRequest(message: String): PendingConfirmation = runCatching {
             val o = JSONObject(message)
-            PendingConfirmation(o.getString("description"), screenshotPath = o.optString("screenshot_path")
+            val warning = o.optString("repeat_warning").takeUnless { it.isBlank() || it == "null" }
+                ?: if (o.optBoolean("repeated_sensitive_action")) "此前已执行过类似操作，请先检查是否已经完成，避免重复执行。" else ""
+            val displayMessage = o.getString("description") +
+                if (warning.isNotBlank()) "\n重复操作提醒：$warning" else ""
+            PendingConfirmation(displayMessage, screenshotPath = o.optString("screenshot_path")
                 .takeIf { it.isNotBlank() && it != "null" }, action = o.optString("action"),
-                parameters = o.optJSONObject("parameters")?.toString() ?: "{}", consequences = o.optString("consequences"))
+                parameters = o.optJSONObject("parameters")?.toString() ?: "{}", consequences = o.optString("consequences"),
+                repeatWarning = warning)
         }.getOrElse { fromRunnerMessage(message) }
-        fun fromRunnerMessage(message: String): PendingConfirmation = PendingConfirmation(
-            message.lineSequence().filterNot {
+        fun fromRunnerMessage(message: String): PendingConfirmation {
+            val display = message.lineSequence().filterNot {
                 val line = it.trim()
                 line.startsWith("====") || line.startsWith("截图路径:") ||
                     line == "继续执行?[y/N]:"
-            }.joinToString("\n").trim(),
-        )
+            }.joinToString("\n").trim()
+            val warning = message.lineSequence().map(String::trim)
+                .firstOrNull { it.startsWith("重复操作提醒:") || it.startsWith("重复操作提醒：") }
+                ?.drop(7)?.trim().orEmpty()
+            return PendingConfirmation(display, repeatWarning = warning)
+        }
     }
 }
 
@@ -78,4 +87,5 @@ data class TaskUiState(
     val controlReason: String = "",
     val taskGeneration: Long = 0,
     val result: TaskResult? = null,
+    val recoveryCategory: String = "",
 )
