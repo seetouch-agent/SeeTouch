@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.json.JSONObject
 import org.junit.Test
 
@@ -16,7 +17,7 @@ class AppSettingsTest {
             arrayOf(SharedPreferences.Editor::class.java),
         ) { proxy, method, args ->
             when (method.name) {
-                "putString", "putInt" -> {
+                "putString", "putInt", "putLong", "putBoolean" -> {
                     values[args!![0] as String] = args[1]
                     proxy
                 }
@@ -29,7 +30,7 @@ class AppSettingsTest {
             arrayOf(SharedPreferences::class.java),
         ) { _, method, args ->
             when (method.name) {
-                "getString", "getInt" -> values[args!![0]] ?: args[1]
+                "getString", "getInt", "getLong", "getBoolean" -> values[args!![0]] ?: args[1]
                 "contains" -> values.containsKey(args!![0])
                 "edit" -> editor
                 else -> error("Unexpected preferences call: ${method.name}")
@@ -74,6 +75,8 @@ class AppSettingsTest {
         assertEquals("openai", settings.reasoner)
         assertEquals("chat_completions", settings.apiMode)
         assertEquals(60, settings.timeoutSeconds)
+        assertEquals(30, settings.maxSteps)
+        assertEquals(10, settings.taskTimeoutMinutes)
         assertNotNull(settings.connectionError())
     }
 
@@ -101,6 +104,7 @@ class AppSettingsTest {
         assertEquals(120, config.getInt("timeout"))
         assertEquals("high", config.getString("reasoning_effort"))
         assertEquals(30, config.getInt("max_steps"))
+        assertEquals(600, config.getInt("task_timeout_seconds"))
         assertFalse(config.has("thinking_mode"))
         assertNull(settings.connectionError())
 
@@ -147,5 +151,26 @@ class AppSettingsTest {
             assertNotNull(AppSettings.validateConnection("openai", "key", "https://proxy.example/v1",
                 "vision", "responses", timeout))
         }
+    }
+
+    @Test fun privacyConsentStoresCurrentNoticeVersion() {
+        val values = mutableMapOf<String, Any>()
+        val settings = AppSettings(preferences(values))
+
+        assertFalse(settings.privacyAccepted)
+        settings.privacyAccepted = true
+
+        assertTrue(settings.privacyAccepted)
+        assertEquals(AppSettings.PRIVACY_NOTICE_VERSION, values["privacy_notice_version"])
+        assertTrue(settings.privacyAcceptedAtMillis > 0L)
+    }
+
+    @Test fun legacyPrivacyConsentIsMigrated() {
+        val values = mutableMapOf<String, Any>("privacy_accepted" to true)
+        val settings = AppSettings(preferences(values))
+
+        assertTrue(settings.privacyAccepted)
+        assertEquals(AppSettings.PRIVACY_NOTICE_VERSION, values["privacy_notice_version"])
+        assertEquals(0L, settings.privacyAcceptedAtMillis)
     }
 }

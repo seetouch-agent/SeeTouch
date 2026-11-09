@@ -1,8 +1,12 @@
 package com.seetouch.app.ui
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -47,6 +51,7 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -164,7 +169,13 @@ private fun SeeTouchApp(
     onHandled: () -> Unit,
 ) {
     var page by remember { mutableStateOf(AppPage.HOME) }
-    var onboardingStep by remember { mutableIntStateOf(if (settings.onboardingComplete) -1 else 0) }
+    var onboardingStep by remember {
+        mutableIntStateOf(when {
+            settings.onboardingComplete && !settings.privacyAccepted -> 1
+            settings.onboardingComplete -> -1
+            else -> 0
+        })
+    }
     var resultError by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<TaskResult?>(null) }
     var lastResultId by remember { mutableStateOf<String?>(null) }
@@ -214,7 +225,7 @@ private fun SeeTouchApp(
             AgentMemoryScreen { page = AppPage.SETTINGS }
         }
         page == AppPage.SETTINGS -> SettingsScreen(
-            settings, { page = AppPage.MEMORY }, { page = AppPage.PERMISSIONS },
+            settings, { page = AppPage.MEMORY }, { page = AppPage.HISTORY }, { page = AppPage.PERMISSIONS },
             { page = AppPage.HELP }, { page = AppPage.HOME },
         )
         page == AppPage.PERMISSIONS -> PermissionCenter(settings, resumeVersion) { page = AppPage.SETTINGS }
@@ -251,7 +262,8 @@ private fun OnboardingFlow(
     when (step) {
         0 -> WelcomeStep { onStepChange(1) }
         1 -> PrivacyStep(settings.privacyAccepted, {
-            settings.privacyAccepted = true; onStepChange(2)
+            settings.privacyAccepted = true
+            if (settings.onboardingComplete) onFinish() else onStepChange(2)
         }) { onStepChange(0) }
         2 -> OnboardingModelStep(settings, { onStepChange(1) }) { onStepChange(3) }
         3 -> OnboardingPermissionStep(settings, resumeVersion, { onStepChange(2) }) { onStepChange(4) }
@@ -282,16 +294,23 @@ private fun WelcomeStep(onNext: () -> Unit) {
 
 @Composable
 private fun PrivacyStep(accepted: Boolean, onAccepted: () -> Unit, onBack: () -> Unit) {
-    OnboardingScaffold("隐私说明", 2, onBack) {
+    val context = LocalContext.current
+    var checked by remember(accepted) { mutableStateOf(accepted) }
+    OnboardingScaffold("隐私说明", 2, onBack, scrollable = true) {
         Text("SeeTouch 如何处理数据", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
         PrivacyItem(Icons.Rounded.Info, "屏幕内容", "任务执行时会截取当前屏幕，并发送给你选择的模型服务。")
-        PrivacyItem(Icons.Rounded.Lock, "本地记录", "任务步骤、结果和截图保存在本机，可在任务历史中查看。")
+        PrivacyItem(Icons.Rounded.Lock, "本地记录", "任务步骤和结果保存在本机；截图默认保留 7 天，可在任务历史中调整或删除。")
+        PrivacyItem(Icons.Rounded.CheckCircle, "无障碍服务", "仅在你发起任务后用于读取界面、截图及执行点击、滑动和输入。")
         PrivacyItem(Icons.Rounded.Warning, "敏感操作", "发送、删除等敏感操作会暂停并等待你确认。")
-        Spacer(Modifier.weight(1f))
-        Button(onClick = onAccepted, modifier = Modifier.fillMaxWidth().height(54.dp)) {
-            Text(if (accepted) "已同意并继续" else "同意并继续")
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = checked, onCheckedChange = { checked = it })
+            Text("我已阅读并同意第 ${AppSettings.PRIVACY_NOTICE_VERSION} 版隐私说明")
         }
+        Button(onClick = onAccepted, enabled = checked, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("同意并继续") }
+        TextButton(onClick = { (context as? Activity)?.finish() }, modifier = Modifier.fillMaxWidth()) { Text("暂不同意并退出") }
+        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -442,6 +461,7 @@ private fun TaskScreen(
     var instruction by remember { mutableStateOf("") }
     var warning by remember { mutableStateOf<String?>(null) }
     val accessibilityReady = remember(resumeVersion) { SeeTouchAccessibilityService.instance != null }
+    val networkAvailable = remember(resumeVersion) { isNetworkAvailable(context) }
     val configured = settings.connectionError() == null
     val displayState = state
 
@@ -488,9 +508,12 @@ private fun TaskScreen(
                     Column(Modifier.padding(16.dp)) {
                         OutlinedTextField(
                             value = instruction, onValueChange = { instruction = it; warning = null },
+                            label = { Text("任务指令") },
                             placeholder = { Text("例如：打开设置，把深色模式打开") },
                             modifier = Modifier.fillMaxWidth(), enabled = !displayState.workerActive,
                             minLines = 3, maxLines = 6, shape = RoundedCornerShape(18.dp),
+                            isError = instruction.length > 500,
+                            supportingText = { Text("${instruction.length} / 500") },
                         )
                         TextButton(
                             onClick = { instruction = "打开设置，把深色模式打开"; warning = null },
@@ -502,10 +525,13 @@ private fun TaskScreen(
                         Button(
                             onClick = {
                                 warning = null
+                                val inputError = taskInputError(instruction)
                                 when {
-                                    instruction.isBlank() -> warning = "请输入任务指令"
+                                    inputError != null -> warning = inputError
+                                    TaskController.isRunning -> warning = "已有任务正在进行，请先终止当前任务"
                                     !configured -> warning = "请先在设置中完成模型配置；尚未执行任何真实任务。"
                                     !accessibilityReady -> warning = "请先在权限中心开启无障碍服务；尚未执行任何真实任务。"
+                                    !isNetworkAvailable(context) -> warning = "当前网络不可用，请连接网络后再试；尚未执行任务。"
                                     else -> {
                                         TaskController.resetIfFinished()
                                         TaskExecutionService.start(context, instruction.trim(), settings.toTaskConfigJson())
@@ -522,8 +548,13 @@ private fun TaskScreen(
                     }
                 }
             }
-            if ((!configured || !accessibilityReady)) {
-                item { SetupAlert(configured, accessibilityReady, onOpenSettings, onOpenPermissions) }
+            if (!configured || !accessibilityReady || !networkAvailable) {
+                item {
+                    SetupAlert(configured, accessibilityReady, networkAvailable, onOpenSettings,
+                        onOpenPermissions) {
+                        context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                    }
+                }
             }
             item { TaskStatusCard(displayState, onOpenResult) }
             item { RecoveryNotice(resumeVersion, state.workerActive, onOpenRecovery) }
@@ -540,8 +571,10 @@ private fun TaskScreen(
 private fun SetupAlert(
     configured: Boolean,
     accessibilityReady: Boolean,
+    networkAvailable: Boolean,
     onOpenSettings: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenNetwork: () -> Unit,
 ) {
     ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), shape = RoundedCornerShape(20.dp)) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -553,12 +586,17 @@ private fun SetupAlert(
                     when {
                         !configured && !accessibilityReady -> "模型服务和无障碍服务尚未就绪"
                         !configured -> "模型服务尚未配置"
-                        else -> "无障碍服务尚未开启"
+                        !accessibilityReady -> "无障碍服务尚未开启"
+                        else -> "当前网络不可用"
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            TextButton(onClick = if (!configured) onOpenSettings else onOpenPermissions) { Text("去完成") }
+            TextButton(onClick = when {
+                !configured -> onOpenSettings
+                !accessibilityReady -> onOpenPermissions
+                else -> onOpenNetwork
+            }) { Text("去完成") }
         }
     }
 }
@@ -639,6 +677,7 @@ private fun StepCard(step: StepInfo) {
 private fun SettingsScreen(
     settings: AppSettings,
     onOpenMemory: () -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenHelp: () -> Unit,
     onBack: () -> Unit,
@@ -650,6 +689,7 @@ private fun SettingsScreen(
     var reasoningEffort by remember { mutableStateOf(settings.reasoningEffort) }
     var thinkingMode by remember { mutableStateOf(settings.thinkingMode) }
     var maxSteps by remember { mutableStateOf(settings.maxSteps.toString()) }
+    var taskTimeoutMinutes by remember { mutableStateOf(settings.taskTimeoutMinutes.toString()) }
     var apiMode by remember { mutableStateOf(settings.apiMode) }
     var timeoutSeconds by remember { mutableStateOf(settings.timeoutSeconds.toString()) }
     var showKey by remember(reasoner) { mutableStateOf(false) }
@@ -720,6 +760,7 @@ private fun SettingsScreen(
                 }
                 HorizontalDivider()
                 NavigationRow("权限中心", "检查无障碍与通知状态", Icons.Rounded.CheckCircle, onOpenPermissions)
+                NavigationRow("任务历史与截图", "查看记录并设置截图保留天数", Icons.Rounded.History, onOpenHistory)
                 NavigationRow("记忆与经验", "管理偏好和操作经验", Icons.Rounded.Tune, onOpenMemory)
                 NavigationRow("帮助与关于", "使用说明和问题排查", Icons.Rounded.HelpOutline, onOpenHelp)
             }
@@ -736,7 +777,19 @@ private fun SettingsScreen(
             }
             if (showAdvanced) {
                 SectionCard("高级设置") {
-                    OutlinedTextField(value = maxSteps, onValueChange = { maxSteps = it.filter(Char::isDigit); saved = false }, label = { Text("最大步数") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(
+                        value = maxSteps,
+                        onValueChange = { maxSteps = it.filter(Char::isDigit); saved = false },
+                        label = { Text("最大步数") }, supportingText = { Text("10–60 步，默认 30 步") },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = taskTimeoutMinutes,
+                        onValueChange = { taskTimeoutMinutes = it.filter(Char::isDigit); saved = false },
+                        label = { Text("单任务超时（分钟）") }, supportingText = { Text("3–30 分钟，默认 10 分钟") },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    )
                     Spacer(Modifier.height(10.dp))
                     if (reasoner == "doubao") {
                         Text("豆包深度思考")
@@ -757,13 +810,16 @@ private fun SettingsScreen(
                 onClick = {
                     val timeout = if (reasoner == "openai") timeoutSeconds.toIntOrNull() else settings.timeoutSeconds
                     val steps = maxSteps.toIntOrNull()
+                    val taskTimeout = taskTimeoutMinutes.toIntOrNull()
                     saveError = AppSettings.validateConnection(reasoner, apiKey, baseUrl, modelId, apiMode, timeout ?: 0)
-                        ?: if (steps == null || steps !in 1..200) "最大步数应为 1–200"
+                        ?: if (steps == null || steps !in 10..60) "最大步数应为 10–60"
+                        else if (taskTimeout == null || taskTimeout !in 3..30) "单任务超时应为 3–30 分钟"
                         else if (confirmationTimeout.toIntOrNull()?.let { it !in 30..300 } != false) "确认超时应为 30–300 秒"
                         else if (reasoner == "openai" && reasoningEffort !in setOf("", "none", "minimal", "low", "medium", "high", "xhigh")) "思考强度填写不正确"
                         else null
-                    if (saveError == null && timeout != null && steps != null) {
+                    if (saveError == null && timeout != null && steps != null && taskTimeout != null) {
                         settings.saveConnection(reasoner, apiKey, baseUrl, modelId, apiMode, timeout, thinkingMode, reasoningEffort, steps)
+                        settings.taskTimeoutMinutes = taskTimeout
                         settings.confirmationTimeout = confirmationTimeout.toInt()
                         saved = true
                     }
@@ -784,12 +840,16 @@ private fun PermissionCenter(settings: AppSettings, resumeVersion: Int, onBack: 
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
     val accessibilityReady = remember(resumeVersion, refresh) { SeeTouchAccessibilityService.instance != null }
     val notificationReady = remember(resumeVersion, refresh) { hasNotificationPermission(context) }
+    val networkAvailable = remember(resumeVersion, refresh) { isNetworkAvailable(context) }
     Scaffold(topBar = { AppTopBar("权限中心", onBack) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("必要配置", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             PermissionRow("无障碍服务", "截图、识别界面并执行操作", accessibilityReady) { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             PermissionRow("通知权限", "后台显示任务进度和结果", notificationReady) {
                 if (Build.VERSION.SDK_INT >= 33) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            PermissionRow("网络连接", "调用模型服务并执行联网任务", networkAvailable) {
+                context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
             }
             PhoneMonitoringPermission(refresh + resumeVersion) { notificationLauncher.launch(Manifest.permission.READ_PHONE_STATE) }
             PermissionRow("悬浮球入口", "在其他应用上方显示任务入口", settings.floatingEntryEnabled) {
@@ -827,6 +887,7 @@ private fun PermissionRow(title: String, description: String, ready: Boolean, on
 
 @Composable
 private fun HelpScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
     Scaffold(topBar = { AppTopBar("帮助与关于", onBack) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -837,9 +898,38 @@ private fun HelpScreen(onBack: () -> Unit) {
                 }
             }
             item { HelpCard("如何开始任务？", "在首页输入目标并点击“开始任务”，或者点击悬浮球从当前应用直接发起。") }
+            item {
+                HelpCard(
+                    "示例指令",
+                    "1. 打开蓝牙\n" +
+                        "2. 定一个明天早上 7 点的闹钟\n" +
+                        "3. 在日历里添加明天下午三点的小组会议\n" +
+                        "4. 用高德地图搜索同济大学嘉定校区\n" +
+                        "5. 在美团搜索附近的奶茶店\n" +
+                        "6. 在京东搜索机械键盘\n" +
+                        "7. 在小红书搜索上海咖啡店\n" +
+                        "8. 在哔哩哔哩搜索采莲曲\n" +
+                        "9. 查看今天上海的天气\n" +
+                        "10. 查一下明天上海的天气，发到微信文件传输助手",
+                )
+            }
             item { HelpCard("为什么不能开始？", "请在权限中心检查无障碍服务，并在设置中确认模型地址、密钥和模型 ID。") }
             item { HelpCard("任务执行中如何停止？", "首页、悬浮进度窗和通知栏都提供暂停、继续和终止入口。") }
             item { HelpCard("哪些操作需要确认？", "发送消息、删除内容等敏感操作会暂停，并展示目标与可能后果。") }
+            item { HelpCard("开源协议", "SeeTouch 采用 Apache License 2.0；第三方依赖和模型服务遵循各自的许可证与服务条款。") }
+            item { HelpCard("贡献者", "同济大学软件工程课程第 6 组；完整贡献记录以代码仓库提交历史为准。") }
+            item {
+                OutlinedButton(
+                    onClick = { openExternalPage(context, "https://github.com/seetouch-agent/SeeTouch") },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                ) { Text("查看上游仓库") }
+            }
+            item {
+                OutlinedButton(
+                    onClick = { openExternalPage(context, "https://github.com/seetouch-agent/SeeTouch/issues") },
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                ) { Text("反馈问题") }
+            }
         }
     }
 }
@@ -912,6 +1002,23 @@ private fun hasNotificationPermission(context: android.content.Context): Boolean
         context,
         Manifest.permission.POST_NOTIFICATIONS,
     ) == PackageManager.PERMISSION_GRANTED
+
+private fun isNetworkAvailable(context: android.content.Context): Boolean {
+    val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+    val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+}
+
+internal fun taskInputError(instruction: String): String? = when {
+    instruction.isBlank() -> "请输入任务指令"
+    instruction.length > 500 -> "任务指令不能超过 500 字"
+    else -> null
+}
+
+private fun openExternalPage(context: android.content.Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+}
 
 @Composable
 private fun PhoneMonitoringPermission(refresh: Int, request: () -> Unit) {
