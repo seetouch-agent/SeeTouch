@@ -44,6 +44,7 @@ from ..device.base import (
     DeviceError,
     OpenAppNeedsVisual,
     OpenAppNotFound,
+    OpenAppNotInstalled,
 )
 from ..harness import (
     DEFAULT_GROUNDING_RADIUS,
@@ -357,6 +358,9 @@ class Runner:
         # 弹窗已在截图前处理；设备提供结构化节点时用它覆盖文本树，没有时复用
         # 本步已读到的 ui_context，避免同一步重复读取界面。
         self._observation = self._build_observation(screenshot, raw_size)
+        # FR-EXE-09：记录本步是否读到结构化节点；node_assist_used 在落点校准后确定。
+        ui_nodes_read = self._observation.has_nodes
+        node_assist_used = False
         ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
 
@@ -419,6 +423,7 @@ class Runner:
                 screen_unchanged_streak=unchanged,
                 app=app_label,
                 screen_geometry=self._observation_geometry(),
+                ui_nodes_read=ui_nodes_read,
             )
             session.mark_aborted(reason)
             self._finished = True
@@ -473,6 +478,7 @@ class Runner:
                 out.action = grounding.action
             if grounding.note:
                 pre_notes.append(grounding.note)
+            node_assist_used = grounding.node is not None
         for problem in validate_action(out.action, self._observation):
             pre_notes.append(f"action_diagnostic: {problem}")
 
@@ -497,6 +503,8 @@ class Runner:
                 screen_unchanged_streak=unchanged,
                 app=app_label,
                 screen_geometry=self._observation_geometry(),
+                ui_nodes_read=ui_nodes_read,
+                node_assist_used=node_assist_used,
             )
             return self._timeout_result(step, out, screenshot, screenshot_path)
         self._check_takeover(check_nodes=True)
@@ -543,7 +551,9 @@ class Runner:
                                 screenshot_path=screenshot_path, reasoning_time=reasoning_time,
                                 notes=interaction_notes, ui_context=ui_context,
                                 screen_unchanged_streak=unchanged, app=app_label,
-                                screen_geometry=self._observation_geometry())
+                                screen_geometry=self._observation_geometry(),
+                                ui_nodes_read=ui_nodes_read,
+                                node_assist_used=node_assist_used)
             if step >= task.max_steps:
                 session.mark_aborted("max_steps_reached")
                 self._finished = True
@@ -573,6 +583,8 @@ class Runner:
                         ui_context=ui_context, screen_unchanged_streak=unchanged,
                         app=app_label,
                         screen_geometry=self._observation_geometry(),
+                        ui_nodes_read=ui_nodes_read,
+                        node_assist_used=node_assist_used,
                     )
                     session.mark_aborted("premature_completion")
                     self._finished = True
@@ -592,6 +604,8 @@ class Runner:
                     reasoning_time=reasoning_time, ui_context=ui_context,
                     screen_unchanged_streak=unchanged, app=app_label,
                     screen_geometry=self._observation_geometry(),
+                    ui_nodes_read=ui_nodes_read,
+                    node_assist_used=node_assist_used,
                 )
                 return StepResult(
                     step=step, screenshot=screenshot, screenshot_path=screenshot_path,
@@ -613,6 +627,8 @@ class Runner:
                 screen_unchanged_streak=unchanged,
                 app=app_label,
                 screen_geometry=self._observation_geometry(),
+                ui_nodes_read=ui_nodes_read,
+                node_assist_used=node_assist_used,
             )
             if failed:
                 session.mark_aborted(str(terminal_reason))
@@ -649,6 +665,8 @@ class Runner:
                     screen_unchanged_streak=unchanged,
                     app=app_label,
                     screen_geometry=self._observation_geometry(),
+                    ui_nodes_read=ui_nodes_read,
+                    node_assist_used=node_assist_used,
                 )
                 session.mark_aborted("user_denied")
                 self._finished = True
@@ -690,6 +708,16 @@ class Runner:
             success = True
         except (RunStopped, ReobserveRequired, ScreenCheckRequired):
             raise
+        except OpenAppNotInstalled as exc:
+            # 实时包列表确认未安装:明确的失败原因,不要换词重试或去桌面翻图标。
+            reject_code = "open_app_not_installed"
+            logger.info("OPEN not installed: %r (%s)", exc.request, exc.package)
+            notes.append(
+                f"❗ 应用 '{exc.request}' 未安装(包名 {exc.package} 不在本机已安装列表)。"
+                f"不要再次 OPEN 同一个应用;如果它是任务目标,直接输出 COMPLETE,"
+                f'parameters 为 {{"status":"failed","reason":"app_not_installed"}}。'
+            )
+            success = True
         except OpenAppNotFound as exc:
             reject_code = "open_app_not_found"
             self._open_miss_count += 1
@@ -705,8 +733,10 @@ class Runner:
                 )
             else:
                 notes.append(
-                    f"OPEN '{exc.request}' 未匹配到应用,也没有相似候选。"
-                    f"请改用更短的核心关键词重新 OPEN(系统会按关键词搜索)。"
+                    f"OPEN '{exc.request}' 未匹配到应用,也没有相似候选,"
+                    f"本机可能未安装该应用。请改用更短的核心关键词或准确名称重试;"
+                    f"确认本机确实没有该应用时,输出 COMPLETE,parameters 为 "
+                    f'{{"status":"failed","reason":"app_not_installed"}}。'
                 )
             success = True
         except OpenAppNeedsVisual as exc:
@@ -774,6 +804,8 @@ class Runner:
             execution_result=action_result.to_dict(),
             app=app_label,
             screen_geometry=self._observation_geometry(),
+            ui_nodes_read=ui_nodes_read,
+            node_assist_used=node_assist_used,
         )
         self._ledger.record(StepEntry(
             step=step,

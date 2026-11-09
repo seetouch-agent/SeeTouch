@@ -13,7 +13,11 @@ import pytest
 
 from seetouch.device.android.app_index import AppIndexEntry, StaticAppIndexSource
 from seetouch.device.android.app_launcher import is_package_like
-from seetouch.device.base import OpenAppNeedsVisual, OpenAppNotFound
+from seetouch.device.base import (
+    OpenAppNeedsVisual,
+    OpenAppNotFound,
+    OpenAppNotInstalled,
+)
 
 
 def test_is_package_like_positive():
@@ -118,6 +122,30 @@ def test_package_direct_still_works(env):
     launcher = make()
     assert launcher.open("com.foo.bar") == "com.foo.bar"
     assert started == ["com.foo.bar"]
+
+
+def test_package_like_not_installed_raises_explicit_error(env):
+    """包名格式且实时包列表没有:明确报未安装,不启动也不走视觉兜底。"""
+    make, started, home, _, _ = env
+    launcher = make()
+    with pytest.raises(OpenAppNotInstalled) as exc_info:
+        launcher.open("com.missing.app")
+    assert exc_info.value.request == "com.missing.app"
+    assert exc_info.value.package == "com.missing.app"
+    assert started == []
+    assert home == []
+
+
+def test_stale_index_entry_reports_not_installed(env):
+    """索引里还有条目但包已卸载:不尝试启动,直接报未安装。"""
+    make, started, home, installed, _ = env
+    installed.remove("tv.danmaku.bili")
+    launcher = make()
+    with pytest.raises(OpenAppNotInstalled) as exc_info:
+        launcher.open("哔哩哔哩")
+    assert exc_info.value.package == "tv.danmaku.bili"
+    assert started == []
+    assert home == []
 
 
 def test_no_index_falls_back_to_visual(env):

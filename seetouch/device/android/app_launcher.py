@@ -24,7 +24,7 @@ import re
 from pathlib import Path
 from typing import Callable
 
-from ..base import OpenAppNeedsVisual, OpenAppNotFound
+from ..base import OpenAppNeedsVisual, OpenAppNotFound, OpenAppNotInstalled
 from ...core.control import RunStopped, ReobserveRequired
 from ...safety.screen import ScreenCheckRequired
 from .app_index import AppIndex, AppIndexSource
@@ -98,6 +98,7 @@ class AppLauncher:
 
         Raises:
             OpenAppNotFound:    索引可用但未高置信命中(携带候选应用名)
+            OpenAppNotInstalled: 实时包列表确认该应用未安装
             OpenAppNeedsVisual: 索引不可用且其他途径都未命中(已回桌面)
         """
         request = (name_or_package or "").strip()
@@ -117,6 +118,10 @@ class AppLauncher:
         if self._index is not None and not self._index.is_empty():
             entry, candidates = self._index.resolve(request)
             if entry is not None:
+                if installed and entry.package not in installed:
+                    # 索引(PC 端 applist.json)可能过期;实时包列表才是准的,
+                    # 直接告诉模型"未安装",不要尝试启动再走候选/视觉兜底。
+                    raise OpenAppNotInstalled(request, entry.package)
                 if self._try_launch("index", request, entry.package):
                     if entry.label != request:
                         # 强模糊命中且前台已验证,回写映射,下次免搜索
@@ -124,9 +129,13 @@ class AppLauncher:
                     return entry.package
 
         # ⑤ package 直通(内部调用兼容)
-        if is_package_like(request) and request in installed:
-            if self._try_launch("package", request, request):
-                return request
+        if is_package_like(request):
+            if request in installed:
+                if self._try_launch("package", request, request):
+                    return request
+            elif installed:
+                # 实时包列表非空且不含该包 -> 确认未安装,视觉兜底也找不到
+                raise OpenAppNotInstalled(request, request)
 
         if self._index is not None and not self._index.is_empty():
             # ④ 候选反馈给模型

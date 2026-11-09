@@ -122,6 +122,24 @@ class OpenAppNotFound(AppLaunchError):
         super().__init__(msg, context={"request": request, "suggestions": self.suggestions})
 
 
+class OpenAppNotInstalled(OpenAppNotFound):
+    """应用已确认未安装:包名不在本机实时包列表中。
+
+    与普通的 OpenAppNotFound 区分开,Runner 可以明确告诉模型"未安装",
+    而不是让模型继续换关键词或去桌面翻图标。
+
+    Attributes:
+        request: 用户请求的应用名或包名
+        package: 确认未安装的包名(可能等于 request)
+    """
+
+    def __init__(self, request: str, package: str):
+        self.package = package
+        super().__init__(request, [])
+        self.message = f"App not installed: {request!r} ({package})"
+        self.context["package"] = package
+
+
 class OpenAppNeedsVisual(AppLaunchError):
     """应用名需要视觉兜底(索引不可用或多次候选反馈仍未命中)。
 

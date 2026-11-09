@@ -248,11 +248,13 @@ tests/              # 当前维护的 Python 测试入口
 
 设备动作执行后生成结构化结果并写入 `trace.jsonl` 的 `execution` 字段：`status`（ok / failed / rejected）、`dispatched`、`effect`（changed / verified / unchanged / unknown / not_checked）、耗时、错误码和前后前台包名。CLICK、LONG_PRESS、SCROLL、BACK、HOME 比较执行前后的 UI 树与前台应用判断是否生效；TYPE 回读焦点输入框文本校验。判定为 `unchanged` 时，原因写入下一步历史，提示模型换位置或换策略。校验只复用已有观察，不额外调用模型；额外的前后采样可用 `SEETOUCH_VALIDATE_EFFECTS=0` 关闭，此时 `effect` 为 `not_checked`。
 
+每步还会在 `trace.jsonl` 记录两个节点辅助字段：`ui_nodes_read` 表示本步是否读到结构化界面节点（UI 树不可用时为 `false`，模型只看截图）；`node_assist_used` 表示本步动作是否借助节点数据（点击/长按落点匹配到控件，包括被吸附到控件中心）。两者都为 `false` 时，说明该步完全依赖视觉坐标执行，复盘误点时可优先检查这类步骤。
+
 每步截图前会检查 UI 树中的常见弹窗。更新、评分、广告和“我知道了”类提示，只要出现语义明确的“以后再说 / 跳过 / 我知道了”按钮，Runner 会先关闭再截图，并把结果写入 `interactions.jsonl`；权限弹窗永不自动同意，只会把按钮和坐标写进提示词交给模型。同一弹窗最多自动关闭 2 次，任务本身在说更新、评分、权限、跳过等内容时也不抢答。可用 `SEETOUCH_POPUP_HANDLING=0` 关闭。识别基于中文按钮文案；英文系统弹窗目前只作为普通界面交给模型。
 
 坐标采用 0–1000 归一化；设备层按实际屏幕尺寸换算。坐标空间以截图尺寸为准，并记录屏幕旋转角（0/1/2/3 对应 0°/90°/180°/270°）。旋转、折叠、分屏或分辨率变化后，下一次截图会自动更新几何；Runner 在派发 CLICK / LONG_PRESS / SCROLL 前还会再校验一次，若推理期间几何发生变化就重新观察，不按旧布局点击。每步实际使用的 `[width, height, rotation]` 写入 `trace.jsonl` 的 `screen_geometry` 字段。Runner 将截图宽度降至最多 720 像素，保持比例，供模型和本地记录使用。
 
-OPEN 按应用显示名查找并启动应用；无法匹配时反馈候选或通过屏幕查找。实现细节见 [技术决策](memory/technical_decisions.md)。
+OPEN 按应用显示名查找并启动应用；无法匹配时反馈候选或通过屏幕查找。实时包列表确认目标应用未安装时（包名格式的请求不在已安装列表，或索引条目对应的包已被卸载），Runner 会向模型明确反馈“未安装”，并提示任务目标是该应用时直接以 `app_not_installed` 结束，不再换关键词重试或翻桌面。实现细节见 [技术决策](memory/technical_decisions.md)。
 
 跨应用任务中，每步提示词会标注当前前台应用；发生切换时附带“从哪个应用切到哪个应用”和离开前最后一步的界面摘要，历史摘要也逐步标注所属应用，供模型在应用之间传递已读到的信息。显示名由本机应用索引反查，索引缺失时回退为包名；`SEETOUCH_APP_CONTEXT=0` 可关闭。切换事件写入 `interactions.jsonl` 的 `app_switch`，`trace.jsonl` 每步新增 `app` 字段。
 
