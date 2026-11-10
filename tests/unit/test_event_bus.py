@@ -26,7 +26,9 @@ def test_unsubscribe():
     """unsubscribe 后 handler 不再被调用。"""
     bus = EventBus()
     results = []
-    handler = lambda **kw: results.append(1)
+
+    def handler(**kw):
+        results.append(1)
     bus.subscribe("e", handler)
     bus.emit("e")
     bus.unsubscribe("e", handler)

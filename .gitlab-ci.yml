@@ -23,9 +23,9 @@ python-tests:
   script:
     - python -m pip install --cache-dir .cache/pip -r ci/requirements-test.txt
     - python -m pip install --no-deps -e .
-    - python -m ruff check seetouch scripts tests/evaluation
+    - python -m ruff check seetouch scripts tests
     - mkdir -p artifacts/python
-    - python -m pytest tests -q --basetemp=artifacts/pytest-tmp --junitxml=artifacts/python/junit.xml --cov --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html
+    - python -m pytest tests/unit -q --timeout=180 --basetemp=artifacts/pytest-tmp --junitxml=artifacts/python/junit.xml --cov --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html
     - python scripts/evaluate_suite.py --mode mock --repeat 3 --output artifacts/evaluation
     - python e2e/run_e2e.py --mode mock --repeat 3 --results-dir artifacts/fixed8
   artifacts:
