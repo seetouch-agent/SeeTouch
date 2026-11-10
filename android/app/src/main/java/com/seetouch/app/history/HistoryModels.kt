@@ -71,6 +71,36 @@ data class HistoryPage(val tasks: List<HistoryTask>, val total: Int, val offset:
     }
 }
 
+data class HistoryDeletionFailure(val taskId: String, val reason: String)
+
+/** A partial batch retains the IDs already deleted, even when cleanup must be retried. */
+data class HistoryDeleteResult(
+    val complete: Boolean,
+    val requestedCount: Int,
+    val deletedTaskIds: List<String>,
+    val skippedTaskIds: List<String>,
+    val failedTaskIds: List<String>,
+    val failures: List<HistoryDeletionFailure>,
+    val cleanupPendingTaskIds: List<String>,
+    val warnings: List<String>,
+    val localCleanupPending: Boolean = false,
+) {
+    companion object {
+        fun fromJson(o: JSONObject) = HistoryDeleteResult(
+            complete = o.optBoolean("complete"),
+            requestedCount = o.optInt("requested_count"),
+            deletedTaskIds = o.optJSONArray("deleted_task_ids").strings(),
+            skippedTaskIds = o.optJSONArray("skipped_task_ids").strings(),
+            failedTaskIds = o.optJSONArray("failed_task_ids").strings(),
+            failures = o.optJSONArray("failures").objects().map {
+                HistoryDeletionFailure(it.text("task_id"), it.text("reason"))
+            },
+            cleanupPendingTaskIds = o.optJSONArray("cleanup_pending_task_ids").strings(),
+            warnings = o.optJSONArray("warnings").strings(),
+        )
+    }
+}
+
 data class HistoryStep(val number: Int, val action: String, val summary: String, val screen: String,
     val parameters: String, val screenshot: String?, val timestamp: Double, val usage: String,
     val reasoningTime: Double, val executionTime: Double, val execution: String, val notes: List<String>) {

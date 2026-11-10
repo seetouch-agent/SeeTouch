@@ -93,6 +93,30 @@ class AppLauncher:
         self._index = AppIndex(index_source) if index_source is not None else None
         self._learned = _load_learned()
 
+    def resolve(self, request: str) -> str | None:
+        """Read-only high-confidence target lookup; no launch, HOME or learning."""
+        request = (request or "").strip()
+        installed = self._get_installed_packages()
+        learned = self._learned.get(request)
+        if learned and learned in installed:
+            return learned
+        if self._index is not None and not self._index.is_empty():
+            entry, _ = self._index.resolve(request)
+            if entry is not None:
+                return entry.package
+        return request if is_package_like(request) and request in installed else None
+
+    def open_resolved(self, package: str) -> None:
+        """Dispatch only the approved package; never fall back to another target."""
+        installed = self._get_installed_packages()
+        if package not in installed:
+            if installed:
+                # 实时包列表非空且不含该包 -> 确认未安装(区别于启动失败)
+                raise OpenAppNotInstalled(package, package)
+            raise OpenAppNotFound(package, [])
+        if not self._try_launch("approved", package, package):
+            raise OpenAppNotFound(package, [])
+
     def open(self, name_or_package: str) -> str:
         """启动 app,返回实际使用的 package。
 

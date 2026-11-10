@@ -10,6 +10,17 @@ import java.io.File
 import java.nio.file.Files
 
 class HistoryModelsTest {
+    @Test fun recoveryEventsExplainFreshObservationWithoutDumpingDebugPayload() {
+        val restored = HistoryEvent.fromJson(JSONObject("""{"type":"recovery_resumed","raw_output":"private-provider-canary","reason":"raw-debug-canary"}"""))
+        assertEquals("恢复执行", HistoryPresentation.eventLabel(restored.type))
+        assertTrue(restored.body.contains("重新观察"))
+        assertFalse(restored.body.contains("canary"))
+        val interrupted = HistoryEvent.fromJson(JSONObject("""{"type":"interrupted","reason":"restart_requested"}"""))
+        assertTrue(interrupted.body.contains("恢复点保留"))
+        val paused = HistoryEvent.fromJson(JSONObject("""{"type":"recovery_pause","reason":"网络中断，请检查网络后继续","raw_output":"private-provider-canary"}"""))
+        assertTrue(paused.body.contains("检查网络"))
+        assertFalse(paused.body.contains("canary"))
+    }
     @get:Rule val temporary = TemporaryFolder()
 
     @Test fun detailKeepsRetryImagesAndControlEventsWhenAScreenshotIsMissing() {

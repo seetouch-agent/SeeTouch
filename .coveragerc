@@ -1,0 +1,23 @@
+[run]
+branch = False
+source =
+    seetouch.core
+  seetouch.device
+  seetouch.history
+  seetouch.memory
+  seetouch.harness
+    seetouch.reasoning
+    seetouch.safety
+    seetouch.perception
+    seetouch.evaluation
+
+[report]
+show_missing = True
+fail_under = 70
+skip_empty = True
+
+[xml]
+output = artifacts/python/coverage.xml
+
+[html]
+directory = artifacts/python/htmlcov

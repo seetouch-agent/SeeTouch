@@ -76,6 +76,25 @@ def test_exact_label_hit(env):
     assert not mod.LEARNED_CACHE_PATH.exists()
 
 
+def test_resolution_has_no_launch_home_or_learning_side_effect(env):
+    make, started, home, _, mod = env
+    launcher = make()
+    assert launcher.resolve("哔哩哔哩") == "tv.danmaku.bili"
+    assert launcher.resolve("不存在") is None
+    assert started == [] and home == []
+    assert not mod.LEARNED_CACHE_PATH.exists()
+
+
+def test_resolved_dispatch_never_switches_to_another_candidate(env):
+    make, started, home, installed, _ = env
+    launcher = make()
+    package = launcher.resolve("哔哩哔哩")
+    installed.remove(package)
+    with pytest.raises(OpenAppNotFound):
+        launcher.open_resolved(package)
+    assert started == [] and home == []
+
+
 def test_exact_label_hit_normalized(env):
     """归一化匹配:空格/大小写差异不影响命中。"""
     make, started, _, _, _ = env
@@ -146,6 +165,24 @@ def test_stale_index_entry_reports_not_installed(env):
     assert exc_info.value.package == "tv.danmaku.bili"
     assert started == []
     assert home == []
+
+
+def test_open_resolved_launches_approved_package(env):
+    """已批准的目标包直接启动。"""
+    make, started, _, _, _ = env
+    make().open_resolved("com.foo.bar")
+    assert started == ["com.foo.bar"]
+
+
+def test_open_resolved_reports_not_installed(env):
+    """已批准包在派发时已不在实时包列表:报未安装,不尝试启动。"""
+    make, started, _, installed, _ = env
+    installed.remove("tv.danmaku.bili")
+    launcher = make()
+    with pytest.raises(OpenAppNotInstalled) as exc_info:
+        launcher.open_resolved("tv.danmaku.bili")
+    assert exc_info.value.package == "tv.danmaku.bili"
+    assert started == []
 
 
 def test_no_index_falls_back_to_visual(env):

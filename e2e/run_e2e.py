@@ -354,9 +354,27 @@ def _read_jsonl(path: Path) -> list[dict]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Preserve every legacy six-case invocation. The explicit --suite=srs
+    # opt-in routes to the current frozen offline protocol.
+    effective = list(sys.argv[1:] if argv is None else argv)
+    if "--suite=srs" in effective or "--suite" in effective:
+        if "--suite=srs" in effective:
+            effective.remove("--suite=srs")
+        else:
+            index = effective.index("--suite")
+            if effective[index:index + 2] != ["--suite", "srs"]:
+                raise SystemExit("Only --suite srs is supported")
+            del effective[index:index + 2]
+        sys.path.insert(0, str(ROOT))
+        from scripts.evaluate_suite import main as evaluate_main
+        return evaluate_main(effective)
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("real", "mock"), default="real",
+                        help="real preserves the six device cases; mock runs fixed six-plus-two offline contracts")
     parser.add_argument("--serial", default=os.environ.get("SEETOUCH_DEVICE_SERIAL", "emulator-5554"))
-    parser.add_argument("--case", action="append", choices=[c.case_id for c in CASES])
+    sys.path.insert(0, str(ROOT))
+    from e2e.offline_fixed import FAILURE_IDS, run_fixed_mock, write_stability
+    parser.add_argument("--case", action="append", choices=[c.case_id for c in CASES] + list(FAILURE_IDS))
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--max-steps", type=int, default=20)
     parser.add_argument("--runs-dir", type=Path, default=ROOT / "e2e" / "runs")
@@ -364,6 +382,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env.e2e")
     parser.add_argument("--check-only", action="store_true", help="only evaluate current device state")
     args = parser.parse_args(argv)
+    if args.repeat < 1:
+        parser.error("--repeat must be positive")
+    if args.mode == "mock":
+        if args.check_only:
+            parser.error("--check-only is a real-device state checker, incompatible with mock")
+        try:
+            return run_fixed_mock(args)
+        except ValueError as error:
+            parser.error(str(error))
+    if args.case and set(args.case).intersection(FAILURE_IDS):
+        parser.error("The two deterministic failure cases require explicit --mode mock")
 
     load_dotenv_file(args.env_file)
     if shutil.which("adb") is None:
@@ -403,7 +432,9 @@ def main(argv: list[str] | None = None) -> int:
                         f"{case.case_id}_r{repeat + 1}", case.instruction,
                         case.checker, case.prepare,
                     )
-                results.append(run_case(current, args.serial, args.runs_dir, result_dir, args.max_steps))
+                result = run_case(current, args.serial, args.runs_dir, result_dir, args.max_steps)
+                result.update(profile_case_id=case.case_id, repeat_index=repeat + 1)
+                results.append(result)
 
     summary = {
         "started_utc": stamp,
@@ -411,9 +442,7 @@ def main(argv: list[str] | None = None) -> int:
         "failed": sum(1 for r in results if not r["passed"]),
         "results": results,
     }
-    (result_dir / "report.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8",
-    )
+    write_stability(summary, result_dir)
     print(f"report: {result_dir / 'report.json'} ({summary['passed']} passed, {summary['failed']} failed)")
     return 0 if summary["failed"] == 0 else 1
 

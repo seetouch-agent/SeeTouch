@@ -33,4 +33,42 @@ class TaskResultStoreTest {
         try { store.saveFeedback("../elsewhere", true, "text"); fail("invalid id") }
         catch (_: IllegalArgumentException) { }
     }
+    @Test fun contactTextIsMaskedOnDiskAndAfterReopenWithoutChangingTheLiveResult() {
+        val directory = temporary.newFolder("contacts")
+        val original = result().copy(taskId = "13800138000",
+            instruction = "给13800138000发送邮箱qa@example.com",
+            answer = "联系电话+86 13800138000，邮箱qa@example.com",
+            sourceScreenshot = "/private/qa@example.com/runs/13800138000/step_002.png",
+            usedMemoryIds = listOf("13800138000"), learnedMemoryId = "13900139000")
+        TaskResultStore(directory).save(original)
+        val raw = org.json.JSONObject(java.io.File(directory, "${original.taskId}.json").readText())
+        assertFalse(raw.getString("instruction").contains("13800138000"))
+        assertFalse(raw.getString("answer").contains("qa@example.com"))
+        assertTrue(raw.getString("answer").contains("[已隐藏手机号]"))
+        assertEquals(original.taskId, raw.getString("task_id"))
+        assertEquals(original.sourceScreenshot, raw.getString("source_screenshot"))
+        val reopened = TaskResultStore(directory)
+        val loaded = reopened.latest()!!
+        assertEquals(original.taskId, loaded.taskId)
+        assertEquals(original.sourceScreenshot, loaded.sourceScreenshot)
+        assertEquals(original.usedMemoryIds, loaded.usedMemoryIds)
+        assertEquals(original.learnedMemoryId, loaded.learnedMemoryId)
+        assertFalse(loaded.instruction.contains("qa@example.com"))
+        assertFalse(loaded.answer.contains("13800138000"))
+        assertEquals("给13800138000发送邮箱qa@example.com", original.instruction)
+        assertEquals("联系电话+86 13800138000，邮箱qa@example.com", original.answer)
+    }
+    @Test fun feedbackUsesTheSameStorageOnlyContactPolicy() {
+        val directory = temporary.newFolder("contact-feedback")
+        val store = TaskResultStore(directory)
+        val original = result().copy(taskId = "13800138000")
+        store.save(original)
+        store.saveFeedback(original.taskId, true, "联系13800138000或qa@example.com")
+        val text = java.io.File(directory, "${original.taskId}_feedback.json").readText()
+        val feedback = TaskResultStore(directory).feedback(original.taskId)!!
+        assertEquals(original.taskId, feedback.getString("task_id"))
+        assertTrue(feedback.getBoolean("positive"))
+        assertEquals("联系[已隐藏手机号]或[已隐藏邮箱]", feedback.getString("comment"))
+        assertFalse(text.contains("qa@example.com"))
+    }
 }

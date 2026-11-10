@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 from openai import OpenAI
 from PIL import Image
+import pytest
 
 try:
     import httpx2 as httpx
@@ -68,6 +69,21 @@ def test_cached_tokens_reads_both_provider_shapes():
     assert _cached_tokens(chat) == 42
     assert _cached_tokens(responses) == 7
     assert _cached_tokens(SimpleNamespace()) == 0
+
+
+@pytest.mark.parametrize("usage,expected", [
+    (SimpleNamespace(prompt_tokens_details={"cached_tokens": 777}), 777),
+    (SimpleNamespace(input_tokens_details={"cached_tokens": 17}), 17),
+    ({"prompt_tokens_details": {"cached_tokens": 23}}, 23),
+    ({"input_tokens_details": {"cached_tokens": 31}}, 31),
+    (SimpleNamespace(prompt_tokens_details={"cached_tokens": 0},
+                     input_tokens_details=SimpleNamespace(cached_tokens=9)), 9),
+    (SimpleNamespace(prompt_tokens_details={"cached_tokens": "777"}), 0),
+    (SimpleNamespace(prompt_tokens_details={"cached_tokens": -1}), 0),
+    (SimpleNamespace(prompt_tokens_details={"cached_tokens": True}), 0),
+])
+def test_cache_details_compatibility_with_old_sdk_dictionary_extras(usage, expected):
+    assert _cached_tokens(usage) == expected
 
 
 def _response_body(text='{"action":"COMPLETE","parameters":{}}', cached=0):

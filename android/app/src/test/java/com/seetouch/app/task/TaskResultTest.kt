@@ -5,6 +5,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TaskResultTest {
+    @Test fun persistentTargetPageLoadFailureHasAnExplicitActionableResult() {
+        val result = TaskResult.fromRunner("{\"completed\":false,\"reason_code\":\"target_app_load_failed\"}",
+            "task_load_failure", "打开页面", 2, 3.0)
+        assertEquals(FailureReason.TARGET_APP_LOAD_FAILED, result.reason)
+        assertEquals("目标页面加载失败", result.reason!!.title)
+        assertTrue(result.reason!!.suggestion.contains("检查网络"))
+        assertEquals(FailureReason.TARGET_APP_LOAD_FAILED, TaskResult.fromJson(result.toJson()).reason)
+    }
+    @Test fun interruptedConfigurationRestartRemainsRecoverableThroughResultSerialization() {
+        val result = TaskResult.fromRunner("{\"status\":\"INTERRUPTED\",\"reason_code\":\"process_interrupted\"}",
+            "task_restart", "任务", 2, 1.0)
+        assertEquals(TaskStatus.INTERRUPTED, result.status)
+        assertEquals(FailureReason.PROCESS_INTERRUPTED, result.reason)
+        assertEquals(TaskStatus.INTERRUPTED, TaskResult.fromJson(result.toJson()).status)
+        assertEquals("已中断，可恢复", result.statusLabel)
+    @Test fun safetyPolicyFailuresAreNotReportedAsDeviceErrors() {
+        assertEquals(FailureReason.TASK_PROHIBITED, FailureReason.classify("policy_prohibited_task"))
+        assertEquals(FailureReason.BLACKLISTED_APP, FailureReason.classify("policy_blocked_app"))
+        val result = TaskResult.fromRunner("""{"completed":false,"reason_code":"task_prohibited"}""",
+            "policy", "测试", 0, 0.0)
+        assertEquals(FailureReason.TASK_PROHIBITED, result.reason)
+    }
     @Test fun deniedAndExpiredConfirmationAreTerminationsAndOldResultsRemainReadable() {
         for (code in listOf("user_denied", "confirmation_timeout")) {
             val result = TaskResult.fromRunner(JSONObject().put("completed", false)
@@ -60,5 +82,40 @@ class TaskResultTest {
             "task_error", "任务", 0, 1.0)
         assertEquals(FailureReason.QUOTA, result.reason)
         assertFalse(result.toJson().toString().contains("private-key-secret"))
+    }
+    @Test fun providerFailureCodesSurviveResultAndHistoryRoundTrip() {
+        for ((code, expected) in listOf(
+            "network_error" to FailureReason.NETWORK_ERROR,
+            "server_error" to FailureReason.SERVER_ERROR,
+            "rate_limit" to FailureReason.RATE_LIMIT,
+        )) {
+            // The engine's stable code takes precedence over free-form provider details.
+            val result = TaskResult.fromRunner(JSONObject().put("completed", false)
+                .put("reason_code", code).put("detail", "timeout private-provider-detail")
+                .toString(), "task_provider", "打开设置", 2, 1.5)
+            assertEquals(expected, result.reason)
+            assertEquals(TaskStatus.ABORTED, result.status)
+            assertEquals(code, result.toJson().getString("reason_code"))
+            assertEquals(result, TaskResult.fromJson(result.toJson()))
+            assertFalse(result.reason!!.suggestion.contains("无障碍"))
+            assertFalse(result.toJson().toString().contains("private-provider-detail"))
+        }
+    }
+    @Test fun legacyProviderErrorsUseMatchingCauseInsteadOfDeviceError() {
+        val errors = listOf(
+            "reasoning_failed: network_error: connection reset" to FailureReason.NETWORK_ERROR,
+            "reasoning_failed: server_error: HTTP 503" to FailureReason.SERVER_ERROR,
+            "reasoning_failed: rate_limit: HTTP 429" to FailureReason.RATE_LIMIT,
+            "DNS resolution failed" to FailureReason.NETWORK_ERROR,
+            "Too many requests" to FailureReason.RATE_LIMIT,
+        )
+        for ((error, expected) in errors) {
+            assertEquals(expected, FailureReason.classify(error))
+            val result = TaskResult.fromRunner(JSONObject().put("completed", false)
+                .put("aborted_reason", error).toString(), "legacy_provider", "测试", 1, 0.5)
+            assertEquals(expected, result.reason)
+        }
+        assertEquals(FailureReason.MODEL_UNABLE, FailureReason.classify("interaction_unavailable"))
+        assertEquals(FailureReason.DEVICE_ERROR, FailureReason.classify("screenshot failed"))
     }
 }

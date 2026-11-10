@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+from inspect import getattr_static
 import re
 import time
 from typing import Tuple
@@ -94,6 +95,22 @@ class AndroidController:
 
     def bind_control(self, control) -> None:
         self._control = control
+
+    def recovery_status(self) -> str:
+        """Probe the ADB transport before interpreting an unreadable UI tree.
+
+        An attached transport does not imply a safe screen: the independent
+        screen_safety inspection still runs and unknown remains fail-closed.
+        """
+        if getattr_static(self._d, "adb_device", None) is None:
+            return "ready"  # Legacy adapters without a transport-state API.
+        try:
+            adb = self._d.adb_device
+            if getattr_static(adb, "get_state", None) is None:
+                return "ready"
+            return "ready" if adb.get_state() == "device" else "device_disconnected"
+        except Exception:
+            return "device_disconnected"
 
     def set_control_revision(self, revision: int) -> None:
         self._revision = revision
@@ -239,6 +256,12 @@ class AndroidController:
                      start_norm[0], start_norm[1], end_norm[0], end_norm[1], fx, fy, tx, ty)
         self._guard_screen()
         self._d.swipe(fx, fy, tx, ty, duration=0.4)
+
+    def resolve_app(self, name: str) -> str | None:
+        return self._launcher.resolve(name)
+
+    def open_resolved_app(self, package: str) -> None:
+        self._launcher.open_resolved(package)
 
     def open_app(self, name_or_package: str) -> None:
         """通过 AppLauncher 走四级 fallback;L4 时 raise OpenAppNeedsVisual。"""

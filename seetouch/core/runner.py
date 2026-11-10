@@ -9,11 +9,16 @@ from __future__ import annotations
 
 import logging
 import hashlib
+import os
 import time
+import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
 from .app_context import AppTracker
+from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS
+from ..safety.action_context import bulk_context, resolve_target, blocked_target_label
 from .control import ExecutionControl, ReobserveRequired, RunStopped
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
@@ -28,6 +33,7 @@ from ..core.action import (
     ACTION_CLICK,
     ACTION_LONG_PRESS,
     ACTION_COMPLETE,
+    ACTION_FAIL,
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
@@ -58,6 +64,14 @@ from ..harness import (
     ground_action,
     validate_action,
 )
+from ..harness.settle import (
+    DEFAULT_POLL_SECONDS,
+    DEFAULT_QUIET_SECONDS,
+    DEFAULT_TIMEOUT_SECONDS,
+    SettleOutcome,
+    settle_note,
+    wait_until_stable,
+)
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard
@@ -81,6 +95,10 @@ from .popups import detect_popup, popup_hint, should_auto_dismiss
 from .session import RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
+from .recovery import (
+    RecoveryPolicy, RecoveryRequired, TargetAppRecoveryFailed, DeviceFailure,
+    classify_device_failure, detect_target_app_failure, load_resume_checkpoint, model_failure,
+)
 from ..memory import MemoryStore
 from ..memory.learning import finish_learning, memory_prompt
 
@@ -111,17 +129,21 @@ class Runner:
         guard: Guard | None = None,
         runs_dir: Path | str = "runs",
         max_consecutive_failures: int = 2,
-        max_consecutive_identical_actions: int = 5,
+        max_consecutive_identical_actions: int = 3,
         max_open_misses: int = 3,
         event_bus: EventBus | None = None,
         action_settle_seconds: float = 1.0,
+        adaptive_settle: bool | None = None,
+        settle_quiet_seconds: float = DEFAULT_QUIET_SECONDS,
+        settle_timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
+        settle_poll_seconds: float = DEFAULT_POLL_SECONDS,
         control: ExecutionControl | None = None,
         interaction: Callable[[dict], dict] | None = None,
         memory_store: MemoryStore | None = None,
         task_timeout_seconds: float | None = None,
-        max_model_retries: int = 1,
-        model_retry_backoff_seconds: float = 2.0,
-        max_idle_steps: int = 8,
+        max_model_retries: int = 3,
+        model_retry_backoff_seconds: float = 1.0,
+        max_idle_steps: int = 5,
         enable_click_grounding: bool = True,
         click_grounding_radius: float = DEFAULT_GROUNDING_RADIUS,
         max_tokens: int | None = None,
@@ -129,6 +151,7 @@ class Runner:
         handle_popups: bool = True,
         max_popup_dismissals: int = 2,
         track_apps: bool = True,
+        recovery_policy: RecoveryPolicy | None = None,
     ):
         self.device = device
         self.reasoner = reasoner
@@ -139,6 +162,12 @@ class Runner:
         self.max_open_misses = max_open_misses
         self._event_bus = event_bus
         self.action_settle_seconds = action_settle_seconds
+        if adaptive_settle is None:
+            adaptive_settle = os.environ.get("SEETOUCH_ADAPTIVE_SETTLE", "1") != "0"
+        self.adaptive_settle = adaptive_settle
+        self.settle_quiet_seconds = settle_quiet_seconds
+        self.settle_timeout_seconds = settle_timeout_seconds
+        self.settle_poll_seconds = settle_poll_seconds
         self.control = control
         self.interaction = interaction
         bind = getattr(type(device), "bind_control", None)
@@ -165,6 +194,7 @@ class Runner:
         self.handle_popups = handle_popups
         self.max_popup_dismissals = max_popup_dismissals
         self.track_apps = track_apps
+        self.recovery_policy = recovery_policy or RecoveryPolicy()
         self._interaction_context: list[str] = []
         self._pinned_inputs = PinnedInputs()
 
@@ -191,12 +221,28 @@ class Runner:
         # 推理期间屏幕几何连续变化的次数;超过上限按设备不稳定处理。
         self._geometry_reobserves = 0
         self._app_tracker: AppTracker | None = None
+        self._target_app: str | None = None
+        self._target_reopens: set[str] = set()
+        self._start_policy_denial = None
+        self._recovery_context: list[str] = []
+        self._prediction_attempts = 0
 
     # ======================== 公开 API ========================
 
-    def start(self, task: Task) -> None:
+    def start(self, task: Task, *, resume_from: str | None = None) -> None:
         """初始化一次任务执行。后续通过 step() 逐步推进。"""
+        checkpoint = load_resume_checkpoint(self.runs_dir, resume_from) if resume_from else None
+        if checkpoint:
+            if task.task_id == checkpoint.task_id:
+                raise ValueError("Resume requires a new task identifier and execution epoch")
+            task = replace(task, instruction=task.instruction or checkpoint.instruction,
+                           max_steps=checkpoint.max_steps)
         self._task = task
+        # Reuse E's policy contract; narrow the bulk default to prohibited promotion,
+        # so ordinary selected-recipient notices can still request confirmation.
+        self._safety_policy = SafetyPolicy(forbidden_patterns=DEFAULT_FORBIDDEN_PATTERNS[:2] + (
+            r"(?:通讯录.{0,12}(?:所有|全部)|群发|全体).{0,30}(?:推广|广告)",))
+        self._approved_open_target = None
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
         config = getattr(self.reasoner, "_config", None)
@@ -217,10 +263,24 @@ class Runner:
         task = self._session.task
         self._task = task
         self._interaction_context = []
+        self._recovery_context = []
         self._pinned_inputs.clear()
         if self.control:
             self.control.event_sink = self._record_control_event
         self._current_step = 0
+        if checkpoint:
+            self._session.restore_context(checkpoint)
+            self._current_step = max((record.step for record in self._session.history), default=0)
+            for event in checkpoint.events:
+                if event.get("type") == "user_answer" and isinstance(event.get("answer"), str):
+                    self._pinned_inputs.add(self._session.privacy.text(
+                        f"问题：{event.get('question', '')}\n回答：{event['answer']}"))
+            self._recovery_context.append(self._session.privacy.text(
+                f"进程恢复：原任务中断原因：{checkpoint.reason or checkpoint.status}。"
+                "历史步骤仅作为上下文，旧预测和旧批准均已失效；先观察当前界面再决定。"
+                + (f" 中断时{checkpoint.inflight.get('action_type', '设备操作')}已开始派发，结果不确定；"
+                   "必须先核对当前结果，不得直接重复该操作。" if checkpoint.inflight else "")
+            ))
         self._finished = False
         self._pending_visual_request = None
         self._visual_baseline_app = None
@@ -239,7 +299,16 @@ class Runner:
         self._observation = None
         self._ledger.reset()
         self._budget.start()
+        if checkpoint:
+            self._budget.consume_tokens(self._session._tokens_in + self._session._tokens_out)
         self._last_hint_code = None
+        self._target_app = checkpoint.target_package if checkpoint else None
+        self._target_reopens = set(checkpoint.target_reopens) if checkpoint else set()
+        self.recovery_policy.reset()
+        policy = getattr(self.guard, "policy", None)
+        self._start_policy_denial = policy.check_task(task.instruction) if policy else None
+        # Guard decisions are current-action decisions, never restart authority.
+        self.guard.last_decision = {}
         if self.memory_store:
             try:
                 memories = self.memory_store.retrieve(task.instruction)
@@ -267,13 +336,30 @@ class Runner:
         if self._finished:
             raise RuntimeError("task already finished, call start() to begin a new task")
 
+        if self._start_policy_denial is not None and not self._start_policy_denial.allowed:
+            return self._failure_result(self._current_step + 1, self._start_policy_denial.code,
+                                        self._start_policy_denial.reason)
+
         if self._deadline is not None and time.monotonic() >= self._deadline:
             return self._timeout_result(self._current_step + 1)
+        decision = self._safety_policy.check_task(self._task.instruction)
+        if not decision.allowed:
+            return self._stopped_result(self._current_step + 1, decision.code)
         self._current_step += 1
         step = self._current_step
         attempt = 0
+        recovery_pending: DeviceFailure | None = None
         while True:
+            if step > self._task.max_steps:
+                return self._failure_result(self._current_step - 1, "max_steps_reached", record_step=False)
+            if self._budget.exhausted(step) == "token_budget":
+                return self._failure_result(step, "token_budget", record_step=False)
+            if self._deadline is not None and time.monotonic() >= self._deadline:
+                return self._timeout_result(step)
             try:
+                if recovery_pending is not None:
+                    failure, recovery_pending = recovery_pending, None
+                    self._recover_failure(failure)
                 revision = self._checkpoint()
                 self._check_takeover(check_nodes=True)
                 result = self._step_once(step, revision, attempt)
@@ -286,13 +372,23 @@ class Runner:
                 return result
             except ScreenCheckRequired as exc:
                 try:
-                    self._request_screen_takeover(exc.check.reason)
+                    self._request_screen_takeover(exc.check.reason, exc.check.status)
+                except RecoveryRequired as recovery:
+                    step = self._reserve_recovery_step(step, recovery.failure)
+                    recovery_pending = recovery.failure
+                    attempt += 1
                 except ReobserveRequired:
                     attempt += 1
                 except RunStopped:
                     return self._stopped_result(step)
                 except InteractionUnavailable:
                     return self._stopped_result(step, "interaction_unavailable")
+            except RecoveryRequired as exc:
+                step = self._reserve_recovery_step(step, exc.failure)
+                recovery_pending = exc.failure
+                attempt += 1
+            except TargetAppRecoveryFailed as exc:
+                return self._failure_result(step, exc.code, str(exc))
             except ReobserveRequired:
                 attempt += 1
             except RunStopped:
@@ -308,6 +404,8 @@ class Runner:
         task = self._task
         session = self._session
         assert task is not None and session is not None
+        session.phase_timings = {}
+        observation_started = time.perf_counter()
 
         # 1. 应用上下文 + 观察 UI + 弹窗处理 + 截屏
         # 先记录前台应用,再处理弹窗,最后截图,保证模型看到的是当前应用的最终界面。
@@ -315,8 +413,13 @@ class Runner:
         app_note = self._observe_app(session, step)
         app_label = self._current_app_label()
         ui_context = self._read_ui_context()
+        app_error = detect_target_app_failure(ui_context)
+        if app_error:
+            raise RecoveryRequired(classify_device_failure(DeviceError("Target application state", code=app_error)))
         popup_note = ""
-        if self.handle_popups:
+        if self.handle_popups and self._no_change_streak < min(
+            self.max_idle_steps, self.max_consecutive_identical_actions
+        ):
             popup_note, ui_context = self._handle_popup(
                 task, session, step, ui_context, revision
             )
@@ -324,12 +427,15 @@ class Runner:
         # Revalidate before capture rather than waiting until after the image exists.
         self._checkpoint(revision)
         self._check_takeover(check_nodes=True)
+        screenshot_started = time.perf_counter()
         try:
             screenshot = self.device.screenshot()
         except (ScreenCheckRequired, RunStopped, ReobserveRequired):
             raise
         except Exception as exc:
             self._checkpoint(revision)
+            if self._can_recover:
+                raise RecoveryRequired(classify_device_failure(exc, "capture")) from None
             logger.error("screenshot failed: %s", exc)
             session.mark_aborted(f"screenshot_failed: {exc}")
             self._finished = True
@@ -346,6 +452,10 @@ class Runner:
                 terminal=True, terminal_reason=f"screenshot_failed: {exc}",
             )
 
+        self.recovery_policy.reset("screenshot_failed")
+        self.recovery_policy.reset("device_disconnected")
+
+        session.phase_timings["screenshot"] = time.perf_counter() - screenshot_started
         # 降分辨率:上传给 VLM、落盘日志统一用这张 720P 图。坐标走归一化,
         # 设备层用真实分辨率换算像素,缩放不影响点击精度,只省带宽与磁盘。
         self._checkpoint(revision)
@@ -363,6 +473,31 @@ class Runner:
         node_assist_used = False
         ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
+        session.phase_timings["observation"] = (
+            time.perf_counter() - observation_started - session.phase_timings["screenshot"]
+        )
+
+        # The first observation establishes a baseline; each additional identical
+        # observation proves one completed action left the screen unchanged.
+        unchanged_actions = unchanged - 1
+        reason = None
+        if unchanged_actions >= self.max_consecutive_identical_actions and (
+            self._ledger.repeated_streak() >= self.max_consecutive_identical_actions
+        ):
+            reason = "stuck_loop"
+        elif unchanged_actions >= self.max_idle_steps:
+            reason = "idle_exhausted"
+        if reason:
+            session.mark_aborted(reason)
+            session.record_interaction({"type": "execution_guard", "step": step, "reason": reason})
+            self._finished = True
+            return StepResult(
+                step=step, screenshot=screenshot, screenshot_path=screenshot_path,
+                prompt_text="", raw_output="", reasoning_content="",
+                action=Action(type=ACTION_WAIT), screen_summary="", action_summary="执行保护已停止任务",
+                execution_success=None, notes=[reason], usage=None,
+                reasoning_time=0.0, execution_time=0.0, terminal=True, terminal_reason=reason,
+            )
 
         self._emit(STEP_SCREENSHOT_TAKEN, step=step, screenshot=screenshot)
 
@@ -372,6 +507,8 @@ class Runner:
         self._checkpoint(revision)
         try:
             instruction = task.instruction
+            if self._recovery_context:
+                instruction += "\n\n恢复上下文：\n" + "\n".join(self._recovery_context[-8:])
             if self.memory_store:
                 try:
                     instruction += memory_prompt(self.memory_store, session.used_memory_ids)
@@ -402,11 +539,41 @@ class Runner:
                 if hint.code.startswith("unchanged") and session.history:
                     hint_text += f"上一步是 {session.history[-1].action.type}。"
                 instruction += "\n\n" + hint_text
-            out = self._predict_with_retry(instruction, screenshot, session, step, revision)
+            for parse_attempt in range(3):
+                retry_instruction = instruction
+                if parse_attempt:
+                    retry_instruction += "\n\n上次响应无法解析。请只输出一个符合动作协议的 JSON 对象。"
+                out = self._predict_with_retry(retry_instruction, screenshot, session, step, revision)
+                if not out.parse_error:
+                    break
+                if parse_attempt < 2:
+                    session.record_interaction({
+                        "type": "parse_retry", "step": step, "attempt": parse_attempt + 1,
+                    })
+            if out.parse_error:
+                reasoning_time = time.perf_counter() - t0
+                session.record_step(
+                    step, out, execution_success=False, notes=["模型响应无法解析"],
+                    screenshot_path=screenshot_path, reasoning_time=reasoning_time,
+                    ui_context=ui_context, screen_unchanged_streak=unchanged, app=app_label,
+                )
+                session.mark_aborted("unparsable_response")
+                self._finished = True
+                return StepResult(
+                    step=step, screenshot=screenshot, screenshot_path=screenshot_path,
+                    prompt_text="", raw_output=session.privacy.text(out.raw_output),
+                    reasoning_content="", action=out.action, screen_summary="",
+                    action_summary="模型响应无法解析", execution_success=False,
+                    notes=["模型响应无法解析"], usage=out.usage,
+                    reasoning_time=reasoning_time, execution_time=0.0,
+                    terminal=True, terminal_reason="unparsable_response",
+                )
             # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
             self._remember_screen_summary(out.screen_summary)
         except VLMAPIError as exc:
             self._checkpoint(revision)
+            if self._can_recover:
+                self._pause_recovery(model_failure(api_failure_code(exc)), self._prediction_attempts)
             from .action import ActionOutput
 
             reason = session.privacy.text(f"reasoning_failed: {api_failure_code(exc)}: {exc}")
@@ -436,6 +603,7 @@ class Runner:
                 terminal=True, terminal_reason=reason,
             )
         reasoning_time = time.perf_counter() - t0
+        session.phase_timings["reasoning"] = reasoning_time
         credential_input = requires_credential_takeover(out)
         if out.action.type == ACTION_ASK_USER:
             question = str(out.action.parameters.get("question", ""))
@@ -508,6 +676,12 @@ class Runner:
             )
             return self._timeout_result(step, out, screenshot, screenshot_path)
         self._check_takeover(check_nodes=True)
+        if self._budget.exhausted(step) == "token_budget" and out.action.type not in {
+                ACTION_COMPLETE, ACTION_ANSWER, ACTION_ASK_USER, ACTION_TAKE_OVER}:
+            session.record_step(step, out, execution_success=None, usage_already_counted=True,
+                                notes=["token_budget_before_action"], screenshot_path=screenshot_path,
+                                reasoning_time=reasoning_time, app=app_label)
+            return self._failure_result(step, "token_budget", record_step=False)
         self._emit(
             STEP_REASONING_DONE,
             step=step,
@@ -562,9 +736,13 @@ class Runner:
                               None, interaction_notes, out.usage, reasoning_time, 0.0, self._finished,
                               "max_steps_reached" if self._finished else None)
 
-        # 3. COMPLETE 不需要 guard,也不执行任何设备动作
-        if out.action.type in (ACTION_COMPLETE, ACTION_ANSWER):
-            failed = out.action.parameters.get("status") == "failed"
+        # 3. COMPLETE / FAIL 不需要 guard,也不执行任何设备动作
+        if out.action.type in (ACTION_COMPLETE, ACTION_ANSWER, ACTION_FAIL):
+            failed = (
+                out.action.type == ACTION_FAIL
+                or out.action.parameters.get("status") == "failed"
+            )
+            fail_reason = str(out.action.parameters.get("reason") or "").strip()
             if (
                 out.action.type == ACTION_COMPLETE
                 and not failed
@@ -619,8 +797,12 @@ class Runner:
             terminal_reason = (out.action.parameters.get("reason") or "model_unable") if failed else "completed"
             if failed and terminal_reason not in ("model_unable", "app_not_installed", "blacklisted_app"):
                 terminal_reason = "model_unable"
+            notes: list[str] = []
+            if out.action.type == ACTION_FAIL:
+                notes.append(f"模型判断任务无法完成：{fail_reason}")
             session.record_step(
                 step, out, usage_already_counted=True, execution_success=not failed,
+                notes=notes,
                 screenshot_path=screenshot_path,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 ui_context=ui_context,
@@ -643,14 +825,49 @@ class Runner:
                 reasoning_content=out.reasoning_content,
                 action=out.action, screen_summary=out.screen_summary,
                 action_summary=out.action_summary, execution_success=not failed,
-                notes=[], usage=out.usage,
+                notes=notes, usage=out.usage,
                 reasoning_time=reasoning_time, execution_time=0.0,
                 terminal=True, terminal_reason=terminal_reason,
             )
 
-        # 4. 敏感动作拦截
-        if self.guard.needs_confirmation(task, out, ui_context=ui_context):
-            approved = self.guard.ask(out, screenshot_path=str(screenshot_path))
+        # 4. Device-grounded target/count evidence; never trust model-supplied N.
+        self._approved_open_target = None
+        safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type)
+        if blocked_target_label(out, ui_context):
+            return self._stopped_result(step, "policy_blocked_app")
+        if out.action.type == ACTION_OPEN:
+            name = out.action.parameters["app_name"]
+            decision = self._safety_policy.check_open(name)
+            if not decision.allowed:
+                return self._stopped_result(step, decision.code)
+            target = resolve_target(self.device, name)
+            if target is None:
+                self._request_screen_takeover("无法可靠确定跳转目标，请手动打开目标应用后继续", "unknown_app_target")
+            decision = self._safety_policy.check_open(target)
+            if not decision.allowed:
+                return self._stopped_result(step, decision.code)
+            self._approved_open_target = target
+            safety_context = {"category": "cross_app", "source_app": self._safe_current_app(),
+                              "target_name": name, "target_package": target}
+        elif out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and any(
+                word in (out.action_summary or "") for word in ("跳转", "跨应用", "打开其他应用", "open another app")):
+            self._request_screen_takeover("该跳转没有可验证的目标包，请手动完成跳转后继续", "unknown_intent_target")
+        if safety_context.get("category") == "bulk_send" and safety_context.get("recipient_count") is None:
+            self._request_screen_takeover("无法从实际界面确定发送对象数量，请手动核对并完成发送", "unknown_recipient_count")
+        self.guard.confirmation_context = safety_context
+        # Existing sensitive-action gate, now also covers OPEN and bulk targets.
+        safety_started = time.perf_counter()
+        needs_confirmation = self.guard.needs_confirmation(
+            task, out, ui_context=ui_context, context=safety_context)
+        session.phase_timings["safety"] = time.perf_counter() - safety_started
+        if needs_confirmation:
+            fingerprint = self._action_fingerprint(out.action)
+            repeat_warning = (
+                "此前同类敏感操作可能已执行，请先核对结果；重复执行可能产生额外副作用。"
+                if fingerprint in session.dispatched_fingerprints else None
+            )
+            approved = self.guard.ask(out, screenshot_path=str(screenshot_path),
+                                      **({"repeat_warning": repeat_warning} if repeat_warning else {}))
             session.record_interaction({"type": "confirmation", "step": step,
                 "action": out.action.type, "parameters": out.action.parameters,
                 "screenshot": str(screenshot_path), **self.guard.last_decision})
@@ -681,6 +898,12 @@ class Runner:
                     terminal=True, terminal_reason="user_denied",
                 )
             self._check_takeover()
+            if safety_context.get("category") == "cross_app":
+                target_now = resolve_target(self.device, safety_context["target_name"])
+                if target_now != safety_context["target_package"] or self._safe_current_app() != safety_context["source_app"]:
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step, "reason": "app_target_changed"})
+                    raise ReobserveRequired()
+            current_observation = self._build_observation(screenshot)
             current_observation = self._build_observation(screenshot, raw_size)
             current_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
             if ui_context and current_ui != ui_context:
@@ -696,6 +919,11 @@ class Runner:
         error_detail = ""
         self._checkpoint(revision)
         self._check_takeover()
+        policy = getattr(self.guard, "policy", None)
+        if out.action.type == ACTION_OPEN and policy:
+            decision = policy.check_open(str(out.action.parameters.get("app_name") or ""))
+            if not decision.allowed:
+                return self._failure_result(step, decision.code, decision.reason)
         check_effect = self.validate_effects and out.action.type in EFFECT_OBSERVED_ACTIONS
         before_ctx = session.privacy.text(self._read_ui_context()) if check_effect else ""
         before_fg = self._safe_current_app() if check_effect else None
@@ -704,47 +932,44 @@ class Runner:
         try:
             self._check_takeover(check_nodes=True)
             self._checkpoint(revision)
+            if out.action.type != ACTION_WAIT:
+                sensitive = self.guard.needs_confirmation(task, out, ui_context=ui_context)
+                session.dispatch_started(out.action, self._action_fingerprint(out.action) if sensitive else None)
             self._execute(out.action)
             success = True
-        except (RunStopped, ReobserveRequired, ScreenCheckRequired):
+            self.recovery_policy.reset("gesture_failed")
+        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
             raise
         except OpenAppNotInstalled as exc:
-            # 实时包列表确认未安装:明确的失败原因,不要换词重试或去桌面翻图标。
-            reject_code = "open_app_not_installed"
-            logger.info("OPEN not installed: %r (%s)", exc.request, exc.package)
-            notes.append(
-                f"❗ 应用 '{exc.request}' 未安装(包名 {exc.package} 不在本机已安装列表)。"
-                f"不要再次 OPEN 同一个应用;如果它是任务目标,直接输出 COMPLETE,"
-                f'parameters 为 {{"status":"failed","reason":"app_not_installed"}}。'
+            # 已确认的目标包未安装:明确告诉模型原因,不做候选/视觉兜底。
+            # Approval binds a package, not a fallback search.
+            reject_code = "approved_target_unavailable"
+            error_code = "app_not_installed"
+            error_detail = (
+                f"应用 '{exc.request}' 未安装(包名 {exc.package} 不在本机已安装列表)"
             )
-            success = True
-        except OpenAppNotFound as exc:
-            reject_code = "open_app_not_found"
-            self._open_miss_count += 1
-            if self._open_miss_count >= self.max_open_misses:
-                # 多次反馈仍未命中,升级为视觉兜底
-                notes.append(self._arm_visual_fallback(exc.request, go_home=True))
-            elif exc.suggestions:
-                names = "、".join(exc.suggestions)
-                notes.append(
-                    f"OPEN '{exc.request}' 未匹配到应用。本机相似应用名:{names}。"
-                    f"下一步请从中挑一个准确名字重新 OPEN;都不相关时,"
-                    f"改用更短的核心关键词重新 OPEN(系统会按关键词搜索)。"
-                )
-            else:
-                notes.append(
-                    f"OPEN '{exc.request}' 未匹配到应用,也没有相似候选,"
-                    f"本机可能未安装该应用。请改用更短的核心关键词或准确名称重试;"
-                    f"确认本机确实没有该应用时,输出 COMPLETE,parameters 为 "
-                    f'{{"status":"failed","reason":"app_not_installed"}}。'
-                )
-            success = True
-        except OpenAppNeedsVisual as exc:
-            reject_code = "open_app_needs_visual"
-            notes.append(self._arm_visual_fallback(exc.request))
-            success = True
+            notes.append(
+                error_detail
+                + ";未切换候选或执行视觉兜底。如果它是任务目标,直接输出 COMPLETE,"
+                + 'parameters 为 {"status":"failed","reason":"app_not_installed"}。'
+            )
+            success = False
+        except (OpenAppNotFound, OpenAppNeedsVisual):
+            # Approval binds a package, not a fallback search. Uninstall/launch
+            # failure must never trigger HOME, another candidate or visual retry.
+            reject_code = "approved_target_unavailable"
+            error_code = "app_not_installed"
+            error_detail = "已确认的目标不可用，未切换候选或执行视觉兜底"
+            notes.append(error_detail)
+            success = False
         except DeviceError as exc:
             self._checkpoint(revision)
+            if self._can_recover:
+                failure = classify_device_failure(exc, "dispatch")
+                self._record_failed_dispatch(step, out, failure, screenshot_path=screenshot_path,
+                                             reasoning_time=reasoning_time, execution_time=time.perf_counter() - t1,
+                                             app=app_label)
+                raise RecoveryRequired(failure) from None
             logger.warning("device error at step %d: %s", step, exc)
             error_code = "device_error"
             error_detail = str(exc)
@@ -752,17 +977,33 @@ class Runner:
             success = False
         except Exception as exc:
             self._checkpoint(revision)
+            failure = self._device_recovery_failure()
+            if failure is not None:
+                # u2/ADB exceptions need not inherit the project's DeviceError.
+                # A lost response cannot prove that the attempted action did
+                # not reach the device. Preserve uncertainty and never replay.
+                failure = replace(failure, dispatch_unknown=True)
+                self._record_failed_dispatch(step, out, failure, screenshot_path=screenshot_path,
+                                             reasoning_time=reasoning_time, execution_time=time.perf_counter() - t1,
+                                             app=app_label)
+                raise RecoveryRequired(failure) from None
             logger.exception("unexpected error at step %d", step)
             error_code = "unexpected_error"
             error_detail = f"{type(exc).__name__}: {exc}"
             notes.append(f"unexpected_error: {error_detail}")
             success = False
         execution_time = time.perf_counter() - t1
+        session.phase_timings["execution"] = execution_time
 
         # 等待手机界面响应动作后稳定(页面跳转/动画/内容加载),
         # 避免下一轮截图拿到旧画面导致模型误判重复操作。
+        settle_started = time.perf_counter()
         if success and out.action.type not in (ACTION_WAIT, ACTION_COMPLETE):
-            self._sleep(self.action_settle_seconds)
+            settle_started = time.perf_counter()
+            settle = self._settle_after_action()
+            session.phase_timings["settle"] = time.perf_counter() - settle_started
+            if settle is not None:
+                notes.append(settle_note(settle))
 
         # 6. 动作执行结果与效果校验(在 settle 之后采样,避免读到旧画面)
         action_result = self._safe_action_result(
@@ -832,14 +1073,6 @@ class Runner:
             session.mark_aborted("consecutive_failures")
             terminal = True
             terminal_reason = "consecutive_failures"
-        elif session.consecutive_identical_actions() >= self.max_consecutive_identical_actions:
-            logger.warning(
-                "stuck in loop: same action repeated %d times, abort",
-                session.consecutive_identical_actions(),
-            )
-            session.mark_aborted("stuck_loop")
-            terminal = True
-            terminal_reason = "stuck_loop"
         elif step >= task.max_steps:
             session.mark_aborted("max_steps_reached")
             terminal = True
@@ -849,7 +1082,7 @@ class Runner:
         if not terminal:
             hint = self._policy.evaluate(
                 step=step,
-                unchanged_streak=unchanged,
+                unchanged_streak=0,
                 repeated_streak=self._ledger.repeated_streak(),
                 budget_reason=self._budget.exhausted(step),
             )
@@ -874,13 +1107,13 @@ class Runner:
             terminal=terminal, terminal_reason=terminal_reason,
         )
 
-    def run(self, task: Task) -> RunResult:
+    def run(self, task: Task, *, resume_from: str | None = None) -> RunResult:
         """连续执行直到任务结束。
 
         等价于 start() + 循环调 step(),与重构前行为一致。
         CLI 入口使用此方法。
         """
-        self.start(task)
+        self.start(task, resume_from=resume_from)
         while not self._finished:
             self.step()
         return self._session.summarize()  # type: ignore[union-attr]
@@ -923,12 +1156,125 @@ class Runner:
     def _record_control_event(self, event: dict) -> None:
         assert self._session is not None
         self._session.record_interaction({"step": self._current_step, **event})
+        if event.get("type") == "paused":
+            self._recovery_context.append(self._session.privacy.text(
+                "系统暂停原因：" + str(event.get("reason") or "用户或系统中断")
+                + "。继续后先重新观察当前界面；暂停前未执行的预测和批准均已失效。"))
+
+    @property
+    def _can_recover(self) -> bool:
+        return self.control is not None and self.control.can_pause
+
+    def _failure_result(self, step: int, code: str, reason: str = "", *, record_step: bool = True) -> StepResult:
+        from PIL import Image
+        from .action import ActionOutput
+
+        self._session.record_interaction({"type": "recovery_failed", "category": code,
+                                          "reason": reason, "step": step})
+        self._session.mark_aborted(code)
+        self._finished = True
+        output = ActionOutput(Action(ACTION_WAIT), action_summary=reason or code)
+        if record_step:
+            self._session.record_step(step, output, False, notes=[code])
+        return StepResult(step, Image.new("RGB", (1, 1)), None, "", "", "", output.action,
+                          "", output.action_summary, False, [code], None, 0.0, 0.0, True, code)
+
+    def _action_fingerprint(self, action: Action) -> str:
+        material = json.dumps({"type": action.type, "parameters": action.parameters,
+                               "target": self._target_app}, sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(material.encode("utf-8")).hexdigest()
+
+    def _record_failed_dispatch(self, step, out, failure, **record) -> None:
+        self._session.record_step(
+            step, out, execution_success=False, usage_already_counted=True,
+            notes=["device_recovery_required", "dispatch_result_unknown" if failure.dispatch_unknown else "dispatch_rejected"],
+            execution_result=ActionResult(out.action.type, STATUS_FAILED,
+                                          dispatched=failure.dispatch_unknown,
+                                          error_code=failure.category).to_dict(), **record)
+
+    def _reserve_recovery_step(self, step: int, failure: DeviceFailure) -> int:
+        if failure.dispatch_unknown and self._session._inflight is not None:
+            # A final device safety check can fail after dispatch was attempted
+            # but before a complete result exists. Retain that attempted step
+            # without restoring its parameters as an executable prediction.
+            from .action import ActionOutput
+
+            out = ActionOutput(Action(self._session._inflight["action_type"]),
+                               action_summary="设备操作派发结果不确定，必须先核对。")
+            self._record_failed_dispatch(step, out, failure)
+        if self._session.history and self._session.history[-1].step == step:
+            self._current_step += 1
+            return self._current_step
+        return step
+
+    def _pause_recovery(self, failure: DeviceFailure, count: int) -> None:
+        if not self._can_recover:
+            raise TargetAppRecoveryFailed(failure.reason, code=failure.category)
+        request = self.recovery_policy.request(failure, count)
+        self._recovery_context.append(self._session.privacy.text(
+            f"中断原因：{failure.category}。{request['reason']}"
+            " 用户已选择继续；先重新观察，不恢复旧预测或批准。"
+            + (" 此前派发结果不确定，必须核对，不能直接重复。" if failure.dispatch_unknown else "")))
+        self._session.record_interaction(request)
+        self._session.checkpoint("PAUSED", failure.category)
+        self._session._history_write("set_task_state", "PAUSED", failure.category)
+        if not self.control.pause_for_recovery(request):
+            raise RunStopped()
+        self.control.checkpoint()
+        self.recovery_policy.reset()
+        self._session.checkpoint("RUNNING", "recovery_resumed")
+        self._session.record_interaction({"type": "recovery_resumed", "category": failure.category,
+                                          "fresh_observation_required": True})
+        raise ReobserveRequired()
+
+    def _recover_failure(self, failure: DeviceFailure) -> None:
+        if failure.category in {"target_app_crashed", "target_app_anr", "target_app_load_failed"}:
+            self._recover_target_app(failure)
+        if not self._can_recover:
+            raise TargetAppRecoveryFailed(failure.reason, code=failure.category)
+        pause, count = self.recovery_policy.failure(failure)
+        self._session.record_interaction({"type": "device_recovery_attempt", "category": failure.category,
+                                          "failures": count, "dispatch_unknown": failure.dispatch_unknown})
+        if pause:
+            self._pause_recovery(failure, count)
+        self.recovery_policy.sleep(self.recovery_policy.retry_delay_seconds)
+        self._checkpoint()
+        raise ReobserveRequired()
+
+    def _recover_target_app(self, failure: DeviceFailure) -> None:
+        target = self._target_app
+        code = "target_app_load_failed" if failure.category == "target_app_load_failed" else "target_app_recovery_failed"
+        if not target or target in self._target_reopens:
+            raise TargetAppRecoveryFailed(failure.reason + "已尝试一次重新打开，任务结束。", code=code)
+        revision = self._checkpoint()
+        self._check_takeover(check_nodes=True)
+        self._checkpoint(revision)
+        self._target_reopens.add(target)
+        self._session.target_reopens.add(target)
+        self._session.checkpoint()
+        self._session.record_interaction({"type": "target_app_reopen", "package": target,
+                                          "category": failure.category, "attempt": 1})
+        self._recovery_context.append(self._session.privacy.text(
+            f"目标应用异常：{failure.category}。{failure.reason}已尝试一次重新打开目标应用；"
+            "先重新观察当前页面，不重放旧预测或批准。"))
+        try:
+            self.device.open_app(target)
+            self._checkpoint(revision)
+            self._check_takeover(check_nodes=True)
+            if self._safe_current_app() != target:
+                raise TargetAppRecoveryFailed("目标应用重新打开后未就绪。", code=code)
+        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
+            raise
+        except Exception:
+            raise TargetAppRecoveryFailed("目标应用重新打开失败。", code=code) from None
+        raise ReobserveRequired()
 
     def _predict_with_retry(self, instruction, screenshot, session, step, revision):
-        attempts = self.max_model_retries + 1
+        attempts = min(self.max_model_retries, 3) + 1
         for attempt in range(attempts):
             self._checkpoint(revision)
             self._check_takeover(check_nodes=True)
+            self._prediction_attempts = attempt + 1
             try:
                 with session.privacy.logs():
                     return self.reasoner.predict(instruction, screenshot, session.history)
@@ -979,13 +1325,55 @@ class Runner:
             set_revision(current)
         return current
 
+    def _settle_after_action(self) -> SettleOutcome | None:
+        """等界面稳定;关闭自适应时退回固定等待。"""
+        if not self.adaptive_settle:
+            self._sleep(self.action_settle_seconds)
+            return None
+        if self.control is not None:
+            mode, _ = self.control.snapshot()
+            if mode != "running":
+                # 用户接管/暂停期间不读设备,与原行为一致
+                self._sleep(self.action_settle_seconds)
+                return None
+        outcome = wait_until_stable(
+            self.device,
+            quiet=self.settle_quiet_seconds,
+            timeout=self.settle_timeout_seconds,
+            poll=self.settle_poll_seconds,
+            sleep=self._sleep,
+        )
+        if outcome.mode == "none":
+            # 设备既不支持节点也不支持截图时,保底用固定等待
+            self._sleep(self.action_settle_seconds)
+            return None
+        logger.debug("settle after action: %s", outcome)
+        return outcome
+
     def _sleep(self, seconds: float) -> None:
         if self.control:
             self.control.sleep(seconds)
         else:
             time.sleep(seconds)
 
+    def _device_recovery_failure(self) -> DeviceFailure | None:
+        probe = getattr(type(self.device), "recovery_status", None)
+        if self._can_recover and callable(probe):
+            status = self.device.recovery_status()
+            if status in {"accessibility_unavailable", "device_disconnected"}:
+                failure = classify_device_failure(DeviceError("Device is not ready", code=status))
+                if self._session is not None and self._session._inflight is not None:
+                    failure = replace(failure, dispatch_unknown=True)
+                return failure
+        return None
+
     def _check_takeover(self, *, check_nodes: bool = False) -> None:
+        failure = self._device_recovery_failure()
+        if failure is not None:
+            raise RecoveryRequired(failure)
+        decision = self._safety_policy.check_foreground(None, self._safe_current_app())
+        if not decision.allowed:
+            self._request_screen_takeover(decision.reason, decision.code)
         if self._credential_instruction_pending:
             if self.interaction is None:
                 raise InteractionUnavailable()
@@ -1006,6 +1394,13 @@ class Runner:
             self._request_screen_takeover(check.reason, check.status)
 
     def _request_screen_takeover(self, reason: str, status: str = "sensitive") -> None:
+        if status == "unknown":
+            # The transport may disappear between the first readiness probe
+            # and UI inspection. Reclassify only a confirmed outage; a ready
+            # transport with an unknown screen still requires manual takeover.
+            failure = self._device_recovery_failure()
+            if failure is not None:
+                raise RecoveryRequired(failure)
         if self.interaction is None:
             raise InteractionUnavailable()
         assert self._session is not None
@@ -1022,11 +1417,19 @@ class Runner:
         assert self._session is not None
         if self.control:
             self.control.snapshot()
-        self._session.mark_aborted(reason)
-        self._session.record_interaction({"type": reason, "step": step})
+        explanation = ""
+        if self.control and self.control.restart_requested:
+            reason = "process_interrupted"
+            self._session.mark_interrupted("restart_requested")
+            self._session.record_interaction({"type": "interrupted", "reason": "restart_requested", "step": step})
+        else:
+            self._session.mark_aborted(reason)
+            explanation = {"policy_prohibited_task": "该任务属于禁止自动执行范围，不能通过确认放行",
+                           "policy_blocked_app": "不允许进入银行或支付黑名单应用"}.get(reason, "")
+            self._session.record_interaction({"type": reason, "step": step, "reason": explanation})
         self._finished = True
         return StepResult(step, Image.new("RGB", (1, 1)), None, "", "", "",
-                          Action(type=ACTION_WAIT), "", "用户终止任务" if reason == "user_stopped" else "当前入口不支持交互，请使用安卓 App", None, [], None,
+                          Action(type=ACTION_WAIT), "", "用户终止任务" if reason == "user_stopped" else explanation or "当前入口不支持交互，请使用安卓 App", None, [], None,
                           0.0, 0.0, True, reason)
 
     def _emit(self, event_type: str, **data: Any) -> None:
@@ -1081,10 +1484,24 @@ class Runner:
 
     def _observe_app(self, session: Session, step: int) -> str:
         """记录本步前台应用,返回给模型的应用上下文(未启用时为空串)。"""
+        from .app_context import is_desktop_package
+
+        package = self._safe_current_app()
+        before = self._target_app
+        policy = getattr(self.guard, "policy", None)
+        decision = policy.check_foreground(before, package) if policy else None
+        if decision is not None and not decision.allowed:
+            self._pause_recovery(DeviceFailure(decision.code, decision.reason, retryable=False), 1)
+        if package and not is_desktop_package(package) and package not in {
+                "android", "com.android.systemui", "com.seetouch.app"} and "permissioncontroller" not in package:
+            self._target_app = package
+            if session.target_package != package:
+                session.target_package = package
+                session.checkpoint()
         tracker = self._app_tracker
         if tracker is None:
             return ""
-        switch = tracker.observe(self._safe_current_app())
+        switch = tracker.observe(package)
         if switch is not None:
             session.record_interaction({
                 "type": "app_switch", "step": step,
@@ -1109,6 +1526,9 @@ class Runner:
         return tracker.current.label
 
     def _read_ui_context(self) -> str:
+        decision = self._safety_policy.check_foreground(None, self._safe_current_app())
+        if not decision.allowed:
+            self._request_screen_takeover(decision.reason, decision.code)
         read = getattr(self.device, "ui_context", None)
         if not callable(read):
             return ""
@@ -1172,22 +1592,27 @@ class Runner:
         self._check_takeover(check_nodes=True)
         self._checkpoint(revision)
         status, dispatched, error_code = STATUS_OK, True, None
+        transport_failure = None
         t0 = time.perf_counter()
         try:
             self.device.click(node.center[0], node.center[1])
-        except (RunStopped, ReobserveRequired, ScreenCheckRequired):
+        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
             raise
         except Exception as exc:
             status, dispatched, error_code = STATUS_FAILED, False, "popup_click_failed"
+            failure = self._device_recovery_failure()
+            if failure is not None:
+                transport_failure = replace(failure, dispatch_unknown=True)
+                dispatched, error_code = True, failure.category
             logger.warning("popup dismiss failed at step %d: %s", step, exc)
         if dispatched:
-            self._sleep(self.action_settle_seconds)
+            self._settle_after_action()
 
         after_ctx, after_fg = "", None
         remaining, effect = popup, EFFECT_NOT_CHECKED
-        interrupted = None
+        interrupted = RecoveryRequired(transport_failure) if transport_failure is not None else None
         mode, current = self.control.snapshot() if self.control else ("running", revision)
-        if mode == "running" and current == revision:
+        if mode == "running" and current == revision and interrupted is None:
             try:
                 self._check_takeover(check_nodes=True)
                 self._checkpoint(revision)
@@ -1196,7 +1621,7 @@ class Runner:
                 remaining = detect_popup(after_ctx, after_fg)
                 if dispatched:
                     effect = EFFECT_CHANGED if remaining is None or remaining.signature != popup.signature else EFFECT_UNCHANGED
-            except (RunStopped, ReobserveRequired, InteractionUnavailable, ScreenCheckRequired) as exc:
+            except (RunStopped, ReobserveRequired, InteractionUnavailable, ScreenCheckRequired, RecoveryRequired) as exc:
                 # Preserve the real dispatched result even when the new screen
                 # requires takeover. Never replay this click on recovery.
                 interrupted = exc
@@ -1224,6 +1649,9 @@ class Runner:
             step, popup.kind, node.label, effect,
         )
         if interrupted is not None:
+            if isinstance(interrupted, RecoveryRequired) and dispatched:
+                # An uncertain dismissal must not be automatically repeated.
+                self._popup_attempts[popup.signature] = self.max_popup_dismissals
             raise interrupted
         if effect == EFFECT_CHANGED:
             return "", after_ctx
@@ -1373,6 +1801,11 @@ class Runner:
             # also suspend the newly added post-action observation/readback.
             return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
                                 latency_ms=latency_ms, detail="已派发；暂停或接管期间不读取执行后的界面")
+        foreground = self._safety_policy.check_foreground(before_fg, self._safe_current_app())
+        if not foreground.allowed:
+            self._session.record_interaction({"type": "policy_foreground_blocked", "code": foreground.code})
+            return ActionResult(action_type=action.type, status=STATUS_OK, dispatched=True,
+                                latency_ms=latency_ms, detail="已派发；进入受限应用，未回读界面")
         check = inspect_screen(self.device)
         if check.status != "clear":
             # Do not report a rollback or discard a gesture that already ran.
@@ -1513,7 +1946,9 @@ class Runner:
             end = tuple(action.parameters["end_point"])
             self.device.scroll(start, end)
         elif action.type == ACTION_OPEN:
-            self.device.open_app(action.parameters["app_name"])
+            if not self._approved_open_target:
+                raise RuntimeError("OPEN has no approved target")
+            self.device.open_resolved_app(self._approved_open_target)
         elif action.type == ACTION_BACK:
             self.device.back()
         elif action.type == ACTION_HOME:
@@ -1523,7 +1958,7 @@ class Runner:
             seconds = max(0.5, min(5.0, float(seconds)))  # 兜底:0.5-5 秒
             logger.info("WAIT %.1fs", seconds)
             self._sleep(seconds)
-        elif action.type == ACTION_COMPLETE:
+        elif action.type in (ACTION_COMPLETE, ACTION_FAIL):
             pass
         else:
             raise DeviceError(f"unknown action type: {action.type}")

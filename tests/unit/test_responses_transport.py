@@ -139,7 +139,8 @@ def test_legacy_http_errors_abort_without_switching_protocol(tmp_path, status_co
             device.screenshot.return_value = Image.new("RGB", (64, 64))
             result = Runner(device, reasoner, runs_dir=tmp_path).run(Task("test"))
     assert result.completed is False
-    expected_requests = 2 if status_code in (429, 500) else 1
+    # FR-EXC-02：429/500 可重试，默认 3 次（1 次原始 + 3 次重试）
+    expected_requests = 4 if status_code in (429, 500) else 1
     assert len(requests) == expected_requests
     assert all(request.url.path == "/v1/responses" for request in requests)
     device.click.assert_not_called()
