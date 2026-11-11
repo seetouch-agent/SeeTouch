@@ -42,6 +42,7 @@ _PRIVATE_KEYS = frozenset({
     "prompttext", "rawoutput", "reasoningcontent", "uicontext", "reasoning",
     "chain_of_thought", "runs_dir", "_history_warnings", "_history_finalized",
 })
+_STEP_TIMING_KEYS = frozenset({"screenshot", "observation", "reasoning", "safety", "execution", "settle"})
 _PROCESS_LOCK = threading.RLock()
 _ACTIVE: dict[str, set[str]] = {}
 
@@ -1172,7 +1173,8 @@ class HistoryStore:
             path = self._assert_safe(output / f"{task_id}_{uuid.uuid4().hex[:12]}.zip", output)
             temporary = path.with_suffix(".zip.tmp")
             warnings = list(detail["warnings"])
-            manifest = _strip_private(self._privacy(task_id).artifact(detail))
+            redacted = self._privacy(task_id).artifact(detail)
+            manifest = _strip_private(redacted)
             manifest["format_version"] = 1
             manifest["exported_at"] = time.time()
             manifest["includes_screenshots"] = bool(include_screenshots)
@@ -1196,8 +1198,18 @@ class HistoryStore:
             manifest["task"]["source_screenshot"] = mapping.get(detail["task"].get("source_screenshot"))
             # Remove legacy aliases as well as normalized screenshot references.
             manifest["task"].pop("answer_screenshot", None)
-            for step in manifest["steps"]:
+            for step, original_step in zip(manifest["steps"], redacted["steps"], strict=True):
                 step["screenshot"] = mapping.get(step.get("screenshot"))
+                # The phase named "reasoning" is a duration, unlike private model reasoning.
+                timings = original_step.get("phase_timings")
+                if isinstance(timings, dict):
+                    step["phase_timings"] = {
+                        phase: seconds for phase, seconds in timings.items()
+                        if phase in _STEP_TIMING_KEYS and type(seconds) in (int, float)
+                        and 0 <= seconds < math.inf
+                    }
+                else:
+                    step.pop("phase_timings", None)
             for shot in manifest["screenshots"]:
                 shot["path"] = mapping.get(shot.get("path"))
             manifest["warnings"] = warnings
