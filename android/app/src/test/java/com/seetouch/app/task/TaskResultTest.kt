@@ -20,6 +20,7 @@ class TaskResultTest {
         assertEquals(FailureReason.PROCESS_INTERRUPTED, result.reason)
         assertEquals(TaskStatus.INTERRUPTED, TaskResult.fromJson(result.toJson()).status)
         assertEquals("已中断，可恢复", result.statusLabel)
+    }
     @Test fun safetyPolicyFailuresAreNotReportedAsDeviceErrors() {
         assertEquals(FailureReason.TASK_PROHIBITED, FailureReason.classify("policy_prohibited_task"))
         assertEquals(FailureReason.BLACKLISTED_APP, FailureReason.classify("policy_blocked_app"))
