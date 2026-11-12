@@ -92,7 +92,7 @@ from .execution import (
     unchanged_note,
 )
 from .popups import detect_popup, popup_hint, should_auto_dismiss
-from .session import RunResult, Session, StepResult
+from .session import CheckpointWriteError, RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
 from .recovery import (
@@ -297,6 +297,7 @@ class Runner:
             if self.task_timeout_seconds is not None else None
         )
         self._observation = None
+        self._step_trace_flags = {"ui_nodes_read": False, "node_assist_used": False}
         self._ledger.reset()
         self._budget.start()
         if checkpoint:
@@ -317,6 +318,15 @@ class Runner:
                                                   "memory_ids": self._session.used_memory_ids})
             except (OSError, ValueError, KeyError, TypeError):
                 logger.warning("local memory unavailable; continuing without memory")
+        try:
+            # Android navigates HOME immediately after start() returns. The
+            # initial/restored epoch must be durable before that external call.
+            self._session.require_checkpoint("initialization")
+        except CheckpointWriteError:
+            self._session.mark_aborted("checkpoint_write_failed")
+            self._session.summarize()
+            self._finished = True
+            raise
         logger.info(
             "start task: id=%s instruction=%r runs_dir=%s",
             task.task_id, task.instruction, self._session.dir,
@@ -335,6 +345,7 @@ class Runner:
             raise RuntimeError("must call start() before step()")
         if self._finished:
             raise RuntimeError("task already finished, call start() to begin a new task")
+        self._step_trace_flags = {"ui_nodes_read": False, "node_assist_used": False}
 
         if self._start_policy_denial is not None and not self._start_policy_denial.allowed:
             return self._failure_result(self._current_step + 1, self._start_policy_denial.code,
@@ -363,6 +374,7 @@ class Runner:
                 revision = self._checkpoint()
                 self._check_takeover(check_nodes=True)
                 result = self._step_once(step, revision, attempt)
+                result = self._finish_checkpoint_failure(result)
                 if result.terminal and self.memory_store:
                     try:
                         finish_learning(self.memory_store, self._session, result.action)
@@ -374,7 +386,12 @@ class Runner:
                 try:
                     self._request_screen_takeover(exc.check.reason, exc.check.status)
                 except RecoveryRequired as recovery:
-                    step = self._reserve_recovery_step(step, recovery.failure)
+                    if self._session.checkpoint_failed:
+                        return self._checkpoint_failure_result(step, CheckpointWriteError("after_dispatch"))
+                    reserved = self._reserve_recovery_step(step, recovery.failure)
+                    if self._session.checkpoint_failed:
+                        return self._checkpoint_failure_result(step, CheckpointWriteError("after_dispatch"))
+                    step = reserved
                     recovery_pending = recovery.failure
                     attempt += 1
                 except ReobserveRequired:
@@ -383,8 +400,17 @@ class Runner:
                     return self._stopped_result(step)
                 except InteractionUnavailable:
                     return self._stopped_result(step, "interaction_unavailable")
+                except CheckpointWriteError as failure:
+                    return self._checkpoint_failure_result(step, failure)
+            except CheckpointWriteError as exc:
+                return self._checkpoint_failure_result(step, exc)
             except RecoveryRequired as exc:
-                step = self._reserve_recovery_step(step, exc.failure)
+                if self._session.checkpoint_failed:
+                    return self._checkpoint_failure_result(step, CheckpointWriteError("after_dispatch"))
+                reserved = self._reserve_recovery_step(step, exc.failure)
+                if self._session.checkpoint_failed:
+                    return self._checkpoint_failure_result(step, CheckpointWriteError("after_dispatch"))
+                step = reserved
                 recovery_pending = exc.failure
                 attempt += 1
             except TargetAppRecoveryFailed as exc:
@@ -405,6 +431,7 @@ class Runner:
         session = self._session
         assert task is not None and session is not None
         session.phase_timings = {}
+        self._step_trace_flags = {"ui_nodes_read": False, "node_assist_used": False}
         observation_started = time.perf_counter()
 
         # 1. 应用上下文 + 观察 UI + 弹窗处理 + 截屏
@@ -471,6 +498,7 @@ class Runner:
         # FR-EXE-09：记录本步是否读到结构化节点；node_assist_used 在落点校准后确定。
         ui_nodes_read = self._observation.has_nodes
         node_assist_used = False
+        self._step_trace_flags["ui_nodes_read"] = ui_nodes_read
         ui_context = session.privacy.text(self._observation.render() or ui_context)
         unchanged = self._observe_screen_change(screenshot, ui_context)
         session.phase_timings["observation"] = (
@@ -647,6 +675,7 @@ class Runner:
             if grounding.note:
                 pre_notes.append(grounding.note)
             node_assist_used = grounding.node is not None
+        self._step_trace_flags["node_assist_used"] = node_assist_used
         for problem in validate_action(out.action, self._observation):
             pre_notes.append(f"action_diagnostic: {problem}")
 
@@ -917,6 +946,7 @@ class Runner:
         reject_code: str | None = None
         error_code: str | None = None
         error_detail = ""
+        dispatch_unknown = False
         self._checkpoint(revision)
         self._check_takeover()
         policy = getattr(self.guard, "policy", None)
@@ -938,7 +968,7 @@ class Runner:
             self._execute(out.action)
             success = True
             self.recovery_policy.reset("gesture_failed")
-        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
+        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired, CheckpointWriteError):
             raise
         except OpenAppNotInstalled as exc:
             # 已确认的目标包未安装:明确告诉模型原因,不做候选/视觉兜底。
@@ -963,9 +993,11 @@ class Runner:
             notes.append(error_detail)
             success = False
         except DeviceError as exc:
-            self._checkpoint(revision)
+            # Record the attempted action before a control/storage boundary can
+            # interrupt us; an adapter error does not prove it was not sent.
+            failure = classify_device_failure(exc, "dispatch")
+            dispatch_unknown = failure.dispatch_unknown
             if self._can_recover:
-                failure = classify_device_failure(exc, "dispatch")
                 self._record_failed_dispatch(step, out, failure, screenshot_path=screenshot_path,
                                              reasoning_time=reasoning_time, execution_time=time.perf_counter() - t1,
                                              app=app_label)
@@ -976,7 +1008,6 @@ class Runner:
             notes.append(f"device_error: {exc}")
             success = False
         except Exception as exc:
-            self._checkpoint(revision)
             failure = self._device_recovery_failure()
             if failure is not None:
                 # u2/ADB exceptions need not inherit the project's DeviceError.
@@ -988,6 +1019,7 @@ class Runner:
                                              app=app_label)
                 raise RecoveryRequired(failure) from None
             logger.exception("unexpected error at step %d", step)
+            dispatch_unknown = (getattr(exc, "context", None) or {}).get("dispatched") is not False
             error_code = "unexpected_error"
             error_detail = f"{type(exc).__name__}: {exc}"
             notes.append(f"unexpected_error: {error_detail}")
@@ -1016,9 +1048,12 @@ class Runner:
             error_detail=error_detail,
             latency_ms=int(execution_time * 1000),
             revision=revision,
+            dispatch_unknown=dispatch_unknown,
         )
         if action_result.effect == EFFECT_UNCHANGED:
             notes.append(unchanged_note(out.action))
+        if dispatch_unknown:
+            notes.append("dispatch_result_unknown")
 
         # 7. 视觉兜底命中检测
         if self._pending_visual_request and out.action.type != ACTION_OPEN:
@@ -1179,6 +1214,57 @@ class Runner:
         return StepResult(step, Image.new("RGB", (1, 1)), None, "", "", "", output.action,
                           "", output.action_summary, False, [code], None, 0.0, 0.0, True, code)
 
+    def _finish_checkpoint_failure(self, result: StepResult) -> StepResult:
+        """Stop further work while retaining the action/terminal outcome we saw."""
+        if not self._session.checkpoint_failed:
+            return result
+        code = "checkpoint_write_failed"
+        if not self._session.is_finished:
+            self._session.mark_aborted(code)
+        self._finished = True
+        return replace(result, terminal=True,
+                       terminal_reason=result.terminal_reason if result.terminal else code,
+                       notes=[*result.notes, code])
+
+    def _checkpoint_failure_result(self, step: int, error: CheckpointWriteError) -> StepResult:
+        from PIL import Image
+        from .action import ActionOutput
+
+        code = "checkpoint_write_failed"
+        if (error.action is None and self._session.history
+                and self._session.history[-1].step == step):
+            # A dispatch fault may have recorded the real action immediately
+            # before checkpoint I/O failed. Finish that step, never invent a new
+            # WAIT or invoke device recovery for a storage failure.
+            record = self._session.history[-1]
+            if self._ledger.last is None or self._ledger.last.step != record.step:
+                dispatched = bool((record.execution_result or {}).get("dispatched"))
+                outcome = "ok" if record.execution_success else "failed" if dispatched else "rejected"
+                self._ledger.record(StepEntry(step=record.step, action=record.action.type,
+                                             parameters=dict(record.action.parameters), outcome=outcome,
+                                             note=code))
+            result = StepResult(record.step, Image.new("RGB", (1, 1)),
+                                self._session._screenshots.get(record.step), "", record.raw_output, "",
+                                record.action, record.screen_summary, record.action_summary,
+                                record.execution_success, list(record.notes), None, 0.0, 0.0, False)
+            return self._finish_checkpoint_failure(result)
+        action = error.action or Action(ACTION_WAIT)
+        notes = [code, ("dispatch_result_unknown" if error.execution_success is not True else "dispatched")
+                 if error.dispatched else "not_dispatched"]
+        execution = ActionResult(action.type, STATUS_OK if error.execution_success else STATUS_FAILED,
+                                 dispatched=error.dispatched, error_code=code).to_dict()
+        self._session.record_step(step, ActionOutput(action), error.execution_success, notes=notes,
+                                  execution_result=execution, usage_already_counted=True,
+                                  **self._step_trace_flags)
+        self._ledger.record(StepEntry(step=step, action=action.type,
+                                     parameters=dict(action.parameters),
+                                     outcome="ok" if error.execution_success else "failed" if error.dispatched else "rejected",
+                                     note=code))
+        self._session.mark_aborted(code)
+        self._finished = True
+        return StepResult(step, Image.new("RGB", (1, 1)), None, "", "", "", action,
+                          "", code, error.execution_success, notes, None, 0.0, 0.0, True, code)
+
     def _action_fingerprint(self, action: Action) -> str:
         material = json.dumps({"type": action.type, "parameters": action.parameters,
                                "target": self._target_app}, sort_keys=True, ensure_ascii=False)
@@ -1190,7 +1276,8 @@ class Runner:
             notes=["device_recovery_required", "dispatch_result_unknown" if failure.dispatch_unknown else "dispatch_rejected"],
             execution_result=ActionResult(out.action.type, STATUS_FAILED,
                                           dispatched=failure.dispatch_unknown,
-                                          error_code=failure.category).to_dict(), **record)
+                                          error_code=failure.category).to_dict(),
+            **{**self._step_trace_flags, **record})
 
     def _reserve_recovery_step(self, step: int, failure: DeviceFailure) -> int:
         if failure.dispatch_unknown and self._session._inflight is not None:
@@ -1217,6 +1304,7 @@ class Runner:
             + (" 此前派发结果不确定，必须核对，不能直接重复。" if failure.dispatch_unknown else "")))
         self._session.record_interaction(request)
         self._session.checkpoint("PAUSED", failure.category)
+        self._session.require_checkpoint("before_recovery_pause")
         self._session._history_write("set_task_state", "PAUSED", failure.category)
         if not self.control.pause_for_recovery(request):
             raise RunStopped()
@@ -1228,6 +1316,7 @@ class Runner:
         raise ReobserveRequired()
 
     def _recover_failure(self, failure: DeviceFailure) -> None:
+        self._checkpoint()
         if failure.category in {"target_app_crashed", "target_app_anr", "target_app_load_failed"}:
             self._recover_target_app(failure)
         if not self._can_recover:
@@ -1237,32 +1326,47 @@ class Runner:
                                           "failures": count, "dispatch_unknown": failure.dispatch_unknown})
         if pause:
             self._pause_recovery(failure, count)
-        self.recovery_policy.sleep(self.recovery_policy.retry_delay_seconds)
+        remaining = self.recovery_policy.retry_delay_seconds
+        while remaining > 0:
+            self._checkpoint()
+            interval = min(0.25, remaining)
+            self.recovery_policy.sleep(interval)
+            remaining -= interval
         self._checkpoint()
         raise ReobserveRequired()
 
     def _recover_target_app(self, failure: DeviceFailure) -> None:
+        revision = self._checkpoint()
         target = self._target_app
         code = "target_app_load_failed" if failure.category == "target_app_load_failed" else "target_app_recovery_failed"
         if not target or target in self._target_reopens:
             raise TargetAppRecoveryFailed(failure.reason + "已尝试一次重新打开，任务结束。", code=code)
-        revision = self._checkpoint()
         self._check_takeover(check_nodes=True)
         self._checkpoint(revision)
         self._target_reopens.add(target)
         self._session.target_reopens.add(target)
-        self._session.checkpoint()
+        self._session.dispatch_started(Action(ACTION_OPEN, {"app_name": target}))
         self._session.record_interaction({"type": "target_app_reopen", "package": target,
                                           "category": failure.category, "attempt": 1})
         self._recovery_context.append(self._session.privacy.text(
             f"目标应用异常：{failure.category}。{failure.reason}已尝试一次重新打开目标应用；"
             "先重新观察当前页面，不重放旧预测或批准。"))
+        reopened = False
         try:
             self.device.open_app(target)
+            reopened = True
+            if not self._session.dispatch_finished():
+                raise CheckpointWriteError("after_dispatch", action=Action(ACTION_OPEN, {"app_name": target}),
+                                           dispatched=True, execution_success=True)
             self._checkpoint(revision)
             self._check_takeover(check_nodes=True)
             if self._safe_current_app() != target:
                 raise TargetAppRecoveryFailed("目标应用重新打开后未就绪。", code=code)
+        except CheckpointWriteError as exc:
+            if reopened and exc.action is None:
+                raise CheckpointWriteError("after_dispatch", action=Action(ACTION_OPEN, {"app_name": target}),
+                                           dispatched=True, execution_success=True) from None
+            raise
         except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
             raise
         except Exception:
@@ -1319,6 +1423,8 @@ class Runner:
         )
 
     def _checkpoint(self, revision: int | None = None) -> int | None:
+        if self._session is not None:
+            self._session.require_checkpoint()
         current = self.control.checkpoint(revision) if self.control else None
         set_revision = getattr(self.device, "set_control_revision", None)
         if current is not None and callable(set_revision):
@@ -1594,17 +1700,28 @@ class Runner:
         status, dispatched, error_code = STATUS_OK, True, None
         transport_failure = None
         t0 = time.perf_counter()
+        action = Action(ACTION_CLICK, {"point": [node.center[0], node.center[1]]})
+        session.dispatch_started(action)
         try:
             self.device.click(node.center[0], node.center[1])
         except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
             raise
         except Exception as exc:
-            status, dispatched, error_code = STATUS_FAILED, False, "popup_click_failed"
+            status, dispatched, error_code = STATUS_FAILED, classify_device_failure(exc, "dispatch").dispatch_unknown, "popup_click_failed"
             failure = self._device_recovery_failure()
             if failure is not None:
                 transport_failure = replace(failure, dispatch_unknown=True)
                 dispatched, error_code = True, failure.category
             logger.warning("popup dismiss failed at step %d: %s", step, exc)
+        if status == STATUS_OK:
+            # A known completed click is distinct from a later read failure.
+            # Save that fact before post-action observation can lose transport.
+            session.record_interaction({"type": "popup_dispatch", "step": step,
+                                        "execution": {"action_type": ACTION_CLICK,
+                                                      "status": status, "dispatched": True}})
+            if not session.dispatch_finished() or session.checkpoint_failed:
+                raise CheckpointWriteError("after_dispatch", action=action,
+                                           dispatched=True, execution_success=True)
         if dispatched:
             self._settle_after_action()
 
@@ -1621,7 +1738,8 @@ class Runner:
                 remaining = detect_popup(after_ctx, after_fg)
                 if dispatched:
                     effect = EFFECT_CHANGED if remaining is None or remaining.signature != popup.signature else EFFECT_UNCHANGED
-            except (RunStopped, ReobserveRequired, InteractionUnavailable, ScreenCheckRequired, RecoveryRequired) as exc:
+            except (RunStopped, ReobserveRequired, InteractionUnavailable, ScreenCheckRequired,
+                    RecoveryRequired, CheckpointWriteError) as exc:
                 # Preserve the real dispatched result even when the new screen
                 # requires takeover. Never replay this click on recovery.
                 interrupted = exc
@@ -1644,6 +1762,9 @@ class Runner:
             "point": [node.center[0], node.center[1]],
             "execution": result.to_dict(),
         })
+        if not session.dispatch_finished() or session.checkpoint_failed:
+            raise CheckpointWriteError("after_dispatch", action=action,
+                                       dispatched=dispatched, execution_success=result.ok)
         logger.info(
             "popup dismiss at step %d: kind=%s target=%s effect=%s",
             step, popup.kind, node.label, effect,
@@ -1765,6 +1886,7 @@ class Runner:
         error_detail: str,
         latency_ms: int,
         revision: int | None = None,
+        dispatch_unknown: bool = False,
     ) -> ActionResult:
         """把“执行是否成功”和“界面是否真的变化”合并成结构化结果。"""
         if success and reject_code:
@@ -1782,7 +1904,7 @@ class Runner:
             return ActionResult(
                 action_type=action.type,
                 status=STATUS_FAILED,
-                dispatched=False,
+                dispatched=dispatch_unknown,
                 latency_ms=latency_ms,
                 error_code=error_code or "execution_failed",
                 detail=error_detail,
