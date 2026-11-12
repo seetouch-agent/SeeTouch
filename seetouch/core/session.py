@@ -24,6 +24,22 @@ from ..safety.privacy import CredentialRedactor
 logger = logging.getLogger(__name__)
 
 
+class CheckpointWriteError(RuntimeError):
+    """A required restart record failed; this is not a device failure.
+
+    Only stable metadata is exposed in the exception message. An action/result
+    may be carried in memory so the Runner can report a real dispatched action.
+    """
+
+    def __init__(self, stage: str, *, action: Action | None = None,
+                 dispatched: bool = False, execution_success: bool | None = False):
+        super().__init__(f"checkpoint_write_failed ({stage}); task execution stopped")
+        self.stage = stage
+        self.action = action
+        self.dispatched = dispatched
+        self.execution_success = execution_success
+
+
 @dataclass
 class StepResult:
     """Runner 单步执行的完整可观测数据包。
@@ -130,6 +146,9 @@ class Session:
         self.target_reopens: set[str] = set()
         self._checkpoint_status = "RUNNING"
         self._checkpoint_reason = ""
+        # Latch failure for this execution epoch. A later best-effort state save
+        # must not silently authorize more device actions after lost metadata.
+        self.checkpoint_failed = False
         self._inflight: dict | None = None
         try:
             from ..history import HistoryStore
@@ -142,8 +161,12 @@ class Session:
             self._history_problem("history_database_unavailable", exc)
         self.checkpoint()
 
-    def checkpoint(self, status: str | None = None, reason: str | None = None) -> None:
-        """Persist only restart metadata; no prediction, credential or approval."""
+    def checkpoint(self, status: str | None = None, reason: str | None = None) -> bool:
+        """Return whether this save succeeded; cleanup/state callers never raise.
+
+        Persist only restart metadata, never a prediction, credential or approval.
+        Failure is latched separately from the execution outcome for this epoch.
+        """
         from .recovery import CHECKPOINT_VERSION, write_checkpoint
         with self._io_lock:
             if status:
@@ -163,21 +186,50 @@ class Session:
                 # 落盘属于存储边界：除了凭据，还要按 D 模块的策略脱敏手机号/邮箱
                 write_checkpoint(self.dir.parent, self.privacy.artifact(payload))
             except Exception as exc:
+                self.checkpoint_failed = True
                 self._history_problem("checkpoint_write_failed", exc)
+                return False
+            return True
+
+    def require_checkpoint(self, stage: str = "before_dispatch") -> None:
+        """Fail closed at an execution boundary, without retrying an old action."""
+        if self.checkpoint_failed:
+            raise CheckpointWriteError(stage)
 
     def dispatch_started(self, action: Action, fingerprint: str | None = None) -> None:
         # Write ahead of the adapter call. A process death between this write
         # and the completed trace leaves an explicitly uncertain side effect.
-        self._inflight = {"action_type": action.type, "dispatched": "unknown"}
-        if fingerprint:
-            self.dispatched_fingerprints.add(fingerprint)
-        self.checkpoint()
+        with self._io_lock:
+            if self.checkpoint_failed:
+                raise CheckpointWriteError("before_dispatch", action=action)
+            previous = self._inflight
+            already_recorded = fingerprint in self.dispatched_fingerprints
+            self._inflight = {"action_type": action.type, "dispatched": "unknown"}
+            if fingerprint:
+                self.dispatched_fingerprints.add(fingerprint)
+            if not self.checkpoint():
+                # No adapter call has occurred. Keep any earlier uncertainty,
+                # but do not claim this proposed action was dispatched.
+                self._inflight = previous
+                if fingerprint and not already_recorded:
+                    self.dispatched_fingerprints.discard(fingerprint)
+                raise CheckpointWriteError("before_dispatch", action=action)
+
+    def dispatch_finished(self) -> bool:
+        """Save a completed dispatch; callers retain its real execution result."""
+        with self._io_lock:
+            self._inflight = None
+            return self.checkpoint()
 
     def restore_context(self, checkpoint) -> None:
         """Copy completed observations into a new run, never executable decisions."""
         self.parent_task_id = checkpoint.task_id
         self.target_package = checkpoint.target_package
         self.target_reopens.update(checkpoint.target_reopens)
+        # Preserve a warning through repeated restarts before a new observation.
+        # This contains no executable parameters and grants no old approval.
+        self._inflight = ({"action_type": checkpoint.inflight["action_type"], "dispatched": "unknown"}
+                          if checkpoint.inflight else None)
         for item in checkpoint.steps:
             action = Action(str(item.get("action_type", "WAIT")), dict(item.get("parameters") or {}))
             record = StepRecord(step=int(item["step"]), action=action,
@@ -188,7 +240,9 @@ class Session:
                                 execution_result=item.get("execution"), app=str(item.get("app") or ""))
             self.history.append(record)
             self._accumulate_usage(item.get("usage"))
-            self._append_trace(record, None, item.get("usage"))
+            self._append_trace(record, None, item.get("usage"),
+                               ui_nodes_read=bool(item.get("ui_nodes_read", False)),
+                               node_assist_used=bool(item.get("node_assist_used", False)))
         # Carry conservative duplicate warnings, never a previous approval.
         self.dispatched_fingerprints.update(checkpoint.dispatched_fingerprints)
         # Restore explicit task facts, never confirmation/takeover authority.
@@ -206,7 +260,7 @@ class Session:
         if code not in self._history_errors:
             self._history_errors.append(code)
         logger.warning("task history storage incomplete (%s): %s", code,
-                       self.privacy.text(str(exc)))
+                       self.privacy.artifact(str(exc)))
 
     def _history_write(self, method: str, *args) -> None:
         if self._history is None:
@@ -318,8 +372,7 @@ class Session:
             ui_nodes_read=ui_nodes_read,
             node_assist_used=node_assist_used,
         )
-        self._inflight = None
-        self.checkpoint()
+        self.dispatch_finished()
         return record
 
     # ----------------------- 状态 -----------------------
@@ -401,7 +454,8 @@ class Session:
             total_input_tokens=self._tokens_in,
             total_output_tokens=self._tokens_out,
             elapsed_seconds=round(time.time() - self._start_ts, 2),
-            reason_code=failure_code(self._aborted_reason),
+            reason_code=("checkpoint_write_failed" if self._aborted_reason == "checkpoint_write_failed"
+                         else failure_code(self._aborted_reason)),
             answer=self._answer, answer_source_step=self._answer_source_step,
             answer_screenshot=self._answer_screenshot,
             used_memory_ids=self.used_memory_ids, learned_memory_id=self.learned_memory_id,
