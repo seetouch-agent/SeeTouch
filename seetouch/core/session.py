@@ -280,6 +280,8 @@ class Session:
         execution_result: dict[str, Any] | None = None,
         app: str = "",
         screen_geometry: tuple[int, int, int] | None = None,
+        ui_nodes_read: bool = False,
+        node_assist_used: bool = False,
     ) -> StepRecord:
         action_out = self.privacy.output(action_out)
         notes = self.privacy.clean(list(notes or []))
@@ -313,6 +315,8 @@ class Session:
             ui_context=ui_context,
             screen_unchanged_streak=screen_unchanged_streak,
             screen_geometry=screen_geometry,
+            ui_nodes_read=ui_nodes_read,
+            node_assist_used=node_assist_used,
         )
         self._inflight = None
         self.checkpoint()
@@ -464,6 +468,8 @@ class Session:
         ui_context: str = "",
         screen_unchanged_streak: int = 1,
         screen_geometry: tuple[int, int, int] | None = None,
+        ui_nodes_read: bool = False,
+        node_assist_used: bool = False,
     ) -> None:
         line: dict[str, Any] = {
             "timestamp": time.time(),
@@ -487,6 +493,8 @@ class Session:
             "ui_context": ui_context,
             "screen_unchanged_streak": screen_unchanged_streak,
             "screen_geometry": list(screen_geometry) if screen_geometry else None,
+            "ui_nodes_read": bool(ui_nodes_read),
+            "node_assist_used": bool(node_assist_used),
             "execution": record.execution_result,
             "interactions": self._pending_interactions[:],
             "historical_context": "historical_context_only" in record.notes,

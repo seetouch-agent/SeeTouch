@@ -16,6 +16,7 @@ from ..core.exceptions import (
     DeviceError,
     OpenAppNeedsVisual,
     OpenAppNotFound,
+    OpenAppNotInstalled,
 )
 
 
@@ -81,6 +82,7 @@ class DeviceController(Protocol):
 
         实现应基于应用索引解析:精确/强模糊命中则启动;
         歧义时 raise OpenAppNotFound(携带候选);
+        实时包列表确认未安装时 raise OpenAppNotInstalled;
         无索引可用且无法解析时 raise OpenAppNeedsVisual。
         """
         ...
@@ -123,4 +125,5 @@ __all__ = [
     "OpenAppFailed",
     "OpenAppNeedsVisual",
     "OpenAppNotFound",
+    "OpenAppNotInstalled",
 ]
