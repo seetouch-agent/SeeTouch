@@ -17,8 +17,30 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         set(value) = prefs.edit().putBoolean("onboarding_complete", value).apply()
 
     var privacyAccepted: Boolean
-        get() = prefs.getBoolean("privacy_accepted", false)
-        set(value) = prefs.edit().putBoolean("privacy_accepted", value).apply()
+        get() {
+            migrateLegacyPrivacyConsent()
+            return prefs.getInt("privacy_notice_version", 0) == PRIVACY_NOTICE_VERSION
+        }
+        set(value) {
+            val editor = prefs.edit().putBoolean("privacy_accepted", value)
+            if (value) {
+                editor.putInt("privacy_notice_version", PRIVACY_NOTICE_VERSION)
+                    .putLong("privacy_accepted_at", System.currentTimeMillis())
+            } else {
+                editor.putInt("privacy_notice_version", 0).putLong("privacy_accepted_at", 0L)
+            }
+            editor.apply()
+        }
+
+    val privacyAcceptedAtMillis: Long
+        get() { migrateLegacyPrivacyConsent(); return prefs.getLong("privacy_accepted_at", 0L) }
+
+    private fun migrateLegacyPrivacyConsent() {
+        if (!prefs.contains("privacy_notice_version") && prefs.getBoolean("privacy_accepted", false)) {
+            prefs.edit().putInt("privacy_notice_version", PRIVACY_NOTICE_VERSION)
+                .putLong("privacy_accepted_at", 0L).apply()
+        }
+    }
 
     var reasoner: String
         get() = prefs.getString("reasoner", null)
@@ -79,7 +101,7 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         mode: String, timeout: Int, thinking: String, effort: String, steps: Int,
     ) {
         require(validateConnection(provider, key, url, model, mode, timeout) == null)
-        require(steps in 1..200)
+        require(steps in 10..60)
         require(if (provider == "doubao") thinking in setOf("enabled", "disabled", "auto")
             else effort in setOf("", "none", "minimal", "low", "medium", "high", "xhigh"))
         val editor = prefs.edit()
@@ -99,8 +121,12 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
     }
 
     var maxSteps: Int
-        get() = prefs.getInt("max_steps", 45)
-        set(value) = prefs.edit().putInt("max_steps", value).apply()
+        get() = prefs.getInt("max_steps", 30)
+        set(value) { require(value in 10..60); prefs.edit().putInt("max_steps", value).apply() }
+
+    var taskTimeoutMinutes: Int
+        get() = prefs.getInt("task_timeout_minutes", 10)
+        set(value) { require(value in 3..30); prefs.edit().putInt("task_timeout_minutes", value).apply() }
 
     var confirmationTimeout: Int
         get() = com.seetouch.app.task.ConfirmationPolicy.normalize(prefs.getInt("confirmation_timeout", 60))
@@ -126,6 +152,7 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         .put("api_key", apiKey)
         .put("model_id", modelId)
         .put("max_steps", maxSteps)
+        .put("task_timeout_seconds", taskTimeoutMinutes * 60)
         .put("confirmation_timeout", confirmationTimeout)
         .apply {
             if (reasoner == "doubao") {
@@ -140,6 +167,8 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         }.toString()
 
     companion object {
+        const val PRIVACY_NOTICE_VERSION = 1
+
         fun connectionConfigJson(provider: String, key: String, url: String, model: String,
             mode: String, timeout: Int, thinking: String, effort: String): String = JSONObject()
             .put("reasoner", provider).put("api_key", key.trim()).put("model_id", model.trim())
