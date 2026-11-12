@@ -65,6 +65,13 @@ data class HistoryTask(
 
 data class HistoryPage(val tasks: List<HistoryTask>, val total: Int, val offset: Int, val limit: Int,
     val warnings: List<String>) {
+    internal val validOffset: Int
+        get() {
+            val pageSize = limit.coerceAtLeast(1)
+            val lastPageOffset = (total.coerceAtLeast(1) - 1) / pageSize * pageSize
+            return offset.coerceIn(0, lastPageOffset)
+        }
+
     companion object {
         fun fromJson(o: JSONObject) = HistoryPage(o.optJSONArray("tasks").objects().map(HistoryTask::fromJson),
             o.optInt("total"), o.optInt("offset"), o.optInt("limit", 20), o.optJSONArray("warnings").strings())

@@ -73,6 +73,21 @@ class HistoryModelsTest {
         assertTrue(HistoryActionMarks.from("TYPE", """{"point":[500,500]}""").points.isEmpty())
     }
 
+    @Test fun deletingTheOnlyRecordOnTheLastPageReturnsToThePreviousPage() {
+        val page = HistoryPage(emptyList(), total = 41, offset = 40, limit = 20, warnings = emptyList())
+        assertEquals(40, page.validOffset)
+        assertEquals(20, page.copy(total = 40).validOffset)
+        assertEquals(0, page.copy(total = 0).validOffset)
+    }
+
+    @Test fun deletingARecordKeepsThePageWhenItStillExists() {
+        val page = HistoryPage(emptyList(), total = 42, offset = 20, limit = 20, warnings = emptyList())
+        assertEquals(20, page.copy(total = 41).validOffset)
+        assertEquals(20, page.copy(total = 21).validOffset)
+        assertEquals(0, page.copy(total = 20).validOffset)
+        assertEquals(0, page.copy(total = 0, offset = 0).validOffset)
+    }
+
     @Test fun applicationNamesAreOptionalForLegacyHistory() {
         val old = HistoryTask.fromJson(JSONObject("""{"task_id":"old"}"""))
         val current = HistoryTask.fromJson(JSONObject("""{"task_id":"new","apps":["时钟","设置"]}"""))

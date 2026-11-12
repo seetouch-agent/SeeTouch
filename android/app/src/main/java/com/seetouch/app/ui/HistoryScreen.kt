@@ -78,7 +78,9 @@ import com.seetouch.app.task.FailureReason
 import com.seetouch.app.task.TaskController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -132,10 +134,33 @@ fun HistoryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var bulkBusy by remember { mutableStateOf(false) }
     val historyMutationBusy = cleanupBusy || savingSettings || bulkBusy
 
-    LaunchedEffect(filter, offset, refresh) {
-        loading = true; page = null
-        runCatching { client.list(filter.query, filter.status, filter.after, filter.before, offset, app = filter.app) }
-            .onSuccess { page = it }.onFailure { error = it.message ?: context.getString(R.string.history_error_load) }
+    val requestedFilter = filter
+    val requestedOffset = offset
+    val requestedRefresh = refresh
+    LaunchedEffect(requestedFilter, requestedOffset, requestedRefresh) {
+        loading = true
+        page = null
+        val result = runCatching {
+            client.list(
+                requestedFilter.query, requestedFilter.status, requestedFilter.after, requestedFilter.before,
+                requestedOffset, app = requestedFilter.app,
+            )
+        }
+        currentCoroutineContext().ensureActive()
+        if (requestedFilter != filter || requestedOffset != offset || requestedRefresh != refresh) {
+            return@LaunchedEffect
+        }
+        result.onSuccess { loadedPage ->
+            val validOffset = loadedPage.validOffset
+            if (requestedOffset != validOffset) {
+                offset = validOffset
+                return@LaunchedEffect
+            }
+            page = loadedPage
+        }.onFailure { failure ->
+            if (failure is CancellationException) throw failure
+            error = failure.message ?: context.getString(R.string.history_error_load)
+        }
         loading = false
     }
     LaunchedEffect(settingsOpen) {

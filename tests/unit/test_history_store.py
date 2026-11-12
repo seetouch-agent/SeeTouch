@@ -114,6 +114,44 @@ def test_events_deduplicate_ids_and_legacy_hashes_and_keep_retry_images(tmp_path
     store.release_task("example")
 
 
+def test_export_preserves_step_timings_without_exposing_reasoning(tmp_path):
+    store = HistoryStore(tmp_path / "runs")
+    timings = {"screenshot": 0.1, "reasoning": 0.3, "execution": 0.2, "settle": 0}
+    store.start_task("example", "打开设置", {}, 1000)
+    store.save_step("example", {
+        "step": 1, "action_type": "TAP", "execution_success": True,
+        "phase_timings": {**timings, "safety": True, "observation": -0.1, "private_note": "hidden timing text"},
+        "reasoning": "hidden reasoning text", "parameters": {"reasoning": 0.9},
+    })
+    store.save_step("example", {"step": 2, "action_type": "WAIT", "phase_timings": "hidden malformed timing"})
+    store.save_step("example", {"step": 3, "action_type": "COMPLETE"})
+    store.finish_task("example", {"completed": True, "finished_at": 1005})
+
+    result = store.export_task("example", tmp_path / "exports")
+    assert result["ok"]
+    imported_dir = tmp_path / "imported" / "example"
+    imported_dir.mkdir(parents=True)
+    with zipfile.ZipFile(result["path"]) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        trace = [json.loads(line) for line in archive.read("trace.jsonl").splitlines()]
+        for steps in (manifest["steps"], trace):
+            assert steps[0]["phase_timings"] == timings
+            assert "reasoning" not in steps[0]
+            assert "reasoning" not in steps[0]["parameters"]
+            assert "phase_timings" not in steps[1]
+            assert "phase_timings" not in steps[2]
+        for name in ("manifest.json", "trace.jsonl", "replay.html"):
+            payload = archive.read(name)
+            for private_text in (b"hidden reasoning text", b"hidden timing text", b"hidden malformed timing"):
+                assert private_text not in payload
+        for name in ("summary.json", "trace.jsonl", "interactions.jsonl"):
+            (imported_dir / name).write_bytes(archive.read(name))
+
+    imported = HistoryStore(imported_dir.parent)
+    assert imported.sync_legacy()["imported"] == 1
+    assert imported.get_detail("example")["steps"][0]["phase_timings"] == timings
+
+
 def test_legacy_incremental_import_damage_milliseconds_and_missing_image(tmp_path):
     runs, results = tmp_path / "runs", tmp_path / "results"
     folder = runs / "legacy"
