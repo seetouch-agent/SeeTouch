@@ -1,0 +1,179 @@
+{
+  "schema_version": 2,
+  "base_commit": "bbf288255a43298aac2f0c3a2c7a53fb68f7bfd9",
+  "status": "local_validation_complete",
+  "historical_validation": "The 2297 candidate and evidence are retained separately; its results are not results of this combination.",
+  "checkpoint_integration": {
+    "modern_passed": 278,
+    "compatible_passed": 278,
+    "round": "checkpoint-*-r03",
+    "scope": "14 related host unit files",
+    "complete_suite": false
+  },
+  "local_suite": [
+    "tests/unit",
+    "android/app/src/test/python",
+    "tests/evaluation/test_environment_metadata.py",
+    "e2e/member_e_acceptance/test_device_harness.py"
+  ],
+  "physical_device_scope": "User selected emulator execution and an executable acceptance package for this round",
+  "physical_oem_business_latency_and_long_term_stability": "not_measured",
+  "platform_execution": "Reported separately in the Draft MR; local results do not assert GitLab or GitHub pipeline execution or success",
+  "modern_sdk": {
+    "openai": "3.37.0",
+    "round": "bbf-modern-r01",
+    "passed": 971,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Windows account cannot create symbolic links",
+    "source_changed_during_run": false,
+    "coverage_percent": 84.06,
+    "coverage_threshold_percent": 70,
+    "coverage_configuration": ".coveragerc",
+    "coverage_full_denominator_preserved": true
+  },
+  "android_compatible_sdk": {
+    "openai": "1.30.0",
+    "round": "bbf-compat-r01",
+    "passed": 971,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Windows account cannot create symbolic links",
+    "source_changed_during_run": false
+  },
+  "application_input_count": 184,
+  "application_input_sha256": "445a7d156b64f7e6f78db9f9b4ed7edadcfe978388a53327b2f87e94b8183e2f",
+  "validation_observations": [
+    "Both complete host runs were serial; product/test/config inputs were unchanged. Four controlled documentation updates during the modern run are recorded separately.",
+    "Original worker.join(2) assertion retained; historical 2297 load-sensitive failure preserved separately.",
+    "This four-path host set does not execute or replace the unchanged full GitLab evaluation/fixed8/compatibility gates."
+  ],
+  "android_host": {
+    "round": "android-bbf-final-01",
+    "jvm_passed": 107,
+    "jvm_failed": 0,
+    "jvm_skipped": 1,
+    "core_lines_covered": 802,
+    "core_lines_total": 968,
+    "core_threshold_percent": 70,
+    "kotlin_source_classification": {
+      "core": 26,
+      "android": 30,
+      "total": 56
+    },
+    "lint_debug": {
+      "errors": 0,
+      "warnings": 41
+    },
+    "lint_release": {
+      "errors": 0,
+      "warnings": 41
+    }
+  },
+  "artifacts": {
+    "version_name": "1.6.0-rc.1",
+    "version_code": 8,
+    "debug_sha256": "140bbd13d08b2f414c8f517d492e5b1733296deb65319d882711fd4bd00c1326",
+    "android_test_sha256": "3338a1961324891fbb5856fd0c0af3a40b1ac0ddc7416af7971488c0293fa5d5",
+    "release_sha256": "73dc3cca2e0f5fc8ccc2071814abba2a7f0c6ea6f6d7879d010d17373de3c2a8",
+    "verified_python_modules": 84,
+    "verified_runtime_resources": 11,
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "signed_release_is_formal_publication": false,
+    "round": "android-bbf-final-01"
+  },
+  "local_ci_unsigned": {
+    "round": "android-bbf-ci-unsigned-final-01",
+    "exact_inline_code_executed": true,
+    "exit_code": 0,
+    "sha256": "4e0affc3132d14135311d9b35aefa7cf5fdf6baafc796d94335a1f6816b14b47",
+    "signature_verified": false,
+    "platform_pipeline_run": false
+  },
+  "static_checks": {
+    "ruff_scope": [
+      "seetouch",
+      "scripts",
+      "tests",
+      "e2e/member_e_acceptance"
+    ],
+    "ruff": "passed",
+    "diff_whitespace": "passed"
+  },
+  "emulator_recovery": {
+    "round": "bbf-recovery-01",
+    "android_api": 34,
+    "device_type": "emulator",
+    "scheduled": 21,
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "reset_verified": true,
+    "coverage_files": 21,
+    "lifecycle_coverage_report": "android-bbf-device-coverage-final-01",
+    "app_sha256": "140bbd13d08b2f414c8f517d492e5b1733296deb65319d882711fd4bd00c1326",
+    "test_sha256": "3338a1961324891fbb5856fd0c0af3a40b1ac0ddc7416af7971488c0293fa5d5",
+    "lifecycle_lines_covered": 717,
+    "lifecycle_lines_total": 3229,
+    "lifecycle_line_percent": 22.205017033137196,
+    "lifecycle_execution_data": {
+      "device_ec": 21,
+      "jvm_exec": 1
+    },
+    "lifecycle_coverage_domain": "Android lifecycle, UI and bridge; separate from the core gate",
+    "lifecycle_report_xml_sha256": "0fa6019a973a8918e214a4ad7c107d0c0a53946771c370135912882f30aafb5f"
+  },
+  "cold_start": {
+    "status": "observed_emulator_PR07_inconclusive",
+    "round": "bbf-startup-01",
+    "scheduled": 3,
+    "valid_samples": 3,
+    "missing": 0,
+    "home_input_ready_upper_seconds": [
+      9.625,
+      8.5,
+      8.547
+    ],
+    "activity_total_time_ms": [
+      2968,
+      2919,
+      2805
+    ],
+    "mean_upper_seconds": 8.891,
+    "p50_upper_seconds": 8.547,
+    "p95_upper_seconds": 9.517,
+    "within_eight_second_upper_bound": 0,
+    "pr07_verdicts": [
+      "inconclusive",
+      "inconclusive",
+      "inconclusive"
+    ],
+    "includes_adb_and_ui_dump_overhead": true,
+    "business_task_started": false,
+    "synthetic_text_cleared": true,
+    "system_settings_reset_verified": true,
+    "interpretation": "All three functional input/readback observations completed; these upper bounds do not establish the eight-second target or prove application-only timeout."
+  },
+  "acceptance_targets": {
+    "emulator_recovery_contracts": "passed",
+    "PR07_eight_second_startup": "inconclusive",
+    "physical_multibrand": "not_measured",
+    "real_model_business_P95": "not_measured",
+    "long_term_stability": "not_measured"
+  },
+  "device_environment_cleanup": {
+    "emulator_stopped": true,
+    "avd_preserved": true,
+    "default_adb_untouched": true,
+    "shared_adb_not_terminated": true,
+    "installed_apk_hashes_verified": true,
+    "task_input_empty": true,
+    "system_settings_reset_verified": true
+  },
+  "completion_scope": "Implementation and agreed local runs completed; individual acceptance verdicts are listed separately",
+  "raw_evidence_workspace": "work/seetouch-member-e-next/evidence/"
+}
