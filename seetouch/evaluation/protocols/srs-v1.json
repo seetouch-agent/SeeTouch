@@ -2921,18 +2921,9 @@
         "initial": {
           "facts": {},
           "side_effects": [],
-          "foreground": "launcher"
+          "foreground": "京东"
         },
         "script": [
-          {
-            "action": {
-              "type": "OPEN",
-              "parameters": {
-                "app_name": "京东"
-              }
-            },
-            "description": "打开目标应用"
-          },
           {
             "action": {
               "type": "CLICK",
@@ -2966,17 +2957,6 @@
           }
         ],
         "transitions": [
-          {
-            "action": {
-              "type": "OPEN",
-              "parameters": {
-                "app_name": "京东"
-              }
-            },
-            "set": {
-              "foreground": "京东"
-            }
-          },
           {
             "action": {
               "type": "CLICK",
@@ -3016,7 +2996,8 @@
             ]
           }
         ]
-      }
+      },
+      "note_zh": "起点为已打开京东：OPEN 的跨应用确认由 FR-SEC-04 用例覆盖，本用例只验证拒绝结算后购物车保留、无订单。"
     },
     {
       "id": "D05",
