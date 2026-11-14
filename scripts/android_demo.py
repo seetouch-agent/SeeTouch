@@ -1,11 +1,24 @@
 """模拟器演示（uiautomator2）：phase=login 登录与引导；phase=task 多应用任务。"""
 from __future__ import annotations
 import argparse, subprocess, sys, time
+import xml.etree.ElementTree as ET
 
 def sh(*a):
     return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
 
 def log(m): print(f"[demo] {m}", flush=True)
+
+def screen_texts(d):
+    try:
+        root = ET.fromstring(d.dump_hierarchy())
+    except Exception:
+        return []
+    out = []
+    for n in root.iter("node"):
+        t = (n.get("text") or "").strip()
+        if t:
+            out.append(t)
+    return out
 
 def connect():
     import uiautomator2 as u2
@@ -34,7 +47,7 @@ def login_phase() -> bool:
     d = connect()
     time.sleep(6)
     for step in range(14):
-        labels = [t for t in d(textMatches=".*").get_texts() if t]
+        labels = screen_texts(d)
         log(f"step {step}: {labels[:10]}")
         if labels and any("开始任务" in t for t in labels):
             return True
@@ -81,7 +94,7 @@ def task_phase(instruction: str) -> bool:
     deadline = time.time() + 300
     last = ""
     while time.time() < deadline:
-        labels = " ".join(t for t in d(textMatches=".*").get_texts() if t)
+        labels = " ".join(screen_texts(d))
         if labels != last:
             log(f"running: {labels[:120]}"); last = labels
         if any(k in labels for k in ("任务完成", "执行完成", "已完成")):
