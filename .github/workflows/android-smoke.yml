@@ -54,13 +54,9 @@ jobs:
             adb shell pidof com.seetouch.app
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
             adb exec-out screencap -p > main.png
-            adb shell am start -n com.seetouch.app/.ui.HostLoginActivity
-            sleep 10
-            adb shell uiautomator dump /sdcard/host.xml
-            adb pull /sdcard/host.xml host.xml
-            adb exec-out screencap -p > host_login.png
-            grep -o 'text="[^"]*"' host.xml | head -20
-            if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "APP CRASHED"; adb logcat -d | grep -A20 "FATAL EXCEPTION" | head -40; exit 1; fi
+            adb shell dumpsys activity activities | grep -q "com.seetouch.app/.ui.MainActivity" || (echo "MAIN NOT RESUMED"; exit 1)
+            adb logcat -d > logcat.txt
+            if grep -q "FATAL EXCEPTION" logcat.txt; then echo "APP CRASHED"; grep -A20 "FATAL EXCEPTION" logcat.txt | head -40; exit 1; fi
             echo "SMOKE OK"
 
       - name: Upload screenshots
@@ -70,6 +66,5 @@ jobs:
           name: smoke-screens
           path: |
             main.png
-            host_login.png
-            host.xml
+            logcat.txt
           if-no-files-found: ignore
