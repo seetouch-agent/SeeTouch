@@ -121,28 +121,22 @@ class ScenarioMockDevice:
     def ui_elements(self):
         return []
 
-    def resolve_app(self, name: str) -> str | None:
-        """Resolve an OPEN target to the package this fixture will actually land in.
+    def resolve_app(self, name):
+        return self._app_target(name, "app_name")
 
-        Production resolves names through the on-device package index. The mock
-        has no index, so it reads the fixture's own OPEN transition: that is the
-        screen the scenario promises, and it keeps safety checks honest instead
-        of reporting "unknown target" for every scripted app.
-        """
-        if not name:
-            return None
-        explicit = (self.fixture.get("apps") or {}).get(name)
-        if isinstance(explicit, str) and explicit:
-            return explicit
+    def open_resolved_app(self, package):
+        self._dispatch("OPEN", {"app_name": self._app_target(package, "foreground") or package})
+
+    def _app_target(self, value, field):
+        """场景里 OPEN 的 app_name 与它落到的 foreground 互为映射。"""
         for transition in self.fixture.get("transitions", []):
-            action = transition.get("action") or {}
+            action = transition.get("action", {})
             if action.get("type") != "OPEN":
                 continue
-            if (action.get("parameters") or {}).get("app_name") != name:
-                continue
-            package = (transition.get("set") or {}).get("foreground")
-            if isinstance(package, str) and package:
-                return package
+            name = action.get("parameters", {}).get("app_name")
+            package = transition.get("set", {}).get("foreground")
+            if (name if field == "app_name" else package) == value:
+                return package if field == "app_name" else name
         return None
 
     def focused_text(self):
@@ -171,23 +165,6 @@ class ScenarioMockDevice:
 
     def open_app(self, app_name):
         self._dispatch("OPEN", {"app_name": app_name})
-
-    def open_resolved_app(self, package):
-        """Launch a resolved package and keep the fixture's scripted transition.
-
-        Runner resolves OPEN to a package before dispatch. Scenarios are written
-        against the user-visible name, so map back before recording the action.
-        """
-        self._dispatch("OPEN", {"app_name": self._app_name_for(package) or package})
-
-    def _app_name_for(self, package: str) -> str | None:
-        for transition in self.fixture.get("transitions", []):
-            action = transition.get("action") or {}
-            if action.get("type") != "OPEN":
-                continue
-            if (transition.get("set") or {}).get("foreground") == package:
-                return (action.get("parameters") or {}).get("app_name")
-        return None
 
     def click(self, x, y):
         self._dispatch("CLICK", {"point": [x, y]})
