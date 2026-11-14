@@ -1,125 +1,97 @@
-"""模拟器演示：phase=login 完成登录与引导；phase=task 执行多应用任务。"""
+"""模拟器演示（uiautomator2）：phase=login 登录与引导；phase=task 多应用任务。"""
 from __future__ import annotations
-import argparse, re, subprocess, sys, time
-import xml.etree.ElementTree as ET
+import argparse, subprocess, sys, time
 
-def adb(*a, timeout=90):
-    return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=timeout).stdout
-
-def dump():
-    for _ in range(4):
-        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-        out = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui.xml"], capture_output=True, text=True)
-        if out.stdout.strip().startswith("<?xml"):
-            return ET.fromstring(out.stdout)
-        time.sleep(1)
-    raise RuntimeError("dump failed")
-
-def all_nodes(root):
-    return list(root.iter("node"))
-
-def center(n):
-    x1, y1, x2, y2 = (int(v) for v in re.findall(r"\d+", n.get("bounds")))
-    return (x1 + x2) // 2, (y1 + y2) // 2
-
-def tap(n):
-    x, y = center(n); adb("shell", "input", "tap", str(x), str(y))
-
-def find(root, text, cls=None):
-    hits = []
-    for n in all_nodes(root):
-        label = (n.get("text") or "") + "|" + (n.get("content-desc") or "")
-        if text.lower() in label.lower() and (cls is None or n.get("class") == cls):
-            hits.append(n)
-    return hits
-
-def texts(root):
-    return [n.get("text") for n in all_nodes(root) if n.get("text")]
+def sh(*a):
+    return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
 
 def log(m): print(f"[demo] {m}", flush=True)
 
-def login_phase():
-    adb("shell", "svc", "power", "stayon", "true")
-    adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
-    adb("shell", "locksettings", "set-disabled", "true")
-    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
-    adb("shell", "input", "keyevent", "82")
-    adb("shell", "wm", "dismiss-keyguard")
-    time.sleep(2)
-    focus = adb("shell", "dumpsys", "window", "|", "grep", "-E", "mCurrentFocus|mFocusedApp")
-    log(f"focus: {focus.strip()[:200]}")
-    log(f"size: {adb('shell','wm','size').strip()} density: {adb('shell','wm','density').strip()}")
-    adb("shell", "settings", "put", "secure", "enabled_accessibility_services",
-        "com.seetouch.app/com.seetouch.app.device.SeeTouchAccessibilityService")
-    adb("shell", "settings", "put", "secure", "accessibility_enabled", "1")
-    adb("shell", "am", "start", "-W", "-n", "com.seetouch.app/.ui.MainActivity")
-    time.sleep(8)
-    logged_in = False
-    for step in range(15):
-        root = dump(); t = texts(root)
-        log(f"step {step}: {t[:10]}")
-        if find(root, "开始任务"):
-            return True
-        if find(root, "使用 Gradence 账号登录") and not logged_in:
-            tap(find(root, "使用 Gradence 账号登录")[0]); time.sleep(8)
-            root = dump()
-            edits = find(root, "android.widget.EditText") and [n for n in all_nodes(root) if n.get("class") == "android.widget.EditText"]
-            log(f"webview edits: {len(edits)} texts={texts(root)[:8]}")
-            if len(edits) >= 2:
-                tap(edits[0]); time.sleep(1); adb("shell", "input", "text", "seetouch_e2e3")
-                tap(edits[1]); time.sleep(1); adb("shell", "input", "text", "StE2e%21Pass2026")
-                adb("shell", "input", "keyevent", "4"); time.sleep(1)
-                if find(root, "Sign In"):
-                    tap(find(root, "Sign In")[0])
-                else:
-                    adb("shell", "input", "keyevent", "66")
-                time.sleep(12); logged_in = True
-            continue
-        if find(root, "我已阅读"):
-            tap(find(root, "我已阅读")[0]); time.sleep(1)
-        # 任意可点击的按钮/文字按钮，按已知标签优先
-        tapped = False
-        for label in ("同意并继续", "下一步", "继续", "进入应用", "完成", "开始设置"):
-            hits = find(root, label)
-            if hits:
-                tap(hits[0]); tapped = True; break
-        if not tapped:
-            clickable = [n for n in all_nodes(root) if n.get("clickable") == "true" and (n.get("text") or "")]
-            if clickable:
-                tap(clickable[-1]); tapped = True
-        time.sleep(3)
-        if not tapped and not find(root, "使用 Gradence 账号登录"):
-            time.sleep(2)
-    return bool(find(dump(), "开始任务"))
+def connect():
+    import uiautomator2 as u2
+    d = u2.connect()
+    d.screen_on()
+    try:
+        d.unlock()
+    except Exception:
+        pass
+    return d
 
-def task_phase(instruction: str):
-    root = dump()
-    if not find(root, "开始任务"):
-        return False
-    edits = [n for n in all_nodes(root) if n.get("class") == "android.widget.EditText"]
-    if not edits:
-        log("no input field"); return False
-    tap(edits[-1]); time.sleep(1)
-    adb("shell", "input", "text", instruction.replace(" ", "%s"))
-    adb("shell", "input", "keyevent", "4"); time.sleep(2)
-    if not find(dump(), "开始任务"):
-        return False
-    tap(find(dump(), "开始任务")[0])
-    deadline = time.time() + 300
-    seen = ""
-    while time.time() < deadline:
-        root = dump(); t = texts(root)
-        if t != seen:
-            log(f"running: {t[:8]}"); seen = t
-        joined = " ".join(t)
-        if "任务完成" in joined or "执行完成" in joined or "已完成" in joined:
-            time.sleep(3); return True
-        if "任务失败" in joined or "失败" in joined:
-            return False
-        time.sleep(5)
+def click_text(d, text, timeout=8):
+    if d(text=text).exists(timeout=timeout):
+        d(text=text).click(); return True
+    if d(textContains=text).exists(timeout=2):
+        d(textContains=text).click(); return True
     return False
 
-def main():
+def login_phase() -> bool:
+    sh("shell", "locksettings", "set-disabled", "true")
+    sh("shell", "svc", "power", "stayon", "true")
+    sh("shell", "settings", "put", "secure", "enabled_accessibility_services",
+       "com.seetouch.app/com.seetouch.app.device.SeeTouchAccessibilityService")
+    sh("shell", "settings", "put", "secure", "accessibility_enabled", "1")
+    sh("shell", "am", "start", "-W", "-n", "com.seetouch.app/.ui.MainActivity")
+    d = connect()
+    time.sleep(6)
+    for step in range(14):
+        labels = [t for t in d(textMatches=".*").get_texts() if t]
+        log(f"step {step}: {labels[:10]}")
+        if labels and any("开始任务" in t for t in labels):
+            return True
+        if any("使用 Gradence" in t for t in labels):
+            click_text(d, "使用 Gradence")
+            time.sleep(8)
+            edits = d(className="android.widget.EditText")
+            n = edits.count
+            log(f"webview edits: {n}")
+            if n >= 2:
+                edits[0].click(); time.sleep(1); d.send_keys("seetouch_e2e3")
+                edits[1].click(); time.sleep(1); d.send_keys("StE2e!Pass2026")
+                d.press("back"); time.sleep(1)
+                if not click_text(d, "Sign In", 5):
+                    d.press("enter")
+                time.sleep(12)
+            continue
+        if any("我已阅读" in t for t in labels):
+            click_text(d, "我已阅读"); time.sleep(1)
+        advanced = False
+        for label in ("同意并继续", "下一步", "继续", "进入应用", "完成", "开始设置"):
+            if click_text(d, label, 2):
+                advanced = True; break
+        if not advanced:
+            buttons = d(className="android.widget.Button")
+            if buttons.count:
+                buttons[-1].click(); advanced = True
+        time.sleep(3)
+    return bool(d(textContains="开始任务").exists(timeout=3))
+
+def task_phase(instruction: str) -> bool:
+    d = connect()
+    if not d(textContains="开始任务").exists(timeout=5):
+        # 可能在配置页，尝试回到首页
+        d.press("back"); time.sleep(2)
+    edits = d(className="android.widget.EditText")
+    if not edits.count:
+        log("no instruction input"); return False
+    edits[-1].click(); time.sleep(1)
+    d.send_keys(instruction)
+    d.press("back"); time.sleep(2)
+    if not click_text(d, "开始任务", 5):
+        return False
+    deadline = time.time() + 300
+    last = ""
+    while time.time() < deadline:
+        labels = " ".join(t for t in d(textMatches=".*").get_texts() if t)
+        if labels != last:
+            log(f"running: {labels[:120]}"); last = labels
+        if any(k in labels for k in ("任务完成", "执行完成", "已完成")):
+            time.sleep(3); return True
+        if "任务失败" in labels:
+            return False
+        time.sleep(4)
+    return False
+
+def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["login", "task"], required=True)
     ap.add_argument("--instruction", default="Open Settings, open About phone, press Home, then open Calculator and compute 7 times 8.")
