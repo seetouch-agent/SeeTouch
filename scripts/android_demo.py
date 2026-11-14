@@ -8,6 +8,23 @@ def sh(*a):
 
 def log(m): print(f"[demo] {m}", flush=True)
 
+def tap_node(d, node_text, contains=False):
+    root = ET.fromstring(d.dump_hierarchy())
+    hit = None
+    for n in root.iter("node"):
+        t = (n.get("text") or "") + (n.get("content-desc") or "")
+        if (node_text in t) if contains else (t == node_text):
+            hit = n; break
+    if hit is None:
+        return False
+    import re as _re
+    x1, y1, x2, y2 = (int(v) for v in _re.findall(r"\d+", hit.get("bounds")))
+    x, y = (x1 + x2) // 2, (y1 + y2) // 2
+    sh("shell", "input", "motionevent", "DOWN", str(x), str(y))
+    time.sleep(0.15)
+    sh("shell", "input", "motionevent", "UP", str(x), str(y))
+    return True
+
 def screen_texts(d):
     try:
         root = ET.fromstring(d.dump_hierarchy())
@@ -31,10 +48,13 @@ def connect():
     return d
 
 def click_text(d, text, timeout=8):
-    if d(text=text).exists(timeout=timeout):
-        d(text=text).click(); return True
-    if d(textContains=text).exists(timeout=2):
-        d(textContains=text).click(); return True
+    end = time.time() + timeout
+    while time.time() < end:
+        if tap_node(d, text):
+            return True
+        if tap_node(d, text, contains=True):
+            return True
+        time.sleep(0.5)
     return False
 
 def login_phase() -> bool:
