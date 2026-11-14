@@ -39,6 +39,11 @@ def texts(root):
 def log(m): print(f"[demo] {m}", flush=True)
 
 def login_phase():
+    adb("shell", "svc", "power", "stayon", "true")
+    adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    time.sleep(1)
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services",
         "com.seetouch.app/com.seetouch.app.device.SeeTouchAccessibilityService")
     adb("shell", "settings", "put", "secure", "accessibility_enabled", "1")
