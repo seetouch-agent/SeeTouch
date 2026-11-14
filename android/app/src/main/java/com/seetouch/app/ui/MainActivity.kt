@@ -337,6 +337,9 @@ private fun OnboardingModelStep(settings: AppSettings, onBack: () -> Unit, onNex
     var modelId by remember(provider) { mutableStateOf(settings.modelIdFor(provider)) }
     var showKey by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var hostInfo by remember {
+        mutableStateOf(if (settings.hostedMode) hostSummary(settings) else "")
+    }
     OnboardingScaffold("模型配置", 3, onBack, scrollable = true) {
         Text("连接模型服务", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("需要支持图片输入的模型。配置只保存在本机。", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -348,6 +351,7 @@ private fun OnboardingModelStep(settings: AppSettings, onBack: () -> Unit, onNex
                 apiKey = settings.apiKeyFor(provider)
                 baseUrl = settings.baseUrlFor(provider)
                 modelId = settings.modelIdFor(provider)
+                hostInfo = hostSummary(settings)
                 onNext()
             } else {
                 error = result.data?.getStringExtra("error") ?: "已取消登录"
@@ -362,6 +366,10 @@ private fun OnboardingModelStep(settings: AppSettings, onBack: () -> Unit, onNex
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (hostInfo.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(hostInfo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ProviderChoice("OpenAI 兼容", provider == "openai") { provider = "openai" }
@@ -1051,4 +1059,12 @@ private fun PhoneMonitoringPermission(refresh: Int, request: () -> Unit) {
         if (supported) request()
     }
     Text(SystemInterruptionMonitor.phoneMonitorStatus, style = MaterialTheme.typography.bodySmall)
+}
+
+
+private fun hostSummary(settings: AppSettings): String {
+    val remaining = settings.hostRemainingTokens
+    val quota = if (remaining >= 0) "%,d".format(remaining) else "获取中"
+    val plan = settings.hostPlan.ifBlank { "lite" }
+    return "已登录 ${settings.hostEmail}｜${plan} 套餐｜剩余 $quota token"
 }
