@@ -32,9 +32,11 @@ D 模块提供本地任务历史：按应用、状态、日期或关键词筛选
 
 ## 下载与安装
 
-**[下载 Android APK（1.4）](https://github.com/seetouch-agent/SeeTouch/releases/download/v1.4/SeeTouch-1.4-debug.apk)** · [Release 说明](https://github.com/seetouch-agent/SeeTouch/releases/tag/v1.4) · [SHA-256 校验文件](https://github.com/seetouch-agent/SeeTouch/releases/download/v1.4/SHA256SUMS.txt)
+**[下载 Android APK（1.6.0-rc.1）](https://github.com/wmjwmj100/SeeTouch/releases/download/v1.6.0-rc.1/SeeTouch-1.6.0-rc.1-debug.apk)** · [Release 说明](https://github.com/wmjwmj100/SeeTouch/releases/tag/v1.6.0-rc.1) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch/releases/download/v1.6.0-rc.1/SHA256SUMS.txt)
 
-支持 Android 11 及以上，包含 arm64-v8a / x86_64，安装包约 69.3 MB。这是用于试用与评审的 Debug 签名安装包，与 Python 包版本独立。
+支持 Android 11 及以上，包含 arm64-v8a / x86_64，安装包约 118 MB。这是用于试用与评审的 Debug 签名安装包，与 Python 包版本独立。该包由 GitHub Actions 从 tag `v1.6.0-rc.1` 构建（`.github/workflows/android-release.yml`），源码与包内 Python 模块同源。
+
+> 上一个公开版本是上游的 [1.4](https://github.com/seetouch-agent/SeeTouch/releases/tag/v1.4)，不含 11 月的双端动作、交互安全、历史回放与恢复机制；评审请优先用 1.6.0-rc.1。
 
 1. 在安卓设备下载 APK，按系统提示允许当前浏览器或文件管理器安装该应用。
 2. 安装后在系统设置中启用 SeeTouch 无障碍服务，并按需允许通知权限。
