@@ -67,6 +67,7 @@ def login_phase() -> bool:
             continue
         if any("我已阅读" in t for t in labels):
             click_text(d, "我已阅读"); time.sleep(1)
+        before = labels
         advanced = False
         for label in ("同意并继续", "下一步", "继续", "进入应用", "完成", "开始设置"):
             if click_text(d, label, 2):
@@ -75,7 +76,24 @@ def login_phase() -> bool:
             buttons = d(className="android.widget.Button")
             if buttons.count:
                 buttons[-1].click(); advanced = True
-        time.sleep(3)
+        time.sleep(2)
+        if screen_texts(d) == before:
+            log("tap had no effect, trying keyboard/long-click")
+            try:
+                d(className="android.widget.Button").click()
+            except Exception:
+                pass
+            d.press("tab"); time.sleep(1); d.press("enter"); time.sleep(2)
+            if screen_texts(d) == before:
+                try:
+                    d(textContains="开始设置").long_click()
+                except Exception:
+                    pass
+                sh("shell", "input", "keyevent", "66")
+            time.sleep(2)
+            if screen_texts(d) != before:
+                log("keyboard fallback worked")
+        time.sleep(2)
     return bool(d(textContains="开始任务").exists(timeout=3))
 
 def task_phase(instruction: str) -> bool:
