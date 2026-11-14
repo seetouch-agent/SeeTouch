@@ -1,0 +1,72 @@
+name: android-apk
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK platform 36
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Collect artifact
+        run: |
+          VERSION=$(sed -n 's/^versionName=//p' release/version.properties)
+          APK=$(find android/app/build/outputs/apk -name "*.apk" | head -1)
+          echo "version=$VERSION" >> "$GITHUB_ENV"
+          echo "apk_path=$APK" >> "$GITHUB_ENV"
+          mkdir -p dist
+          cp "$APK" "dist/SeeTouch-${VERSION}-debug.apk"
+          (cd dist && shasum -a 256 "SeeTouch-${VERSION}-debug.apk" > SHA256SUMS.txt)
+          ls -lh dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeeTouch-${{ env.version }}-debug
+          path: dist/
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SeeTouch-${{ env.version }}-debug.apk
+            dist/SHA256SUMS.txt
+          body: |
+            SeeTouch ${{ env.version }}（debug 签名，供试用与评审安装）
+
+            安装：Android 11+，允许当前来源安装后，按应用内引导开启无障碍并配置模型服务。
+            覆盖安装需要包名与签名一致；此包为 debug 签名。
+          draft: false
+          prerelease: ${{ contains(env.version, 'rc') }}
