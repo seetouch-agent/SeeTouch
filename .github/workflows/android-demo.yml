@@ -36,16 +36,26 @@ jobs:
           disable-animations: true
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell screenrecord --size 720x1280 --bit-rate 4000000 --time-limit 240 /sdcard/demo.mp4 &
+            adb shell screenrecord --size 720x1280 --bit-rate 4000000 --time-limit 180 /sdcard/seg1.mp4 &
             sleep 2
-            python3 scripts/android_demo.py
+            python3 scripts/android_demo.py --phase login || true
             sleep 2
             adb shell pkill -INT screenrecord || true
             sleep 5
-            adb pull /sdcard/demo.mp4 demo.mp4 || true
+            adb pull /sdcard/seg1.mp4 seg1.mp4 || true
+            adb shell screenrecord --size 720x1280 --bit-rate 4000000 --time-limit 180 /sdcard/seg2.mp4 &
+            sleep 2
+            python3 scripts/android_demo.py --phase task || true
+            sleep 2
+            adb shell pkill -INT screenrecord || true
+            sleep 5
+            adb pull /sdcard/seg2.mp4 seg2.mp4 || true
             adb shell uiautomator dump /sdcard/final.xml || true
             adb pull /sdcard/final.xml final.xml || true
-            ls -lh demo.mp4 || true
+            (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > /dev/null 2>&1 || true
+            printf "file 'seg1.mp4'\nfile 'seg2.mp4'\n" > list.txt
+            ffmpeg -y -f concat -safe 0 -i list.txt -c copy demo.mp4 || cp seg2.mp4 demo.mp4 || true
+            ls -lh demo.mp4 seg1.mp4 seg2.mp4 || true
       - name: Upload demo
         if: always()
         uses: actions/upload-artifact@v4
@@ -53,5 +63,7 @@ jobs:
           name: android-demo
           path: |
             demo.mp4
+            seg1.mp4
+            seg2.mp4
             final.xml
           if-no-files-found: ignore
