@@ -34,6 +34,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SeeTouch">
 
+        <activity android:name=".ui.HostLoginActivity" android:exported="false"
+            android:excludeFromRecents="true" />
+
         <activity android:name=".ui.VoiceReplyActivity" android:exported="false"
             android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 

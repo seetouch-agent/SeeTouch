@@ -166,6 +166,50 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
             }
         }.toString()
 
+
+    // ---- 托管账号（Gradence / SeeTouch 应用）----
+    var hostToken: String
+        get() = prefs.getString("host_token", "").orEmpty()
+        set(value) = prefs.edit().putString("host_token", value).apply()
+
+    var hostRefreshToken: String
+        get() = prefs.getString("host_refresh_token", "").orEmpty()
+        set(value) = prefs.edit().putString("host_refresh_token", value).apply()
+
+    var hostEmail: String
+        get() = prefs.getString("host_email", "").orEmpty()
+        set(value) = prefs.edit().putString("host_email", value).apply()
+
+    var hostPlan: String
+        get() = prefs.getString("host_plan", "").orEmpty()
+        set(value) = prefs.edit().putString("host_plan", value).apply()
+
+    var hostRemainingTokens: Long
+        get() = prefs.getLong("host_remaining_tokens", -1L)
+        set(value) = prefs.edit().putLong("host_remaining_tokens", value).apply()
+
+    var hostedMode: Boolean
+        get() = prefs.getBoolean("hosted_mode", false) && hostToken.isNotBlank()
+        set(value) = prefs.edit().putBoolean("hosted_mode", value).apply()
+
+    fun applyHostSession(token: String, refreshToken: String, email: String) {
+        hostToken = token
+        hostRefreshToken = refreshToken
+        hostEmail = email
+        hostedMode = true
+        reasoner = "openai"
+        saveConnection(
+            "openai", token, HostAccount.BASE_URL, HostAccount.MODEL_ID,
+            "chat_completions", timeoutSeconds, "", "", maxSteps,
+        )
+    }
+
+    fun clearHostSession() {
+        prefs.edit().remove("host_token").remove("host_refresh_token")
+            .remove("host_email").remove("host_plan").remove("host_remaining_tokens")
+            .putBoolean("hosted_mode", false).apply()
+    }
+
     companion object {
         const val PRIVACY_NOTICE_VERSION = 1
 

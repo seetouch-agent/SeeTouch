@@ -341,6 +341,28 @@ private fun OnboardingModelStep(settings: AppSettings, onBack: () -> Unit, onNex
         Text("连接模型服务", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("需要支持图片输入的模型。配置只保存在本机。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
+        val context = LocalContext.current
+        val hostLogin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                provider = "openai"
+                apiKey = settings.apiKeyFor(provider)
+                baseUrl = settings.baseUrlFor(provider)
+                modelId = settings.modelIdFor(provider)
+                onNext()
+            } else {
+                error = result.data?.getStringExtra("error") ?: "已取消登录"
+            }
+        }
+        Button(
+            onClick = { hostLogin.launch(Intent(context, HostLoginActivity::class.java)) },
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+        ) { Text("使用 Gradence 账号登录（推荐）") }
+        Text(
+            "登录后自动配置模型与额度，无需填写 API Key。截图与指令经过托管服务。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ProviderChoice("OpenAI 兼容", provider == "openai") { provider = "openai" }
             ProviderChoice("豆包", provider == "doubao") { provider = "doubao" }
