@@ -210,4 +210,10 @@ messages[1] = user    ← 任务 + 用户补充 + 历史 + 观测 + 截图
 参考实现：Android `UiDevice.waitForIdle()` 与 Appium 的 implicit wait 都采用
 「界面空闲即继续」的语义；这里不引入新依赖，按相同思路实现。
 
-关闭方式：环境变量 `SEETOUCH_ADAPTIVE_SETTLE=0`。
+暂停、接管或终止期间等待会立即中断：`wait_until_stable` 的 `interrupted`
+回调一旦为真就返回 `interrupted=True`，Runner 不再采样设备，并把
+`settle: interrupted` 写入 trace，避免用户接管时继续抢读界面。
+
+关闭方式：环境变量 `SEETOUCH_ADAPTIVE_SETTLE=0`。为兼容旧配置，显式设置
+`SEETOUCH_ACTION_SETTLE_SECONDS` 时也退回固定等待（该变量优先由旧脚本使用）；
+两个变量都未设置时才默认自适应。
