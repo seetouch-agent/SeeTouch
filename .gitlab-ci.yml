@@ -23,9 +23,9 @@ python-tests:
   script:
     - python -m pip install --cache-dir .cache/pip -r ci/requirements-test.txt
     - python -m pip install --no-deps -e .
-    - python -m ruff check seetouch scripts tests
+    - python -m ruff check seetouch scripts tests e2e/member_e_acceptance
     - mkdir -p artifacts/python
-    - python -m pytest tests/unit -q --timeout=180 --basetemp=artifacts/pytest-tmp --junitxml=artifacts/python/junit.xml --cov --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html
+    - python -m pytest tests/unit tests/evaluation/test_environment_metadata.py e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --basetemp=artifacts/pytest-tmp --junitxml=artifacts/python/junit.xml --cov --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html
     - python scripts/evaluate_suite.py --mode mock --repeat 3 --output artifacts/evaluation
     - python e2e/run_e2e.py --mode mock --repeat 3 --results-dir artifacts/fixed8
   artifacts:
@@ -45,7 +45,7 @@ android-python-compat:
     - python -m pip install -r ci/requirements-android-python-test.txt
     - python -m pip install --no-deps -e .
     - mkdir -p artifacts/android-python
-    - python -m pytest tests android/app/src/test/python -q --basetemp=artifacts/compat-tmp --junitxml=artifacts/android-python/junit.xml
+    - python -m pytest tests android/app/src/test/python e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --basetemp=artifacts/compat-tmp --junitxml=artifacts/android-python/junit.xml
   artifacts:
     when: always
     paths: [artifacts/android-python/]
@@ -55,6 +55,7 @@ android-python-compat:
 android-build:
   stage: android
   image: ubuntu:24.04
+  timeout: 45m
   cache:
     key: "android-36.1-gradle-9.4.1-v1"
     paths: [.gradle-ci/, .android-sdk/, .cache/]
@@ -64,10 +65,48 @@ android-build:
     - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
     - python3 scripts/bootstrap_android_ci.py
   script:
+    # Keep branch/tag engineering builds unsigned even on protected refs. Only
+    # the separate release-package job may consume the release identity.
+    - unset SEETOUCH_KEYSTORE SEETOUCH_STORE_PASSWORD SEETOUCH_KEY_ALIAS SEETOUCH_KEY_PASSWORD
     - cd android
-    - sh gradlew --no-daemon :app:coreCoverageCheck :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+    # The lifecycle report is separate from the >=70% core JVM gate. No device
+    # execution is claimed here; its .ec data is absent on this host-only job.
+    - sh gradlew --no-daemon :app:testDebugUnitTest :app:coreCoverageCheck :app:androidLifecycleCoverageReport :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest
     - cd ..
-    - python3 scripts/release_artifacts.py verify --apk android/app/build/outputs/apk/debug/app-debug.apk --output artifacts/android
+    - python3 scripts/release_artifacts.py verify --apk android/app/build/outputs/apk/debug/app-debug.apk --output artifacts/android/debug
+    # Branch CI has no release identity. Verify the unsigned release's exact
+    # source/payload and structure; signed release verification remains below.
+    - |
+      python3 - <<'PY'
+      import json
+      import os
+      from pathlib import Path
+      import zipfile
+      from scripts import release_artifacts as release
+
+      apk = Path('android/app/build/outputs/apk/release/app-release-unsigned.apk')
+      with zipfile.ZipFile(apk) as package:
+          if len(package.namelist()) != len(set(package.namelist())) or package.testzip() is not None:
+              raise SystemExit('Unsigned release ZIP integrity failed')
+          provenance = json.loads(package.read('assets/build-provenance.json'))
+          release.validate_provenance(provenance, release.ROOT)
+          payload = release.validate_python_payload(package, release.ROOT, provenance['inputs'])
+      sdk = Path(os.environ['ANDROID_HOME'])
+      info = release.parse_badging(release.run_tool([str(release.sdk_tool(sdk, 'aapt')), 'dump', 'badging', str(apk)]))
+      name, code = release.version(release.ROOT)
+      if (info['package'], info['version_name'], info['version_code']) != (release.PACKAGE, name, code):
+          raise SystemExit('Unsigned release package/version mismatch')
+      if info['debuggable'] or set(info['abis']) != {'arm64-v8a', 'x86_64'}:
+          raise SystemExit('Unsigned release debug flag or ABI mismatch')
+      output = Path('artifacts/android/unsigned-release')
+      output.mkdir(parents=True, exist_ok=True)
+      manifest = {**info, 'sha256': release.sha256(apk), 'bytes': apk.stat().st_size,
+                  'candidate_kind': 'unsigned-ci-release', 'signature_verified': False,
+                  'source_inventory_exact': True, 'embedded_python_payload': payload,
+                  'physical_device_acceptance': 'not_performed', 'published': False}
+      (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+      print(json.dumps(manifest, indent=2))
+      PY
   artifacts:
     when: always
     expire_in: 30 days

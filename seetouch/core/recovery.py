@@ -85,7 +85,10 @@ class RecoveryPolicy:
     _windows: dict[str, tuple[float, int]] = field(default_factory=dict, init=False, repr=False)
 
     def __post_init__(self):
-        if self.grace_seconds < 0 or self.max_device_failures < 1 or self.retry_delay_seconds < 0:
+        limits = (self.grace_seconds, self.max_device_failures, self.retry_delay_seconds)
+        if (not all(math.isfinite(value) for value in limits)
+                or self.grace_seconds < 0 or self.max_device_failures < 1
+                or self.retry_delay_seconds < 0):
             raise ValueError("Invalid recovery policy")
 
     def reset(self, category: str | None = None) -> None:

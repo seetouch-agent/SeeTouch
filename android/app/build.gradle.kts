@@ -93,7 +93,7 @@ android {
 // Business persistence/settings remain in the core denominator even where they
 // have a thin Android constructor. Android lifecycle/Compose/Chaquopy adapters
 // are reported separately and exercised by the emulator instrumentation suite.
-val coreSources = setOf(
+val coreSources = listOf(
     "appindex/AppEntry.kt", "appindex/AppIndexJson.kt", "appindex/AppIndexProvider.kt",
     "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt", "device/UiNodeFlags.kt",
     "export/AppIndexExporter.kt", "export/FileAppIndexExporter.kt",
@@ -104,17 +104,19 @@ val coreSources = setOf(
     "task/TaskProgress.kt", "task/TaskResult.kt", "task/TaskResultStore.kt",
     "task/TaskScreenPolicy.kt", "task/TaskState.kt", "ui/ScreenshotViewport.kt"
 )
-val androidSources = setOf(
+val androidSources = listOf(
     "SeeTouchApplication.kt", "appindex/PackageManagerAppIndexProvider.kt", "bridge/DeviceBridge.kt",
     "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
     "export/LogcatAppIndexExporter.kt", "helper/AppListExportActivity.kt", "history/HistoryCleanupScheduler.kt",
-    "history/HistoryCleanupService.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
+    "history/HistoryCleanupService.kt", "history/HistoryCleanupBootReceiver.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
     "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
     "task/SystemInterruptionMonitor.kt", "task/TaskController.kt", "task/TaskExecutionService.kt",
     "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt", "ui/HistoryScreen.kt",
     "ui/MainActivity.kt", "ui/MarkedScreenshotView.kt", "ui/RecoveryScreen.kt", "ui/ResultCard.kt",
     "ui/SeeTouchTheme.kt", "ui/TaskInteractionControls.kt", "ui/VoiceReplyActivity.kt"
 )
+check(coreSources.size == coreSources.toSet().size) { "Duplicate core coverage sources" }
+check(androidSources.size == androidSources.toSet().size) { "Duplicate Android coverage sources" }
 val coverageSourceRoot = file("src/main/java/com/seetouch/app")
 val declaration = Regex("(?m)^(?:(?:data|enum|sealed|internal|private|open|abstract)\\s+)*(?:class|object|interface)\\s+(\\w+)")
 val topLevelFunction = Regex("(?m)^(?:(?:private|internal|public|suspend|inline|tailrec)\\s+)*fun\\s+")
@@ -148,8 +150,8 @@ val validateCoverageScope = tasks.register("validateCoverageScope") {
     doLast {
         val actual = fileTree(coverageSourceRoot) { include("**/*.kt") }.files
             .map { it.relativeTo(coverageSourceRoot).invariantSeparatorsPath }.toSet()
-        check(coreSources.intersect(androidSources).isEmpty()) { "Coverage source scopes overlap" }
-        check(actual == coreSources + androidSources) {
+        check(coreSources.intersect(androidSources.toSet()).isEmpty()) { "Coverage source scopes overlap" }
+        check(actual == (coreSources + androidSources).toSet()) {
             "Unclassified sources=${actual - coreSources - androidSources}; missing sources=${(coreSources + androidSources) - actual}"
         }
         val rows = mutableListOf<String>()

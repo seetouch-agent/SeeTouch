@@ -1,5 +1,7 @@
 # SeeTouch
 
+E 模块后续改进见[检查点可靠性、环境比较与工程验收](docs/member-e-followup-delivery.md)：从已合并主线接续，包含当前接口、恢复边界、CI 与设备验收入口。原 E 交付说明保留历史结果。
+
 当前开发候选：**1.6.0-rc.1 / versionCode 8**。E 模块新增中断安全暂停、检查点与新运行恢复、30 项任务/16 项安全协议、mock 评测和 CI/发布校验。当前入口：[交付与验收记录](docs/member-e-delivery.md)、[恢复机制](docs/member-e-recovery.md)、[Android 中断与恢复](docs/member-e-android.md)、[评测说明](docs/member-e-evaluation.md)、[构建候选](release/README.md)。
 
 本分支的离线测试、模拟器结果、GitLab 流水线、项目合并门禁、他人评审及正式 Release 分层记录。mock 通过不代表真实应用成功率；本轮不包含真机调试或验收。下文 1.4/1.5/1.5.1 下载与验证数字保留历史来源，不能用作当前候选的验收证据。

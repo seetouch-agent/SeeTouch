@@ -229,8 +229,14 @@ def test_type_without_focus_reports_unchanged(tmp_path):
                for note in reasoner.histories[1][-1].notes)
 
 
-def test_device_error_is_recorded_as_failed(tmp_path):
-    device = FakeDevice(click_error=DeviceError("gesture rejected"))
+@pytest.mark.parametrize("context,expected_dispatched", [
+    ({}, True),
+    ({"dispatched": False}, False),
+], ids=["dispatch_unknown", "explicit_rejection"])
+def test_device_error_is_recorded_as_failed(tmp_path, context, expected_dispatched):
+    # Error prose is not proof of non-dispatch. Only the adapter's structured
+    # rejection can establish that the gesture never reached the device.
+    device = FakeDevice(click_error=DeviceError("gesture rejected", context=context))
     reasoner = _reasoner([
         Action(type=ACTION_CLICK, parameters={"point": [500, 500]}),
         Action(type=ACTION_COMPLETE, parameters={}),
@@ -239,12 +245,17 @@ def test_device_error_is_recorded_as_failed(tmp_path):
 
     runner.run(Task("打开设置", task_id="device-error"))
 
-    execution = _trace(tmp_path, "device-error")[0]["execution"]
+    record = _trace(tmp_path, "device-error")[0]
+    execution = record["execution"]
+    assert record["action_type"] == ACTION_CLICK and record["execution_success"] is False
     assert execution["status"] == STATUS_FAILED
-    assert execution["dispatched"] is False
+    assert execution["dispatched"] is expected_dispatched
     assert execution["error_code"] == "device_error"
     assert "gesture rejected" in execution["detail"]
     assert any("device_error" in note for note in reasoner.histories[1][-1].notes)
+    assert ("dispatch_result_unknown" in record["notes"]) is expected_dispatched
+    assert reasoner.histories[1][-1].execution_result["dispatched"] is expected_dispatched
+    assert device.clicks == [(500, 500)]
 
 
 def test_validation_can_be_disabled(tmp_path):
