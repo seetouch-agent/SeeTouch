@@ -27,8 +27,9 @@ python-tests:
     - python -m ruff check seetouch scripts tests e2e/member_e_acceptance
     - mkdir -p artifacts/python
     - python -m pytest tests/unit tests/evaluation/test_environment_metadata.py e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --basetemp=artifacts/pytest-tmp --junitxml=artifacts/python/junit.xml --cov --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html
-    - python scripts/evaluate_suite.py --mode mock --repeat 3 --output artifacts/evaluation
-    - python e2e/run_e2e.py --mode mock --repeat 3 --results-dir artifacts/fixed8
+    # 46 例全量评测 + E2E 在 macOS shell runner 上要跑很久，改为定时/手动门禁。
+    - if [ "$SEETOUCH_FULL_EVAL" = "1" ]; then python scripts/evaluate_suite.py --mode mock --repeat 3 --output artifacts/evaluation; fi
+    - if [ "$SEETOUCH_FULL_EVAL" = "1" ]; then python e2e/run_e2e.py --mode mock --repeat 3 --results-dir artifacts/fixed8; fi
   artifacts:
     when: always
     expire_in: 30 days

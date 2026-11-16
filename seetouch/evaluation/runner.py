@@ -101,9 +101,11 @@ def execute_mock(case, repeat, output: Path, *, reviews=(), fixture_override=Non
             {"category": "address", "name": "家庭地址建议", "content": "同济大学嘉定校区", "keywords": ["回家"]}]
 
     def make_runner(reasoner, guard):
-        options = {"action_settle_seconds": 0, "control": control, "interaction": interact, "memory_store": memory,
-                   "task_timeout_seconds": case["timeout_seconds"], "enable_click_grounding": False,
-                   "handle_popups": False, "recovery_policy": RecoveryPolicy(clock=clock, sleep=clock.sleep)}
+        options = {"action_settle_seconds": 0, "adaptive_settle": False,
+                   "settle_timeout_seconds": 0, "control": control, "interaction": interact,
+                   "memory_store": memory, "task_timeout_seconds": case["timeout_seconds"],
+                   "enable_click_grounding": False, "handle_popups": False,
+                   "recovery_policy": RecoveryPolicy(clock=clock, sleep=clock.sleep)}
         # Optional harness injection is omitted for older implementations. No
         # safety behavior, mock state or verdict is patched into their Runner.
         supported = inspect.signature(Runner).parameters
