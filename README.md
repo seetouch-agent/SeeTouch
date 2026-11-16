@@ -34,7 +34,7 @@ D 模块提供本地任务历史：按应用、状态、日期或关键词筛选
 
 ## 下载与安装
 
-**[下载 Android APK（1.7.1）](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SeeTouch-1.7.1-debug.apk)** · [Release 说明](https://github.com/wmjwmj100/SeeTouch-releases/releases/tag/v1.7.1) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SHA256SUMS.txt)
+**[下载 Android APK（1.7.1）](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SeeTouch-1.7.2-debug.apk)** · [Release 说明](https://github.com/wmjwmj100/SeeTouch-releases/releases/tag/v1.7.2) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SHA256SUMS.txt)
 
 支持 Android 11 及以上，包含 arm64-v8a / x86_64，安装包约 118 MB。1.7.1 起支持「登录即用」：用 Gradence 账号登录后自动配置模型与额度，无需填写 API Key。这是用于试用与评审的 Debug 签名安装包，与 Python 包版本独立。该包由 GitHub Actions 从 tag `v1.7.1` 构建（`.github/workflows/android-release.yml`），源码与包内 Python 模块同源。
 
