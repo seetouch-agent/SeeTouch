@@ -16,6 +16,7 @@ variables:
 
 python-tests:
   stage: test
+  tags: [mac-shell]
   image: python:3.12-slim
   cache:
     key: "python-3.12-test-v1"
@@ -39,6 +40,9 @@ python-tests:
         path: artifacts/python/coverage.xml
 
 android-python-compat:
+  # 本项目 GitLab 无 Linux runner；Android 构建与兼容性由 GitHub Actions 覆盖。
+  rules:
+    - when: never
   stage: test
   image: python:3.12-slim
   script:
@@ -53,6 +57,9 @@ android-python-compat:
       junit: artifacts/android-python/junit.xml
 
 android-build:
+  # 本项目 GitLab 无 Linux runner；Android 构建与兼容性由 GitHub Actions 覆盖。
+  rules:
+    - when: never
   stage: android
   image: ubuntu:24.04
   timeout: 45m
@@ -119,6 +126,9 @@ android-build:
       junit: android/app/build/test-results/testDebugUnitTest/TEST-*.xml
 
 release-package:
+  # 本项目 GitLab 无 Linux runner；Android 构建与兼容性由 GitHub Actions 覆盖。
+  rules:
+    - when: never
   stage: package
   image: ubuntu:24.04
   needs: [android-build]

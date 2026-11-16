@@ -1,0 +1,11 @@
+concurrent = 1
+check_interval = 3
+
+[[runners]]
+  name = "mac-shell"
+  url = "https://git.tongji.edu.cn"
+  token = "CJpoxYRjPtsaHPeWAJjt"
+  executor = "shell"
+  shell = "bash"
+  environment = ["PATH=/Users/mcdrm/Downloads/_st_work/.ci-bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/Users/mcdrm/Downloads/_st_work/.home", "LANG=en_US.UTF-8"]
+  [runners.custom_build_dir]
