@@ -99,6 +99,7 @@ val coreSources = listOf(
     "export/AppIndexExporter.kt", "export/FileAppIndexExporter.kt",
     "history/HistoryExportFiles.kt", "history/HistoryModels.kt", "history/HistoryPresentation.kt",
     "overlay/OverlayOperationGate.kt", "overlay/OverlayVisibility.kt", "settings/AppSettings.kt",
+    "settings/HostAccount.kt",
     "task/ConfirmationGate.kt", "task/CredentialPrivacy.kt", "task/NotificationContent.kt",
     "task/QuestionWaiter.kt", "task/RecoveryPolicy.kt", "task/TaskControl.kt",
     "task/TaskProgress.kt", "task/TaskResult.kt", "task/TaskResultStore.kt",
@@ -111,7 +112,7 @@ val androidSources = listOf(
     "history/HistoryCleanupService.kt", "history/HistoryCleanupBootReceiver.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
     "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
     "task/SystemInterruptionMonitor.kt", "task/TaskController.kt", "task/TaskExecutionService.kt",
-    "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt", "ui/HistoryScreen.kt",
+    "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt", "ui/HistoryScreen.kt", "ui/HostLoginActivity.kt",
     "ui/MainActivity.kt", "ui/MarkedScreenshotView.kt", "ui/RecoveryScreen.kt", "ui/ResultCard.kt",
     "ui/SeeTouchTheme.kt", "ui/TaskInteractionControls.kt", "ui/VoiceReplyActivity.kt"
 )
