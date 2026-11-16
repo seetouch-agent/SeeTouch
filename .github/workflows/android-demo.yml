@@ -39,7 +39,6 @@ jobs:
             adb shell screenrecord --size 720x1280 --bit-rate 4000000 --time-limit 180 /sdcard/seg1.mp4 &
             sleep 2
             python3 -m pip install --quiet uiautomator2 || true
-            python3 scripts/probe_input.py || true
             python3 scripts/android_demo.py --phase login || true
             sleep 2
             adb shell pkill -INT screenrecord || true
