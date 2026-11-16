@@ -891,15 +891,24 @@ class Runner:
         session.phase_timings["safety"] = time.perf_counter() - safety_started
         if needs_confirmation:
             fingerprint = self._action_fingerprint(out.action)
-            repeat_warning = (
-                "此前同类敏感操作可能已执行，请先核对结果；重复执行可能产生额外副作用。"
-                if fingerprint in session.dispatched_fingerprints else None
-            )
-            approved = self.guard.ask(out, screenshot_path=str(screenshot_path),
-                                      **({"repeat_warning": repeat_warning} if repeat_warning else {}))
-            session.record_interaction({"type": "confirmation", "step": step,
-                "action": out.action.type, "parameters": out.action.parameters,
-                "screenshot": str(screenshot_path), **self.guard.last_decision})
+            # 批准后若被人工接管打断，动作尚未派发：复用这次批准，避免二次询问。
+            reused = session.approved_pending.get(fingerprint) == out.action.type
+            if reused:
+                session.record_interaction({"type": "confirmation_reused", "step": step,
+                    "action": out.action.type, "parameters": out.action.parameters})
+                approved = True
+            else:
+                repeat_warning = (
+                    "此前同类敏感操作可能已执行，请先核对结果；重复执行可能产生额外副作用。"
+                    if fingerprint in session.dispatched_fingerprints else None
+                )
+                approved = self.guard.ask(out, screenshot_path=str(screenshot_path),
+                                          **({"repeat_warning": repeat_warning} if repeat_warning else {}))
+                session.record_interaction({"type": "confirmation", "step": step,
+                    "action": out.action.type, "parameters": out.action.parameters,
+                    "screenshot": str(screenshot_path), **self.guard.last_decision})
+                if approved:
+                    session.approved_pending[fingerprint] = out.action.type
             self._checkpoint(revision)
             if not approved:
                 notes = ["user_denied_sensitive_action"]
@@ -932,7 +941,6 @@ class Runner:
                 if target_now != safety_context["target_package"] or self._safe_current_app() != safety_context["source_app"]:
                     session.record_interaction({"type": "confirmation_invalidated", "step": step, "reason": "app_target_changed"})
                     raise ReobserveRequired()
-            current_observation = self._build_observation(screenshot)
             current_observation = self._build_observation(screenshot, raw_size)
             current_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
             if ui_context and current_ui != ui_context:
@@ -964,7 +972,10 @@ class Runner:
             self._checkpoint(revision)
             if out.action.type != ACTION_WAIT:
                 sensitive = self.guard.needs_confirmation(task, out, ui_context=ui_context)
-                session.dispatch_started(out.action, self._action_fingerprint(out.action) if sensitive else None)
+                fingerprint = self._action_fingerprint(out.action) if sensitive else None
+                if fingerprint:
+                    session.approved_pending.pop(fingerprint, None)
+                session.dispatch_started(out.action, fingerprint)
             self._execute(out.action)
             success = True
             self.recovery_policy.reset("gesture_failed")
