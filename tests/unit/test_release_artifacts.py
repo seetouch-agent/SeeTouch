@@ -92,10 +92,12 @@ def test_stale_or_incomplete_apk_inventory_is_rejected(source, change):
 
 
 def test_real_apk_metadata_parser_identifies_debug_and_both_abis():
-    text = "package: name='com.seetouch.app' versionCode='8' versionName='1.6.0-rc.1' platformBuildVersionName='16'\napplication-debuggable\nnative-code: 'arm64-v8a' 'x86_64'\n"
+    text = ("package: name='com.seetouch.app' versionCode='8' versionName='1.6.0-rc.1' platformBuildVersionName='16'\n"
+            "sdkVersion:'30'\ntargetSdkVersion:'36'\napplication-debuggable\nnative-code: 'arm64-v8a' 'x86_64'\n")
     assert release.parse_badging(text) == {
         "package": "com.seetouch.app", "version_code": 8, "version_name": "1.6.0-rc.1",
-        "debuggable": True, "abis": ["arm64-v8a", "x86_64"]}
+        "debuggable": True, "sdk_version": 30, "target_sdk_version": 36,
+        "abis": ["arm64-v8a", "x86_64"]}
 
 
 def test_signed_debug_apk_cannot_be_mislabeled_release(source, tmp_path, monkeypatch):
@@ -103,11 +105,65 @@ def test_signed_debug_apk_cannot_be_mislabeled_release(source, tmp_path, monkeyp
     monkeypatch.setattr(release, "sdk_tool", lambda sdk, name: Path(name))
     def fake_official_tool(command):
         if command[0] == "aapt":
-            return "package: name='com.seetouch.app' versionCode='8' versionName='1.6.0-rc.1'\napplication-debuggable\nnative-code: 'arm64-v8a' 'x86_64'\n"
+            return ("package: name='com.seetouch.app' versionCode='8' versionName='1.6.0-rc.1'\n"
+                    "sdkVersion:'30'\ntargetSdkVersion:'36'\napplication-debuggable\n"
+                    "native-code: 'arm64-v8a' 'x86_64'\n")
         return "Signer #1 certificate DN: CN=Android Debug\nSigner #1 certificate SHA-256 digest: " + "a" * 64
     monkeypatch.setattr(release, "run_tool", fake_official_tool)
     with pytest.raises(release.VerificationError, match="rejects debug"):
         release.inspect_apk(apk, source, Path("sdk"), require_release=True)
+
+
+def badging(abis="'arm64-v8a'", sdk=30, target=36):
+    return (f"package: name='com.seetouch.app' versionCode='8' versionName='1.6.0-rc.1'\n"
+            f"sdkVersion:'{sdk}'\ntargetSdkVersion:'{target}'\nnative-code: {abis}\n")
+
+
+def release_tools(monkeypatch, text):
+    monkeypatch.setattr(release, "sdk_tool", lambda sdk, name: Path(name))
+    def run(command):
+        if command[0] == "aapt":
+            return text
+        return "Signer #1 certificate DN: CN=SeeTouch\nSigner #1 certificate SHA-256 digest: " + "b" * 64
+    monkeypatch.setattr(release, "run_tool", run)
+
+
+def test_release_rejects_emulator_abi(source, tmp_path, monkeypatch):
+    apk = candidate_apk(source, tmp_path / "candidate.apk")
+    release_tools(monkeypatch, badging("'arm64-v8a' 'x86_64'"))
+    with pytest.raises(release.VerificationError, match="ABI policy"):
+        release.inspect_apk(apk, source, Path("sdk"), require_release=True, variant="release")
+
+
+def test_debug_requires_emulator_abi(source, tmp_path, monkeypatch):
+    apk = candidate_apk(source, tmp_path / "candidate.apk")
+    release_tools(monkeypatch, badging("'arm64-v8a'"))
+    with pytest.raises(release.VerificationError, match="ABI policy"):
+        release.inspect_apk(apk, source, Path("sdk"), variant="debug")
+
+
+def test_api_level_regression_is_rejected(source, tmp_path, monkeypatch):
+    apk = candidate_apk(source, tmp_path / "candidate.apk")
+    release_tools(monkeypatch, badging(sdk=29))
+    with pytest.raises(release.VerificationError, match="API levels changed"):
+        release.inspect_apk(apk, source, Path("sdk"), variant="release", require_release=True)
+
+
+def test_size_budget_is_enforced(source, tmp_path, monkeypatch):
+    apk = candidate_apk(source, tmp_path / "candidate.apk")
+    release_tools(monkeypatch, badging())
+    with pytest.raises(release.VerificationError, match="budget"):
+        release.inspect_apk(apk, source, Path("sdk"), variant="release",
+                            require_release=True, max_bytes=1)
+
+
+def test_size_is_reported_without_a_default_budget(source, tmp_path, monkeypatch):
+    apk = candidate_apk(source, tmp_path / "candidate.apk")
+    release_tools(monkeypatch, badging())
+    manifest = release.inspect_apk(apk, source, Path("sdk"), variant="release",
+                                   require_release=True)
+    assert manifest["bytes"] == apk.stat().st_size
+    assert manifest["verification"]["size_budget"] is None
 
 
 def test_wrong_tag_rejected_before_tool_execution(source, tmp_path):
@@ -154,9 +210,12 @@ def test_current_source_hashes_cannot_cover_stale_or_missing_payload(source, tmp
 def test_debug_signer_detection_has_exact_cn_boundary(source, tmp_path, monkeypatch, identity, expected):
     apk = candidate_apk(source, tmp_path / "signed.apk")
     monkeypatch.setattr(release, "sdk_tool", lambda sdk, name: Path(name))
+    abis = {"value": "'arm64-v8a' 'x86_64'"}
     def tools(command):
         if command[0] == "aapt":
-            return "package: name='com.seetouch.app' versionCode='8' versionName='1.6.0-rc.1'\nnative-code: 'arm64-v8a' 'x86_64'\n"
+            return ("package: name='com.seetouch.app' versionCode='8' versionName='1.6.0-rc.1'\n"
+                    "sdkVersion:'30'\ntargetSdkVersion:'36'\n"
+                    f"native-code: {abis['value']}\n")
         return f"Signer #1 certificate DN: {identity}\nSigner #1 certificate SHA-256 digest: " + "a" * 64
     monkeypatch.setattr(release, "run_tool", tools)
     result = release.inspect_apk(apk, source, Path("sdk"))
@@ -166,7 +225,9 @@ def test_debug_signer_detection_has_exact_cn_boundary(source, tmp_path, monkeypa
         with pytest.raises(release.VerificationError, match="rejects debug"):
             release.inspect_apk(apk, source, Path("sdk"), require_release=True)
     else:
-        assert release.inspect_apk(apk, source, Path("sdk"), require_release=True)["candidate_kind"] == "release"
+        abis["value"] = "'arm64-v8a'"
+        assert release.inspect_apk(apk, source, Path("sdk"), require_release=True,
+                                   variant="release")["candidate_kind"] == "release"
 
 
 def test_relative_external_keystore_stays_bound_after_gradle_changes_directory(source, monkeypatch):

@@ -25,6 +25,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.seetouch.app"
+# 兼容性下限：与 android/app/build.gradle.kts 的 defaultConfig 保持一致。
+MIN_SDK = 30
+TARGET_SDK = 36
+# 体积参考线：只做报告，不作为失败条件。需要硬门禁时显式传 --max-bytes。
+REFERENCE_BYTES = 60 * 1024 * 1024
 
 
 class VerificationError(ValueError):
@@ -169,13 +174,37 @@ def parse_badging(text: str) -> dict:
     if not package:
         raise VerificationError("aapt did not return an APK package/version")
     native = re.search(r"^native-code: (.+)$", text, re.M)
+    sdk_version = re.search(r"^sdkVersion:'(\d+)'", text, re.M)
+    target_sdk_version = re.search(r"^targetSdkVersion:'(\d+)'", text, re.M)
     return {"package": package[1], "version_code": int(package[2]), "version_name": package[3],
             "debuggable": bool(re.search(r"^application-debuggable", text, re.M)),
+            "sdk_version": int(sdk_version[1]) if sdk_version else None,
+            "target_sdk_version": int(target_sdk_version[1]) if target_sdk_version else None,
             "abis": sorted(re.findall(r"'([^']+)'", native[1]) if native else [])}
 
 
+def abi_policy(variant: str) -> set[str]:
+    """release 只分发真机 ABI；debug 额外带 x86_64 供模拟器与 CI 冒烟。"""
+    return {"arm64-v8a"} if variant == "release" else {"arm64-v8a", "x86_64"}
+
+
+def size_breakdown(apk: Path) -> dict[str, int]:
+    """复用 scripts/apk_size_report.py 的分类口径，让 manifest 自带体积构成。"""
+    report_path = Path(__file__).with_name("apk_size_report.py")
+    spec = importlib.util.spec_from_file_location("apk_size_report", report_path)
+    if spec is None or spec.loader is None:
+        raise VerificationError(f"Cannot load size report module: {report_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    rows, total = module.collect(apk)
+    breakdown = {item["category"]: item["bytes"] for item in module.summarize(rows)}
+    breakdown["total"] = total
+    return breakdown
+
+
 def inspect_apk(apk: Path, root: Path, sdk: Path, require_release: bool = False,
-                tag: str | None = None) -> dict:
+                tag: str | None = None, variant: str = "debug",
+                max_bytes: int | None = None) -> dict:
     name, code = version(root)
     if tag is not None and tag != f"v{name}":
         raise VerificationError(f"Tag must be v{name}; got {tag!r}")
@@ -193,8 +222,10 @@ def inspect_apk(apk: Path, root: Path, sdk: Path, require_release: bool = False,
     info = parse_badging(run_tool([str(sdk_tool(sdk, "aapt")), "dump", "badging", str(apk)]))
     if (info["package"], info["version_name"], info["version_code"]) != (PACKAGE, name, code):
         raise VerificationError("APK manifest package/version does not match the selected source")
-    if set(info["abis"]) != {"arm64-v8a", "x86_64"}:
-        raise VerificationError(f"Required dual ABI payload missing: {info['abis']}")
+    if (info["sdk_version"], info["target_sdk_version"]) != (MIN_SDK, TARGET_SDK):
+        raise VerificationError(
+            f"API levels changed: sdkVersion={info['sdk_version']} targetSdkVersion={info['target_sdk_version']}, "
+            f"expected {MIN_SDK}/{TARGET_SDK}")
     signature = run_tool([str(sdk_tool(sdk, "apksigner")), "verify", "--verbose", "--print-certs", str(apk)])
     certificates = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})(?![0-9a-fA-F])", signature)
     if not certificates:
@@ -203,19 +234,29 @@ def inspect_apk(apk: Path, root: Path, sdk: Path, require_release: bool = False,
     debug_identity = any(re.search(r"(?:^|,)\s*CN\s*=\s*Android Debug\s*(?:,|$)", identity, re.I) for identity in identities)
     if require_release and (info["debuggable"] or debug_identity):
         raise VerificationError("Release verification rejects debug builds/signing identities")
-    return {"schema_version": 1, **info, "sha256": sha256(apk), "bytes": apk.stat().st_size,
+    expected_abis = abi_policy(variant)
+    if set(info["abis"]) != expected_abis:
+        raise VerificationError(
+            f"{variant} ABI policy requires {sorted(expected_abis)}; got {info['abis']}")
+    size = apk.stat().st_size
+    if max_bytes is not None and size > max_bytes:
+        raise VerificationError(f"APK is {size} bytes, over the {max_bytes}-byte budget")
+    return {"schema_version": 1, **info, "sha256": sha256(apk), "bytes": size,
             "signer_certificate_sha256": certificates, "source_inputs": provenance["inputs"],
             "candidate_kind": "debug" if info["debuggable"] or debug_identity else "release",
             "android_debug_signing_identity": debug_identity, "embedded_python_payload": payload,
-            "tag": tag, "verification": {"zip_crc": True, "signature": True,
+            "tag": tag, "size_categories": size_breakdown(apk),
+            "verification": {"zip_crc": True, "signature": True,
             "source_inventory_exact": True, "python_payload_matches_source": True,
-            "manifest_version": True, "dual_abi": True},
+            "manifest_version": True, "api_levels": True, "abi_policy": variant,
+            "size_budget": max_bytes},
             "physical_device_acceptance": "not_performed", "published": False}
 
 
 def package_candidate(apk: Path, root: Path, sdk: Path, output: Path,
-                      require_release: bool = False, tag: str | None = None) -> dict:
-    manifest = inspect_apk(apk, root, sdk, require_release, tag)
+                      require_release: bool = False, tag: str | None = None,
+                      variant: str = "debug", max_bytes: int | None = None) -> dict:
+    manifest = inspect_apk(apk, root, sdk, require_release, tag, variant, max_bytes)
     filename = f"SeeTouch-{manifest['version_name']}-{manifest['candidate_kind']}.apk"
     output.mkdir(parents=True, exist_ok=True)
     target = output / filename
@@ -231,7 +272,9 @@ def package_candidate(apk: Path, root: Path, sdk: Path, output: Path,
     (output / "README.md").write_text(
         f"# SeeTouch {manifest['version_name']} candidate\n\n"
         f"Artifact: `{filename}`; Android version code: {manifest['version_code']}.\n\n"
-        "ZIP CRC, official apksigner verification, manifest version, arm64-v8a/x86_64 "
+        f"ZIP CRC, official apksigner verification, manifest version (minSdk {MIN_SDK}, "
+        f"targetSdk {TARGET_SDK}), the {manifest['verification']['abi_policy']} ABI policy "
+        f"({'arm64-v8a' if manifest['verification']['abi_policy'] == 'release' else 'arm64-v8a + x86_64'}) "
         "and the complete embedded source inventory passed. See manifest.json and SHA256SUMS.txt.\n\n"
         "This is a locally verified candidate. Physical-device acceptance and publication "
         "are recorded separately; this manifest does not claim either. Signing identity "
@@ -253,6 +296,9 @@ def build(root: Path, variant: str) -> Path:
         env["SEETOUCH_KEYSTORE"] = str(Path(os.environ["SEETOUCH_KEYSTORE"]).resolve())
     wrapper = root / "android" / ("gradlew.bat" if os.name == "nt" else "gradlew")
     command = [str(wrapper), "--no-daemon", ":app:assemble" + variant.capitalize()]
+    if variant == "release":
+        # Chaquopy 只认 defaultConfig 的 abiFilters，发布包必须显式收敛到单 ABI。
+        command.append("-PdeviceOnlyAbi=true")
     if os.name != "nt":
         command.insert(0, "sh")
     subprocess.run(command, cwd=root / "android", check=True, env=env)
@@ -263,21 +309,34 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("build", "verify"))
     parser.add_argument("--apk", type=Path)
-    parser.add_argument("--variant", choices=("debug", "release"), default="debug")
+    parser.add_argument("--variant", choices=("debug", "release"),
+                        help="默认：build 用 debug；verify 按 APK 路径推断")
     parser.add_argument("--require-release", action="store_true")
     parser.add_argument("--sdk", type=Path, default=os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tag")
+    parser.add_argument("--max-bytes", type=int,
+                        help="可选的显式体积门禁（字节）；默认不限制，只记录体积")
     args = parser.parse_args()
     try:
         if args.sdk is None:
             raise VerificationError("Set ANDROID_HOME or pass --sdk")
-        apk = build(ROOT, args.variant) if args.command == "build" else args.apk
+        variant = args.variant
+        if variant is None:
+            # verify 时从 .../apk/<variant>/app-<variant>.apk 推断，避免套错 ABI 策略
+            inferred = {part.lower() for part in (args.apk.parts if args.apk else ())}
+            variant = "release" if "release" in inferred else "debug"
+        max_bytes = args.max_bytes
+        apk = build(ROOT, variant) if args.command == "build" else args.apk
         if apk is None or not apk.is_file():
             raise VerificationError("Provide an existing --apk")
         result = package_candidate(apk, ROOT, args.sdk, args.output,
-                                   args.require_release or args.command == "build" and args.variant == "release", args.tag)
-        print(json.dumps({k: result[k] for k in ("artifact", "sha256", "candidate_kind")}, indent=2))
+                                   args.require_release or args.command == "build" and variant == "release",
+                                   args.tag, variant, max_bytes)
+        print(json.dumps({k: result[k] for k in ("artifact", "sha256", "candidate_kind", "bytes")}, indent=2))
+        if result["bytes"] > REFERENCE_BYTES:
+            print(f"NOTE: APK is {result['bytes']} bytes, above the {REFERENCE_BYTES}-byte "
+                  "reference; recorded only, not a failure.", file=sys.stderr)
         return 0
     except (VerificationError, OSError, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
         print(f"VERIFICATION FAILED: {exc}", file=sys.stderr)

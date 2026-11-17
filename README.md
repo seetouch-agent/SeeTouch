@@ -34,17 +34,35 @@ D 模块提供本地任务历史：按应用、状态、日期或关键词筛选
 
 ## 下载与安装
 
-**[下载 Android APK（1.7.1）](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SeeTouch-1.7.1-debug.apk)** · [Release 说明](https://github.com/wmjwmj100/SeeTouch-releases/releases/tag/v1.7.1) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SHA256SUMS.txt)
+提供两个安装包，按网络和体积需求选择；两者源码同源，只有构建配置不同。
 
-支持 Android 11 及以上，包含 arm64-v8a / x86_64，安装包约 118 MB。1.7.1 起支持「登录即用」：用 Gradence 账号登录后自动配置模型与额度，无需填写 API Key。这是用于试用与评审的 Debug 签名安装包，与 Python 包版本独立。该包由 GitHub Actions 从 tag `v1.7.1` 构建（`.github/workflows/android-release.yml`），源码与包内 Python 模块同源。
+**体积压缩版（推荐，正式签名）** · [蒲公英安装页](https://www.pgyer.com/seetouch) · [二维码](https://www.pgyer.com/app/qrcode/seetouch)
 
-> 上一个公开版本是上游的 [1.4](https://github.com/seetouch-agent/SeeTouch/releases/tag/v1.4)，不含 11 月的双端动作、交互安全、历史回放与恢复机制；评审请优先用 1.7.1。
+R8 压缩 + 仅 arm64-v8a，约 **27 MB**，版本 1.7.1 / versionCode 10；国内直连，手机扫码即可安装。
+
+**原版（GitHub 托管，Debug 签名）** · [下载 APK](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SeeTouch-1.7.2-debug.apk) · [Release 说明](https://github.com/wmjwmj100/SeeTouch-releases/releases/tag/v1.7.2) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SHA256SUMS.txt)
+
+包含 arm64-v8a / x86_64，约 118 MB，版本 1.7.2 / versionCode 11；国内访问 GitHub 可能需要代理。
+
+![扫码安装 SeeTouch](https://www.pgyer.com/app/qrcode/seetouch)
+
+支持 Android 11 及以上。1.7.1 起支持「登录即用」：用 Gradence 账号登录后自动配置模型与额度，无需填写 API Key。原版由 GitHub Actions 从 tag 构建（`.github/workflows/android-release.yml`），源码与包内 Python 模块同源。
+
+> **签名不同**：体积压缩版用正式签名（release），原版用 Debug 签名，两者不能互相覆盖升级。已装旧包的用户需先卸载，再安装所选渠道的包；同一渠道内签名一致，可正常覆盖升级。
+
+> 上一个公开版本是上游的 [1.4](https://github.com/seetouch-agent/SeeTouch/releases/tag/v1.4)，不含 11 月的双端动作、交互安全、历史回放与恢复机制；评审请优先用 1.7.2 原版或 1.7.1 体积压缩版。
 
 1. 在安卓设备下载 APK，按系统提示允许当前浏览器或文件管理器安装该应用。
 2. 安装后在系统设置中启用 SeeTouch 无障碍服务，并按需允许通知权限。
 3. 在 App 设置中填写支持图片输入的模型 API Key、Base URL 和模型 ID，选择对应协议，点击“测试连接”后开始任务。模型服务需要联网，调用费用以服务商规则为准。
 
 完整说明见 [Android 指南](android/README.md)；开发者也可从源码构建。
+
+### 更新已安装的版本
+
+- **蒲公英渠道**：安装页与二维码地址固定不变。维护者上传新版本后，重新扫码即可拿到最新包；旧版本用户直接覆盖安装（签名不变时无需卸载）。发布步骤见[发布说明](release/README.md#更新蒲公英上的版本)。
+- **GitHub 渠道**：到 [Releases](https://github.com/wmjwmj100/SeeTouch-releases/releases) 下载新 tag 的 APK 覆盖安装。
+- 两个渠道签名不同，不能互相覆盖；切换渠道需先卸载再装。
 
 ## 文档导航
 
