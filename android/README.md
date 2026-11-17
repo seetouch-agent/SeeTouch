@@ -18,19 +18,19 @@ Kotlin/Compose 提供 UI、前台 Service、无障碍截图/手势和 `DeviceBri
 | AGP / Gradle wrapper | 9.2.1 / 9.4.1 |
 | Chaquopy / Python | 17.0.0 / 3.12 |
 | ABI | release 仅 arm64-v8a；debug 为 arm64-v8a + x86_64（模拟器/BT 冒烟） |
-| App versionName / versionCode | 1.7.1 / 10；与 Python 包版本独立 |
+| App versionName / versionCode | 1.7.2 / 11；与 Python 包版本独立 |
 
 PC 与 APK 的依赖安装方式不同。APK 固定 `openai==1.30.0`、`pydantic==1.10.22`、`httpx==0.27.2`，另装 Pillow 和 python-dotenv；没有安装 Gemini SDK。新安装默认使用 OpenAI 兼容接口，支持 Chat Completions 和 Responses。旧 SDK 没有 Responses resource 时，使用其认证 HTTP transport 请求 `/responses`，保留 Base URL 路径、认证及超时；安卓任务禁用自动重试，避免暂停后重发旧截图；不需要升级 APK 的 SDK。已有豆包设置继续使用原后端。
 
 ## 下载与安装
 
-[下载 SeeTouch 1.7.1 APK](https://www.pgyer.com/seetouch) · [安装页二维码](https://www.pgyer.com/app/qrcode/seetouch)（国内直连，免代理）
+[下载 SeeTouch 1.7.2 APK](https://www.pgyer.com/seetouch) · [安装页二维码](https://www.pgyer.com/app/qrcode/seetouch)（国内直连，免代理）
 
 这是体积压缩版（R8 + 仅 arm64-v8a，正式签名）。原版 Debug 签名包（含 x86_64、约 118 MB、GitHub 托管）见[仓库根目录 README](../README.md#下载与安装)的“原版”一行；两个渠道签名不同，不能互相覆盖升级。
 
-版本 1.7.1 / versionCode 10；Android 11+，仅 arm64-v8a，约 27 MB。此安装包使用正式签名（非 Debug 签名），release 构建开启 R8 与资源收缩。允许当前下载来源安装应用后，按下方“独立 App 使用”启用无障碍并配置自己的模型服务。覆盖安装需包名和签名相同；1.7.1 之前的 Debug 签名安装包不能直接覆盖，需先卸载。
+版本 1.7.2 / versionCode 11；Android 11+，仅 arm64-v8a，约 27 MB。此安装包使用正式签名（非 Debug 签名），release 构建开启 R8 与资源收缩。允许当前下载来源安装应用后，按下方“独立 App 使用”启用无障碍并配置自己的模型服务。覆盖安装需包名和签名相同；Debug 签名安装包不能直接覆盖，需先卸载。
 
-2026-11-16 本地核验：`scripts/release_artifacts.py verify --variant release --require-release` 通过；`minSdk 30 / targetSdk 36`、`debuggable=false`、单 arm64 ABI、ZIP 完整性、APK v2 签名与包内 Python 模块来源一致，体积 28,384,384 字节（27.1 MiB）。R8 产物已在 API 34 x86_64 模拟器上跑通 `PythonSelfTestActivity`（`all_ok: true`）；真机扫码安装待复验。
+2026-11-17 本地核验：`scripts/release_artifacts.py verify --variant release --require-release --tag v1.7.2` 通过；`minSdk 30 / targetSdk 36`、`debuggable=false`、单 arm64 ABI、ZIP 完整性、APK v2 签名与包内 Python 模块来源一致，体积 28,383,720 字节（27.1 MiB）。R8 出货配置的 1.7.1 构建已在 API 34 x86_64 模拟器跑通 `PythonSelfTestActivity`（`all_ok: true`），并在 Android 11 真机上完成安装、引导和端到端任务回归；1.7.2 在此基础上只增加上游 runner 修复。
 
 ## 从源码编译与安装
 

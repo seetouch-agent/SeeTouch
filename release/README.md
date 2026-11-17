@@ -1,7 +1,7 @@
 # APK 构建与发布候选
 
 `version.properties` 是 Android versionName/versionCode 的唯一入口，界面读取 BuildConfig。
-本分支为 **1.7.1 / 10**。公共 **1.4 稳定发布线**与开发 **1.5.1**、当前候选源码可以分开推进；Issue #29 的关闭理由是有意保留这种发布节奏。版本不同本身不表示公共稳定包失效，也不能据此宣称稳定包包含当前开发功能。
+本分支为 **1.7.2 / 11**。公共 **1.4 稳定发布线**与开发 **1.5.1**、当前候选源码可以分开推进；Issue #29 的关闭理由是有意保留这种发布节奏。版本不同本身不表示公共稳定包失效，也不能据此宣称稳定包包含当前开发功能。
 
 验证应绑定**同一 tag 的源码、候选 APK、`manifest.json` 和 `SHA256SUMS.txt`**。例如，1.4 稳定包应对照其自己的 tag/源码与发布清单；当前 RC 候选只对照当前 RC 源码，不能拿它要求公共稳定包同步更新。本轮保留公共下载链接，不发布尚未审核的 RC，不把本地候选或成功构建等同于已发布。
 
@@ -20,7 +20,7 @@ python scripts/release_artifacts.py build --variant debug --output artifacts/loc
 文件、口令不能进入仓库；CI 用受保护的文件/掩码变量，保留已有发布身份。
 
 ```sh
-python scripts/release_artifacts.py build --variant release --require-release --tag v1.7.1 --output artifacts/local-release
+python scripts/release_artifacts.py build --variant release --require-release --tag v1.7.2 --output artifacts/local-release
 ```
 
 缺少签名变量会在构建前失败。签名与旧安装包不同不能覆盖升级；新身份的候选必须明确标记，不能冒充原正式签名。
@@ -42,11 +42,12 @@ release 构建固定三条出货配置，全部由校验脚本强制：
 
 ```sh
 PGYER_API_KEY=... python scripts/upload_pgyer.py \
-  artifacts/local-release/SeeTouch-1.7.1-release.apk --description "1.7.1" \
+  artifacts/local-release/SeeTouch-1.7.2-release.apk --description "1.7.2" \
   --output artifacts/pgyer.json
 ```
 
 脚本输出安装页地址与二维码地址；安装页自带“微信内用浏览器打开”引导，手机免代理可访问。
+本机 venv 的 Python 3.11 若报 `CERTIFICATE_VERIFY_FAILED`，换用系统 Python 3.12 执行上传；这只是证书链问题，不影响构建与校验。
 
 ## 更新蒲公英上的版本
 

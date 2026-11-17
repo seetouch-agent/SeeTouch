@@ -38,7 +38,7 @@ D 模块提供本地任务历史：按应用、状态、日期或关键词筛选
 
 **体积压缩版（推荐，正式签名）** · [蒲公英安装页](https://www.pgyer.com/seetouch) · [二维码](https://www.pgyer.com/app/qrcode/seetouch)
 
-R8 压缩 + 仅 arm64-v8a，约 **27 MB**，版本 1.7.1 / versionCode 10；国内直连，手机扫码即可安装。
+R8 压缩 + 仅 arm64-v8a，约 **27 MB**，版本 1.7.2 / versionCode 11；国内直连，手机扫码即可安装。
 
 **原版（GitHub 托管，Debug 签名）** · [下载 APK](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SeeTouch-1.7.2-debug.apk) · [Release 说明](https://github.com/wmjwmj100/SeeTouch-releases/releases/tag/v1.7.2) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SHA256SUMS.txt)
 
@@ -50,7 +50,7 @@ R8 压缩 + 仅 arm64-v8a，约 **27 MB**，版本 1.7.1 / versionCode 10；国�
 
 > **签名不同**：体积压缩版用正式签名（release），原版用 Debug 签名，两者不能互相覆盖升级。已装旧包的用户需先卸载，再安装所选渠道的包；同一渠道内签名一致，可正常覆盖升级。
 
-> 上一个公开版本是上游的 [1.4](https://github.com/seetouch-agent/SeeTouch/releases/tag/v1.4)，不含 11 月的双端动作、交互安全、历史回放与恢复机制；评审请优先用 1.7.2 原版或 1.7.1 体积压缩版。
+> 上一个公开版本是上游的 [1.4](https://github.com/seetouch-agent/SeeTouch/releases/tag/v1.4)，不含 11 月的双端动作、交互安全、历史回放与恢复机制；评审请优先用 1.7.2 原版或体积压缩版。
 
 1. 在安卓设备下载 APK，按系统提示允许当前浏览器或文件管理器安装该应用。
 2. 安装后在系统设置中启用 SeeTouch 无障碍服务，并按需允许通知权限。
