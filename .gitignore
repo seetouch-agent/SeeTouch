@@ -52,3 +52,10 @@ e2e/results/*/
 !e2e/results/20261022T155328Z/
 !e2e/results/20261022T165449Z/
 .playwright/
+builds/
+.ci-venv/
+.ci-bin/
+.home/
+.runner/
+builds/
+.playwright/

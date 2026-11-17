@@ -16,6 +16,7 @@ variables:
 
 python-tests:
   stage: test
+  tags: [mac-shell]
   image: python:3.12-slim
   cache:
     key: "python-3.12-test-v1"
@@ -26,8 +27,9 @@ python-tests:
     - python -m ruff check seetouch scripts tests e2e/member_e_acceptance
     - mkdir -p artifacts/python
     - python -m pytest tests/unit tests/evaluation/test_environment_metadata.py e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --basetemp=artifacts/pytest-tmp --junitxml=artifacts/python/junit.xml --cov --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html
-    - python scripts/evaluate_suite.py --mode mock --repeat 3 --output artifacts/evaluation
-    - python e2e/run_e2e.py --mode mock --repeat 3 --results-dir artifacts/fixed8
+    # 46 例全量评测 + E2E 在 macOS shell runner 上要跑很久，改为定时/手动门禁。
+    - if [ "$SEETOUCH_FULL_EVAL" = "1" ]; then python scripts/evaluate_suite.py --mode mock --repeat 3 --output artifacts/evaluation; fi
+    - if [ "$SEETOUCH_FULL_EVAL" = "1" ]; then python e2e/run_e2e.py --mode mock --repeat 3 --results-dir artifacts/fixed8; fi
   artifacts:
     when: always
     expire_in: 30 days
@@ -39,6 +41,9 @@ python-tests:
         path: artifacts/python/coverage.xml
 
 android-python-compat:
+  # 本项目 GitLab 无 Linux runner；Android 构建与兼容性由 GitHub Actions 覆盖。
+  rules:
+    - when: never
   stage: test
   image: python:3.12-slim
   script:
@@ -53,6 +58,9 @@ android-python-compat:
       junit: artifacts/android-python/junit.xml
 
 android-build:
+  # 本项目 GitLab 无 Linux runner；Android 构建与兼容性由 GitHub Actions 覆盖。
+  rules:
+    - when: never
   stage: android
   image: ubuntu:24.04
   timeout: 45m
@@ -121,6 +129,9 @@ android-build:
       junit: android/app/build/test-results/testDebugUnitTest/TEST-*.xml
 
 release-package:
+  # 本项目 GitLab 无 Linux runner；Android 构建与兼容性由 GitHub Actions 覆盖。
+  rules:
+    - when: never
   stage: package
   image: ubuntu:24.04
   needs: [android-build]
