@@ -21,6 +21,10 @@ class AppSettingsTest {
                     values[args!![0] as String] = args[1]
                     proxy
                 }
+                "remove" -> {
+                    values.remove(args!![0] as String)
+                    proxy
+                }
                 "apply" -> null
                 else -> error("Unexpected editor call: ${method.name}")
             }
@@ -172,5 +176,21 @@ class AppSettingsTest {
         assertTrue(settings.privacyAccepted)
         assertEquals(AppSettings.PRIVACY_NOTICE_VERSION, values["privacy_notice_version"])
         assertEquals(0L, settings.privacyAcceptedAtMillis)
+    }
+
+    @Test fun signingOutClearsOnlyTheHostedConnection() {
+        val values = mutableMapOf<String, Any>()
+        val settings = AppSettings(preferences(values))
+        settings.applyHostSession("host-token", "refresh-token", "user@example.com")
+        settings.hostPlan = "lite"
+        settings.hostRemainingTokens = 1234L
+
+        settings.clearHostSession()
+
+        assertFalse(settings.hostedMode)
+        assertEquals("", settings.hostEmail)
+        assertEquals("", settings.apiKeyFor("openai"))
+        assertEquals("https://api.openai.com/v1", settings.baseUrlFor("openai"))
+        assertEquals("", settings.modelIdFor("openai"))
     }
 }

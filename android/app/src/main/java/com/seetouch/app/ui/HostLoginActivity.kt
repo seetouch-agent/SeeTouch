@@ -8,25 +8,46 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.lifecycleScope
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.settings.HostAccount
@@ -47,7 +68,7 @@ class HostLoginActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SeeTouchTheme {
                 HostLoginScreen(
                     authorizeUrl = HostAccount.authorizeUrl(HostAccount.challenge(verifier), state),
                     onRedirect = ::completeLogin,
@@ -132,43 +153,97 @@ class HostLoginActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HostLoginScreen(authorizeUrl: String, onRedirect: (Uri) -> Unit, onCancel: () -> Unit) {
-    var loading by remember { mutableStateOf(true) }
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("登录或注册", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "使用 Gradence 账号登录后即可直接使用，无需填写 API Key。截图与指令会经过托管服务。",
-                style = MaterialTheme.typography.bodySmall,
+    var loading by rememberSaveable { mutableStateOf(true) }
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = { Text("安全登录", fontWeight = FontWeight.SemiBold) },
+                navigationIcon = { IconButton(onClick = onCancel) { Icon(Icons.Rounded.ArrowBack, "取消登录") } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
-        }
-        if (loading) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { context ->
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    webViewClient = object : WebViewClient() {
-                        override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                            loading = false
-                        }
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.fillMaxSize().widthIn(max = 720.dp).padding(horizontal = 16.dp)) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Icon(Icons.Rounded.Lock, null, Modifier.padding(10.dp).size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("登录或注册", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("完成后自动返回 SeeTouch", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    shape = RoundedCornerShape(24.dp),
+                ) {
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                        AndroidView(
+                            modifier = Modifier.fillMaxSize(),
+                            factory = { context ->
+                                WebView(context).apply {
+                                    settings.javaScriptEnabled = true
+                                    settings.domStorageEnabled = true
+                                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                                    webViewClient = object : WebViewClient() {
+                                        override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                                            loading = true
+                                        }
 
-                        override fun shouldOverrideUrlLoading(view: WebView?, url: String): Boolean {
-                            if (url.startsWith("seetouch://")) {
-                                onRedirect(Uri.parse(url))
-                                return true
+                                        override fun onPageFinished(view: WebView?, url: String?) {
+                                            loading = false
+                                        }
+
+                                        override fun shouldOverrideUrlLoading(view: WebView?, url: String): Boolean {
+                                            if (url.startsWith("seetouch://")) {
+                                                onRedirect(Uri.parse(url))
+                                                return true
+                                            }
+                                            return false
+                                        }
+                                    }
+                                    loadUrl(authorizeUrl)
+                                }
+                            },
+                        )
+                        if (loading) {
+                            Surface(
+                                modifier = Modifier.fillMaxSize(),
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                            ) {
+                                Column(
+                                    Modifier.fillMaxSize().padding(24.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Spacer(Modifier.weight(1f))
+                                    CircularProgressIndicator()
+                                    Spacer(Modifier.height(16.dp))
+                                    Text("正在打开安全登录页…", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        "首次加载可能需要几秒钟",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Spacer(Modifier.weight(1f))
+                                }
                             }
-                            return false
                         }
                     }
-                    loadUrl(authorizeUrl)
                 }
-            },
-        )
-        TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text("取消")
+                Text(
+                    "登录信息由 Gradence 处理；SeeTouch 不会读取你的密码。",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

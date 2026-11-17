@@ -205,9 +205,14 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
     }
 
     fun clearHostSession() {
-        prefs.edit().remove("host_token").remove("host_refresh_token")
+        val hostedCredential = hostToken
+        val editor = prefs.edit().remove("host_token").remove("host_refresh_token")
             .remove("host_email").remove("host_plan").remove("host_remaining_tokens")
-            .putBoolean("hosted_mode", false).apply()
+            .putBoolean("hosted_mode", false)
+        if (apiKeyFor("openai") == hostedCredential && baseUrlFor("openai") == HostAccount.BASE_URL) {
+            editor.remove("openai_api_key").remove("openai_base_url").remove("openai_model_id")
+        }
+        editor.apply()
     }
 
     companion object {
