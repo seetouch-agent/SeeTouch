@@ -67,7 +67,9 @@ jobs:
       - name: Unit and Android bridge contracts
         # Partial host coverage: unit, bridge and two synthetic safety modules.
         # The existing GitLab full-suite/evaluation gates remain independent.
-        run: python -m pytest tests/unit android/app/src/test/python tests/evaluation/test_environment_metadata.py e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --basetemp=artifacts/compat-tmp --junitxml=artifacts/android-python/junit.xml
+        run: |
+          mkdir -p artifacts/compat-tmp artifacts/android-python
+          python -m pytest tests/unit android/app/src/test/python tests/evaluation/test_environment_metadata.py e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --basetemp=artifacts/compat-tmp --junitxml=artifacts/android-python/junit.xml
       - name: Upload compatibility test report
         if: always()
         uses: actions/upload-artifact@v4
