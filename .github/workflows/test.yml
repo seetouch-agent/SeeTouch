@@ -107,7 +107,9 @@ jobs:
         # Separate lifecycle report; this job performs no device instrumentation.
         run: |
           unset SEETOUCH_KEYSTORE SEETOUCH_STORE_PASSWORD SEETOUCH_KEY_ALIAS SEETOUCH_KEY_PASSWORD
-          sh gradlew --no-daemon :app:testDebugUnitTest :app:coreCoverageCheck :app:androidLifecycleCoverageReport :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest
+          sh gradlew --no-daemon :app:testDebugUnitTest :app:coreCoverageCheck :app:androidLifecycleCoverageReport :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleDebugAndroidTest
+          # 出货配置：单 arm64 + R8。属性是全局的，必须与 debug 分开调用。
+          sh gradlew --no-daemon :app:assembleRelease -PdeviceOnlyAbi=true
       - name: Verify debug APK source, payload, version, ABIs and signature
         run: python scripts/release_artifacts.py verify --apk android/app/build/outputs/apk/debug/app-debug.apk --output artifacts/android/debug
       - name: Verify unsigned release source and structure
@@ -132,7 +134,7 @@ jobs:
           name, code = release.version(release.ROOT)
           if (info['package'], info['version_name'], info['version_code']) != (release.PACKAGE, name, code):
               raise SystemExit('Unsigned release package/version mismatch')
-          if info['debuggable'] or set(info['abis']) != {'arm64-v8a', 'x86_64'}:
+          if info['debuggable'] or set(info['abis']) != {'arm64-v8a'}:
               raise SystemExit('Unsigned release debug flag or ABI mismatch')
           output = Path('artifacts/android/unsigned-release')
           output.mkdir(parents=True, exist_ok=True)

@@ -49,8 +49,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            // arm64-v8a = 真机；x86_64 = 模拟器
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            // Chaquopy 17 只读 defaultConfig 与 productFlavor 的 abiFilters，
+            // 忽略 buildType，所以 ABI 只能在这里按属性切换：
+            //   默认            = arm64-v8a + x86_64（debug/模拟器/CI 冒烟）
+            //   -PdeviceOnlyAbi = 只打 arm64-v8a（对外发布包，见 scripts/release_artifacts.py）
+            val deviceOnly = providers.gradleProperty("deviceOnlyAbi").orNull == "true"
+            abiFilters += if (deviceOnly) {
+                listOf("arm64-v8a")
+            } else {
+                listOf("arm64-v8a", "x86_64")
+            }
         }
     }
 
@@ -73,8 +81,12 @@ android {
             isDebuggable = false
             signingConfig = signingConfigs.findByName("releaseExternal")
             optimization {
-                enable = false
+                enable = true
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
     buildFeatures {

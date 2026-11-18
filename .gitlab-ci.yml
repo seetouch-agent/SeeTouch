@@ -79,7 +79,9 @@ android-build:
     - cd android
     # The lifecycle report is separate from the >=70% core JVM gate. No device
     # execution is claimed here; its .ec data is absent on this host-only job.
-    - sh gradlew --no-daemon :app:testDebugUnitTest :app:coreCoverageCheck :app:androidLifecycleCoverageReport :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest
+    - sh gradlew --no-daemon :app:testDebugUnitTest :app:coreCoverageCheck :app:androidLifecycleCoverageReport :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleDebugAndroidTest
+    # 发布变体按出货配置构建：单 arm64 + R8。属性是全局的，必须与 debug 分开调用。
+    - sh gradlew --no-daemon :app:assembleRelease -PdeviceOnlyAbi=true
     - cd ..
     - python3 scripts/release_artifacts.py verify --apk android/app/build/outputs/apk/debug/app-debug.apk --output artifacts/android/debug
     # Branch CI has no release identity. Verify the unsigned release's exact
@@ -104,7 +106,7 @@ android-build:
       name, code = release.version(release.ROOT)
       if (info['package'], info['version_name'], info['version_code']) != (release.PACKAGE, name, code):
           raise SystemExit('Unsigned release package/version mismatch')
-      if info['debuggable'] or set(info['abis']) != {'arm64-v8a', 'x86_64'}:
+      if info['debuggable'] or set(info['abis']) != {'arm64-v8a'}:
           raise SystemExit('Unsigned release debug flag or ABI mismatch')
       output = Path('artifacts/android/unsigned-release')
       output.mkdir(parents=True, exist_ok=True)
