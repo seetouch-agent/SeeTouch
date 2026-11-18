@@ -16,6 +16,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,10 +27,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -38,6 +42,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
@@ -58,6 +63,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -77,6 +83,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -88,6 +95,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.seetouch.app.R
@@ -168,8 +176,8 @@ private fun SeeTouchApp(
     resumeVersion: Int,
     onHandled: () -> Unit,
 ) {
-    var page by remember { mutableStateOf(AppPage.HOME) }
-    var onboardingStep by remember {
+    var page by rememberSaveable { mutableStateOf(AppPage.HOME) }
+    var onboardingStep by rememberSaveable {
         mutableIntStateOf(when {
             settings.onboardingComplete && !settings.privacyAccepted -> 1
             settings.onboardingComplete -> -1
@@ -275,19 +283,68 @@ private fun OnboardingFlow(
 private fun WelcomeStep(onNext: () -> Unit) {
     Box(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.background)),
-        ).safeDrawingPadding().padding(28.dp),
+            Brush.verticalGradient(
+                listOf(
+                    MaterialTheme.colorScheme.primaryContainer,
+                    MaterialTheme.colorScheme.background,
+                    MaterialTheme.colorScheme.background,
+                ),
+            ),
+        ).safeDrawingPadding().padding(horizontal = 24.dp, vertical = 20.dp),
     ) {
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.weight(0.7f))
-            Image(painterResource(R.drawable.seetouch_orb), "SeeTouch", Modifier.size(184.dp))
+        Column(
+            Modifier.fillMaxSize().widthIn(max = 560.dp).align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.weight(0.35f))
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                shadowElevation = 10.dp,
+            ) {
+                Image(painterResource(R.drawable.seetouch_orb), "SeeTouch", Modifier.padding(10.dp).size(132.dp))
+            }
+            Spacer(Modifier.height(18.dp))
             Text("SeeTouch", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(12.dp))
-            Text("说出目标，让手机替你完成操作", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "说出目标，剩下的交给手机助手",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(22.dp))
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
+            ) {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    WelcomeBenefit(Icons.Rounded.PlayArrow, "一句话发起任务", "支持首页和悬浮球两种入口")
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    WelcomeBenefit(Icons.Rounded.Tune, "跨应用完成操作", "实时显示进度，随时可以暂停")
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    WelcomeBenefit(Icons.Rounded.Lock, "关键操作先确认", "发送、删除等操作由你决定")
+                }
+            }
             Spacer(Modifier.weight(1f))
             Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("开始设置") }
             Spacer(Modifier.height(12.dp))
-            Text("约 2 分钟完成必要配置", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            Text("约 2 分钟完成 · 可随时返回修改", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
+    }
+}
+
+@Composable
+private fun WelcomeBenefit(icon: ImageVector, title: String, description: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+            Icon(icon, null, Modifier.padding(9.dp).size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -297,17 +354,33 @@ private fun PrivacyStep(accepted: Boolean, onAccepted: () -> Unit, onBack: () ->
     val context = LocalContext.current
     var checked by remember(accepted) { mutableStateOf(accepted) }
     OnboardingScaffold("隐私说明", 2, onBack, scrollable = true) {
-        Text("SeeTouch 如何处理数据", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(18.dp))
-        PrivacyItem(Icons.Rounded.Info, "屏幕内容", "任务执行时会截取当前屏幕，并发送给你选择的模型服务。")
-        PrivacyItem(Icons.Rounded.Lock, "本地记录", "任务步骤和结果保存在本机；截图默认保留 7 天，可在任务历史中调整或删除。")
-        PrivacyItem(Icons.Rounded.CheckCircle, "无障碍服务", "仅在你发起任务后用于读取界面、截图及执行点击、滑动和输入。")
-        PrivacyItem(Icons.Rounded.Warning, "敏感操作", "发送、删除等敏感操作会暂停并等待你确认。")
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = checked, onCheckedChange = { checked = it })
-            Text("我已阅读并同意第 ${AppSettings.PRIVACY_NOTICE_VERSION} 版隐私说明")
+        Text("先了解数据如何使用", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("这些信息仅用于完成你主动发起的任务。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(16.dp))
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                PrivacyItem(Icons.Rounded.Info, "屏幕内容", "执行任务时截取当前屏幕，并发送给你选择的模型服务。")
+                PrivacyItem(Icons.Rounded.Lock, "本地记录", "任务结果保存在本机；截图默认保留 7 天，可随时删除。")
+                PrivacyItem(Icons.Rounded.CheckCircle, "无障碍服务", "仅在任务中读取界面，并执行点击、滑动和输入。")
+                PrivacyItem(Icons.Rounded.Warning, "敏感操作", "发送、删除等操作会暂停，等待你确认。")
+            }
         }
+        Spacer(Modifier.height(16.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth().clickable { checked = !checked },
+            shape = RoundedCornerShape(18.dp),
+            color = if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = checked, onCheckedChange = null)
+                Text("我已阅读并同意第 ${AppSettings.PRIVACY_NOTICE_VERSION} 版隐私说明", modifier = Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         Button(onClick = onAccepted, enabled = checked, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("同意并继续") }
         TextButton(onClick = { (context as? Activity)?.finish() }, modifier = Modifier.fillMaxWidth()) { Text("暂不同意并退出") }
         Spacer(Modifier.height(16.dp))
@@ -340,9 +413,10 @@ private fun OnboardingModelStep(settings: AppSettings, onBack: () -> Unit, onNex
     var hostInfo by remember {
         mutableStateOf(if (settings.hostedMode) hostSummary(settings) else "")
     }
+    var manualExpanded by rememberSaveable { mutableStateOf(false) }
     OnboardingScaffold("模型配置", 3, onBack, scrollable = true) {
-        Text("连接模型服务", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("需要支持图片输入的模型。配置只保存在本机。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("选择使用方式", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("推荐账号登录，也可以使用自己的模型服务。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
         val context = LocalContext.current
         val hostLogin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -357,47 +431,89 @@ private fun OnboardingModelStep(settings: AppSettings, onBack: () -> Unit, onNex
                 error = result.data?.getStringExtra("error") ?: "已取消登录"
             }
         }
-        Button(
-            onClick = { hostLogin.launch(Intent(context, HostLoginActivity::class.java)) },
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-        ) { Text("使用 Gradence 账号登录（推荐）") }
-        Text(
-            "登录后自动配置模型与额度，无需填写 API Key。截图与指令经过托管服务。",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (hostInfo.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
-            Text(hostInfo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ProviderChoice("OpenAI 兼容", provider == "openai") { provider = "openai" }
-            ProviderChoice("豆包", provider == "doubao") { provider = "doubao" }
-        }
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = apiKey, onValueChange = { apiKey = it; error = null }, label = { Text("API Key") },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = { TextButton(onClick = { showKey = !showKey }) { Text(if (showKey) "隐藏" else "显示") } },
-        )
-        Spacer(Modifier.height(10.dp))
-        OutlinedTextField(value = baseUrl, onValueChange = { baseUrl = it; error = null }, label = { Text("API Base URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Spacer(Modifier.height(10.dp))
-        OutlinedTextField(value = modelId, onValueChange = { modelId = it; error = null }, label = { Text(if (provider == "doubao") "模型 ID（可留空）" else "模型 ID") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
-        Spacer(Modifier.height(18.dp))
-        Button(
-            onClick = {
-                error = AppSettings.validateConnection(provider, apiKey, baseUrl, modelId, settings.apiMode, settings.timeoutSeconds)
-                if (error == null) {
-                    settings.saveConnection(provider, apiKey, baseUrl, modelId, settings.apiMode, settings.timeoutSeconds, settings.thinkingMode, settings.reasoningEffort, settings.maxSteps)
-                    onNext()
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                        Icon(Icons.Rounded.AccountCircle, null, Modifier.padding(10.dp).size(24.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("账号登录", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("自动配置模型和额度", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
+                        Text("推荐", Modifier.padding(horizontal = 10.dp, vertical = 5.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
+                    }
                 }
-            },
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-        ) { Text("保存并继续") }
+                Text(
+                    "无需填写 API Key。截图与指令会经过 Gradence 托管服务。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Button(
+                    onClick = { hostLogin.launch(Intent(context, HostLoginActivity::class.java)) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) { Text("使用 Gradence 账号登录（推荐）") }
+            }
+        }
+        if (hostInfo.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Text(hostInfo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+            Text("其他方式", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
+            HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        TextButton(onClick = { manualExpanded = !manualExpanded }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            Text(if (manualExpanded) "收起手动配置" else "手动配置模型服务")
+        }
+        if (manualExpanded) {
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("使用自己的模型服务", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("配置仅保存在本机，模型需要支持图片输入。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ProviderChoice("OpenAI 兼容", provider == "openai") { provider = "openai" }
+                        ProviderChoice("豆包", provider == "doubao") { provider = "doubao" }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = apiKey, onValueChange = { apiKey = it; error = null }, label = { Text("API Key") },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = { TextButton(onClick = { showKey = !showKey }) { Text(if (showKey) "隐藏" else "显示") } },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(value = baseUrl, onValueChange = { baseUrl = it; error = null }, label = { Text("接口地址") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(value = modelId, onValueChange = { modelId = it; error = null }, label = { Text(if (provider == "doubao") "模型 ID（可留空）" else "模型 ID") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Spacer(Modifier.height(16.dp))
+                    Button(
+                        onClick = {
+                            error = AppSettings.validateConnection(provider, apiKey, baseUrl, modelId, settings.apiMode, settings.timeoutSeconds)
+                            if (error == null) {
+                                settings.saveConnection(provider, apiKey, baseUrl, modelId, settings.apiMode, settings.timeoutSeconds, settings.thinkingMode, settings.reasoningEffort, settings.maxSteps)
+                                onNext()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) { Text("保存并继续") }
+                }
+            }
+        }
         TextButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text("稍后在设置中配置") }
     }
 }
@@ -463,15 +579,24 @@ private fun OnboardingScaffold(
     scrollable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp)) {
-        Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, "返回") }
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.weight(1f))
-            Text("$step / 5", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
+        Column(Modifier.fillMaxSize().widthIn(max = 640.dp).align(Alignment.Center).padding(horizontal = 24.dp)) {
+            Row(Modifier.fillMaxWidth().height(60.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, "返回") }
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("第 $step 步，共 5 步", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            LinearProgressIndicator(
+                progress = { step / 5f },
+                modifier = Modifier.fillMaxWidth().height(4.dp),
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            )
+            Spacer(Modifier.height(18.dp))
+            val bodyModifier = if (scrollable) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()
+            Column(bodyModifier.padding(bottom = 24.dp), content = content)
         }
-        val bodyModifier = if (scrollable) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()
-        Column(bodyModifier.padding(bottom = 24.dp), content = content)
     }
 }
 
@@ -712,31 +837,64 @@ private fun SettingsScreen(
     onOpenHelp: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var reasoner by remember { mutableStateOf(settings.reasoner) }
-    var apiKey by remember { mutableStateOf(settings.apiKey) }
-    var baseUrl by remember { mutableStateOf(settings.baseUrl) }
-    var modelId by remember { mutableStateOf(settings.modelId) }
-    var reasoningEffort by remember { mutableStateOf(settings.reasoningEffort) }
-    var thinkingMode by remember { mutableStateOf(settings.thinkingMode) }
-    var maxSteps by remember { mutableStateOf(settings.maxSteps.toString()) }
-    var taskTimeoutMinutes by remember { mutableStateOf(settings.taskTimeoutMinutes.toString()) }
-    var apiMode by remember { mutableStateOf(settings.apiMode) }
-    var timeoutSeconds by remember { mutableStateOf(settings.timeoutSeconds.toString()) }
-    var showKey by remember(reasoner) { mutableStateOf(false) }
-    var showAdvanced by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var reasoner by rememberSaveable { mutableStateOf(settings.reasoner) }
+    var apiKey by rememberSaveable { mutableStateOf(settings.apiKey) }
+    var baseUrl by rememberSaveable { mutableStateOf(settings.baseUrl) }
+    var modelId by rememberSaveable { mutableStateOf(settings.modelId) }
+    var reasoningEffort by rememberSaveable { mutableStateOf(settings.reasoningEffort) }
+    var thinkingMode by rememberSaveable { mutableStateOf(settings.thinkingMode) }
+    var maxSteps by rememberSaveable { mutableStateOf(settings.maxSteps.toString()) }
+    var taskTimeoutMinutes by rememberSaveable { mutableStateOf(settings.taskTimeoutMinutes.toString()) }
+    var apiMode by rememberSaveable { mutableStateOf(settings.apiMode) }
+    var timeoutSeconds by rememberSaveable { mutableStateOf(settings.timeoutSeconds.toString()) }
+    var showKey by rememberSaveable(reasoner) { mutableStateOf(false) }
+    var showAdvanced by rememberSaveable { mutableStateOf(false) }
+    var showModelSettings by rememberSaveable { mutableStateOf(!settings.hostedMode) }
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var accountRefresh by remember { mutableIntStateOf(0) }
     var saveError by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
-    var confirmationTimeout by remember { mutableStateOf(settings.confirmationTimeout.toString()) }
-    var speakResults by remember { mutableStateOf(settings.speakResults) }
-    var floatingEntry by remember { mutableStateOf(settings.floatingEntryEnabled) }
+    var confirmationTimeout by rememberSaveable { mutableStateOf(settings.confirmationTimeout.toString()) }
+    var speakResults by rememberSaveable { mutableStateOf(settings.speakResults) }
+    var floatingEntry by rememberSaveable { mutableStateOf(settings.floatingEntryEnabled) }
+    val hosted = remember(accountRefresh) { settings.hostedMode }
+    val hostLogin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            reasoner = settings.reasoner
+            apiKey = settings.apiKey
+            baseUrl = settings.baseUrl
+            modelId = settings.modelId
+            showModelSettings = false
+            saveError = null
+            accountRefresh++
+        } else {
+            saveError = result.data?.getStringExtra("error")
+        }
+    }
 
     Scaffold(topBar = { AppTopBar("设置", onBack) }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.fillMaxSize().widthIn(max = 720.dp).padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
             Spacer(Modifier.height(2.dp))
-            SectionCard("模型服务", "填写服务商提供的地址、密钥和支持图片输入的模型") {
+            AccountSettingsCard(
+                settings = settings,
+                hosted = hosted,
+                onLogin = { hostLogin.launch(Intent(context, HostLoginActivity::class.java)) },
+                onLogout = { showLogoutDialog = true },
+            )
+            TextButton(onClick = { showModelSettings = !showModelSettings }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                Text(if (showModelSettings) "收起模型配置" else "查看或切换模型配置")
+            }
+            if (showModelSettings) SectionCard(
+                title = "模型服务",
+                subtitle = "使用自己的模型地址、密钥和支持图片输入的模型",
+                icon = Icons.Rounded.Settings,
+            ) {
                 Row {
                     listOf("openai" to "OpenAI 兼容", "doubao" to "豆包").forEach { (value, label) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -778,7 +936,7 @@ private fun SettingsScreen(
                     AppSettings.validateConnection(reasoner, apiKey, baseUrl, modelId, apiMode, timeoutSeconds.toIntOrNull() ?: 0),
                 )
             }
-            SectionCard("任务入口与结果") {
+            SectionCard("任务入口与结果", icon = Icons.Rounded.PlayArrow) {
                 SwitchRow("显示悬浮球入口", "从任意应用发起任务", floatingEntry) {
                     floatingEntry = it; settings.floatingEntryEnabled = it
                     SeeTouchAccessibilityService.instance?.refreshFloatingEntry()
@@ -794,7 +952,7 @@ private fun SettingsScreen(
                 NavigationRow("记忆与经验", "管理偏好和操作经验", Icons.Rounded.Tune, onOpenMemory)
                 NavigationRow("帮助与关于", "使用说明和问题排查", Icons.Rounded.HelpOutline, onOpenHelp)
             }
-            SectionCard("安全设置") {
+            SectionCard("安全设置", "敏感操作默认等待你的确认", Icons.Rounded.Lock) {
                 OutlinedTextField(
                     value = confirmationTimeout,
                     onValueChange = { confirmationTimeout = it.filter(Char::isDigit); saved = false },
@@ -806,7 +964,7 @@ private fun SettingsScreen(
                 Text(if (showAdvanced) "收起高级设置" else "展开高级设置")
             }
             if (showAdvanced) {
-                SectionCard("高级设置") {
+                SectionCard("高级设置", "任务限制和模型响应参数", Icons.Rounded.Tune) {
                     OutlinedTextField(
                         value = maxSteps,
                         onValueChange = { maxSteps = it.filter(Char::isDigit); saved = false },
@@ -855,10 +1013,118 @@ private fun SettingsScreen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("保存设置") }
-            saveError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (saved) Text("设置已保存", color = Color(0xFF2E7D5B), fontWeight = FontWeight.SemiBold)
+            ) { Text("保存全部设置") }
+            saveError?.let {
+                Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.errorContainer) {
+                    Text(it, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                }
+            }
+            if (saved) {
+                Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(8.dp))
+                        Text("设置已保存并立即生效", color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
             Spacer(Modifier.height(28.dp))
+            }
+        }
+    }
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("退出托管账号？") },
+            text = { Text("退出后会清除本机保存的托管登录信息。你可以重新登录，或改用自己的模型服务。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    settings.clearHostSession()
+                    reasoner = settings.reasoner
+                    apiKey = settings.apiKey
+                    baseUrl = settings.baseUrl
+                    modelId = settings.modelId
+                    showModelSettings = true
+                    showLogoutDialog = false
+                    accountRefresh++
+                }) { Text("退出登录", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { showLogoutDialog = false }) { Text("取消") } },
+        )
+    }
+}
+
+@Composable
+private fun AccountSettingsCard(
+    settings: AppSettings,
+    hosted: Boolean,
+    onLogin: () -> Unit,
+    onLogout: () -> Unit,
+) {
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = if (hosted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        ),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (hosted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Icon(
+                        Icons.Rounded.AccountCircle,
+                        null,
+                        Modifier.padding(11.dp).size(26.dp),
+                        tint = if (hosted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(if (hosted) "Gradence 账号" else "登录后直接使用", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (hosted) settings.hostEmail.ifBlank { "已登录" } else "自动配置模型，不用填写 API Key",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (hosted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (hosted) {
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
+                        Text("已连接", Modifier.padding(horizontal = 10.dp, vertical = 5.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
+                    }
+                }
+            }
+            if (hosted) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AccountMetric("套餐", settings.hostPlan.ifBlank { "lite" }, Modifier.weight(1f))
+                    AccountMetric(
+                        "剩余额度",
+                        if (settings.hostRemainingTokens >= 0) "%,d".format(settings.hostRemainingTokens) else "获取中",
+                        Modifier.weight(1f),
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = onLogin, modifier = Modifier.weight(1f).height(48.dp)) { Text("重新登录") }
+                    TextButton(onClick = onLogout, modifier = Modifier.weight(1f).height(48.dp)) { Text("退出登录") }
+                }
+            } else {
+                Button(onClick = onLogin, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("登录 Gradence") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -986,18 +1252,31 @@ private fun AppTopBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SectionCard(title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun SectionCard(
+    title: String,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.elevatedCardElevation(1.dp),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
-            } ?: Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                icon?.let {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Icon(it, null, Modifier.padding(9.dp).size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             content()
         }
     }

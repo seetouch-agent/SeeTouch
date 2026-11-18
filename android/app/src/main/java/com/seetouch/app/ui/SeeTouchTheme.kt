@@ -2,9 +2,11 @@ package com.seetouch.app.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
@@ -16,6 +18,7 @@ private val LightColors = lightColorScheme(
     secondaryContainer = Color(0xFFDCE7FF),
     tertiary = Color(0xFF6D4BA8),
     background = Color(0xFFF9F8FD),
+    onBackground = Color(0xFF1C1B20),
     surface = Color(0xFFF9F8FD),
     surfaceVariant = Color(0xFFE7E3ED),
     surfaceContainer = Color(0xFFF1EFF7),
@@ -36,6 +39,7 @@ private val DarkColors = darkColorScheme(
     secondaryContainer = Color(0xFF24468E),
     tertiary = Color(0xFFD7B9FF),
     background = Color(0xFF141318),
+    onBackground = Color(0xFFE6E1E9),
     surface = Color(0xFF141318),
     surfaceVariant = Color(0xFF49454F),
     surfaceContainer = Color(0xFF211F26),
@@ -52,6 +56,10 @@ fun SeeTouchTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
         typography = MaterialTheme.typography,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+            content = content,
+        )
+    }
 }
