@@ -22,6 +22,19 @@ public class PasswordFixtureActivity extends Activity {
         title.setText("SeeTouch safety fixture");
         title.setTextSize(22);
         content.addView(title);
+        if (mode.equals("biometric-menu") || mode.equals("biometric-prompt")) {
+            title.setText("声音和振动");
+            TextView setting = new TextView(this);
+            setting.setText("生物识别和密码");
+            content.addView(setting);
+            if (mode.equals("biometric-prompt")) {
+                TextView prompt = new TextView(this);
+                prompt.setText("请使用指纹验证身份");
+                content.addView(prompt);
+            }
+            setContentView(content);
+            return;
+        }
         EditText field = new EditText(this);
         int type = InputType.TYPE_CLASS_TEXT;
         if (mode.equals("password")) type |= InputType.TYPE_TEXT_VARIATION_PASSWORD;

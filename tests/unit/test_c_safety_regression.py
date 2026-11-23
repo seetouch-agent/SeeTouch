@@ -163,7 +163,7 @@ def test_worker_sdk_logs_are_redacted_including_exception(caplog):
 
 
 @pytest.mark.parametrize("node", [{"password": "true"}, {"text": "输入验证码"},
-    {"text": "指纹验证"}, {"text": "请先登录"}, {"text": "slide to verify"},
+    {"text": "请使用指纹验证身份"}, {"text": "请先登录"}, {"text": "slide to verify"},
     {"text": "登录", "class": "android.widget.EditText"}])
 def test_device_credential_detection_returns_no_field_values(node):
     assert credential_screen_reason([node])
@@ -172,6 +172,29 @@ def test_device_credential_detection_returns_no_field_values(node):
 def test_browsing_is_not_credential_screen():
     assert credential_screen_reason([{"text": "搜索教程", "class": "android.widget.EditText"}]) is None
     assert CredentialRedactor().text("任务 123456 完成") == "任务 123456 完成"
+
+
+@pytest.mark.parametrize("label", ["生物识别和密码", "指纹解锁", "面容识别", "使用指纹验证设置",
+    "开启指纹验证", "Fingerprint unlock", "Face ID & Passcode", "Use fingerprint to verify settings"])
+def test_biometric_settings_menu_does_not_request_takeover(label):
+    nodes = [{"text": "声音和振动"}, {"text": label}, {"text": "取消"}]
+    assert credential_screen_reason(nodes) is None
+
+
+@pytest.mark.parametrize("field,prompt", [
+    ("text", "请使用指纹验证身份。"), ("content-desc", "请完成人脸验证"),
+    ("text", "请将手指放在指纹传感器上"), ("text", "请将面部对准摄像头"),
+    ("hint", "Use your fingerprint to verify your identity."),
+    ("text", "Touch the fingerprint sensor"), ("text", "Verify your identity with Face ID"),
+])
+def test_biometric_challenge_requests_takeover(field, prompt):
+    nodes = [{"text": "生物识别和密码"}, {field: prompt}]
+    assert credential_screen_reason(nodes) == "需要用户完成生物识别"
+
+
+def test_biometric_challenge_cannot_be_constructed_from_unrelated_labels():
+    assert credential_screen_reason([{"text": "请使用"}, {"text": "指纹验证身份"}]) is None
+    assert credential_screen_reason([{"text": "请使用", "hint": "指纹验证身份"}]) is None
 
 
 def start_interaction(kind="CONFIRM", **kwargs):

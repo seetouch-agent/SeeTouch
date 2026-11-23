@@ -167,15 +167,40 @@ def has_explicit_credentials(text: str) -> bool:
     return bool(LABELLED.search(text) or KEY.search(text))
 
 
+# Match complete challenge labels, never a substring of a feature/menu label.
+# Keep aligned with Android's SensitiveScreenDetector.
+_BIOMETRIC_METHOD = r"(?:指纹|面容(?:识别)?|人脸(?:识别)?|生物识别)"
+_BIOMETRIC_PROMPTS = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
+    rf"请(?:使用|通过){_BIOMETRIC_METHOD}(?:进行)?(?:身份验证|验证(?:身份)?|认证(?:身份)?|解锁)",
+    rf"请(?:完成|进行){_BIOMETRIC_METHOD}(?:身份)?(?:验证|认证)",
+    r"请(?:验证|确认)(?:您的?)?(?:指纹|面容|人脸)",
+    r"(?:请)?(?:将|把)手指(?:放在|放到|放于)(?:屏幕上的?)?指纹(?:识别区(?:域)?|传感器)(?:上)?",
+    r"(?:请)?(?:将|把)(?:面部|人脸)对准(?:前置)?摄像头",
+    r"(?:please )?(?:use (?:your )?(?:fingerprint|face id|face recognition|biometrics) to (?:verify(?: your identity)?|authenticate|unlock)|verify your identity (?:with|using) (?:your )?(?:fingerprint|face id|face recognition|biometrics))",
+    r"(?:please )?(?:touch (?:the |your )?fingerprint sensor|place your finger on (?:the )?(?:fingerprint )?sensor|look at (?:the|your) (?:screen|camera) to (?:verify your identity|unlock))",
+))
+_CREDENTIAL_LABEL_FIELDS = ("text", "content-desc", "hint")
+
+
+def _is_biometric_prompt(label: str) -> bool:
+    normalized = " ".join(label.split()).rstrip(".!。！")
+    return any(pattern.fullmatch(normalized) for pattern in _BIOMETRIC_PROMPTS)
+
+
 def credential_screen_reason(nodes: list[dict]) -> str | None:
     if any(str(node.get("password", "")).strip().lower() in {"true", "1", "yes"} for node in nodes):
         return "检测到密码输入，请手动完成"
-    text = " ".join(str(node.get(key, "")) for node in nodes
-                    for key in ("text", "content-desc", "hint")).lower()
+    labels = [str(node.get(key, "")) for node in nodes for key in _CREDENTIAL_LABEL_FIELDS]
+    text = " ".join(labels).lower()
     for words, reason in (
         (("支付密码", "payment password", "pay password"), "需要用户输入支付密码"),
         (("验证码", "verification code", "one-time", "验证短信", "otp"), "需要用户完成验证码验证"),
-        (("指纹", "面容", "人脸识别", "biometric", "fingerprint", "face id"), "需要用户完成生物识别"),
+    ):
+        if any(word in text for word in words):
+            return reason
+    if any(_is_biometric_prompt(label) for label in labels):
+        return "需要用户完成生物识别"
+    for words, reason in (
         (("滑块", "captcha", "slide to verify"), "需要用户完成人机验证"),
         (("请先登录", "登录后继续", "sign in to continue", "log in to continue"), "需要用户完成登录"),
     ):

@@ -189,12 +189,16 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             if (pkg == packageName || pkg == "com.android.systemui")
                 return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
             ScreenSafetyScanner.inspect(root, read = { node ->
-                val password = node.isVisibleToUser && PasswordFields.matches(node.isPassword, node.inputType)
+                val visible = node.isVisibleToUser
+                val password = visible && PasswordFields.matches(node.isPassword, node.inputType)
+                fun label(value: CharSequence?) = value?.take(512)?.toString()
                 SensitiveScreenDetector.Node(
-                    if (password || !node.isVisibleToUser) "" else
-                        listOfNotNull(node.text, node.contentDescription, node.hintText)
-                            .joinToString(" ") { it.take(512).toString() },
-                    password, node.isVisibleToUser && node.isEditable)
+                    text = if (visible && !password) label(node.text).orEmpty() else "",
+                    password = password,
+                    editable = visible && node.isEditable,
+                    description = if (visible && !password) label(node.contentDescription) else null,
+                    hint = if (visible && !password) label(node.hintText) else null,
+                )
             }, children = { node -> (0 until node.childCount).map { node.getChild(it) } })
         } catch (_: Exception) { ScreenSafety.unknown() }
     }

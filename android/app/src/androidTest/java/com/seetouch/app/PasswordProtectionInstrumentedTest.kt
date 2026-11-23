@@ -43,7 +43,11 @@ class PasswordProtectionInstrumentedTest {
         await("fixture window not ready: $mode") {
             val service = SeeTouchAccessibilityService.instance
             service?.currentPackage() == instrumentation.context.packageName &&
-                service.screenSafety().status == if (mode == "normal") "clear" else "sensitive"
+                when (mode) {
+                    "biometric-menu" -> service.uiNodes().any { it.contains("生物识别和密码") }
+                    "biometric-prompt" -> service.uiNodes().any { it.contains("请使用指纹验证身份") }
+                    else -> service.screenSafety().status == if (mode == "normal") "clear" else "sensitive"
+                }
         }
     }
 
@@ -65,6 +69,23 @@ class PasswordProtectionInstrumentedTest {
             assertEquals("sensitive", SeeTouchAccessibilityService.instance!!.screenSafety().status)
             assertFalse(SeeTouchAccessibilityService.instance!!.uiNodes().joinToString().contains("fixture-canary"))
         }
+    }
+
+    @Test fun biometricMenuProceedsButExplicitChallengeBlocksRunner() {
+        show("biometric-menu")
+        assertEquals("clear", SeeTouchAccessibilityService.instance!!.screenSafety().status)
+        val menu = probe("remain")
+        assertTrue(menu.getBoolean("completed"))
+        assertEquals(0, menu.getInt("takeovers"))
+        assertEquals(1, menu.getInt("predictions"))
+
+        show("biometric-prompt")
+        assertEquals("需要用户完成生物识别", SeeTouchAccessibilityService.instance!!.screenSafety().reason)
+        val prompt = probe("remain")
+        assertEquals("user_stopped", prompt.getString("aborted"))
+        assertEquals(2, prompt.getInt("takeovers"))
+        assertEquals(0, prompt.getInt("captures"))
+        assertEquals(0, prompt.getInt("predictions"))
     }
 
     @Test fun ordinarySearchRemainsUsableAndMeasuresInspectionLatency() {
