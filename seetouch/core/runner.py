@@ -889,8 +889,9 @@ class Runner:
         needs_confirmation = self.guard.needs_confirmation(
             task, out, ui_context=ui_context, context=safety_context)
         session.phase_timings["safety"] = time.perf_counter() - safety_started
-        if needs_confirmation:
-            fingerprint = self._action_fingerprint(out.action)
+        fingerprint = self._action_fingerprint(out.action) if needs_confirmation else None
+        confirmed_ui: str | None = None
+        if fingerprint is not None:
             # 批准后若被人工接管打断，动作尚未派发：复用这次批准，避免二次询问。
             reused = session.approved_pending.get(fingerprint) == out.action.type
             if reused:
@@ -939,11 +940,13 @@ class Runner:
             if safety_context.get("category") == "cross_app":
                 target_now = resolve_target(self.device, safety_context["target_name"])
                 if target_now != safety_context["target_package"] or self._safe_current_app() != safety_context["source_app"]:
+                    session.approved_pending.pop(fingerprint, None)
                     session.record_interaction({"type": "confirmation_invalidated", "step": step, "reason": "app_target_changed"})
                     raise ReobserveRequired()
             current_observation = self._build_observation(screenshot, raw_size)
-            current_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
-            if ui_context and current_ui != ui_context:
+            confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
+            if ui_context and confirmed_ui != ui_context:
+                session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "target_ui_changed", "executed": False})
                 raise ReobserveRequired()
@@ -956,26 +959,30 @@ class Runner:
         error_detail = ""
         dispatch_unknown = False
         self._checkpoint(revision)
-        self._check_takeover()
         policy = getattr(self.guard, "policy", None)
         if out.action.type == ACTION_OPEN and policy:
             decision = policy.check_open(str(out.action.parameters.get("app_name") or ""))
             if not decision.allowed:
                 return self._failure_result(step, decision.code, decision.reason)
         check_effect = self.validate_effects and out.action.type in EFFECT_OBSERVED_ACTIONS
-        before_ctx = session.privacy.text(self._read_ui_context()) if check_effect else ""
-        before_fg = self._safe_current_app() if check_effect else None
+        before_ctx, before_fg = "", None
+        if check_effect:
+            if confirmed_ui is None:
+                # This path needs a fresh UI read before the dispatch boundary.
+                self._check_takeover()
+                before_ctx = session.privacy.text(self._read_ui_context())
+            else:
+                before_ctx = confirmed_ui
+            before_fg = self._safe_current_app()
         self._emit(STEP_EXECUTING, step=step, action=out.action)
         t1 = time.perf_counter()
         try:
             self._check_takeover(check_nodes=True)
             self._checkpoint(revision)
             if out.action.type != ACTION_WAIT:
-                sensitive = self.guard.needs_confirmation(task, out, ui_context=ui_context)
-                fingerprint = self._action_fingerprint(out.action) if sensitive else None
-                if fingerprint:
-                    session.approved_pending.pop(fingerprint, None)
                 session.dispatch_started(out.action, fingerprint)
+                if fingerprint is not None:
+                    session.approved_pending.pop(fingerprint, None)
             self._execute(out.action)
             success = True
             self.recovery_policy.reset("gesture_failed")

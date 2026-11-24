@@ -297,6 +297,22 @@ def test_pc_final_entries_refuse_password(operation, args):
     device._d.return_value.set_text.assert_not_called()
 
 
+def test_pc_discards_capture_if_screen_becomes_sensitive_during_screenshot():
+    device = pc_device()
+
+    def capture():
+        device._d.dump_hierarchy.return_value = '<hierarchy><node password="true"/></hierarchy>'
+        return Image.new("RGB", (100, 200))
+
+    device._d.screenshot.side_effect = capture
+    with pytest.raises(ScreenCheckRequired) as exc:
+        device.screenshot()
+
+    assert exc.value.check.status == "sensitive"
+    assert device._screen_geometry == (1000, 1000, 0)
+    device._d.screenshot.assert_called_once()
+
+
 def test_pc_focused_password_blocks_input_even_if_hierarchy_omits_it():
     device = pc_device()
     device._d.return_value.info = {"password": True}

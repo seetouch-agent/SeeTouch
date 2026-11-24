@@ -9,6 +9,7 @@ from seetouch.core.task import Task
 from seetouch.core.control import ExecutionControl
 from seetouch.safety.guard import Guard
 from seetouch.safety.action_context import bulk_context
+from seetouch.safety.screen import ScreenSafety
 from seetouch.device.base import OpenAppNotFound, OpenAppNeedsVisual
 
 
@@ -55,8 +56,11 @@ def test_known_open_is_confirmed_before_exact_package_dispatch(tmp_path, approve
     device.open_app.assert_not_called()
     if approved:
         device.open_resolved_app.assert_called_once_with("org.target")
+        assert not runner.session.approved_pending
+        assert len(runner.session.dispatched_fingerprints) == 1
     else:
         assert result.aborted_reason == "user_denied"
+        assert not runner.session.dispatched_fingerprints
     assert len(requests) == 1
 
 
@@ -79,11 +83,18 @@ def test_resolved_financial_package_cannot_be_approved(tmp_path):
 
 
 def test_target_changes_after_approval_invalidate_without_launch(tmp_path):
-    def reply(_):
-        device.resolve_app.return_value = "org.changed"
-        return {"approved": True}
-    runner, device, _, _ = build(tmp_path, [ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], reply)
-    assert runner.run(Task("查看页面")).completed
+    def reply(data):
+        if data["target_package"] == "org.target":
+            device.resolve_app.return_value = "org.changed"
+            return {"approved": True}
+        assert data["target_package"] == "org.changed"
+        return {"approved": False}
+    open_target = ActionOutput(Action("OPEN", {"app_name": "目标"}))
+    runner, device, _, requests = build(
+        tmp_path, [open_target, open_target, ActionOutput(Action("COMPLETE"))], reply
+    )
+    assert runner.run(Task("查看页面")).aborted_reason == "user_denied"
+    assert len(requests) == 2
     device.open_resolved_app.assert_not_called()
     assert "app_target_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
 
@@ -120,6 +131,7 @@ def test_changed_selection_same_count_discards_approval(tmp_path):
     runner, device, _, _ = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送"), ActionOutput(Action("COMPLETE"))], reply, "已选择2 发送(2) selection=A")
     assert runner.run(Task("向多个联系人发送通知")).completed
     device.click.assert_not_called()
+    assert not runner.session.approved_pending
     assert "confirmation_invalidated" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
 
 
@@ -151,6 +163,46 @@ def test_ordinary_bulk_send_is_dispatched_once_after_allow(tmp_path):
     ], approve, "已选择2 发送(2)")
     assert runner.run(Task("向多个联系人发送通知")).completed
     device.click.assert_called_once()
+
+
+def test_approved_bulk_send_reuses_assessment_and_pre_action_ui(tmp_path):
+    ui = "已选择2 发送(2)"
+    before_dispatch = []
+    tracing = False
+
+    def approve(_):
+        nonlocal tracing
+        tracing = True
+        return {"approved": True}
+
+    def check_screen():
+        if tracing:
+            before_dispatch.append("screen")
+        return ScreenSafety("clear")
+
+    def read_ui():
+        if tracing:
+            before_dispatch.append("ui")
+        return ui
+
+    def click(*_):
+        nonlocal tracing
+        before_dispatch.append("click")
+        tracing = False
+
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送"),
+        ActionOutput(Action("COMPLETE")),
+    ], approve, ui)
+    device.screen_safety = Mock(side_effect=check_screen)
+    device.ui_context.side_effect = read_ui
+    device.click.side_effect = click
+    runner.guard.needs_confirmation = Mock(wraps=runner.guard.needs_confirmation)
+
+    assert runner.run(Task("向多个联系人发送通知")).completed
+    runner.guard.needs_confirmation.assert_called_once()
+    assert len(requests) == 1
+    assert before_dispatch == ["screen", "ui", "screen", "click"]
 
 
 def test_unexpected_financial_switch_has_no_post_action_ui_read(tmp_path):
