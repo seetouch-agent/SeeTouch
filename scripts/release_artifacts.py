@@ -188,6 +188,73 @@ def abi_policy(variant: str) -> set[str]:
     return {"arm64-v8a"} if variant == "release" else {"arm64-v8a", "x86_64"}
 
 
+# Android 15 起，16KB 页设备要求 .so 的 PT_LOAD 段按 16KB 对齐，否则加载失败。
+PAGE_ALIGNMENT = 16384
+
+
+def elf_load_alignments(data: bytes) -> list[int]:
+    """p_align of every PT_LOAD segment; no external tool, so CI needs no binutils.
+
+    Android 加载器按 PT_LOAD 的 p_align 决定映射粒度，因此只看 ELF 头即可判定
+    16KB 兼容性。非 ELF 或结构损坏时抛 VerificationError，而不是静默跳过。
+    """
+    if len(data) < 52 or data[:4] != b"\x7fELF":
+        raise VerificationError("Not an ELF file")
+    elf_class, elf_data = data[4], data[5]
+    if elf_data != 1:
+        raise VerificationError("Only little-endian ELF is supported")
+    if elf_class == 2:
+        phoff, = struct.unpack_from("<Q", data, 0x20)
+        phentsize, phnum = struct.unpack_from("<HH", data, 0x36)
+        align_offset, min_size = 48, 56
+    elif elf_class == 1:
+        phoff, = struct.unpack_from("<I", data, 0x1C)
+        phentsize, phnum = struct.unpack_from("<HH", data, 0x2A)
+        align_offset, min_size = 28, 32
+    else:
+        raise VerificationError(f"Unsupported ELF class {elf_class}")
+    if phentsize < min_size:
+        raise VerificationError("Truncated ELF program header")
+    aligns = []
+    for index in range(phnum):
+        start = phoff + index * phentsize
+        if start + min_size > len(data):
+            raise VerificationError("Truncated ELF program header table")
+        if struct.unpack_from("<I", data, start)[0] == 1:  # PT_LOAD
+            aligns.append(struct.unpack_from("<Q" if elf_class == 2 else "<I",
+                                             data, start + align_offset)[0])
+    return aligns
+
+
+def verify_page_alignment(package: zipfile.ZipFile, apk: Path, sdk: Path) -> dict:
+    """Record 16KB readiness: every packaged .so plus the ZIP's own alignment.
+
+    The ZIP check is what Android 15 actually enforces for uncompressed entries;
+    zipalign is the official oracle, so the SDK tool is authoritative and the ELF
+    scan explains *which* library would fail.
+    """
+    misaligned, checked = [], 0
+    for entry in package.infolist():
+        if entry.is_dir() or not entry.filename.endswith(".so"):
+            continue
+        checked += 1
+        aligns = elf_load_alignments(package.read(entry.filename))
+        if not aligns:
+            raise VerificationError(f"Native library has no PT_LOAD segment: {entry.filename}")
+        smallest = min(aligns)
+        if smallest < PAGE_ALIGNMENT:
+            misaligned.append({"path": entry.filename, "p_align": smallest})
+    if not checked:
+        raise VerificationError("APK packages no native libraries; 16KB policy cannot be demonstrated")
+    if misaligned:
+        raise VerificationError(
+            "16KB page alignment failed (Android 15+ cannot load these); report to Chaquopy "
+            f"rather than shipping: {misaligned}")
+    run_tool([str(sdk_tool(sdk, "zipalign")), "-c", "-P", "16", "-v", "4", str(apk)])
+    return {"required_bytes": PAGE_ALIGNMENT, "elf_files_checked": checked,
+            "all_load_segments_aligned": True, "zipalign_16k": True}
+
+
 def size_breakdown(apk: Path) -> dict[str, int]:
     """复用 scripts/apk_size_report.py 的分类口径，让 manifest 自带体积构成。"""
     report_path = Path(__file__).with_name("apk_size_report.py")
@@ -219,6 +286,7 @@ def inspect_apk(apk: Path, root: Path, sdk: Path, require_release: bool = False,
             raise VerificationError("APK has no valid source provenance") from exc
         validate_provenance(provenance, root)
         payload = validate_python_payload(package, root, provenance["inputs"])
+        page_alignment = verify_page_alignment(package, apk, sdk)
     info = parse_badging(run_tool([str(sdk_tool(sdk, "aapt")), "dump", "badging", str(apk)]))
     if (info["package"], info["version_name"], info["version_code"]) != (PACKAGE, name, code):
         raise VerificationError("APK manifest package/version does not match the selected source")
@@ -246,10 +314,11 @@ def inspect_apk(apk: Path, root: Path, sdk: Path, require_release: bool = False,
             "candidate_kind": "debug" if info["debuggable"] or debug_identity else "release",
             "android_debug_signing_identity": debug_identity, "embedded_python_payload": payload,
             "tag": tag, "size_categories": size_breakdown(apk),
+            "page_alignment_16k": page_alignment,
             "verification": {"zip_crc": True, "signature": True,
             "source_inventory_exact": True, "python_payload_matches_source": True,
             "manifest_version": True, "api_levels": True, "abi_policy": variant,
-            "size_budget": max_bytes},
+            "page_alignment_16k": True, "size_budget": max_bytes},
             "physical_device_acceptance": "not_performed", "published": False}
 
 
@@ -274,7 +343,8 @@ def package_candidate(apk: Path, root: Path, sdk: Path, output: Path,
         f"Artifact: `{filename}`; Android version code: {manifest['version_code']}.\n\n"
         f"ZIP CRC, official apksigner verification, manifest version (minSdk {MIN_SDK}, "
         f"targetSdk {TARGET_SDK}), the {manifest['verification']['abi_policy']} ABI policy "
-        f"({'arm64-v8a' if manifest['verification']['abi_policy'] == 'release' else 'arm64-v8a + x86_64'}) "
+        f"({'arm64-v8a' if manifest['verification']['abi_policy'] == 'release' else 'arm64-v8a + x86_64'}), "
+        f"16KB page alignment ({manifest['page_alignment_16k']['elf_files_checked']} native libraries) "
         "and the complete embedded source inventory passed. See manifest.json and SHA256SUMS.txt.\n\n"
         "This is a locally verified candidate. Physical-device acceptance and publication "
         "are recorded separately; this manifest does not claim either. Signing identity "
