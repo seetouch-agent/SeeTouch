@@ -1,0 +1,136 @@
+"""Exercise the exported viewer's real script using a minimal DOM and Node.js."""
+import json
+import shutil
+import subprocess
+import zipfile
+from html.parser import HTMLParser
+
+import pytest
+
+from seetouch.history import HistoryStore
+
+
+class _ReplayPage(HTMLParser):
+    def __init__(self, html):
+        super().__init__(convert_charrefs=False)
+        self.ids = []
+        self.payload = ""
+        self.script = ""
+        self.active_script = None
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if attributes.get("id"):
+            self.ids.append(attributes["id"])
+        if tag == "script":
+            self.active_script = attributes.get("id", "viewer")
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.active_script = None
+
+    def handle_data(self, data):
+        if self.active_script == "history-data":
+            self.payload += data
+        elif self.active_script == "viewer":
+            self.script += data
+
+
+_VIEWER_HARNESS = r"""
+const vm = require('node:vm');
+const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+class Element {
+  constructor() { this.textContent = ''; this.children = []; }
+  appendChild(child) { this.children.push(child); }
+  replaceChildren() { this.children = []; }
+  setAttribute(name, value) { this[name] = value; }
+  removeAttribute(name) { delete this[name]; }
+}
+const nodes = new Map(input.ids.map(id => [id, new Element()]));
+nodes.get('history-data').textContent = input.payload;
+const document = {
+  getElementById: id => nodes.get(id),
+  createElement: () => new Element(),
+  createElementNS: () => new Element(),
+  addEventListener: () => {},
+};
+vm.runInNewContext(input.script, {document, setInterval, clearInterval}, {timeout: 2000});
+if (input.next) nodes.get('next').onclick();
+const textList = id => nodes.has(id) ? nodes.get(id).children.map(child => child.textContent) : null;
+process.stdout.write(JSON.stringify({
+  taskEvents: textList('task-events'),
+  stepEvents: textList('events'),
+  counter: nodes.get('counter').textContent,
+}));
+"""
+
+
+def _render_export(store, tmp_path, *, next_step=False):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is needed to execute the offline replay viewer regression")
+    exported = store.export_task("example", tmp_path / "exports")
+    assert exported["ok"]
+    with zipfile.ZipFile(exported["path"]) as archive:
+        page = _ReplayPage(archive.read("replay.html").decode("utf-8"))
+    result = subprocess.run(
+        [node, "-e", _VIEWER_HARNESS],
+        input=json.dumps({
+            "ids": page.ids, "payload": page.payload, "script": page.script, "next": next_step,
+        }),
+        encoding="utf-8", capture_output=True, check=True, timeout=10,
+    )
+    return json.loads(result.stdout)
+
+
+def _store(tmp_path):
+    store = HistoryStore(tmp_path / "runs")
+    store.start_task("example", "检查设置", {}, 1000)
+    return store
+
+
+def test_exported_replay_keeps_task_events_when_moving_between_steps(tmp_path):
+    store = _store(tmp_path)
+    store.save_interaction("example", {"type": "paused", "timestamp": 1001})
+    store.save_interaction("example", {"type": "recovery_resumed", "timestamp": 1002})
+    store.save_step("example", {"step": 1, "action_type": "OPEN"})
+    store.save_interaction("example", {
+        "type": "user_answer", "step": 1, "timestamp": 1003, "answer": "打开声音设置",
+    })
+    store.save_step("example", {"step": 2, "action_type": "COMPLETE"})
+    store.finish_task("example", {"completed": True, "finished_at": 1005})
+
+    first = _render_export(store, tmp_path)
+    second = _render_export(store, tmp_path, next_step=True)
+    assert first["taskEvents"] == ["已暂停", "恢复执行"]
+    assert second["taskEvents"] == first["taskEvents"]
+    assert first["stepEvents"] == ["用户回答：打开声音设置"]
+    assert second["stepEvents"] == []
+    assert second["counter"] == "2 / 2"
+
+
+@pytest.mark.parametrize("step", [None, 0, 1])
+def test_exported_replay_shows_stop_before_any_step_was_recorded(tmp_path, step):
+    store = _store(tmp_path)
+    store.save_interaction("example", {"type": "user_stopped", "timestamp": 1001, "step": step})
+    store.finish_task("example", {
+        "status": "STOPPED", "terminal_reason": "user_stopped", "finished_at": 1001,
+    })
+    rendered = _render_export(store, tmp_path)
+    assert rendered["taskEvents"] == ["用户终止"]
+    assert rendered["counter"] == "没有保存步骤"
+
+
+def test_exported_replay_explains_recovery_and_invalidated_confirmation(tmp_path):
+    store = _store(tmp_path)
+    for kind in ("recovery_pause", "device_recovery_attempt", "target_app_reopen",
+                 "recovery_failed", "confirmation_invalidated", "interrupted", "model_decision"):
+        store.save_interaction("example", {"type": kind, "timestamp": 1001})
+    store.finish_task("example", {"status": "INTERRUPTED", "finished_at": 1002})
+    rendered = _render_export(store, tmp_path)
+    assert rendered["taskEvents"] == [
+        "异常暂停", "检查设备连接", "重新打开目标应用", "异常处理未完成",
+        "敏感操作确认已取消", "执行已中断",
+    ]
+
