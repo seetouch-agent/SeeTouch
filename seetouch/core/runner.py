@@ -922,9 +922,19 @@ class Runner:
         session.phase_timings["safety"] = time.perf_counter() - safety_started
         fingerprint = self._action_fingerprint(out.action) if needs_confirmation else None
         confirmed_ui: str | None = None
+        approval_source: str | None = None
         if fingerprint is not None:
-            # 批准后若被人工接管打断，动作尚未派发：复用这次批准，避免二次询问。
-            reused = not payment_context and session.approved_pending.get(fingerprint) == out.action.type
+            approval_source = self._safe_current_app()
+            approval_scope = None
+            if approval_source and not payment_context:
+                # Reuse only within the same step, with the same visible target and risk context.
+                visible_ui = ui_context or hashlib.sha256(screenshot.tobytes()).hexdigest()
+                scope = json.dumps(
+                    (step, approval_source, self._observation_geometry(), visible_ui,
+                     safety_context, out.action_summary), sort_keys=True, ensure_ascii=False,
+                )
+                approval_scope = hashlib.sha256(scope.encode("utf-8")).hexdigest()
+            reused = approval_scope is not None and session.approved_pending.get(fingerprint) == approval_scope
             if reused:
                 session.record_interaction({"type": "confirmation_reused", "step": step,
                     "action": out.action.type, "parameters": out.action.parameters})
@@ -940,8 +950,8 @@ class Runner:
                     "action": out.action.type, "parameters": out.action.parameters,
                     "screenshot": str(screenshot_path), **self.guard.last_decision})
                 # Payment selection approval only lives until this attempt is discarded.
-                if approved and not payment_context:
-                    session.approved_pending[fingerprint] = out.action.type
+                if approved and approval_scope is not None:
+                    session.approved_pending[fingerprint] = approval_scope
             self._checkpoint(revision)
             if not approved:
                 notes = ["user_denied_sensitive_action"]
@@ -977,7 +987,7 @@ class Runner:
                     raise ReobserveRequired()
             current_observation = self._build_observation(screenshot, raw_size)
             confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
-            if ui_context and confirmed_ui != ui_context:
+            if confirmed_ui != ui_context:
                 session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "target_ui_changed", "executed": False})
@@ -1016,6 +1026,11 @@ class Runner:
                     session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                                 "reason": "payment_method_changed", "executed": False})
                     raise ReobserveRequired()
+            elif fingerprint is not None and self._safe_current_app() != approval_source:
+                session.approved_pending.pop(fingerprint, None)
+                session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                            "reason": "approval_foreground_changed", "executed": False})
+                raise ReobserveRequired()
             self._checkpoint(revision)
             if out.action.type != ACTION_WAIT:
                 session.dispatch_started(out.action, fingerprint)
@@ -1372,6 +1387,7 @@ class Runner:
         raise ReobserveRequired()
 
     def _recover_failure(self, failure: DeviceFailure) -> None:
+        self._session.approved_pending.clear()
         self._checkpoint()
         if failure.category in {"target_app_crashed", "target_app_anr", "target_app_load_failed"}:
             self._recover_target_app(failure)

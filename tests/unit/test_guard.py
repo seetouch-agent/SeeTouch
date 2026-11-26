@@ -64,6 +64,13 @@ def test_generic_confirmation_uses_explicit_sensitive_screen_summary_without_ui_
     assert guard.last_assessment.source == "screen_summary"
 
 
+def test_generic_confirmation_with_position_still_uses_destructive_dialog_context():
+    guard = Guard()
+    out = _output(action_summary="点击右下角的“确定”按钮", screen_summary="是否要删除此记录？")
+    assert guard.needs_confirmation(Task("处理当前记录"), out)
+    assert guard.last_assessment.source == "screen_summary"
+
+
 def test_generic_confirmation_is_not_bound_to_another_actionable_control():
     guard = Guard()
     out = _output(action_summary="点击确定按钮", screen_summary="修改商品筛选选项")
