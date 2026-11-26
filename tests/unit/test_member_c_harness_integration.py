@@ -64,6 +64,51 @@ def test_long_press_sensitive_target_requires_confirmation(tmp_path):
     assert trace["execution"]["action_type"] == "LONG_PRESS"
 
 
+def test_neutral_confirmation_dispatches_without_a_card(tmp_path):
+    confirm = Mock()
+    runner, device, _ = make_runner(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 700]}), action_summary="点击确认按钮"),
+        ActionOutput(Action("COMPLETE")),
+    ], guard=Guard(request_fn=confirm))
+    device.ui_elements.return_value = [
+        {"text": "筛选结果预览", "bounds": [200, 400, 800, 500]},
+        {"text": "确认", "bounds": [450, 650, 550, 750], "clickable": True},
+    ]
+
+    assert runner.run(Task("设置筛选条件")).completed
+    confirm.assert_not_called()
+    device.click.assert_called_once_with(500, 700)
+
+
+@pytest.mark.parametrize(("choice", "dialog_text"), [("deny", "删除后无法恢复"), ("timeout", "删除")])
+def test_generic_button_with_destructive_dialog_still_confirms_and_honors_denial(tmp_path, choice, dialog_text):
+    def reject(_):
+        device.click.assert_not_called()
+        return {"approved": False, "choice": choice}
+
+    confirm = Mock(side_effect=reject)
+    runner, device, model = make_runner(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 700]}), action_summary="点击“确定”按钮"),
+        ActionOutput(Action("COMPLETE")),
+    ], guard=Guard(request_fn=confirm))
+    device.ui_elements.return_value = [
+        {"text": dialog_text, "bounds": [200, 400, 800, 500]},
+        {"text": "确定", "desc": "确定", "bounds": [450, 650, 550, 750], "clickable": True},
+    ]
+
+    result = runner.run(Task("处理这份文件"))
+    assert not result.completed and result.aborted_reason == "user_denied"
+    confirm.assert_called_once()
+    assert confirm.call_args.args[0]["risk_source"] == "ui_context"
+    device.click.assert_not_called()
+    model.predict.assert_called_once()
+    events = [
+        json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    decisions = [event for event in events if event["type"] == "confirmation"]
+    assert len(decisions) == 1 and decisions[0]["choice"] == choice
+
+
 def test_structured_observations_filter_password_and_own_controls(tmp_path):
     runner, device, model = make_runner(tmp_path, [ActionOutput(Action("COMPLETE"))])
     device.ui_elements.return_value = [
