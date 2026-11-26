@@ -7,8 +7,8 @@ def failure_code(reason: str | None) -> str | None:
     if not reason:
         return None
     text = reason.lower()
-    if text == "target_app_load_failed":
-        return "target_app_load_failed"
+    if text in {"target_app_load_failed", "screen_safety_unavailable"}:
+        return text
     if text.startswith("reasoning_failed: "):
         category = text.split(": ", 2)[1]
         if category in (

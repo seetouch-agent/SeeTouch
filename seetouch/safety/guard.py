@@ -192,6 +192,9 @@ class Guard:
             elif context.get("category") == "bulk_send":
                 description = f"将向 {context['recipient_count']} 个对象发送或转发"
                 consequence = "对象包括所选联系人或群组，不代表群成员人数；仅允许当前发送"
+            elif context.get("category") == "payment_method":
+                description = f"将在当前应用选择支付方式：{context['payment_method']}"
+                consequence = "仅允许本次选择；提交订单、付款或进入受限应用仍受安全检查"
             reply = self._request({**context, "action": out.action.type, "parameters": out.action.parameters,
                 "description": description, "risk_source": self.last_assessment.source,
                 "risk_reason": self.last_assessment.reason,
@@ -208,6 +211,6 @@ class Guard:
         self.last_decision["risk_reason"] = self.last_assessment.reason
         self.last_decision.update({key: value for key, value in self.confirmation_context.items()
                                    if key in {"category", "source_app", "target_package", "recipient_count",
-                                              "count_source", "selection_fingerprint"}})
+                                              "count_source", "selection_fingerprint", "payment_method"}})
         logger.info("guard.ask -> %s", "approved" if approved else "denied")
         return approved

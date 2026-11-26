@@ -46,6 +46,37 @@ def make_runner(tmp_path, *, interaction=None, control=None):
     return runner, device, model
 
 
+@pytest.mark.parametrize("adapter_refuses_capture", [True, False])
+def test_three_consecutive_unknown_screen_checks_end_task(tmp_path, adapter_refuses_capture):
+    resume = Mock(return_value={"status": "resumed"})
+    runner, device, model = make_runner(tmp_path, interaction=resume)
+    if adapter_refuses_capture:
+        device.screenshot.side_effect = ScreenCheckRequired(ScreenSafety("unknown"))
+    else:
+        device.screen_safety = Mock(return_value=ScreenSafety("unknown"))
+
+    result = runner.run(Task("查看长列表"))
+    assert not result.completed
+    assert result.aborted_reason == result.reason_code == "screen_safety_unavailable"
+    assert resume.call_count == 2
+    assert device.screenshot.call_count == (3 if adapter_refuses_capture else 0)
+    assert "连续三次" in runner.session.history[-1].action_summary
+    model.predict.assert_not_called()
+    device.click.assert_not_called()
+
+
+def test_screen_unknown_can_resume_before_limit(tmp_path):
+    resume = Mock(return_value={"status": "resumed"})
+    runner, device, model = make_runner(tmp_path, interaction=resume)
+    device.screen_safety = Mock(side_effect=[
+        ScreenSafety("unknown"), ScreenSafety("unknown"), *([ScreenSafety("clear")] * 10),
+    ])
+    assert runner.run(Task("查看长列表")).completed
+    assert resume.call_count == 2
+    device.screenshot.assert_called_once()
+    model.predict.assert_called_once()
+
+
 @pytest.mark.parametrize("source", ["elements", "rows", "xml"])
 def test_password_metadata_survives_all_sources_and_excludes_values(source):
     kwargs = {"elements": [PASSWORD]}

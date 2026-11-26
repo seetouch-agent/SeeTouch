@@ -5,6 +5,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TaskResultTest {
+    @Test fun unknownScreenLimitExplainsWhyTheTaskEnded() {
+        val result = TaskResult.fromRunner("""{"completed":false,"reason_code":"screen_safety_unavailable"}""",
+            "task_screen_limit", "查看长列表", 1, 1.0)
+        assertEquals(FailureReason.SCREEN_SAFETY_UNAVAILABLE, result.reason)
+        assertTrue(result.reason!!.title.contains("连续三次"))
+        assertTrue(result.reason!!.suggestion.contains("重新发起"))
+        assertEquals(result.reason, TaskResult.fromJson(result.toJson()).reason)
+    }
+
     @Test fun persistentTargetPageLoadFailureHasAnExplicitActionableResult() {
         val result = TaskResult.fromRunner("{\"completed\":false,\"reason_code\":\"target_app_load_failed\"}",
             "task_load_failure", "打开页面", 2, 3.0)
