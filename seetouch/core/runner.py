@@ -1697,7 +1697,6 @@ class Runner:
 
     def _observe_app(self, session: Session, step: int) -> str:
         """记录本步前台应用,返回给模型的应用上下文(未启用时为空串)。"""
-        from .app_context import is_desktop_package
 
         package = self._safe_current_app()
         before = self._target_app
