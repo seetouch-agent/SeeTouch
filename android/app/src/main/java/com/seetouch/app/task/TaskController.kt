@@ -6,6 +6,7 @@ import android.os.PowerManager
 import android.app.KeyguardManager
 import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.settings.AppSettings
+import com.seetouch.app.settings.HostAccount
 import com.chaquo.python.Python
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -120,17 +121,23 @@ object TaskController {
     fun executeBlocking(instruction: String, taskConfigJson: String, screenOffBeforeStart: () -> Boolean = { false }) {
         if (!running.compareAndSet(false, true)) return
         try {
+            // 托管 token 过期时先刷新；刷新失败直接结束并提示重登，绝不进入暂停/恢复循环。
+            val config = ensureHostToken(taskConfigJson)
+            if (config == null) {
+                showHostLoginExpired(instruction)
+                return
+            }
             synchronized(control) {
                 startedNanos = System.nanoTime()
                 runId = "task_${System.currentTimeMillis() / 1000}_${UUID.randomUUID().toString().take(6)}"
                 privacy = CredentialPrivacy(instruction)
                 restartRequested = false
-                confirmationTimeout = ConfirmationPolicy.normalize(JSONObject(taskConfigJson).optInt("confirmation_timeout", 60))
+                confirmationTimeout = ConfirmationPolicy.normalize(JSONObject(config).optInt("confirmation_timeout", 60))
                 appContext?.let { AppSettings(it).rememberInstruction(instruction) }
                 control.start()
                 _state.value = TaskUiState(status = TaskStatus.RUNNING, instruction = privacy.redact(instruction),
                     workerActive = true, taskGeneration = ++taskGeneration,
-                    maxSteps = JSONObject(taskConfigJson).optInt("max_steps", 45).coerceIn(1, 200))
+                    maxSteps = JSONObject(config).optInt("max_steps", 45).coerceIn(1, 200))
                 // Preserve a screen-off event received before initialization, even after a quick wake-up.
                 if (screenOffBeforeStart()) onScreenOff(taskGeneration)
                 else pauseIfNonInteractive(taskGeneration)
@@ -138,7 +145,7 @@ object TaskController {
                     systemIssues.joinToString("\n") { it.reason })
             }
             val result = Python.getInstance().getModule("seetouchapp.task_entry").callAttr(
-                "run_task", instruction, JSONObject(taskConfigJson).put("task_id", runId).toString(),
+                "run_task", instruction, JSONObject(config).put("task_id", runId).toString(),
                 { json: String -> onStep(json); Unit },
                 { message: String -> awaitConfirmation(message) },
                 { json: String -> onProgress(json); Unit },
@@ -240,6 +247,48 @@ object TaskController {
         if (control.transition(mode, reason)) _state.update { it.copy(status = mode, controlReason = reason) }
     }
 
+    /** 返回可直接下发的任务配置；null 表示托管登录已过期且无法自动续期。 */
+    private fun ensureHostToken(taskConfigJson: String): String? {
+        val context = appContext ?: return taskConfigJson
+        val settings = AppSettings(context)
+        if (!settings.hostedMode) return taskConfigJson
+        if (!HostAccount.isExpired(settings.hostToken)) return taskConfigJson
+        val refreshToken = settings.hostRefreshToken
+        val refreshed = runCatching {
+            if (refreshToken.isBlank()) null else HostAccount.refresh(refreshToken)
+        }.getOrNull()
+        if (refreshed == null) {
+            settings.clearHostSession()
+            return null
+        }
+        settings.updateHostTokens(refreshed.accessToken, refreshed.refreshToken)
+        // 只有当前任务确实指向托管 relay 时才替换 api_key，避免覆盖用户切换后的自有模型配置。
+        return runCatching {
+            val config = JSONObject(taskConfigJson)
+            if (config.optString("base_url").trimEnd('/') == HostAccount.BASE_URL) {
+                config.put("api_key", refreshed.accessToken)
+            }
+            config.toString()
+        }.getOrDefault(taskConfigJson)
+    }
+
+    private fun showHostLoginExpired(instruction: String) = synchronized(control) {
+        val message = LOGIN_EXPIRED_MESSAGE
+        runId = "task_${System.currentTimeMillis() / 1000}_${UUID.randomUUID().toString().take(6)}"
+        startedNanos = System.nanoTime()
+        privacy = CredentialPrivacy(instruction)
+        val redacted = privacy.redact(instruction)
+        _state.value = TaskUiState(
+            status = TaskStatus.STOPPED,
+            instruction = redacted,
+            resultSummary = message,
+            controlReason = "$message；登录后重新发起任务。",
+            result = TaskResult(runId, redacted, TaskStatus.STOPPED, null, 0, 0.0, 0, 0,
+                answer = message),
+            taskGeneration = taskGeneration,
+        )
+    }
+
     private fun onStep(json: String) {
         val info = StepInfo.fromJson(privacy.redactJson(json))
         _state.update { it.copy(steps = it.steps + info, progress = TaskProgress(info.step,
@@ -339,4 +388,5 @@ object TaskController {
     private fun reply(status: String, answer: String = "") = JSONObject()
         .put("status", status).put("answer", answer).toString()
     const val QUESTION_TIMEOUT = "追问超过 5 分钟未回答，已暂停"
+    private const val LOGIN_EXPIRED_MESSAGE = "登录已过期，请重新登录"
 }

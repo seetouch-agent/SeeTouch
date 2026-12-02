@@ -82,6 +82,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -102,6 +103,7 @@ import com.seetouch.app.R
 import com.seetouch.app.BuildConfig
 import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.settings.AppSettings
+import com.seetouch.app.settings.HostAccount
 import com.seetouch.app.task.StepInfo
 import com.seetouch.app.task.SystemInterruptionMonitor
 import com.seetouch.app.task.TaskController
@@ -112,6 +114,7 @@ import com.seetouch.app.task.TaskResultStore
 import com.seetouch.app.task.TaskStatus
 import com.seetouch.app.task.TaskUiState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
 
@@ -859,6 +862,29 @@ private fun SettingsScreen(
     var speakResults by rememberSaveable { mutableStateOf(settings.speakResults) }
     var floatingEntry by rememberSaveable { mutableStateOf(settings.floatingEntryEnabled) }
     val hosted = remember(accountRefresh) { settings.hostedMode }
+    var usageRefreshing by remember { mutableStateOf(false) }
+    var usageError by remember { mutableStateOf<String?>(null) }
+    val usageScope = rememberCoroutineScope()
+    fun refreshHostUsage(showError: Boolean) {
+        if (usageRefreshing || settings.hostToken.isBlank()) return
+        usageRefreshing = true
+        usageError = null
+        usageScope.launch {
+            val usage = withContext(Dispatchers.IO) {
+                runCatching { HostAccount.fetchUsage(settings.hostToken) }.getOrNull()
+            }
+            if (usage != null) {
+                if (usage.plan.isNotBlank()) settings.hostPlan = usage.plan
+                if (usage.remainingTokens >= 0) settings.hostRemainingTokens = usage.remainingTokens
+                accountRefresh++
+            } else if (showError) {
+                usageError = "额度刷新失败，请检查网络后重试"
+            }
+            usageRefreshing = false
+        }
+    }
+    // 登录后进入设置页时异步补拉一次额度；登录页的 10s 超时没拿到也不会卡住界面。
+    LaunchedEffect(hosted) { if (hosted) refreshHostUsage(showError = false) }
     val hostLogin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             reasoner = settings.reasoner
@@ -884,6 +910,9 @@ private fun SettingsScreen(
             AccountSettingsCard(
                 settings = settings,
                 hosted = hosted,
+                usageRefreshing = usageRefreshing,
+                usageError = usageError,
+                onRefreshUsage = { refreshHostUsage(showError = true) },
                 onLogin = { hostLogin.launch(Intent(context, HostLoginActivity::class.java)) },
                 onLogout = { showLogoutDialog = true },
             )
@@ -1058,6 +1087,9 @@ private fun SettingsScreen(
 private fun AccountSettingsCard(
     settings: AppSettings,
     hosted: Boolean,
+    usageRefreshing: Boolean,
+    usageError: String?,
+    onRefreshUsage: () -> Unit,
     onLogin: () -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -1106,6 +1138,18 @@ private fun AccountSettingsCard(
                         "剩余额度",
                         if (settings.hostRemainingTokens >= 0) "%,d".format(settings.hostRemainingTokens) else "获取中",
                         Modifier.weight(1f),
+                    )
+                }
+                OutlinedButton(
+                    onClick = onRefreshUsage,
+                    enabled = !usageRefreshing,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) { Text(if (usageRefreshing) "正在刷新额度…" else "刷新额度") }
+                usageError?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

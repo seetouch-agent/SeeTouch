@@ -204,6 +204,18 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         )
     }
 
+    /** 自动刷新后原地更新 token，不重建会话，也不重置用户已选的模型参数。 */
+    fun updateHostTokens(accessToken: String, refreshToken: String) {
+        val previous = hostToken
+        val editor = prefs.edit().putString("host_token", accessToken)
+        if (refreshToken.isNotBlank()) editor.putString("host_refresh_token", refreshToken)
+        // 托管模式下 openai_api_key 就是 access token，必须同步，避免下一次任务仍用旧 token。
+        if (apiKeyFor("openai") == previous && baseUrlFor("openai") == HostAccount.BASE_URL) {
+            editor.putString("openai_api_key", accessToken)
+        }
+        editor.apply()
+    }
+
     fun clearHostSession() {
         val hostedCredential = hostToken
         val editor = prefs.edit().remove("host_token").remove("host_refresh_token")

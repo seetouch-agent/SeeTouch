@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -54,6 +55,7 @@ import com.seetouch.app.settings.HostAccount
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -89,16 +91,29 @@ class HostLoginActivity : ComponentActivity() {
             return
         }
         lifecycleScope.launch {
-            runCatching { withContext(Dispatchers.IO) { exchange(code) } }
-                .onSuccess { session ->
-                    AppSettings(this@HostLoginActivity).applyHostSession(
-                        session.token, session.refresh, session.email,
-                    )
-                    refreshUsage(session.token)
-                    setResult(Activity.RESULT_OK)
-                    finish()
+            val exchangeResult = runCatching { withContext(Dispatchers.IO) { exchange(code) } }
+            val session = exchangeResult.getOrNull()
+            if (session == null) {
+                fail(exchangeResult.exceptionOrNull()?.message ?: "登录失败")
+                return@launch
+            }
+            val settings = AppSettings(this@HostLoginActivity)
+            settings.applyHostSession(session.token, session.refresh, session.email)
+            // 登录成功先尝试拿一次额度，最多等 10 秒；失败保留旧值，让用户可在设置里重试。
+            val usage = runCatching {
+                withTimeout(10_000) {
+                    withContext(Dispatchers.IO) { HostAccount.fetchUsage(session.token) }
                 }
-                .onFailure { fail(it.message ?: "登录失败") }
+            }.getOrNull()
+            if (usage != null) {
+                if (usage.plan.isNotBlank()) settings.hostPlan = usage.plan
+                if (usage.remainingTokens >= 0) settings.hostRemainingTokens = usage.remainingTokens
+            } else {
+                Toast.makeText(this@HostLoginActivity, "额度获取失败，可在设置中点击「刷新额度」重试",
+                    Toast.LENGTH_SHORT).show()
+            }
+            setResult(Activity.RESULT_OK)
+            finish()
         }
     }
 
@@ -135,22 +150,6 @@ class HostLoginActivity : ComponentActivity() {
         val json = String(android.util.Base64.decode(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP))
         JSONObject(json).optString("email")
     }.getOrDefault("")
-
-    private fun refreshUsage(token: String) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            runCatching {
-                val conn = URL(HostAccount.USAGE_URL).openConnection() as HttpURLConnection
-                conn.setRequestProperty("Authorization", "Bearer $token")
-                val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-                val data = json.getJSONObject("data")
-                val plan = data.getJSONObject("plan")
-                AppSettings(this@HostLoginActivity).apply {
-                    hostPlan = plan.optString("id")
-                    hostRemainingTokens = plan.optLong("remaining_tokens", -1L)
-                }
-            }
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
