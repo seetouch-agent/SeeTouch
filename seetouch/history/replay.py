@@ -67,11 +67,21 @@ function eventText(event) {
   if (kind === 'app_switch') return '切换应用：' + value(event.from_label || event.from) + ' → ' + value(event.to_label || event.to);
   if (['ask_user','question','interaction_requested'].includes(kind)) return '向用户提问：' + value(event.question);
   if (['user_answer','answer','interaction_answer'].includes(kind)) return '用户回答：' + value(event.answer);
+  if (kind === 'confirmation_invalidated') return '敏感操作确认已取消';
   if (kind.startsWith('confirmation')) return '敏感操作确认：' + value(event.choice || event.decision || (event.approved === true ? '允许本次' : event.approved === false ? '拒绝' : '等待确认'));
   if (kind.startsWith('takeover') || kind === 'take_over') return '人工接管：' + value(event.reason || (kind.endsWith('end') ? '结束' : '开始'));
   const names = {paused:'已暂停',running:'继续执行',stopped:'已终止',user_stopped:'用户终止',
-    waiting_user:'等待用户回答',model_retry:'模型请求重试',task_timeout:'任务超时'};
+    waiting_user:'等待用户回答',model_retry:'模型请求重试',task_timeout:'任务超时',
+    recovery_pause:'异常暂停',recovery_resumed:'恢复执行',recovery_failed:'异常处理未完成',
+    device_recovery_attempt:'检查设备连接',target_app_reopen:'重新打开目标应用',interrupted:'执行已中断'};
   return names[kind] ? names[kind] + (event.reason ? '：' + value(event.reason) : '') : null;
+}
+function renderEvents(id, items) {
+  const target = byId(id); target.replaceChildren();
+  for (const event of items) {
+    const summary = eventText(event); if (!summary) continue;
+    const item = document.createElement('li'); item.textContent = summary; target.appendChild(item);
+  }
 }
 function render() {
   const step = steps[index];
@@ -102,10 +112,7 @@ function render() {
   selector.value = chosen; selector.hidden = available.length < 2;
   selector.onchange = () => { const shot = available[Number(selector.value)]; showImage(shot.path, step, shot.expired); };
   showImage(available[chosen].path, step, available[chosen].expired);
-  for (const event of events.filter(item => item.step === step.step)) {
-    const summary = eventText(event); if (!summary) continue;
-    const item = document.createElement('li'); item.textContent = summary; byId('events').appendChild(item);
-  }
+  renderEvents('events', events.filter(item => item.step === step.step));
 }
 byId('previous').onclick = () => { stop(); if (index > 0) { index--; render(); } };
 byId('next').onclick = () => { stop(); if (index < steps.length-1) { index++; render(); } };
@@ -116,6 +123,9 @@ byId('play').onclick = () => {
   playback = setInterval(() => { if (index >= steps.length-1) { stop(); return; } index++; render(); }, 1800);
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+const recordedSteps = new Set(steps.map(step => step.step));
+renderEvents('task-events', events.filter(event => !recordedSteps.has(event.step)));
+byId('task-event-section').hidden = byId('task-events').children.length === 0;
 render();
 """
 
@@ -139,7 +149,9 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-vis
 .image-area{text-align:center;background:#edf1f5;padding:12px;border-radius:8px;margin:14px 0}.stage{position:relative;display:inline-block;max-width:100%;vertical-align:top}.stage img{display:block;max-width:100%;max-height:65vh}.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 [hidden]{display:none!important}li{white-space:pre-wrap;overflow-wrap:anywhere}footer{font-size:14px;color:#59697b}
 </style></head><body><main><h1 id="title"></h1><p id="status"></p><p class="muted" id="meta"></p>
-<section><h2>任务结果</h2><p id="answer"></p></section><section><div class="controls">
+<section><h2>任务结果</h2><p id="answer"></p></section>
+<section id="task-event-section" hidden><h2>任务过程</h2><ul id="task-events"></ul></section>
+<section><div class="controls">
 <button id="previous" type="button">上一步</button><span id="counter" aria-live="polite"></span><button id="next" type="button">下一步</button><button id="play" type="button">开始播放</button>
 </div><h2 id="action"></h2><p id="description"></p><p class="muted" id="screen"></p><p id="execution"></p><p class="muted" id="duration"></p>
 <select id="shots" aria-label="选择当前步骤截图"></select><div class="image-area"><div class="stage"><img id="image" alt="本步骤保存的截图" hidden><svg id="overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" hidden></svg></div><p id="missing"></p></div>
