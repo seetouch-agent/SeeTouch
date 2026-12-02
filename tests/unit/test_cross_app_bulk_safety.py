@@ -4,11 +4,13 @@ from PIL import Image
 from unittest.mock import Mock
 
 from seetouch.core.action import Action, ActionOutput
+from seetouch.core.event_bus import EventBus, STEP_EXECUTING
 from seetouch.core.runner import Runner
 from seetouch.core.task import Task
 from seetouch.core.control import ExecutionControl
 from seetouch.safety.guard import Guard
 from seetouch.safety.action_context import bulk_context
+from seetouch.safety.screen import ScreenSafety
 from seetouch.device.base import OpenAppNotFound, OpenAppNeedsVisual
 
 
@@ -55,8 +57,11 @@ def test_known_open_is_confirmed_before_exact_package_dispatch(tmp_path, approve
     device.open_app.assert_not_called()
     if approved:
         device.open_resolved_app.assert_called_once_with("org.target")
+        assert not runner.session.approved_pending
+        assert len(runner.session.dispatched_fingerprints) == 1
     else:
         assert result.aborted_reason == "user_denied"
+        assert not runner.session.dispatched_fingerprints
     assert len(requests) == 1
 
 
@@ -79,11 +84,18 @@ def test_resolved_financial_package_cannot_be_approved(tmp_path):
 
 
 def test_target_changes_after_approval_invalidate_without_launch(tmp_path):
-    def reply(_):
-        device.resolve_app.return_value = "org.changed"
-        return {"approved": True}
-    runner, device, _, _ = build(tmp_path, [ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], reply)
-    assert runner.run(Task("查看页面")).completed
+    def reply(data):
+        if data["target_package"] == "org.target":
+            device.resolve_app.return_value = "org.changed"
+            return {"approved": True}
+        assert data["target_package"] == "org.changed"
+        return {"approved": False}
+    open_target = ActionOutput(Action("OPEN", {"app_name": "目标"}))
+    runner, device, _, requests = build(
+        tmp_path, [open_target, open_target, ActionOutput(Action("COMPLETE"))], reply
+    )
+    assert runner.run(Task("查看页面")).aborted_reason == "user_denied"
+    assert len(requests) == 2
     device.open_resolved_app.assert_not_called()
     assert "app_target_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
 
@@ -120,6 +132,7 @@ def test_changed_selection_same_count_discards_approval(tmp_path):
     runner, device, _, _ = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送"), ActionOutput(Action("COMPLETE"))], reply, "已选择2 发送(2) selection=A")
     assert runner.run(Task("向多个联系人发送通知")).completed
     device.click.assert_not_called()
+    assert not runner.session.approved_pending
     assert "confirmation_invalidated" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
 
 
@@ -140,6 +153,126 @@ def test_visible_alipay_target_cannot_be_approved(tmp_path):
     assert requests == []
 
 
+def set_payment_page(device):
+    device.screen_size.return_value = (1000, 1000)
+    device.ui_elements.return_value = [
+        {"text": "选择支付方式", "bounds": [200, 250, 800, 350]},
+        {"text": "支付宝", "class": "RadioButton", "bounds": [200, 400, 800, 600], "clickable": True},
+    ]
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_in_app_payment_method_follows_one_time_decision(tmp_path, approved):
+    def reply(data):
+        device.click.assert_not_called()
+        assert data["category"] == "payment_method" and data["payment_method"] == "支付宝"
+        assert data["source_app"] == "com.taobao.taobao"
+        assert "仅允许本次选择" in data["consequences"]
+        return {"approved": approved}
+
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝"),
+        ActionOutput(Action("COMPLETE")),
+    ], reply)
+    device.current_app.return_value = "com.taobao.taobao"
+    set_payment_page(device)
+    result = runner.run(Task("打开淘宝，选择支付宝作为支付方式"))
+    assert result.completed is approved
+    assert len(requests) == 1
+    assert device.click.call_count == int(approved)
+    assert not runner.session.approved_pending
+    if approved:
+        device.click.assert_called_once_with(500, 500)
+        assert len(runner.session.dispatched_fingerprints) == 1
+    else:
+        assert result.aborted_reason == "user_denied"
+
+
+@pytest.mark.parametrize("summary,package", [
+    ("打开支付宝", "com.taobao.taobao"), ("选择支付宝", "com.android.launcher3"),
+])
+def test_payment_method_shape_never_authorizes_app_entry(tmp_path, summary, package):
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary=summary),
+    ], {"approved": True})
+    device.current_app.return_value = package
+    set_payment_page(device)
+    assert runner.run(Task("查看当前页面")).aborted_reason == "policy_blocked_app"
+    device.click.assert_not_called()
+    assert not requests
+
+
+@pytest.mark.parametrize("case", ["plain_button", "foreign_node", "unknown_foreground", "unrecognized_option"])
+def test_payment_method_without_device_evidence_requires_takeover(tmp_path, case):
+    summary = "点击当前选项" if case == "unrecognized_option" else "选择支付宝"
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary=summary),
+    ])
+    set_payment_page(device)
+    if case == "plain_button":
+        device.ui_elements.return_value[1]["class"] = "Button"
+    elif case == "foreign_node":
+        device.ui_elements.return_value[1]["package"] = "com.eg.android.AlipayGphone"
+    elif case == "unknown_foreground":
+        device.current_app.return_value = None
+    else:
+        device.ui_elements.return_value[1]["text"] = "品牌支付选项"
+    assert runner.run(Task("选择支付方式")).aborted_reason == "user_stopped"
+    assert [request["type"] for request in requests] == ["TAKE_OVER"]
+    device.click.assert_not_called()
+
+
+@pytest.mark.parametrize("change", ["foreground", "widget_role"])
+def test_payment_approval_is_rechecked_at_dispatch(tmp_path, change):
+    select = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝")
+    runner, device, _, requests = build(tmp_path, [select, ActionOutput(Action("COMPLETE"))], {"approved": True})
+    set_payment_page(device)
+    runner._event_bus = EventBus()
+
+    def change_before_dispatch(**_):
+        if change == "foreground":
+            device.current_app.return_value = "org.other"
+        else:
+            device.ui_elements.return_value[1]["class"] = "Button"
+
+    runner._event_bus.subscribe(STEP_EXECUTING, change_before_dispatch)
+    assert runner.run(Task("选择支付宝作为支付方式")).completed
+    assert len(requests) == 1 and not runner.session.approved_pending
+    device.click.assert_not_called()
+    assert "payment_method_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
+
+
+def test_payment_selection_cannot_authorize_subsequent_payment(tmp_path):
+    choices = iter([True, False])
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝"),
+        ActionOutput(Action("CLICK", {"point": [500, 800]}), action_summary="立即支付"),
+    ], lambda _: {"approved": next(choices)})
+    set_payment_page(device)
+    device.ui_elements.return_value.append({
+        "text": "立即支付", "class": "Button", "bounds": [200, 750, 800, 850], "clickable": True,
+    })
+    assert runner.run(Task("选择支付方式并查看下一步")).aborted_reason == "user_denied"
+    device.click.assert_called_once_with(500, 500)
+    assert len(requests) == 2 and requests[1]["risk_source"] == "target_node"
+
+
+def test_unexpected_financial_switch_after_payment_choice_blocks_next_observation(tmp_path):
+    def reply(data):
+        return {"status": "stopped"} if data.get("type") == "TAKE_OVER" else {"approved": True}
+
+    runner, device, model, requests = build(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝"),
+    ], reply)
+    set_payment_page(device)
+    device.click.side_effect = lambda *_: setattr(device.current_app, "return_value", "com.eg.android.AlipayGphone")
+    assert runner.run(Task("选择支付宝作为支付方式")).aborted_reason == "user_stopped"
+    assert requests[-1]["type"] == "TAKE_OVER"
+    device.click.assert_called_once()
+    device.screenshot.assert_called_once()
+    model.predict.assert_called_once()
+
+
 def test_ordinary_bulk_send_is_dispatched_once_after_allow(tmp_path):
     def approve(data):
         device.click.assert_not_called()
@@ -151,6 +284,46 @@ def test_ordinary_bulk_send_is_dispatched_once_after_allow(tmp_path):
     ], approve, "已选择2 发送(2)")
     assert runner.run(Task("向多个联系人发送通知")).completed
     device.click.assert_called_once()
+
+
+def test_approved_bulk_send_reuses_assessment_and_pre_action_ui(tmp_path):
+    ui = "已选择2 发送(2)"
+    before_dispatch = []
+    tracing = False
+
+    def approve(_):
+        nonlocal tracing
+        tracing = True
+        return {"approved": True}
+
+    def check_screen():
+        if tracing:
+            before_dispatch.append("screen")
+        return ScreenSafety("clear")
+
+    def read_ui():
+        if tracing:
+            before_dispatch.append("ui")
+        return ui
+
+    def click(*_):
+        nonlocal tracing
+        before_dispatch.append("click")
+        tracing = False
+
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送"),
+        ActionOutput(Action("COMPLETE")),
+    ], approve, ui)
+    device.screen_safety = Mock(side_effect=check_screen)
+    device.ui_context.side_effect = read_ui
+    device.click.side_effect = click
+    runner.guard.needs_confirmation = Mock(wraps=runner.guard.needs_confirmation)
+
+    assert runner.run(Task("向多个联系人发送通知")).completed
+    runner.guard.needs_confirmation.assert_called_once()
+    assert len(requests) == 1
+    assert before_dispatch == ["screen", "ui", "screen", "click"]
 
 
 def test_unexpected_financial_switch_has_no_post_action_ui_read(tmp_path):

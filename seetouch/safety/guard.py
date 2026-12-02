@@ -27,18 +27,30 @@ SENSITIVE_TASK_KEYWORDS: tuple[str, ...] = (
     "登录", "注册",
 )
 
-# 动作级敏感关键词:出现在 action_summary 或 screen_summary 表明这一步要敲下"确认/支付"键
+# 可单独表明动作后果的词。确认、确定需要结合当前界面判断。
 SENSITIVE_ACTION_KEYWORDS: tuple[str, ...] = (
     "支付", "付款", "立即支付", "确认支付",
-    "下单", "确认下单", "立即下单", "提交订单",
-    "确认", "确定",
+    "下单", "确认下单", "立即下单", "提交订单", "结算",
     "提交", "立即购买",
     "发送", "发布", "发表", "转发", "群发", "多选", "全选",
-    "删除", "确认删除",
+    "删除", "确认删除", "清空", "清除数据",
     "立即叫车", "确认叫车", "呼叫",
     "转账", "提现",
     "授予", "允许", "授权", "安装", "卸载", "修改密码", "关闭锁屏",
     "修改安全", "修改账号", "更改密码", "更改权限",
+)
+
+_UI_LABEL = re.compile(r'(?:text|desc)="([^"]*)"')
+_GENERIC_CONFIRMATION = re.compile(
+    r'(?:点击|点按|轻触|长按|按下|选择)?\s*(?:(?:弹窗中|右侧|右下角|左侧|左下角)的?\s*)?'
+    r'["“「『]?(?:确认|确定)["”」』]?\s*(?:按钮|键)?[。！.!]?'
+)
+_SENSITIVE_CONFIRMATION_CONTEXT = re.compile(
+    r"(?:确认|确定|是否|即将|将)\s*(?:要\s*)?(?:支付|付款|结算|下单|转账|发送|转发|发布|"
+    r"删除|清空|清除数据|授权|授予|卸载|安装|修改密码|更改权限)"
+    r"|提交订单|应付金额|支付页|付款页|支付确认|付款确认|删除后|无法恢复|允许访问"
+    r"|^(?:删除|清空|支付|付款|结算|转账|卸载|授权)$",
+    re.MULTILINE,
 )
 
 
@@ -71,8 +83,7 @@ def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
                             py = float(point[1]) * (y1 + y2) / (2 * cy)
                             inside = x1 <= px <= x2 and y1 <= py <= y2
                     if inside or distance <= 40 ** 2:
-                        label = " ".join(re.findall(r'(?:text|desc)="([^"]*)"', row))
-                        candidates.append(("target_node", label))
+                        candidates.extend(("target_node", label) for label in _UI_LABEL.findall(row) if label)
         except (ValueError, TypeError, OverflowError):
             pass
     candidates.append(("action_summary", out.action_summary or ""))
@@ -86,6 +97,20 @@ def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
                 return RiskAssessment(True, source, keyword)
         if re.search(r'\b(pay|send|publish|delete|uninstall|install|allow|grant|transfer|submit)\b', text, re.I):
             return RiskAssessment(True, source, "sensitive_target")
+    if out.action.type in {"CLICK", "LONG_PRESS"} and any(
+        _GENERIC_CONFIRMATION.fullmatch(text.strip()) for source, text in candidates
+        if source in {"target_node", "action_summary"}
+    ):
+        # For a generic affirmative button, look for a stated effect in the
+        # visible UI copy. Other actionable controls may belong to a different operation.
+        visible_copy = "\n".join(
+            label.strip() for row in ui_context.splitlines() if row.rstrip().endswith(("flags=-", "flags=focus"))
+            for label in _UI_LABEL.findall(row)
+        )
+        for source, text in (("ui_context", visible_copy), ("screen_summary", out.screen_summary or "")):
+            match = _SENSITIVE_CONFIRMATION_CONTEXT.search(text)
+            if match:
+                return RiskAssessment(True, source, match.group())
     return RiskAssessment(False)
 
 
@@ -154,12 +179,12 @@ class Guard:
             text = " ".join((out.action_summary, self.last_assessment.reason))
             consequence = next((meaning for words, meaning in (
                 (("支付", "付款", "转账", "提现"), "可能产生扣款、转账或余额变化"),
-                (("订单", "下单", "购买", "叫车"), "可能提交订单、产生费用或预约服务"),
+                (("订单", "下单", "结算", "购买", "叫车"), "可能提交订单、产生费用或预约服务"),
                 (("发送", "发布", "发表"), "内容可能发送给他人或公开发布"),
-                (("删除", "清除"), "内容可能被删除，且无法恢复"),
+                (("删除", "清除", "清空", "无法恢复"), "内容可能被删除，且无法恢复"),
             ) if any(word in text for word in words)), "可能提交信息或改变当前应用的数据")
             description = out.action_summary or f"执行 {out.action.type}"
-            if self.last_assessment.source == "target_node":
+            if self.last_assessment.source in {"target_node", "ui_context"}:
                 description += f"（敏感目标：{self.last_assessment.reason}）"
             context = self.confirmation_context
             if context.get("category") == "cross_app":
@@ -168,6 +193,9 @@ class Guard:
             elif context.get("category") == "bulk_send":
                 description = f"将向 {context['recipient_count']} 个对象发送或转发"
                 consequence = "对象包括所选联系人或群组，不代表群成员人数；仅允许当前发送"
+            elif context.get("category") == "payment_method":
+                description = f"将在当前应用选择支付方式：{context['payment_method']}"
+                consequence = "仅允许本次选择；提交订单、付款或进入受限应用仍受安全检查"
             reply = self._request({**context, "action": out.action.type, "parameters": out.action.parameters,
                 "description": description, "risk_source": self.last_assessment.source,
                 "risk_reason": self.last_assessment.reason,
@@ -184,6 +212,6 @@ class Guard:
         self.last_decision["risk_reason"] = self.last_assessment.reason
         self.last_decision.update({key: value for key, value in self.confirmation_context.items()
                                    if key in {"category", "source_app", "target_package", "recipient_count",
-                                              "count_source", "selection_fingerprint"}})
+                                              "count_source", "selection_fingerprint", "payment_method"}})
         logger.info("guard.ask -> %s", "approved" if approved else "denied")
         return approved

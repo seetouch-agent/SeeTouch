@@ -16,9 +16,12 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
-from .app_context import AppTracker
-from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS
-from ..safety.action_context import bulk_context, resolve_target, blocked_target_label
+from .app_context import AppTracker, is_desktop_package
+from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS, opens_financial_app
+from ..safety.action_context import (
+    blocked_target_label, bulk_context, has_payment_method_heading, payment_method_context, resolve_target,
+    unverified_payment_option,
+)
 from .control import ExecutionControl, ReobserveRequired, RunStopped
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
@@ -76,7 +79,7 @@ from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
-from ..safety.screen import inspect_screen, ScreenCheckRequired, PASSWORD_REASON
+from ..safety.screen import inspect_screen, ScreenCheckRequired, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
 from ..safety.privacy import CREDENTIAL_INPUT
 from .execution import (
     EFFECT_CHANGED,
@@ -245,6 +248,7 @@ class Runner:
         self._approved_open_target = None
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
+        self._unverified_screen_streak = 0
         config = getattr(self.reasoner, "_config", None)
         model_id = getattr(config, "model_id", None)
         if not isinstance(model_id, str):
@@ -361,6 +365,8 @@ class Runner:
         attempt = 0
         recovery_pending: DeviceFailure | None = None
         while True:
+            if self._unverified_screen_streak >= 3:
+                return self._failure_result(step, "screen_safety_unavailable", UNKNOWN_LIMIT_REASON)
             if step > self._task.max_steps:
                 return self._failure_result(self._current_step - 1, "max_steps_reached", record_step=False)
             if self._budget.exhausted(step) == "token_budget":
@@ -374,6 +380,7 @@ class Runner:
                 revision = self._checkpoint()
                 self._check_takeover(check_nodes=True)
                 result = self._step_once(step, revision, attempt)
+                self._unverified_screen_streak = 0
                 result = self._finish_checkpoint_failure(result)
                 if result.terminal and self.memory_store:
                     try:
@@ -862,8 +869,32 @@ class Runner:
         # 4. Device-grounded target/count evidence; never trust model-supplied N.
         self._approved_open_target = None
         safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type)
-        if blocked_target_label(out, ui_context):
-            return self._stopped_result(step, "policy_blocked_app")
+        payment_context = {}
+        payment_page = (
+            out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and has_payment_method_heading(self._observation)
+        )
+        financial_label = blocked_target_label(out, ui_context)
+        if payment_page or financial_label:
+            source = self._safe_current_app()
+            summary = out.action_summary or ""
+            if (
+                opens_financial_app(summary) or is_desktop_package(source)
+                or not self._safety_policy.check_foreground(None, source).allowed
+            ):
+                return self._stopped_result(step, "policy_blocked_app")
+            if source == self._target_app and not safety_context:
+                payment_context = payment_method_context(out, self._observation, source)
+            if payment_context:
+                safety_context = payment_context
+            elif (
+                (financial_label and (payment_page or "选择" in summary))
+                or (payment_page and unverified_payment_option(out, self._observation))
+            ):
+                self._request_screen_takeover(
+                    "无法确认这是仅选择支付方式，请手动检查并完成选择后继续。", "unknown_payment_method",
+                )
+            elif financial_label:
+                return self._stopped_result(step, "policy_blocked_app")
         if out.action.type == ACTION_OPEN:
             name = out.action.parameters["app_name"]
             decision = self._safety_policy.check_open(name)
@@ -889,10 +920,21 @@ class Runner:
         needs_confirmation = self.guard.needs_confirmation(
             task, out, ui_context=ui_context, context=safety_context)
         session.phase_timings["safety"] = time.perf_counter() - safety_started
-        if needs_confirmation:
-            fingerprint = self._action_fingerprint(out.action)
-            # 批准后若被人工接管打断，动作尚未派发：复用这次批准，避免二次询问。
-            reused = session.approved_pending.get(fingerprint) == out.action.type
+        fingerprint = self._action_fingerprint(out.action) if needs_confirmation else None
+        confirmed_ui: str | None = None
+        approval_source: str | None = None
+        if fingerprint is not None:
+            approval_source = self._safe_current_app()
+            approval_scope = None
+            if approval_source and not payment_context:
+                # Reuse only within the same step, with the same visible target and risk context.
+                visible_ui = ui_context or hashlib.sha256(screenshot.tobytes()).hexdigest()
+                scope = json.dumps(
+                    (step, approval_source, self._observation_geometry(), visible_ui,
+                     safety_context, out.action_summary), sort_keys=True, ensure_ascii=False,
+                )
+                approval_scope = hashlib.sha256(scope.encode("utf-8")).hexdigest()
+            reused = approval_scope is not None and session.approved_pending.get(fingerprint) == approval_scope
             if reused:
                 session.record_interaction({"type": "confirmation_reused", "step": step,
                     "action": out.action.type, "parameters": out.action.parameters})
@@ -907,8 +949,9 @@ class Runner:
                 session.record_interaction({"type": "confirmation", "step": step,
                     "action": out.action.type, "parameters": out.action.parameters,
                     "screenshot": str(screenshot_path), **self.guard.last_decision})
-                if approved:
-                    session.approved_pending[fingerprint] = out.action.type
+                # Payment selection approval only lives until this attempt is discarded.
+                if approved and approval_scope is not None:
+                    session.approved_pending[fingerprint] = approval_scope
             self._checkpoint(revision)
             if not approved:
                 notes = ["user_denied_sensitive_action"]
@@ -939,11 +982,13 @@ class Runner:
             if safety_context.get("category") == "cross_app":
                 target_now = resolve_target(self.device, safety_context["target_name"])
                 if target_now != safety_context["target_package"] or self._safe_current_app() != safety_context["source_app"]:
+                    session.approved_pending.pop(fingerprint, None)
                     session.record_interaction({"type": "confirmation_invalidated", "step": step, "reason": "app_target_changed"})
                     raise ReobserveRequired()
             current_observation = self._build_observation(screenshot, raw_size)
-            current_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
-            if ui_context and current_ui != ui_context:
+            confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
+            if confirmed_ui != ui_context:
+                session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "target_ui_changed", "executed": False})
                 raise ReobserveRequired()
@@ -956,26 +1001,41 @@ class Runner:
         error_detail = ""
         dispatch_unknown = False
         self._checkpoint(revision)
-        self._check_takeover()
         policy = getattr(self.guard, "policy", None)
         if out.action.type == ACTION_OPEN and policy:
             decision = policy.check_open(str(out.action.parameters.get("app_name") or ""))
             if not decision.allowed:
                 return self._failure_result(step, decision.code, decision.reason)
         check_effect = self.validate_effects and out.action.type in EFFECT_OBSERVED_ACTIONS
-        before_ctx = session.privacy.text(self._read_ui_context()) if check_effect else ""
-        before_fg = self._safe_current_app() if check_effect else None
+        before_ctx, before_fg = "", None
+        if check_effect:
+            if confirmed_ui is None:
+                # This path needs a fresh UI read before the dispatch boundary.
+                self._check_takeover()
+                before_ctx = session.privacy.text(self._read_ui_context())
+            else:
+                before_ctx = confirmed_ui
+            before_fg = self._safe_current_app()
         self._emit(STEP_EXECUTING, step=step, action=out.action)
         t1 = time.perf_counter()
         try:
             self._check_takeover(check_nodes=True)
+            if payment_context:
+                fresh_observation = self._build_observation(screenshot, raw_size)
+                if payment_method_context(out, fresh_observation, self._safe_current_app()) != payment_context:
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": "payment_method_changed", "executed": False})
+                    raise ReobserveRequired()
+            elif fingerprint is not None and self._safe_current_app() != approval_source:
+                session.approved_pending.pop(fingerprint, None)
+                session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                            "reason": "approval_foreground_changed", "executed": False})
+                raise ReobserveRequired()
             self._checkpoint(revision)
             if out.action.type != ACTION_WAIT:
-                sensitive = self.guard.needs_confirmation(task, out, ui_context=ui_context)
-                fingerprint = self._action_fingerprint(out.action) if sensitive else None
-                if fingerprint:
-                    session.approved_pending.pop(fingerprint, None)
                 session.dispatch_started(out.action, fingerprint)
+                if fingerprint is not None:
+                    session.approved_pending.pop(fingerprint, None)
             self._execute(out.action)
             success = True
             self.recovery_policy.reset("gesture_failed")
@@ -1327,6 +1387,7 @@ class Runner:
         raise ReobserveRequired()
 
     def _recover_failure(self, failure: DeviceFailure) -> None:
+        self._session.approved_pending.clear()
         self._checkpoint()
         if failure.category in {"target_app_crashed", "target_app_anr", "target_app_load_failed"}:
             self._recover_target_app(failure)
@@ -1517,11 +1578,18 @@ class Runner:
             # transport with an unknown screen still requires manual takeover.
             failure = self._device_recovery_failure()
             if failure is not None:
+                self._unverified_screen_streak = 0
                 raise RecoveryRequired(failure)
         if self.interaction is None:
             raise InteractionUnavailable()
         assert self._session is not None
         self._session.record_interaction({"type": "sensitive_screen", "status": status, "reason": reason})
+        if status in {"unknown", "unknown_payment_method"}:
+            self._unverified_screen_streak += 1
+            if self._unverified_screen_streak >= 3:
+                raise ReobserveRequired()
+        else:
+            self._unverified_screen_streak = 0
         reply = self.interaction({"type": "TAKE_OVER", "reason": reason})
         if reply.get("status") == "stopped":
             raise RunStopped()

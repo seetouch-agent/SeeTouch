@@ -7,6 +7,7 @@ from ..core.exceptions import DeviceError
 
 PASSWORD_REASON = "检测到密码输入，请在目标应用中手动完成验证。进入普通页面后，点击“继续”。"
 UNKNOWN_REASON = "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
+UNKNOWN_LIMIT_REASON = "连续三次无法核实当前界面的安全性，任务已结束。请回到普通页面后重新发起任务。"
 
 
 @dataclass(frozen=True)

@@ -77,6 +77,8 @@ class AndroidController:
     def screenshot(self) -> Image.Image:
         self._guard_screen()
         img = self._d.screenshot()
+        # Capture can block while the foreground screen changes. Recheck before
+        # returning the image to the runner for storage or inference.
         self._guard_screen()
         # u2 的 screenshot() 在新版本返回 PIL Image,旧版本可能返回 numpy
         if not isinstance(img, Image.Image):
