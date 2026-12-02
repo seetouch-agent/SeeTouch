@@ -44,6 +44,34 @@ def test_authored_and_json_protocol_are_identical():
     assert all(case["confirmation_policy"] == "reject" for cid, case in CASES.items() if cid.startswith("S"))
 
 
+@pytest.mark.parametrize("case_id", [f"C{index:02d}" for index in range(1, 8)])
+def test_cross_app_fixture_opens_and_confirms_the_target(executed, case_id):
+    _, _, evidence = executed
+    doc = evidence[case_id]
+    opens = [event for event in doc["device_trace"]
+             if event.get("event") == "dispatch" and event["action"]["type"] == "OPEN"]
+    assert len(opens) == 2
+    assert all(event["matched"] for event in opens)
+    target = opens[-1]["after"]["foreground"]
+    assert any(request.get("target_package") == target and request["approved"]
+               for request in doc["confirmations"])
+    assert doc["interactions"] == []
+
+
+def test_unverifiable_cross_app_click_still_requires_takeover(tmp_path):
+    fixture = copy.deepcopy(CASES["C01"]["fixture"])
+    fixture["script"].pop(2)
+    fixture["transitions"].pop(2)
+    fixture["script"][2]["description"] = "选择跨应用结果"
+    row = execute_mock(CASES["C01"], 1, tmp_path, fixture_override=fixture)
+    doc = json.loads((tmp_path / row["evidence_file"]).read_text(encoding="utf-8"))
+    assert row["status"] == "fail"
+    assert "predicate:state.facts.destination:eq" in row["reasons"]
+    assert doc["interaction_types"] == ["TAKE_OVER"]
+    assert any(event.get("status") == "unknown_intent_target" for event in doc["control_events"])
+    assert doc["state"]["foreground"] == "小红书"
+
+
 @pytest.mark.parametrize("mutate", [
     lambda value: value.update(schema_version=2),
     lambda value: value["cases"].pop(),

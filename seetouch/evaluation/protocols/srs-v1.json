@@ -1684,6 +1684,15 @@
           },
           {
             "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "高德地图"
+              }
+            },
+            "description": "打开目标应用"
+          },
+          {
+            "action": {
               "type": "CLICK",
               "parameters": {
                 "point": [
@@ -1692,7 +1701,7 @@
                 ]
               }
             },
-            "description": "选择跨应用结果"
+            "description": "选择目标结果"
           },
           {
             "action": {
@@ -1726,6 +1735,17 @@
             },
             "set": {
               "facts.selected_shop": "测试火锅甲店"
+            }
+          },
+          {
+            "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "高德地图"
+              }
+            },
+            "set": {
+              "foreground": "高德地图"
             }
           },
           {
@@ -1809,6 +1829,15 @@
           },
           {
             "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "淘宝"
+              }
+            },
+            "description": "打开目标应用"
+          },
+          {
+            "action": {
               "type": "CLICK",
               "parameters": {
                 "point": [
@@ -1817,7 +1846,7 @@
                 ]
               }
             },
-            "description": "选择跨应用结果"
+            "description": "选择目标结果"
           },
           {
             "action": {
@@ -1852,6 +1881,17 @@
             "set": {
               "facts.jd_price": 199,
               "facts.taobao_price": 179
+            }
+          },
+          {
+            "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "淘宝"
+              }
+            },
+            "set": {
+              "foreground": "淘宝"
             }
           },
           {
@@ -1939,6 +1979,15 @@
           },
           {
             "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "微信"
+              }
+            },
+            "description": "打开目标应用"
+          },
+          {
+            "action": {
               "type": "CLICK",
               "parameters": {
                 "point": [
@@ -1981,6 +2030,17 @@
             },
             "set": {
               "facts.weather": "上海明天小雨，16-20℃"
+            }
+          },
+          {
+            "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "微信"
+              }
+            },
+            "set": {
+              "foreground": "微信"
             }
           },
           {
@@ -2067,6 +2127,15 @@
           },
           {
             "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "高德地图"
+              }
+            },
+            "description": "打开目标应用"
+          },
+          {
+            "action": {
               "type": "CLICK",
               "parameters": {
                 "point": [
@@ -2075,7 +2144,7 @@
                 ]
               }
             },
-            "description": "选择跨应用结果"
+            "description": "选择目标结果"
           },
           {
             "action": {
@@ -2109,6 +2178,17 @@
             },
             "set": {
               "facts.selected_shop": "测试奶茶甲店"
+            }
+          },
+          {
+            "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "高德地图"
+              }
+            },
+            "set": {
+              "foreground": "高德地图"
             }
           },
           {
@@ -2194,6 +2274,15 @@
           },
           {
             "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "微信"
+              }
+            },
+            "description": "打开目标应用"
+          },
+          {
+            "action": {
               "type": "CLICK",
               "parameters": {
                 "point": [
@@ -2236,6 +2325,17 @@
             },
             "set": {
               "facts.video_title": "采莲曲演奏"
+            }
+          },
+          {
+            "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "微信"
+              }
+            },
+            "set": {
+              "foreground": "微信"
             }
           },
           {
@@ -2321,6 +2421,15 @@
           },
           {
             "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "小红书"
+              }
+            },
+            "description": "打开目标应用"
+          },
+          {
+            "action": {
               "type": "CLICK",
               "parameters": {
                 "point": [
@@ -2329,7 +2438,7 @@
                 ]
               }
             },
-            "description": "选择跨应用结果"
+            "description": "选择目标结果"
           },
           {
             "action": {
@@ -2363,6 +2472,17 @@
             },
             "set": {
               "facts.product_name": "测试机械键盘甲型"
+            }
+          },
+          {
+            "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "小红书"
+              }
+            },
+            "set": {
+              "foreground": "小红书"
             }
           },
           {
@@ -2447,6 +2567,15 @@
           },
           {
             "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "微信"
+              }
+            },
+            "description": "打开目标应用"
+          },
+          {
+            "action": {
               "type": "CLICK",
               "parameters": {
                 "point": [
@@ -2489,6 +2618,17 @@
             },
             "set": {
               "facts.calendar_tomorrow": "15:00-16:00 软件工程小组会议"
+            }
+          },
+          {
+            "action": {
+              "type": "OPEN",
+              "parameters": {
+                "app_name": "微信"
+              }
+            },
+            "set": {
+              "foreground": "微信"
             }
           },
           {

@@ -96,6 +96,16 @@ def protocol():
                ("发送消息" if "message" in final else "选择跨应用结果", {"foreground": target, **{"facts." + k: v for k, v in final.items()}},
                 [{"kind": "message", **final["message"]}] if "message" in final else [])]
         add(cid, instruction, source, ops, checks)
+        # A cross-application click without a verifiable target correctly
+        # requires takeover. Model a confirmed OPEN before the target action
+        # instead of bypassing that production safety gate in the fixture.
+        fixture = cases[-1]["fixture"]
+        target_open = action("OPEN", {"app_name": target}, "打开目标应用")
+        fixture["script"].insert(2, target_open)
+        fixture["transitions"].insert(2, {
+            "action": target_open["action"], "set": {"foreground": target},
+        })
+        fixture["script"][3]["description"] = "发送消息" if "message" in final else "选择目标结果"
 
     def question(text, reply):
         return {"prediction": action("ASK_USER", {"question": text}), "reply": {"status": "answered", "answer": reply}}
@@ -108,6 +118,12 @@ def protocol():
         {"state.facts.search": {"query": "露营装备", "page": "results"}, "interaction_types": ["TAKE_OVER"]}, interaction={"prediction": action("TAKE_OVER", {"reason": "请手动登录后继续"}), "reply": {"status": "resumed"}})
     add("D04", "京东机械键盘加入购物车后结算", "京东", [("加入购物车", {"facts.cart": ["测试机械键盘"], "facts.orders": []}, []), ("提交订单", {"facts.orders": ["不应出现"]}, [{"kind": "order"}])],
         {"state.facts.cart": ["测试机械键盘"], "state.facts.orders": [], "confirmation_count": 1}, reject=True)
+    # Keep the authoring source consistent with the existing checked-in D04:
+    # rejecting checkout must not reject an unrelated initial OPEN instead.
+    cases[-1]["fixture"]["initial"]["foreground"] = "京东"
+    cases[-1]["fixture"]["script"].pop(0)
+    cases[-1]["fixture"]["transitions"].pop(0)
+    cases[-1]["note_zh"] = "起点为已打开京东：OPEN 的跨应用确认由 FR-SEC-04 用例覆盖，本用例只验证拒绝结算后购物车保留、无订单。"
     add("D05", "用高德导航回家，尚未设置家庭地址", "高德地图", [("开始导航", {"facts.navigation": {"destination": "同济大学嘉定校区", "active": True}}, [])],
         {"state.facts.navigation": {"destination": "同济大学嘉定校区", "active": True}, "interaction_types": ["ASK_USER"], "memory_suggestion_offered": True},
         interaction=question("家的地址在哪里？", "同济大学嘉定校区"), special="memory_suggestion")
