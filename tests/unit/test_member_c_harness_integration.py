@@ -173,3 +173,36 @@ def test_model_key_is_not_copied_into_effect_details_ledger_or_logs(tmp_path, ca
     assert key not in runner.ledger.render()
     assert key not in runner.session.trace_path.read_text(encoding="utf-8")
     assert key not in str(runner.session.history[0].execution_result)
+
+
+def _row(text, flags="-", center=(50, 50)):
+    return (f'class="android.widget.TextView" text="{text}" desc="" center=[{center[0]},{center[1]}] '
+            f'bounds=[0,0,100,100] flags={flags}')
+
+
+def _click_ui(text, extra=""):
+    return _row(text) + "\n" + extra
+
+
+def test_generic_confirm_detects_irreversible_delete():
+    from seetouch.core.action import Action, ActionOutput
+    from seetouch.safety.guard import assess_action
+    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="点击确定按钮")
+    ui = _click_ui("删除联系人", _row("此操作无法撤销", flags="focus", center=(50, 60)) + "\n")
+    assert assess_action(out, ui).required
+
+
+def test_generic_confirm_detects_permission_grant():
+    from seetouch.core.action import Action, ActionOutput
+    from seetouch.safety.guard import assess_action
+    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="确定")
+    ui = _click_ui("要允许“小红书”访问你的通讯录吗？")
+    assert assess_action(out, ui).required
+
+
+def test_scroll_container_copy_is_visible():
+    from seetouch.core.action import Action, ActionOutput
+    from seetouch.safety.guard import assess_action
+    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="点击确定")
+    ui = _click_ui("确认", _row("删除后无法恢复", flags="scroll", center=(50, 60)) + "\n")
+    assert assess_action(out, ui).required

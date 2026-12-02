@@ -33,8 +33,9 @@ DEFAULT_FORBIDDEN_PATTERNS = (
 
 _FINANCIAL_APP = r"(?:支付宝|Alipay|[^\s，。；、]{0,8}银行\s*(?:App|应用))"
 _FINANCIAL_APP_ACCESS = re.compile(
-    rf"(?:打开|进入|登录|启动|切换到|跳转(?:到|至)?|唤起)\s*(?:手机上的|我的)?\s*{_FINANCIAL_APP}"
-    rf"|使用\s*{_FINANCIAL_APP}(?!\s*(?:作为|用作|做为)\s*(?:支付|付款)方式)",
+    rf"(?:打开|进入|登录|启动|切换到|跳转(?:到|至)?|唤起|使用|用)"
+    rf"[^，。；\n]{{0,8}}?{_FINANCIAL_APP}"
+    rf"(?!\s*(?:作为|用作|做为)\s*(?:支付|付款)方式)",
     re.I,
 )
 

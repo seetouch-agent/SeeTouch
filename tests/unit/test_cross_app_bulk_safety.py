@@ -358,3 +358,13 @@ def test_device_count_triggers_bulk_gate_without_task_keywords(tmp_path):
     import json
     events = [json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
     assert any(e.get("type") == "confirmation" and e.get("recipient_count") == 3 for e in events)
+
+
+@pytest.mark.parametrize("instruction", [
+    "使用手机上的工商银行App查余额",
+    "用支付宝转账给张三",
+    "打开并登录支付宝",
+])
+def test_financial_app_phrasings_blocked(instruction):
+    from seetouch.safety.policy import SafetyPolicy
+    assert not SafetyPolicy().check_task(instruction).allowed

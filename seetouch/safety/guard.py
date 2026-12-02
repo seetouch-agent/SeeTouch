@@ -49,6 +49,8 @@ _SENSITIVE_CONFIRMATION_CONTEXT = re.compile(
     r"(?:确认|确定|是否|即将|将)\s*(?:要\s*)?(?:支付|付款|结算|下单|转账|发送|转发|发布|"
     r"删除|清空|清除数据|授权|授予|卸载|安装|修改密码|更改权限)"
     r"|提交订单|应付金额|支付页|付款页|支付确认|付款确认|删除后|无法恢复|允许访问"
+    r"|永久|不可撤销|无法撤销|不可恢复|覆盖原|重置|注销账号"
+    r"|(?:允许|同意)[^\n]{0,12}访问"
     r"|^(?:删除|清空|支付|付款|结算|转账|卸载|授权)$",
     re.MULTILINE,
 )
@@ -104,7 +106,8 @@ def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
         # For a generic affirmative button, look for a stated effect in the
         # visible UI copy. Other actionable controls may belong to a different operation.
         visible_copy = "\n".join(
-            label.strip() for row in ui_context.splitlines() if row.rstrip().endswith(("flags=-", "flags=focus"))
+            label.strip() for row in ui_context.splitlines()
+            if row.strip() and row.strip().split(" ")[-1].startswith("flags=")
             for label in _UI_LABEL.findall(row)
         )
         for source, text in (("ui_context", visible_copy), ("screen_summary", out.screen_summary or "")):
