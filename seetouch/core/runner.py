@@ -574,11 +574,15 @@ class Runner:
                 if hint.code.startswith("unchanged") and session.history:
                     hint_text += f"上一步是 {session.history[-1].action.type}。"
                 instruction += "\n\n" + hint_text
+            previous_output = None
             for parse_attempt in range(3):
                 retry_instruction = instruction
                 if parse_attempt:
-                    retry_instruction += "\n\n上次响应无法解析。请只输出一个符合动作协议的 JSON 对象。"
+                    previous = session.privacy.text((previous_output or "")[:800])
+                    retry_instruction += ("\n\n上次响应无法解析。上次原文如下（已截断，供你自查格式）：\n"
+                                          f"{previous}\n请只输出一个符合动作协议的 JSON 对象。")
                 out = self._predict_with_retry(retry_instruction, screenshot, session, step, revision)
+                previous_output = out.raw_output or ""
                 if not out.parse_error:
                     break
                 if parse_attempt < 2:
@@ -953,6 +957,13 @@ class Runner:
                 if approved and approval_scope is not None:
                     session.approved_pending[fingerprint] = approval_scope
             self._checkpoint(revision)
+            if not approved and self.guard.last_decision.get("choice") == "interrupted":
+                # 息屏/系统暂停不是用户拒绝：重新观察，恢复后重新询问。
+                session.record_interaction({"type": "confirmation_interrupted", "step": step,
+                                            "action": out.action.type,
+                                            "parameters": out.action.parameters})
+                session.approved_pending.pop(fingerprint, None)
+                raise ReobserveRequired()
             if not approved:
                 notes = ["user_denied_sensitive_action"]
                 session.record_step(

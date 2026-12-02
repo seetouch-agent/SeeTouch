@@ -82,3 +82,31 @@ def test_api_categories_survive_exception_chain_and_reach_result(tmp_path, statu
         raise VLMAPIError("wrapped") from cause
     result = Runner(device(), Mock(predict=predict), runs_dir=tmp_path).run(Task("完成任务"))
     assert not result.completed and result.reason_code == code
+
+
+def test_interrupted_confirmation_is_not_terminal_denial(tmp_path):
+    """息屏/系统暂停打断确认卡时，任务应重新观察而不是以 user_denied 结束。"""
+    requests = []
+
+    def confirm(request):
+        requests.append(request)
+        if len(requests) == 1:
+            return {"approved": False, "choice": "interrupted"}
+        return {"approved": True, "choice": "allow"}
+
+    outputs = iter([
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息"),
+        ActionOutput(Action("COMPLETE")),
+    ])
+    d = device()
+    runner = Runner(d, Mock(predict=lambda *_: next(outputs)), runs_dir=tmp_path,
+                    guard=Guard(request_fn=confirm), action_settle_seconds=0)
+    result = runner.run(Task("发送消息给指定联系人"))
+
+    assert result.completed is True
+    assert len(requests) == 2
+    assert d.click.call_count == 1
+    events = [json.loads(x) for x in (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert any(e.get("type") == "confirmation_interrupted" for e in events)
+    assert not any(e.get("type") == "user_denied" for e in events)
