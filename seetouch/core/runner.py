@@ -166,7 +166,13 @@ class Runner:
         self._event_bus = event_bus
         self.action_settle_seconds = action_settle_seconds
         if adaptive_settle is None:
-            adaptive_settle = os.environ.get("SEETOUCH_ADAPTIVE_SETTLE", "1") != "0"
+            adaptive_env = os.environ.get("SEETOUCH_ADAPTIVE_SETTLE")
+            if adaptive_env is not None:
+                adaptive_settle = adaptive_env.strip() != "0"
+            else:
+                # 兼容旧旋钮:显式设置固定等待秒数时沿用固定等待;
+                # 只有完全没配置时才启用自适应。
+                adaptive_settle = "SEETOUCH_ACTION_SETTLE_SECONDS" not in os.environ
         self.adaptive_settle = adaptive_settle
         self.settle_quiet_seconds = settle_quiet_seconds
         self.settle_timeout_seconds = settle_timeout_seconds
@@ -1531,13 +1537,24 @@ class Runner:
             timeout=self.settle_timeout_seconds,
             poll=self.settle_poll_seconds,
             sleep=self._sleep,
+            interrupted=self._settle_interrupted,
         )
+        if outcome.interrupted:
+            # 暂停/接管/终止:立即交还控制权,不再读取设备或补固定等待。
+            logger.debug("settle interrupted after %.2fs", outcome.elapsed)
+            return outcome
         if outcome.mode == "none":
             # 设备既不支持节点也不支持截图时,保底用固定等待
             self._sleep(self.action_settle_seconds)
             return None
         logger.debug("settle after action: %s", outcome)
         return outcome
+
+    def _settle_interrupted(self) -> bool:
+        """暂停、接管或终止期间立即停止等待,不再读取设备(PR-04)。"""
+        if self.control is None:
+            return False
+        return self.control.snapshot()[0] != "running"
 
     def _sleep(self, seconds: float) -> None:
         if self.control:
