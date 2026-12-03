@@ -102,6 +102,62 @@ def test_android_bridge_recovery_and_safe_local_settings(tmp_path):
     assert not _call(module, tmp_path, "detail", task_id="../outside")["ok"]
 
 
+def test_automatic_cleanup_expires_old_images_and_skips_repeated_app_opens(tmp_path, monkeypatch):
+    module = _bridge()
+    runs = tmp_path / "files" / "runs"
+    first = Session(Task("检查设置", task_id="cleanup_done"), runs)
+    active = Session(Task("继续检查", task_id="cleanup_running"), runs)
+    image = Image.new("RGB", (8, 8), "blue")
+    old_shot = first.save_screenshot(1, image)
+    recent_shot = first.save_screenshot(2, image)
+    active_shot = active.save_screenshot(1, image)
+    old = time.time() - 8 * 86400
+    for path in (old_shot, active_shot):
+        os.utime(path, (old, old))
+    first.record_step(1, ActionOutput(Action("CLICK", {"point": [500, 500]}),
+                                     action_summary="检查设置"), True, screenshot_path=old_shot)
+    first.mark_completed()
+    first.summarize()
+    try:
+        outcome = _call(module, tmp_path, "cleanup_if_due")
+        assert outcome["ok"]
+        assert outcome["data"]["deleted_screenshots"] == 1
+        assert not old_shot.exists()
+        assert recent_shot.is_file()
+        assert active_shot.is_file()
+        detail = HistoryStore(runs).get_detail("cleanup_done")
+        assert detail["task"]["status"] == "COMPLETED"
+        assert detail["steps"][0]["action_summary"] == "检查设置"
+        assert detail["screenshots"][0]["expired"]
+
+        # Returning to the foreground again should not scan history.
+        with monkeypatch.context() as patch:
+            def unexpected_sync(*args, **kwargs):
+                pytest.fail("A recent successful cleanup should skip the history scan")
+
+            patch.setattr(module.HistoryStore, "sync_legacy", unexpected_sync)
+            assert _call(module, tmp_path, "cleanup_if_due")["data"]["skipped"] is True
+
+        # A changed retention setting is applied on the next automatic check.
+        assert _call(module, tmp_path, "settings_set", days=1)["ok"]
+        two_days_ago = time.time() - 2 * 86400
+        os.utime(recent_shot, (two_days_ago, two_days_ago))
+        assert _call(module, tmp_path, "cleanup_if_due")["data"]["deleted_screenshots"] == 1
+        assert not recent_shot.exists()
+        assert active_shot.is_file()
+    finally:
+        active.close_history()
+
+
+def test_failed_automatic_cleanup_is_retried(tmp_path, monkeypatch):
+    module = _bridge()
+    with monkeypatch.context() as patch:
+        patch.setattr(module.HistoryStore, "cleanup_expired", lambda *args, **kwargs: {"ok": False})
+        assert _call(module, tmp_path, "cleanup_if_due")["ok"] is False
+    assert _call(module, tmp_path, "cleanup_if_due")["data"]["deleted_screenshots"] == 0
+    assert _call(module, tmp_path, "cleanup_if_due")["data"]["skipped"] is True
+
+
 def test_android_bridge_feedback_export_delete_and_active_protection(tmp_path):
     module = _bridge()
     store = HistoryStore(tmp_path / "files" / "runs")

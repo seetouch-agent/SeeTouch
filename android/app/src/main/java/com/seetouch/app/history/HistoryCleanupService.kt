@@ -21,7 +21,7 @@ class HistoryCleanupService : JobService() {
         stopped = false
         scope.launch {
             try {
-                HistoryClient(this@HistoryCleanupService).cleanup()
+                HistoryClient(this@HistoryCleanupService).cleanupIfDue()
             } catch (error: Exception) {
                 Log.w("SeeTouchHistory", "Local cleanup did not complete: ${error.javaClass.simpleName}")
             } finally {
