@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,11 +26,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chaquo.python.Python
 import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.history.HistoryClient
+import com.seetouch.app.task.RecoveryCandidate
 import com.seetouch.app.task.TaskController
 import com.seetouch.app.task.TaskExecutionService
 import kotlinx.coroutines.Dispatchers
@@ -34,29 +40,60 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-private data class RecoveryCandidate(val taskId: String, val instruction: String, val reason: String, val maxSteps: Int)
-
-/** Passive startup hint; never starts, resumes, or alters a checkpoint. */
+/** 启动时被动发现的中断任务；只提示，从不自动启动、恢复或改动 checkpoint。 */
 @Composable
 fun RecoveryNotice(refresh: Int, workerActive: Boolean, onOpen: () -> Unit) {
     val context = LocalContext.current
-    var count by remember { mutableIntStateOf(0) }
+    var candidates by remember { mutableStateOf<List<RecoveryCandidate>>(emptyList()) }
     LaunchedEffect(refresh, workerActive) {
-        count = if (workerActive) 0 else runCatching {
-            withContext(Dispatchers.IO) {
-                // Reuse D's protected, serialized startup reconciliation. It
-                // marks orphaned running records INTERRUPTED without actions.
-                HistoryClient(context).request("list", JSONObject().put("limit", 1))
-                val request = JSONObject().put("protected_task_ids", JSONArray(TaskController.historyProtectionIds))
-                val value = Python.getInstance().getModule("seetouchapp.recovery_entry")
-                    .callAttr("handle", context.filesDir.absolutePath, request.toString()).toString()
-                JSONObject(value).getJSONArray("tasks").length()
+        // 有任务在跑时不提示：此时列表里的“可恢复任务”与当前执行无关，会分散注意力。
+        candidates = if (workerActive) emptyList() else runCatching {
+            withContext(Dispatchers.IO) { loadRecoveryCandidates(context) }
+        }.getOrDefault(emptyList())
+    }
+    if (candidates.isEmpty()) return
+    // 用卡片而不是普通按钮：中断任务需要用户决策，混在首页操作列表里会被当成普通入口滑过。
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("发现 ${candidates.size} 个未完成的任务",
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            candidates.take(2).forEach { candidate ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(candidate.instruction, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                    Text("${candidate.progressLabel} · ${candidate.interruptionLabel}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-        }.getOrDefault(0)
+            if (candidates.size > 2) {
+                Text("另有 ${candidates.size - 2} 个", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text("恢复会重新检查当前屏幕，已完成步骤只作上下文，不重放旧动作或沿用敏感操作授权。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+                Text(if (candidates.size == 1) "查看并恢复" else "查看全部 ${candidates.size} 个")
+            }
+        }
     }
-    if (count > 0) OutlinedButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        Text("发现 $count 个中断任务，查看历史或检查恢复点")
-    }
+}
+
+/**
+ * 读取可恢复任务。启动提示与恢复页共用同一份解析，避免两处字段口径漂移。
+ *
+ * 先走一次 D 的受保护对账，把孤儿 RUNNING 记录标为 INTERRUPTED；这一步不触发任何设备动作。
+ */
+private suspend fun loadRecoveryCandidates(context: android.content.Context): List<RecoveryCandidate> {
+    HistoryClient(context).request("list", JSONObject().put("limit", 1))
+    val request = JSONObject().put("protected_task_ids", JSONArray(TaskController.historyProtectionIds))
+    val result = Python.getInstance().getModule("seetouchapp.recovery_entry")
+        .callAttr("handle", context.filesDir.absolutePath, request.toString()).toString()
+    val items = JSONObject(result).getJSONArray("tasks")
+    return (0 until items.length()).map { index -> RecoveryCandidate.fromJson(items.getJSONObject(index)) }
 }
 
 /** Discovery is local and passive. Every restart requires an explicit user confirmation. */
@@ -69,19 +106,8 @@ fun RecoveryScreen(settings: AppSettings, onBack: () -> Unit) {
     var selected by remember { mutableStateOf<RecoveryCandidate?>(null) }
     var instruction by remember { mutableStateOf("") }
     LaunchedEffect(refresh) {
-        runCatching {
-            withContext(Dispatchers.IO) {
-                HistoryClient(context).request("list", JSONObject().put("limit", 1))
-                val request = JSONObject().put("protected_task_ids", JSONArray(TaskController.historyProtectionIds))
-                val result = Python.getInstance().getModule("seetouchapp.recovery_entry")
-                    .callAttr("handle", context.filesDir.absolutePath, request.toString()).toString()
-                val items = JSONObject(result).getJSONArray("tasks")
-                (0 until items.length()).map { index ->
-                    val task = items.getJSONObject(index)
-                    RecoveryCandidate(task.getString("task_id"), task.optString("instruction"), task.optString("reason"), task.optInt("max_steps", 45))
-                }
-            }
-        }.onSuccess { tasks = it; error = null }
+        runCatching { withContext(Dispatchers.IO) { loadRecoveryCandidates(context) } }
+            .onSuccess { tasks = it; error = null }
             .onFailure { error = "无法读取恢复点，请保留历史记录并稍后重试。" }
     }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(16.dp)) {
@@ -94,10 +120,13 @@ fun RecoveryScreen(settings: AppSettings, onBack: () -> Unit) {
         }
         items(tasks, key = { it.taskId }) { candidate ->
             Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(candidate.instruction)
-                    Text(candidate.reason.ifBlank { "上次执行未正常结束" })
-                    Text(candidate.taskId)
+                    Text(candidate.interruptionLabel, style = MaterialTheme.typography.bodySmall)
+                    Text(candidate.progressLabel, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(candidate.taskId, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline)
                     OutlinedButton(enabled = !TaskController.isRunning, onClick = {
                         selected = candidate; instruction = candidate.instruction
                     }) { Text("检查并恢复") }
