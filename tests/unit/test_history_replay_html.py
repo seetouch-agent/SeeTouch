@@ -134,3 +134,24 @@ def test_exported_replay_explains_recovery_and_invalidated_confirmation(tmp_path
         "敏感操作确认已取消", "执行已中断",
     ]
 
+
+def test_exported_replay_distinguishes_confirmation_outcomes(tmp_path):
+    store = _store(tmp_path)
+    store.save_step("example", {"step": 1, "action_type": "CLICK"})
+    for choice, approved in (
+        ("interrupted", False), ("allow", True), ("deny", False),
+        ("timeout", False), ("unavailable", False),
+    ):
+        store.save_interaction("example", {
+            "type": "confirmation", "step": 1, "choice": choice, "approved": approved,
+        })
+    for kind in ("confirmation_interrupted", "confirmation_reused"):
+        store.save_interaction("example", {"type": kind, "step": 1})
+    store.finish_task("example", {"completed": False, "finished_at": 1005})
+
+    assert _render_export(store, tmp_path)["stepEvents"] == [
+        "敏感操作确认被系统打断，未收到用户决定", "敏感操作确认：允许本次", "敏感操作确认：拒绝",
+        "敏感操作确认：等待超时", "敏感操作确认：确认功能不可用",
+        "敏感操作确认被系统打断，稍后重试", "敏感操作确认：复用上次批准",
+    ]
+

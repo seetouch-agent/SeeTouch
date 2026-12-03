@@ -35,6 +35,8 @@ object HistoryPresentation {
         "takeover_end" -> "接管结束"
         "confirmation", "confirmation_requested", "confirmation_resolved", "confirmation_decision" -> "敏感操作确认"
         "confirmation_invalidated" -> "确认已取消"
+        "confirmation_interrupted" -> "确认被打断"
+        "confirmation_reused" -> "复用上次批准"
         "interaction", "interaction_requested", "question", "ask_user", "waiting_user" -> "向你提问"
         "answer", "interaction_answer", "user_answer" -> "你的回答"
         "model_decision" -> "步骤判断"
@@ -76,10 +78,15 @@ object HistoryPresentation {
                 text("answer").takeIf(String::isNotBlank)?.let { "回答：$it" },
             ).filterNotNull().joinToString("\n").ifBlank { "已收到你的回答" }
             "confirmation", "confirmation_resolved", "confirmation_decision" -> when {
+                o.text("choice") == "interrupted" -> "确认被系统打断，未收到你的决定"
+                o.text("choice") == "unavailable" -> "确认功能不可用，未执行该操作"
                 o.text("choice") == "timeout" -> "等待确认超时，未执行该操作"
                 o.has("approved") -> if (o.optBoolean("approved")) "你已允许本次操作" else "你未允许本次操作，任务已终止"
                 else -> "等待你确认是否执行本次操作"
             }
+            "confirmation_interrupted" -> "确认被系统打断，恢复后会重新观察当前页面"
+            "confirmation_reused" -> "本次操作沿用同一操作的上次批准"
+            "confirmation_invalidated" -> "原确认已失效，若继续执行该操作，需要重新确认"
             "paused", "pause" -> text("reason").takeIf { it.any { c -> c in '\u3400'..'\u9fff' } } ?: "执行已暂停"
             "running", "resume", "resumed" -> "执行已继续"
             "stopped", "stop", "user_stopped" -> "任务已终止，不再执行新操作"
