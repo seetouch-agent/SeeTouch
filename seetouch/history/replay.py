@@ -119,7 +119,9 @@ function render() {
     option.textContent = (shot.attempt ? '重试 ' + shot.attempt : '首次观察') + (shot.expired ? '（已过期）' : shot.missing ? '（缺失）' : '');
     selector.appendChild(option);
   });
-  let chosen = Math.max(0, available.findIndex(shot => shot.path && shot.path === step.screenshot));
+  const recorded = available.findIndex(shot => shot.path && shot.path === step.screenshot);
+  const attempt = available.findIndex(shot => shot.attempt === step.screenshot_attempt);
+  const chosen = recorded >= 0 ? recorded : Math.max(0, attempt);
   selector.value = chosen; selector.hidden = available.length < 2;
   selector.onchange = () => { const shot = available[Number(selector.value)]; showImage(shot.path, step, shot.expired); };
   showImage(available[chosen].path, step, available[chosen].expired);

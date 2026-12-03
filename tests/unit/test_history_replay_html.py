@@ -1,7 +1,9 @@
 """Exercise the exported viewer's real script using a minimal DOM and Node.js."""
 import json
+import os
 import shutil
 import subprocess
+import time
 import zipfile
 from html.parser import HTMLParser
 
@@ -62,15 +64,18 @@ process.stdout.write(JSON.stringify({
   taskEvents: textList('task-events'),
   stepEvents: textList('events'),
   counter: nodes.get('counter').textContent,
+  selectedShot: Number(nodes.get('shots').value),
+  imageSource: nodes.get('image').src || null,
+  missingImage: nodes.get('missing').textContent,
 }));
 """
 
 
-def _render_export(store, tmp_path, *, next_step=False):
+def _render_export(store, tmp_path, *, next_step=False, include_screenshots=False):
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node.js is needed to execute the offline replay viewer regression")
-    exported = store.export_task("example", tmp_path / "exports")
+    exported = store.export_task("example", tmp_path / "exports", include_screenshots)
     assert exported["ok"]
     with zipfile.ZipFile(exported["path"]) as archive:
         page = _ReplayPage(archive.read("replay.html").decode("utf-8"))
@@ -154,4 +159,30 @@ def test_exported_replay_distinguishes_confirmation_outcomes(tmp_path):
         "敏感操作确认：等待超时", "敏感操作确认：确认功能不可用",
         "敏感操作确认被系统打断，稍后重试", "敏感操作确认：复用上次批准",
     ]
+
+
+@pytest.mark.parametrize("retry_image", ["present", "missing", "expired"])
+def test_export_defaults_to_the_executed_retry_even_without_its_image(tmp_path, retry_image):
+    store = _store(tmp_path)
+    folder = store.runs_dir / "example"
+    folder.mkdir()
+    original = folder / "step_001.png"
+    retry = folder / "step_001_retry_2.png"
+    original.write_bytes(b"original screenshot")
+    if retry_image != "missing":
+        retry.write_bytes(b"retry screenshot")
+    store.add_screenshot("example", 1, 0, str(original))
+    store.save_step("example", {"step": 1, "action_type": "CLICK", "screenshot": str(retry)})
+    store.finish_task("example", {"completed": True, "finished_at": 1005})
+    if retry_image == "expired":
+        old = time.time() - 8 * 86400
+        os.utime(retry, (old, old))
+        assert store.cleanup_expired(7)["deleted_screenshots"] == 1
+    rendered = _render_export(store, tmp_path, include_screenshots=True)
+    assert rendered["selectedShot"] == 1
+    if retry_image == "present":
+        assert rendered["imageSource"] == "screenshots/step_001_retry_2.png"
+    else:
+        assert rendered["imageSource"] is None
+        assert ("过保留期" if retry_image == "expired" else "没有可用截图") in rendered["missingImage"]
 
