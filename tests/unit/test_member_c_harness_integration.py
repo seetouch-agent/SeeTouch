@@ -125,14 +125,25 @@ def test_structured_observations_filter_password_and_own_controls(tmp_path):
     model.predict.assert_not_called()
 
 
-def test_pc_structured_xml_preserves_credential_guard_and_filters_values():
-    xml = '<hierarchy><node package="com.example" password="true" text="XmlSecret" content-desc="XmlSecret" class="android.widget.EditText" bounds="[0,0][100,100]"/><node package="com.seetouch.app" text="允许本次" clickable="true" bounds="[100,100][200,200]"/></hierarchy>'
+def test_pc_structured_xml_filters_own_controls_without_takeover():
+    xml = '<hierarchy><node package="com.seetouch.app" text="允许本次" clickable="true" bounds="[100,100][200,200]"/></hierarchy>'
+    device = AndroidController.__new__(AndroidController)
+    device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml)
+    device._screen_geometry = (1000, 1000, 0)
+    # 自己的悬浮窗不再触发接管（#90），但仍要从观测中过滤掉
+    assert device.takeover_reason() is None
+    text = json.dumps(device.ui_elements(), ensure_ascii=False)
+    assert "允许本次" not in text
+
+
+def test_pc_structured_xml_preserves_password_guard():
+    xml = '<hierarchy><node package="com.example" password="true" text="XmlSecret" content-desc="XmlSecret" class="android.widget.EditText" bounds="[0,0][100,100]"/></hierarchy>'
     device = AndroidController.__new__(AndroidController)
     device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml)
     device._screen_geometry = (1000, 1000, 0)
     assert device.takeover_reason() is not None
     text = json.dumps(device.ui_elements(), ensure_ascii=False)
-    assert "XmlSecret" not in text and "允许本次" not in text
+    assert "XmlSecret" not in text
 
 
 @pytest.mark.parametrize("action_type,mode", [("CLICK", "paused"), ("TYPE", "takeover"), ("LONG_PRESS", "stopped")])
@@ -206,3 +217,11 @@ def test_scroll_container_copy_is_visible():
     out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="点击确定")
     ui = _click_ui("确认", _row("删除后无法恢复", flags="scroll", center=(50, 60)) + "\n")
     assert assess_action(out, ui).required
+
+
+def test_system_ui_overlay_still_requires_takeover():
+    xml = '<hierarchy><node package="com.android.systemui" text="通知栏" clickable="true" bounds="[0,0][100,100]"/></hierarchy>'
+    device = AndroidController.__new__(AndroidController)
+    device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml)
+    device._screen_geometry = (1000, 1000, 0)
+    assert device.takeover_reason() is not None

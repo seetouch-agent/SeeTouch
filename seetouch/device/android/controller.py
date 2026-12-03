@@ -150,7 +150,9 @@ class AndroidController:
                 stack.extend((child, depth + 1) for child in node)
             if not nodes:
                 return ScreenSafety("unknown")
-            if any(node.get("package") in {"com.seetouch.app", "com.android.systemui"} and
+            # 只把系统弹层当作敏感窗口：SeeTouch 自己的悬浮窗会出现在目标应用之上，
+            # 若把它判成敏感，确认卡刚批准就会把自己锁进接管循环（#90）。
+            if any(node.get("package") == "com.android.systemui" and
                    node.get("clickable") == "true" for node in nodes):
                 return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
             reason = credential_screen_reason(nodes)
