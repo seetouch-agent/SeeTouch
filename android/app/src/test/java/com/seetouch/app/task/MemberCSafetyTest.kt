@@ -42,6 +42,13 @@ class MemberCSafetyTest {
         assertTrue(AutomationSurfacePolicy.blocked("com.android.systemui", "com.seetouch.app"))
         assertFalse(AutomationSurfacePolicy.blocked("com.android.settings", "com.seetouch.app"))
     }
+    @Test fun approvalHandoffWaitsForAnExternalActiveWindow() {
+        val own = "com.seetouch.app"
+        for (unready in listOf(null, "", own, "com.android.systemui")) {
+            assertFalse(AutomationSurfacePolicy.targetWindowReady(unready, own))
+        }
+        assertTrue(AutomationSurfacePolicy.targetWindowReady("org.example.calendar", own))
+    }
     @Test fun textAndJsonRedactionPreserveStructureAndNumericMetrics() {
         val privacy = CredentialPrivacy("验证码=123456，密码=MySecret")
         val safe = privacy.redactJson("""{"question":"验证码=123456","step":123456,"nested":["MySecret"]}""")

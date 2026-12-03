@@ -158,6 +158,25 @@ entry.run_task = native_confirm_probe
         assertTrue(TaskController.state.value.result?.status == com.seetouch.app.task.TaskStatus.COMPLETED)
     }
 
+    @Test fun overlayApprovalReturnsToTheFixtureAndDispatchesExactlyOnce() {
+        start()
+        val buttonBounds = Rect()
+        await("visible overlay approval button not found") {
+            val service = SeeTouchAccessibilityService.instance ?: return@await false
+            service.windows.asSequence().mapNotNull { it.root }
+                .filter { it.packageName?.toString() == "com.seetouch.app" }
+                .flatMap { it.findAccessibilityNodeInfosByText("允许本次").orEmpty().asSequence() }
+                .firstOrNull { it.isVisibleToUser && it.isClickable && it.text?.toString() == "允许本次" }
+                ?.getBoundsInScreen(buttonBounds)
+            !buttonBounds.isEmpty
+        }
+        assertEquals(0, clicks())
+        shell("input tap ${buttonBounds.centerX()} ${buttonBounds.centerY()}")
+        worker!!.get(10, TimeUnit.SECONDS)
+        await("overlay approval did not dispatch to the fixture") { clicks() == 1 }
+        assertEquals(com.seetouch.app.task.TaskStatus.COMPLETED, TaskController.state.value.result?.status)
+    }
+
     @Test fun anOldApprovalCannotReleaseTheNextRealPendingConfirmation() {
         start("two")
         val first = pending().id

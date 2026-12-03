@@ -43,6 +43,7 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
     private var imeBottom = 0
     private var lastState = TaskUiState()
     private var confirmationId: Long? = null
+    private var releasingConfirmation = false
     private var questionId: Long? = null
     private var voiceRevision = -1L
     private val accent = Color.rgb(89, 215, 194)
@@ -90,7 +91,7 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         lastState.pendingConfirmation?.let { TaskController.respondToConfirmation(false, it.id) }
     }.apply { isFocusableInTouchMode = true }
     private val allow = button("允许本次") {
-        lastState.pendingConfirmation?.let { pending -> returnToTarget { TaskController.respondToConfirmation(true, pending.id) } }
+        lastState.pendingConfirmation?.let(::approveAfterWindowReturn)
     }
     private val confirmationActions = row(reject, allow)
     private val open = button("回到应用") { openApp() }
@@ -246,6 +247,34 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         MainActivity.hideIfVisible()
         VoiceReplyActivity.closeForResume()
         handler.postDelayed({ if (TaskController.state.value.taskGeneration == generation) action() }, 250)
+    }
+
+    private fun approveAfterWindowReturn(pending: PendingConfirmation) {
+        if (closed || releasingConfirmation || System.nanoTime() >= pending.deadlineNanos) return
+        val generation = lastState.taskGeneration
+        val deadline = minOf(pending.deadlineNanos, System.nanoTime() + 1_000_000_000L)
+        releasingConfirmation = true
+        val detached = suppressForOperation()
+        MainActivity.hideIfVisible()
+        VoiceReplyActivity.closeForResume()
+        handler.post(object : Runnable {
+            override fun run() {
+                val state = TaskController.state.value
+                val current = detached && !closed && state.taskGeneration == generation &&
+                    state.status == TaskStatus.RUNNING && state.pendingConfirmation?.id == pending.id
+                if (current && System.nanoTime() < deadline) {
+                    val activePackage = runCatching { service.rootInActiveWindow?.packageName?.toString() }.getOrNull()
+                    if (!AutomationSurfacePolicy.targetWindowReady(activePackage, service.packageName)) {
+                        handler.postDelayed(this, 40)
+                        return
+                    }
+                    TaskController.respondToConfirmation(true, pending.id)
+                }
+                releasingConfirmation = false
+                visibility.endOperation()
+                render(TaskController.state.value)
+            }
+        })
     }
     private fun updatePosition() {
         val m = wm.currentWindowMetrics

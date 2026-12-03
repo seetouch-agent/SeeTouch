@@ -234,11 +234,13 @@ object TaskController {
         }
     }
 
-    fun respondToConfirmation(approved: Boolean, id: Long) = synchronized(control) {
+    fun respondToConfirmation(approved: Boolean, id: Long): Unit = synchronized(control) {
         val pending = _state.value.pendingConfirmation ?: return@synchronized
         if (!ConfirmationPolicy.accepts(id, pending.id, control.mode == TaskStatus.RUNNING)) return@synchronized
-        confirmGate?.respond(approved)
+        val gate = confirmGate ?: return@synchronized
+        // Publish the dismiss state before the worker leaves its confirmation wait.
         _state.update { it.copy(pendingConfirmation = null) }
+        gate.respond(approved)
     }
 
     fun resetIfFinished() { if (!running.get()) _state.value = TaskUiState() }

@@ -86,4 +86,7 @@ object ConfirmationPolicy {
 object AutomationSurfacePolicy {
     fun blocked(activePackage: String?, ownPackage: String) =
         activePackage == ownPackage || activePackage == "com.android.systemui"
+
+    fun targetWindowReady(activePackage: String?, ownPackage: String): Boolean =
+        !activePackage.isNullOrBlank() && !blocked(activePackage, ownPackage)
 }
