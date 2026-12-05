@@ -14,6 +14,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +36,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -36,6 +46,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,7 +54,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.AddComment
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
@@ -236,7 +251,7 @@ private fun SeeTouchApp(
             AgentMemoryScreen { page = AppPage.SETTINGS }
         }
         page == AppPage.SETTINGS -> SettingsScreen(
-            settings, { page = AppPage.MEMORY }, { page = AppPage.HISTORY }, { page = AppPage.PERMISSIONS },
+            settings, { page = AppPage.MEMORY }, { page = AppPage.HISTORY }, { page = AppPage.RECOVERY }, { page = AppPage.PERMISSIONS },
             { page = AppPage.HELP }, { page = AppPage.HOME },
         )
         page == AppPage.PERMISSIONS -> PermissionCenter(settings, resumeVersion) { page = AppPage.SETTINGS }
@@ -616,12 +631,40 @@ private fun TaskScreen(
 ) {
     val context = LocalContext.current
     val state by TaskController.state.collectAsState()
-    var instruction by remember { mutableStateOf("") }
+    var instruction by rememberSaveable { mutableStateOf("") }
     var warning by remember { mutableStateOf<String?>(null) }
+    var showAllSteps by rememberSaveable { mutableStateOf(false) }
     val accessibilityReady = remember(resumeVersion) { SeeTouchAccessibilityService.instance != null }
     val networkAvailable = remember(resumeVersion) { isNetworkAvailable(context) }
     val configured = settings.connectionError() == null
-    val displayState = state
+    val active = state.workerActive
+    val hasConversation = state.status != TaskStatus.IDLE || state.instruction.isNotBlank()
+    val listState = rememberLazyListState()
+
+    fun submitInstruction() {
+        warning = null
+        val inputError = taskInputError(instruction)
+        when {
+            inputError != null -> warning = inputError
+            TaskController.isRunning -> warning = "已有任务正在进行，请先终止当前任务"
+            !configured -> warning = "请先在设置中完成模型配置"
+            !accessibilityReady -> warning = "请先在权限中心开启无障碍服务"
+            !isNetworkAvailable(context) -> warning = "当前网络不可用，请连接网络后再试"
+            else -> {
+                val submitted = instruction.trim()
+                TaskController.resetIfFinished()
+                TaskExecutionService.start(context, submitted, settings.toTaskConfigJson())
+                instruction = ""
+                showAllSteps = false
+            }
+        }
+    }
+
+    LaunchedEffect(state.steps.size, state.status, state.pendingQuestion?.id) {
+        if (hasConversation && listState.layoutInfo.totalItemsCount > 0) {
+            listState.animateScrollToItem(listState.layoutInfo.totalItemsCount - 1)
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -629,82 +672,56 @@ private fun TaskScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(painterResource(R.drawable.seetouch_orb), null, Modifier.size(38.dp))
-                        Spacer(Modifier.width(8.dp))
+                        Image(painterResource(R.drawable.seetouch_orb), null, Modifier.size(34.dp))
+                        Spacer(Modifier.width(10.dp))
                         Column {
-                            Text("SeeTouch", fontWeight = FontWeight.Bold)
-                            Text("智能手机助手", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                            Text("SeeTouch", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                when {
+                                    active -> "正在执行任务"
+                                    state.status == TaskStatus.IDLE -> "随时可以开始"
+                                    else -> "上一项任务已结束"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 },
                 actions = {
-                    IconButton(onClick = onOpenRecovery) { Icon(Icons.Rounded.Warning, "中断任务恢复") }
-                    IconButton(onClick = onOpenHistory) { Icon(Icons.Rounded.History, "任务历史") }
+                    if (hasConversation && !active) {
+                        IconButton(onClick = {
+                            TaskController.resetIfFinished()
+                            instruction = ""
+                            warning = null
+                        }) { Icon(Icons.Rounded.AddComment, "新建任务") }
+                    }
                     IconButton(onClick = onOpenSettings) { Icon(Icons.Rounded.Settings, "设置") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
+        bottomBar = {
+            TaskComposer(
+                instruction = instruction,
+                warning = warning,
+                enabled = !active,
+                onInstructionChange = { instruction = it; warning = null },
+                onSubmit = ::submitInstruction,
+            )
+        },
     ) { padding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 32.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            item {
-                Column {
-                    Text("今天想让手机做什么？", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("用一句话描述目标，SeeTouch 会逐步完成。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            item {
-                ElevatedCard(
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        OutlinedTextField(
-                            value = instruction, onValueChange = { instruction = it; warning = null },
-                            label = { Text("任务指令") },
-                            placeholder = { Text("例如：打开设置，把深色模式打开") },
-                            modifier = Modifier.fillMaxWidth(), enabled = !displayState.workerActive,
-                            minLines = 3, maxLines = 6, shape = RoundedCornerShape(18.dp),
-                            isError = instruction.length > 500,
-                            supportingText = { Text("${instruction.length} / 500") },
-                        )
-                        TextButton(
-                            onClick = { instruction = "打开设置，把深色模式打开"; warning = null },
-                            enabled = !displayState.workerActive,
-                            contentPadding = PaddingValues(horizontal = 4.dp),
-                        ) { Text("试试：打开设置，把深色模式打开") }
-                        warning?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
-                        Spacer(Modifier.height(4.dp))
-                        Button(
-                            onClick = {
-                                warning = null
-                                val inputError = taskInputError(instruction)
-                                when {
-                                    inputError != null -> warning = inputError
-                                    TaskController.isRunning -> warning = "已有任务正在进行，请先终止当前任务"
-                                    !configured -> warning = "请先在设置中完成模型配置；尚未执行任何真实任务。"
-                                    !accessibilityReady -> warning = "请先在权限中心开启无障碍服务；尚未执行任何真实任务。"
-                                    !isNetworkAvailable(context) -> warning = "当前网络不可用，请连接网络后再试；尚未执行任务。"
-                                    else -> {
-                                        TaskController.resetIfFinished()
-                                        TaskExecutionService.start(context, instruction.trim(), settings.toTaskConfigJson())
-                                    }
-                                }
-                            },
-                            enabled = !displayState.workerActive,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                        ) {
-                            Icon(Icons.Rounded.PlayArrow, null)
-                            Spacer(Modifier.width(6.dp))
-                            Text(if (displayState.workerActive) "任务执行中" else "开始任务")
-                        }
-                    }
-                }
+            if (!hasConversation) item {
+                ConversationWelcome(
+                    onUseSuggestion = { instruction = it; warning = null },
+                    enabled = !active,
+                )
             }
             if (!configured || !accessibilityReady || !networkAvailable) {
                 item {
@@ -714,12 +731,174 @@ private fun TaskScreen(
                     }
                 }
             }
-            item { TaskStatusCard(displayState, onOpenResult) }
+            if (hasConversation && state.instruction.isNotBlank()) {
+                item { UserMessage(state.instruction) }
+                item {
+                    TaskStatusCard(
+                        state = state,
+                        onOpenResult = onOpenResult,
+                        showAllSteps = showAllSteps,
+                        onToggleSteps = { showAllSteps = !showAllSteps },
+                    )
+                }
+            }
             item { RecoveryNotice(resumeVersion, state.workerActive, onOpenRecovery) }
-            if ((state.workerActive || state.status != TaskStatus.IDLE)) item { TaskInteractionControls(state) }
-            if (displayState.steps.isNotEmpty()) {
-                item { Text("执行记录", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
-                items(displayState.steps, key = { it.step }) { StepCard(it) }
+        }
+    }
+}
+
+@Composable
+private fun TaskComposer(
+    instruction: String,
+    warning: String?,
+    enabled: Boolean,
+    onInstructionChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val sendReady = enabled && instruction.isNotBlank() && instruction.length <= 500
+    val sendContainerColor by animateColorAsState(
+        targetValue = if (sendReady) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.surfaceContainerHighest,
+        animationSpec = tween(180),
+        label = "sendButtonColor",
+    )
+    val sendContentColor by animateColorAsState(
+        targetValue = if (sendReady) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(180),
+        label = "sendIconColor",
+    )
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().imePadding()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            AnimatedVisibility(
+                visible = warning != null,
+                enter = fadeIn(tween(160)) + slideInVertically(tween(160)) { it / 3 },
+                exit = fadeOut(tween(120)) + slideOutVertically(tween(120)) { it / 3 },
+            ) {
+                Text(
+                    warning.orEmpty(),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            OutlinedTextField(
+                value = instruction,
+                onValueChange = onInstructionChange,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                enabled = enabled,
+                placeholder = { Text(if (enabled) "描述你想完成的任务…" else "任务执行中…") },
+                minLines = 1,
+                maxLines = 5,
+                shape = RoundedCornerShape(28.dp),
+                isError = instruction.length > 500,
+                trailingIcon = {
+                    IconButton(
+                        onClick = onSubmit,
+                        enabled = sendReady,
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = sendContainerColor,
+                        ) {
+                            Icon(
+                                Icons.Rounded.ArrowUpward,
+                                "发送任务",
+                                modifier = Modifier.padding(7.dp).size(20.dp),
+                                tint = sendContentColor,
+                            )
+                        }
+                    }
+                },
+            )
+            if (instruction.length > 450) {
+                Text(
+                    "${instruction.length} / 500",
+                    modifier = Modifier.align(Alignment.End).padding(horizontal = 12.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (instruction.length > 500) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConversationWelcome(onUseSuggestion: (String) -> Unit, enabled: Boolean) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(320)) + slideInVertically(tween(320)) { it / 10 },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 34.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                Image(
+                    painterResource(R.drawable.seetouch_orb),
+                    "SeeTouch",
+                    modifier = Modifier.padding(10.dp).size(58.dp),
+                )
+            }
+            Spacer(Modifier.height(20.dp))
+            Text("今天想让手机做什么？", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "直接说出目标，我会边执行边向你汇报。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(28.dp))
+            listOf(
+                "打开设置，把深色模式打开",
+                "定一个明天早上 7 点的闹钟",
+                "查一下明天上海的天气",
+            ).forEach { suggestion ->
+                OutlinedButton(
+                    onClick = { onUseSuggestion(suggestion) },
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Text(suggestion, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
+                    Icon(Icons.Rounded.KeyboardArrowRight, null, Modifier.size(20.dp))
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun UserMessage(text: String) {
+    var visible by remember(text) { mutableStateOf(false) }
+    LaunchedEffect(text) { visible = true }
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 4 },
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(0.86f),
+                shape = RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Text(
+                    text,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             }
         }
     }
@@ -734,33 +913,58 @@ private fun SetupAlert(
     onOpenPermissions: () -> Unit,
     onOpenNetwork: () -> Unit,
 ) {
-    ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), shape = RoundedCornerShape(20.dp)) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Tune, null, tint = MaterialTheme.colorScheme.secondary)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("还需完成配置", fontWeight = FontWeight.SemiBold)
-                Text(
-                    when {
-                        !configured && !accessibilityReady -> "模型服务和无障碍服务尚未就绪"
-                        !configured -> "模型服务尚未配置"
-                        !accessibilityReady -> "无障碍服务尚未开启"
-                        else -> "当前网络不可用"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            TextButton(onClick = when {
+    AssistantMessage {
+        Text("开始前还差一步", fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            when {
+                !configured && !accessibilityReady -> "请先配置模型服务并开启无障碍服务。"
+                !configured -> "请先完成模型服务配置。"
+                !accessibilityReady -> "请先开启无障碍服务，我才能替你操作手机。"
+                else -> "当前网络不可用，请连接网络后再试。"
+            },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+            onClick = when {
                 !configured -> onOpenSettings
                 !accessibilityReady -> onOpenPermissions
                 else -> onOpenNetwork
-            }) { Text("去完成") }
+            },
+            contentPadding = PaddingValues(horizontal = 0.dp),
+        ) { Text("去完成设置") }
+    }
+}
+
+@Composable
+private fun AssistantMessage(content: @Composable ColumnScope.() -> Unit) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(240)) + slideInVertically(tween(240)) { it / 5 },
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Image(painterResource(R.drawable.seetouch_orb), null, Modifier.size(34.dp))
+            Spacer(Modifier.width(10.dp))
+            Surface(
+                modifier = Modifier.weight(1f).animateContentSize(tween(220)),
+                shape = RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), content = content)
+            }
         }
     }
 }
 
 @Composable
-private fun TaskStatusCard(state: TaskUiState, onOpenResult: (TaskResult) -> Unit) {
+private fun TaskStatusCard(
+    state: TaskUiState,
+    onOpenResult: (TaskResult) -> Unit,
+    showAllSteps: Boolean,
+    onToggleSteps: () -> Unit,
+) {
     val display = TaskProgressDisplay.from(state)
     val active = state.workerActive
     val color = when (state.status) {
@@ -768,24 +972,54 @@ private fun TaskStatusCard(state: TaskUiState, onOpenResult: (TaskResult) -> Uni
         TaskStatus.COMPLETED -> Color(0xFF2E7D5B)
         else -> MaterialTheme.colorScheme.primary
     }
-    ElevatedCard(shape = RoundedCornerShape(20.dp), elevation = CardDefaults.elevatedCardElevation(1.dp)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = CircleShape, color = color.copy(alpha = 0.12f)) {
-                    Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                        Icon(if (active) Icons.Rounded.PlayArrow else Icons.Rounded.CheckCircle, null, tint = color)
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(if (state.status == TaskStatus.IDLE) "当前状态" else display.title, fontWeight = FontWeight.SemiBold)
-                    Text(statusText(state), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                StatusPill(if (active) "进行中" else if (state.status == TaskStatus.IDLE) "就绪" else "已结束", color)
+    AssistantMessage {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Crossfade(
+                    targetState = display.title,
+                    animationSpec = tween(180),
+                    label = "taskStatusTitle",
+                ) { title -> Text(title, fontWeight = FontWeight.SemiBold) }
+                Text(
+                    statusText(state),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            state.result?.let {
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { onOpenResult(it) }, modifier = Modifier.align(Alignment.End)) { Text("查看任务结果") }
+            StatusPill(if (active) "进行中" else "已结束", color)
+        }
+        if (active) {
+            Spacer(Modifier.height(12.dp))
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Text(
+                display.stepCount,
+                modifier = Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (state.workerActive || state.status != TaskStatus.IDLE) {
+            Spacer(Modifier.height(12.dp))
+            TaskInteractionControls(state)
+        }
+        if (state.steps.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(8.dp))
+            val visibleSteps = if (showAllSteps) state.steps else state.steps.takeLast(1)
+            visibleSteps.forEach { StepCard(it) }
+            if (state.steps.size > 1) {
+                TextButton(onClick = onToggleSteps, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    Icon(if (showAllSteps) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (showAllSteps) "收起执行记录" else "查看全部 ${state.steps.size} 步")
+                }
+            }
+        }
+        state.result?.let {
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = { onOpenResult(it) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                Text("查看任务结果")
             }
         }
     }
@@ -811,22 +1045,31 @@ private fun StatusPill(text: String, color: Color) {
 
 @Composable
 private fun StepCard(step: StepInfo) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusPill("步骤 ${step.step}", MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(8.dp))
-                Text(step.action + if (step.success == false) "（失败）" else "", fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.weight(1f))
-                Text("${step.reasoningTime}s", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(
+                    step.step.toString(),
+                    Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
-            if (step.actionSummary.isNotBlank()) Text(step.actionSummary, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
-            if (step.screenSummary.isNotBlank()) Text(step.screenSummary, Modifier.padding(top = 3.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            step.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                step.action + if (step.success == false) "（失败）" else "",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text("${step.reasoningTime}s", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
         }
+        if (step.actionSummary.isNotBlank()) Text(
+            step.actionSummary,
+            Modifier.padding(start = 36.dp, top = 4.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -836,6 +1079,7 @@ private fun SettingsScreen(
     settings: AppSettings,
     onOpenMemory: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenRecovery: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenHelp: () -> Unit,
     onBack: () -> Unit,
@@ -978,6 +1222,7 @@ private fun SettingsScreen(
                 HorizontalDivider()
                 NavigationRow("权限中心", "检查无障碍与通知状态", Icons.Rounded.CheckCircle, onOpenPermissions)
                 NavigationRow("任务历史与截图", "查看记录并设置截图保留天数", Icons.Rounded.History, onOpenHistory)
+                NavigationRow("恢复未完成任务", "查看意外中断后保留的任务", Icons.Rounded.Warning, onOpenRecovery)
                 NavigationRow("记忆与经验", "管理偏好和操作经验", Icons.Rounded.Tune, onOpenMemory)
                 NavigationRow("帮助与关于", "使用说明和问题排查", Icons.Rounded.HelpOutline, onOpenHelp)
             }
