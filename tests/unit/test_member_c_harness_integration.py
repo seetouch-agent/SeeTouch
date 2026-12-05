@@ -64,6 +64,51 @@ def test_long_press_sensitive_target_requires_confirmation(tmp_path):
     assert trace["execution"]["action_type"] == "LONG_PRESS"
 
 
+def test_neutral_confirmation_dispatches_without_a_card(tmp_path):
+    confirm = Mock()
+    runner, device, _ = make_runner(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 700]}), action_summary="点击确认按钮"),
+        ActionOutput(Action("COMPLETE")),
+    ], guard=Guard(request_fn=confirm))
+    device.ui_elements.return_value = [
+        {"text": "筛选结果预览", "bounds": [200, 400, 800, 500]},
+        {"text": "确认", "bounds": [450, 650, 550, 750], "clickable": True},
+    ]
+
+    assert runner.run(Task("设置筛选条件")).completed
+    confirm.assert_not_called()
+    device.click.assert_called_once_with(500, 700)
+
+
+@pytest.mark.parametrize(("choice", "dialog_text"), [("deny", "删除后无法恢复"), ("timeout", "删除")])
+def test_generic_button_with_destructive_dialog_still_confirms_and_honors_denial(tmp_path, choice, dialog_text):
+    def reject(_):
+        device.click.assert_not_called()
+        return {"approved": False, "choice": choice}
+
+    confirm = Mock(side_effect=reject)
+    runner, device, model = make_runner(tmp_path, [
+        ActionOutput(Action("CLICK", {"point": [500, 700]}), action_summary="点击“确定”按钮"),
+        ActionOutput(Action("COMPLETE")),
+    ], guard=Guard(request_fn=confirm))
+    device.ui_elements.return_value = [
+        {"text": dialog_text, "bounds": [200, 400, 800, 500]},
+        {"text": "确定", "desc": "确定", "bounds": [450, 650, 550, 750], "clickable": True},
+    ]
+
+    result = runner.run(Task("处理这份文件"))
+    assert not result.completed and result.aborted_reason == "user_denied"
+    confirm.assert_called_once()
+    assert confirm.call_args.args[0]["risk_source"] == "ui_context"
+    device.click.assert_not_called()
+    model.predict.assert_called_once()
+    events = [
+        json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    decisions = [event for event in events if event["type"] == "confirmation"]
+    assert len(decisions) == 1 and decisions[0]["choice"] == choice
+
+
 def test_structured_observations_filter_password_and_own_controls(tmp_path):
     runner, device, model = make_runner(tmp_path, [ActionOutput(Action("COMPLETE"))])
     device.ui_elements.return_value = [
@@ -128,3 +173,36 @@ def test_model_key_is_not_copied_into_effect_details_ledger_or_logs(tmp_path, ca
     assert key not in runner.ledger.render()
     assert key not in runner.session.trace_path.read_text(encoding="utf-8")
     assert key not in str(runner.session.history[0].execution_result)
+
+
+def _row(text, flags="-", center=(50, 50)):
+    return (f'class="android.widget.TextView" text="{text}" desc="" center=[{center[0]},{center[1]}] '
+            f'bounds=[0,0,100,100] flags={flags}')
+
+
+def _click_ui(text, extra=""):
+    return _row(text) + "\n" + extra
+
+
+def test_generic_confirm_detects_irreversible_delete():
+    from seetouch.core.action import Action, ActionOutput
+    from seetouch.safety.guard import assess_action
+    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="点击确定按钮")
+    ui = _click_ui("删除联系人", _row("此操作无法撤销", flags="focus", center=(50, 60)) + "\n")
+    assert assess_action(out, ui).required
+
+
+def test_generic_confirm_detects_permission_grant():
+    from seetouch.core.action import Action, ActionOutput
+    from seetouch.safety.guard import assess_action
+    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="确定")
+    ui = _click_ui("要允许“小红书”访问你的通讯录吗？")
+    assert assess_action(out, ui).required
+
+
+def test_scroll_container_copy_is_visible():
+    from seetouch.core.action import Action, ActionOutput
+    from seetouch.safety.guard import assess_action
+    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="点击确定")
+    ui = _click_ui("确认", _row("删除后无法恢复", flags="scroll", center=(50, 60)) + "\n")
+    assert assess_action(out, ui).required

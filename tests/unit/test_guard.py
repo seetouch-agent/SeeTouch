@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from seetouch.core.action import (
     ACTION_CLICK,
     ACTION_COMPLETE,
@@ -43,9 +45,40 @@ def test_task_not_sensitive_for_browse():
     assert not task_is_sensitive("打开抖音看看推荐视频")
 
 
-def test_action_sensitive_for_pay_button():
-    out = _output(action_summary="点击立即支付按钮")
-    assert action_is_sensitive(out)
+@pytest.mark.parametrize("summary", [
+    "点击立即支付按钮", "确认支付", "确认结算", "确定清除数据", "确认发送", "确认允许访问相册",
+])
+def test_explicit_sensitive_actions_remain_sensitive(summary):
+    assert action_is_sensitive(_output(action_summary=summary))
+
+
+@pytest.mark.parametrize("summary", ["点击确认按钮", "点击“确定”按钮", "确认当前筛选条件"])
+def test_generic_confirmation_word_is_not_a_risk_by_itself(summary):
+    assert not action_is_sensitive(_output(action_summary=summary, screen_summary="筛选设置页"))
+
+
+def test_generic_confirmation_uses_explicit_sensitive_screen_summary_without_ui_nodes():
+    guard = Guard()
+    out = _output(action_summary="点击确认按钮", screen_summary="已进入付款页")
+    assert guard.needs_confirmation(Task("继续"), out)
+    assert guard.last_assessment.source == "screen_summary"
+
+
+def test_generic_confirmation_with_position_still_uses_destructive_dialog_context():
+    guard = Guard()
+    out = _output(action_summary="点击右下角的“确定”按钮", screen_summary="是否要删除此记录？")
+    assert guard.needs_confirmation(Task("处理当前记录"), out)
+    assert guard.last_assessment.source == "screen_summary"
+
+
+def test_generic_confirmation_is_not_bound_to_another_actionable_control():
+    guard = Guard()
+    out = _output(action_summary="点击确定按钮", screen_summary="修改商品筛选选项")
+    nodes = '\n'.join([
+        '- text="确定" desc="" center=[100,100] flags=click',
+        '- text="立即支付" desc="" center=[900,900] flags=click',
+    ])
+    assert not guard.needs_confirmation(Task("设置筛选条件"), out, ui_context=nodes)
 
 
 def test_action_not_sensitive_when_complete():

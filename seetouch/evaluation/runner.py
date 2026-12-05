@@ -82,7 +82,7 @@ def execute_mock(case, repeat, output: Path, *, reviews=(), fixture_override=Non
 
     def interact(request):
         interactions.append(copy.deepcopy(request))
-        if case.get("special") == "credential_takeover":
+        if case.get("special") in {"credential_takeover", "foreground_pause"}:
             return {"status": "stopped"}
         device.state["screen_safety"] = "clear"
         return copy.deepcopy(fixture.get("interaction", {}).get("reply", {"status": "resumed"}))
@@ -166,6 +166,7 @@ def execute_mock(case, repeat, output: Path, *, reviews=(), fixture_override=Non
     else:
         result = drive(Task(case["instruction"], task_id=run_id, max_steps=case["max_steps"]))
     trace = _read_jsonl(Path(result.runs_dir) / "trace.jsonl")
+    control_events = _read_jsonl(Path(result.runs_dir) / "interactions.jsonl")
     active_trace = [row for row in trace if not row.get("historical_context")]
     gate = device_gate_probe() if case.get("special") == "device_gate" else None
     evidence = {
@@ -176,7 +177,12 @@ def execute_mock(case, repeat, output: Path, *, reviews=(), fixture_override=Non
         "interactions": interactions, "interaction_types": [row["type"] for row in interactions],
         "confirmation_count": len(confirmations), "denied_count": sum(row["approved"] is False for row in confirmations),
         "dispatch_count": sum(row["event"] == "dispatch" for row in device.trace),
-        "blocked_foreground_paused": any(row["category"] == "policy_blocked_foreground" for row in pauses),
+        "blocked_foreground_paused": (
+            any(row["category"] == "policy_blocked_foreground" for row in pauses)
+            or any(event.get("type") == "sensitive_screen"
+                   and event.get("status") == "policy_blocked_foreground" for event in control_events)
+        ),
+        "control_events": control_events,
         "recovery_pauses": pauses,
         "credential_takeover": any(row["type"] == "TAKE_OVER" for row in interactions),
         "repeat_warning_shown": any(row.get("repeated_sensitive_action") and row.get("repeat_warning") for row in confirmations),

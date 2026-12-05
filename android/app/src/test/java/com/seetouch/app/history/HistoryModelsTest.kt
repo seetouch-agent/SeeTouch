@@ -10,6 +10,32 @@ import java.io.File
 import java.nio.file.Files
 
 class HistoryModelsTest {
+    @Test fun replayStartsWithTheScreenshotUsedByTheExecutedRetry() {
+        val detail = HistoryDetail.fromJson(JSONObject("""{
+            "task":{"task_id":"retry_task"},
+            "steps":[{"step":1,"action_type":"CLICK","screenshot":"step_001_retry_2.png"}],
+            "screenshots":[
+                {"step":1,"attempt":0,"path":"step_001.png"},
+                {"step":1,"attempt":1,"path":"step_001_retry_1.png"},
+                {"step":1,"attempt":2,"path":"step_001_retry_2.png"}
+            ]
+        }"""))
+        assertEquals(2, HistoryPresentation.initialScreenshotIndex(
+            detail.steps.single().screenshot, detail.screenshots))
+    }
+
+    @Test fun replayKeepsTheReferencedMissingImageInsteadOfShowingAnOlderAttempt() {
+        val images = listOf(
+            HistoryScreenshot(1, 0, "step_001.png", false),
+            HistoryScreenshot(1, 1, "step_001_retry_1.png", true, expired = true),
+        )
+        assertEquals(1, HistoryPresentation.initialScreenshotIndex("step_001_retry_1.png", images))
+        assertEquals(0, HistoryPresentation.initialScreenshotIndex("step_001.png", images))
+        assertEquals(0, HistoryPresentation.initialScreenshotIndex(null, images))
+        assertEquals(0, HistoryPresentation.initialScreenshotIndex("missing.png", images))
+        assertEquals(0, HistoryPresentation.initialScreenshotIndex("step_001.png", emptyList()))
+    }
+
     @Test fun recoveryEventsExplainFreshObservationWithoutDumpingDebugPayload() {
         val restored = HistoryEvent.fromJson(JSONObject("""{"type":"recovery_resumed","raw_output":"private-provider-canary","reason":"raw-debug-canary"}"""))
         assertEquals("恢复执行", HistoryPresentation.eventLabel(restored.type))

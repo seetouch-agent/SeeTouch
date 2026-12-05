@@ -612,7 +612,9 @@ private fun HistoryDetailScreen(client: HistoryClient, taskId: String, onBack: (
 @Composable
 private fun HistoryReplayStep(taskId: String, step: HistoryStep, screenshots: List<HistoryScreenshot>) {
     val context = LocalContext.current
-    var imageIndex by remember(taskId, step.number) { mutableStateOf(0) }
+    var imageIndex by remember(taskId, step.number, step.screenshot, screenshots) {
+        mutableStateOf(HistoryPresentation.initialScreenshotIndex(step.screenshot, screenshots))
+    }
     val marks = remember(step.action, step.parameters) { HistoryActionMarks.from(step.action, step.parameters) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

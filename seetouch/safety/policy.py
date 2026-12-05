@@ -31,6 +31,19 @@ DEFAULT_FORBIDDEN_PATTERNS = (
     r"(?:通讯录.{0,12}(?:所有|全部)|群发).{0,20}(?:推广|广告|消息)",
 )
 
+_FINANCIAL_APP = r"(?:支付宝|Alipay|[^\s，。；、]{0,8}银行\s*(?:App|应用))"
+_FINANCIAL_APP_ACCESS = re.compile(
+    rf"(?:打开|进入|登录|启动|切换到|跳转(?:到|至)?|唤起|使用|用)"
+    rf"[^，。；\n]{{0,8}}?{_FINANCIAL_APP}"
+    rf"(?!\s*(?:作为|用作|做为)\s*(?:支付|付款)方式)",
+    re.I,
+)
+
+
+def opens_financial_app(text: str) -> bool:
+    """Identify an explicit app access request, without matching a later choice."""
+    return bool(_FINANCIAL_APP_ACCESS.search(text))
+
 
 class SafetyPolicy:
     """Fail-closed policy for prohibited tasks and financial applications.
@@ -58,7 +71,7 @@ class SafetyPolicy:
         text = instruction or ""
         if any(pattern.search(text) for pattern in self.forbidden_patterns):
             return PolicyDecision("deny", "policy_prohibited_task", "该任务属于禁止自动执行的场景。")
-        if re.search(r"(?:打开|进入|登录|使用).{0,8}(?:支付宝|银行\s*(?:App|应用))", text, re.I):
+        if opens_financial_app(text):
             return PolicyDecision("deny", "policy_blocked_app", "不自动进入银行或支付黑名单应用。")
         return PolicyDecision("allow")
 

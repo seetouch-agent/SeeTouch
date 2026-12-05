@@ -193,4 +193,30 @@ class AppSettingsTest {
         assertEquals("https://api.openai.com/v1", settings.baseUrlFor("openai"))
         assertEquals("", settings.modelIdFor("openai"))
     }
+
+    @Test fun refreshedHostTokensKeepTheHostedConnectionUsable() {
+        val settings = AppSettings(preferences(mutableMapOf()))
+        settings.applyHostSession("old-token", "old-refresh", "user@example.com")
+
+        settings.updateHostTokens("new-token", "new-refresh")
+
+        assertEquals("new-token", settings.hostToken)
+        assertEquals("new-refresh", settings.hostRefreshToken)
+        assertEquals("new-token", settings.apiKeyFor("openai"))
+        assertEquals("user@example.com", settings.hostEmail)
+        assertTrue(settings.hostedMode)
+    }
+
+    @Test fun refreshedHostTokensNeverOverwriteAUserOwnedModelKey() {
+        val settings = AppSettings(preferences(mutableMapOf(
+            "host_token" to "old-token", "hosted_mode" to true,
+            "openai_api_key" to "user-key", "openai_base_url" to "https://proxy.example/v1",
+        )))
+
+        settings.updateHostTokens("new-token", "")
+
+        assertEquals("new-token", settings.hostToken)
+        assertEquals("user-key", settings.apiKeyFor("openai"))
+        assertEquals("https://proxy.example/v1", settings.baseUrlFor("openai"))
+    }
 }

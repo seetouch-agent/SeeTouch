@@ -119,3 +119,40 @@ def test_invalid_arguments_rejected():
         wait_until_stable(NodeDevice([ELEMENTS_A]), timeout=0)
     with pytest.raises(ValueError):
         wait_until_stable(NodeDevice([ELEMENTS_A]), poll=0)
+
+
+def test_wait_stops_immediately_when_interrupted():
+    clock = Clock()
+    device = NodeDevice([ELEMENTS_A])
+
+    def interrupted():
+        return device.calls >= 4
+
+    outcome = wait_until_stable(device, quiet=0.45, timeout=3.0, poll=0.15,
+                                sleep=clock.sleep, monotonic=clock.monotonic,
+                                interrupted=interrupted)
+    assert outcome.interrupted is True
+    assert outcome.stable is False
+    assert device.calls == 4
+    # 中断后不再采样:再推进时钟也不会读到设备
+    clock.sleep(1.0)
+    assert device.calls == 4
+
+
+def test_wait_interrupted_before_first_sample_skips_device():
+    clock = Clock()
+    device = NodeDevice([ELEMENTS_A])
+    outcome = wait_until_stable(device, sleep=clock.sleep, monotonic=clock.monotonic,
+                                interrupted=lambda: True)
+    assert outcome.interrupted is True
+    assert outcome.polls == 0
+    assert device.calls == 0
+
+
+def test_settle_note_marks_interrupted():
+    note = settle_note(
+        SettleOutcome(stable=False, elapsed=0.3, polls=3, mode="ui",
+                      capped=False, interrupted=True)
+    )
+    assert note.startswith("settle: interrupted")
+    assert "0.30" in note and "polls=3" in note

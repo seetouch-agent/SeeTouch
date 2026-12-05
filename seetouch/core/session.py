@@ -142,8 +142,7 @@ class Session:
         self.epoch = uuid.uuid4().hex
         self.parent_task_id: str | None = None
         self.dispatched_fingerprints: set[str] = set()
-        # 用户已批准、但尚未真正派发的动作指纹（例如批准后被人工接管打断）。
-        # 只在本次运行内有效，不写入 checkpoint，恢复后必须重新确认。
+        # 已批准但尚未派发的动作指纹与对应的批准范围摘要。仅存内存。
         self.approved_pending: dict[str, str] = {}
         self.target_package: str | None = None
         self.target_reopens: set[str] = set()

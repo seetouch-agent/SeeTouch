@@ -202,6 +202,8 @@ python -m seetouch run "打开设置" --reasoner doubao --max-steps 20 --runs-di
 | `--runs-dir` / `SEETOUCH_RUNS_DIR` | `runs` |
 | `SEETOUCH_LOG_LEVEL` | `INFO` |
 | `SEETOUCH_APPLIST_PATH` | PC 应用索引路径，默认 `~/.seetouch/applist.json` |
+| `SEETOUCH_ACTION_SETTLE_SECONDS` | `1.0`；显式设置时动作后固定等待该秒数（兼容旧行为） |
+| `SEETOUCH_ADAPTIVE_SETTLE` | `1`；设为 `0` 关闭自适应等待，退回固定等待 |
 
 已有环境变量优先于 `.env`。Gemini key 按 `GEMINI_API_KEY → VLM_API_KEY` 读取；Doubao 按 `VLM_API_KEY → DOUBAO_API_KEY` 读取；OpenAI 兼容后端仅读取 `OPENAI_API_KEY`。不同厂商凭据不能混用。
 
@@ -240,6 +242,8 @@ python -m seetouch debug --port 5000
 
 已知OPEN先只读解析并确认来源/目标，拒绝不启动；未核实目标转人工，不自动回桌面试探。黑名单和SRS禁止任务优先拒绝，用户允许不能覆盖。普通多对象发送确认卡显示设备UI可取得的N；无法计数或显式跳转目标不明时转人工。UI变化使原确认失效。意外进入受限前台后停止继续观察和操作。详细口径、E策略来源、B/D适配及未覆盖的隐式intent/隐藏选择集见[跨应用与多对象发送说明](docs/cross-app-bulk-safety.md)。
 
+在当前应用的支付方式页，SeeTouch 能核实具体选项时会询问是否允许本次选择。无法核实的选项转人工接管。界面安全连续三次无法判定时，任务结束并提示回到普通页面后重新发起。
+
 ## 架构与动作
 
 ```text
@@ -255,7 +259,7 @@ seetouch/
 ├── debugger/       # Flask / SocketIO + 原生 Web UI
 └── cli/            # 命令行组装
 android/            # Kotlin / Compose / Chaquopy App
-scripts/            # doctor.py、pull_applist.py、replay.py
+scripts/            # doctor.py、pull_applist.py、replay.py、verify_geometry.py、verify_settle.py
 tests/              # 当前维护的 Python 测试入口
 ```
 
@@ -278,6 +282,8 @@ tests/              # 当前维护的 Python 测试入口
 `COMPLETE` 也可携带 `answer` / `source_step`；`FAIL` 用于模型判断任务无法完成并说明原因；`COMPLETE` 和 `ANSWER` 均支持 `status="failed"` 与 `reason` 表达失败。截图关联不等于答案经过事实核验。CLI/Web 已接入追问及人工接管：CLI 读取终端回答，Web 使用求助卡；回答写入 PinnedInputs 后继续，接管需明确完成才恢复；详见[CLI/Web交互说明](docs/cli-web-human-interactions.md)。答案写入结果摘要，Android 提供结果卡片展示。
 
 设备动作执行后生成结构化结果并写入 `trace.jsonl` 的 `execution` 字段：`status`（ok / failed / rejected）、`dispatched`、`effect`（changed / verified / unchanged / unknown / not_checked）、耗时、错误码和前后前台包名。CLICK、LONG_PRESS、SCROLL、BACK、HOME 比较执行前后的 UI 树与前台应用判断是否生效；TYPE 回读焦点输入框文本校验。判定为 `unchanged` 时，原因写入下一步历史，提示模型换位置或换策略。校验只复用已有观察，不额外调用模型；额外的前后采样可用 `SEETOUCH_VALIDATE_EFFECTS=0` 关闭，此时 `effect` 为 `not_checked`。
+
+动作成功（WAIT / COMPLETE 除外）后，Runner 默认改为自适应等待界面稳定：每 150ms 采样一次 UI 树签名，连续 450ms 无变化即继续下一步，最多等 3 秒；超时会在 trace 标记封顶。等待期间暂停、接管或终止会立即中断，不再读取设备。节点不可用的界面（Mock 设备、纯视觉页面）退回固定等待。每步 `trace.jsonl` 的 `notes` 记录 `settle: stable / capped / interrupted`、采样模式、实际耗时与轮询次数，`phase_timings.settle` 记录本步等待耗时；弹窗自动关闭后同样使用自适应等待。显式设置 `SEETOUCH_ACTION_SETTLE_SECONDS` 时沿用固定等待，`SEETOUCH_ADAPTIVE_SETTLE=0` 也可关闭。模拟器上可用 `python scripts/verify_settle.py` 对比两种模式的每步等待。
 
 每步还会在 `trace.jsonl` 记录两个节点辅助字段：`ui_nodes_read` 表示本步是否读到结构化界面节点（UI 树不可用时为 `false`，模型只看截图）；`node_assist_used` 表示本步动作是否借助节点数据（点击/长按落点匹配到控件，包括被吸附到控件中心）。两者都为 `false` 时，说明该步完全依赖视觉坐标执行，复盘误点时可优先检查这类步骤。
 

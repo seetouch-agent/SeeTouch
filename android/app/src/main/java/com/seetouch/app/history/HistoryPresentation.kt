@@ -6,6 +6,11 @@ import org.json.JSONObject
 
 /** The ordinary history UI uses summaries, never a dump of model/debug JSON. */
 object HistoryPresentation {
+    fun initialScreenshotIndex(sourcePath: String?, screenshots: List<HistoryScreenshot>): Int {
+        if (sourcePath.isNullOrBlank()) return 0
+        return screenshots.indexOfFirst { it.path == sourcePath }.coerceAtLeast(0)
+    }
+
     fun action(value: String): String = when (value.uppercase()) {
         "CLICK" -> "点击"
         "TYPE" -> "输入文字"

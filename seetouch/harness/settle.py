@@ -7,6 +7,9 @@ Appium 的 idle 等待相同的思路——反复采样界面签名,连续一段
 
 只采无障碍节点签名(便宜、稳定)。节点不可用时返回 ``mode="none"``,
 由调用方退回固定等待——不额外截图,避免在敏感页面留下多余读取。
+
+等待期间可传入 ``interrupted`` 回调(暂停/接管/终止)。一旦回调为真立即
+返回,不再采样设备——用户接管后不抢着读界面树(PR-04)。
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ class SettleOutcome:
     polls: int
     mode: str
     capped: bool
+    interrupted: bool = False
 
 
 class _SnapshotDevice(Protocol):
@@ -87,15 +91,19 @@ def wait_until_stable(
     poll: float = DEFAULT_POLL_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
     monotonic: Callable[[], float] = time.monotonic,
+    interrupted: Callable[[], bool] | None = None,
 ) -> SettleOutcome:
     """等到界面连续 ``quiet`` 秒不变,最多等 ``timeout`` 秒。
 
     参数全部可注入,便于测试里用假时钟跑,不产生真实等待。
+    ``interrupted`` 返回真时立刻结束,且不再读取设备。
     """
     if quiet < 0 or timeout <= 0 or poll <= 0:
         raise ValueError("quiet must be >= 0, timeout and poll must be > 0")
 
     start = monotonic()
+    if interrupted is not None and interrupted():
+        return SettleOutcome(False, 0.0, 0, "none", False, True)
     signature, mode = _sample(device)
     polls = 1
     if signature is None:
@@ -105,6 +113,8 @@ def wait_until_stable(
     changed_at = start
     while True:
         now = monotonic()
+        if interrupted is not None and interrupted():
+            return SettleOutcome(False, now - start, polls, mode, False, True)
         if now - changed_at >= quiet:
             return SettleOutcome(True, now - start, polls, mode, False)
         if now - start >= timeout:
@@ -127,7 +137,10 @@ def settle_note(outcome: SettleOutcome | None) -> str:
     """把稳定等待结果压成一条 trace note。"""
     if outcome is None:
         return "settle: fixed"
-    state = "stable" if outcome.stable else ("capped" if outcome.capped else "unsupported")
+    if outcome.interrupted:
+        state = "interrupted"
+    else:
+        state = "stable" if outcome.stable else ("capped" if outcome.capped else "unsupported")
     return (
         f"settle: {state} mode={outcome.mode} "
         f"elapsed={outcome.elapsed:.2f}s polls={outcome.polls}"

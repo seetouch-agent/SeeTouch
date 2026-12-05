@@ -4,6 +4,7 @@ import io
 import json
 import marshal
 from pathlib import Path
+import struct
 import zipfile
 
 import pytest
@@ -42,6 +43,56 @@ def pyc(contents, filename="build/path/module.py"):
     return importlib.util.MAGIC_NUMBER + b"\0" * 12 + marshal.dumps(code)
 
 
+NATIVE_LIB = "lib/arm64-v8a/libpython3.12.so"
+PAGE_16K = 0x4000
+PAGE_4K = 0x1000
+
+
+def minimal_elf(load_align, *, elf_class=2, segments=(1, 1)):
+    """Smallest 64/32-bit little-endian ELF with PT_LOAD headers at a chosen p_align.
+
+    Mirrors what the loader reads, so alignment regressions are caught without a
+    real Chaquopy toolchain in the test environment.
+    """
+    is64 = elf_class == 2
+    header_size = 64 if is64 else 52
+    phentsize = 56 if is64 else 32
+    ident = b"\x7fELF" + bytes([elf_class, 1, 1]) + b"\0" * 9
+    if is64:
+        header = ident + struct.pack("<HHIQQQIHHHHHH", 2, 183, 1, 0, header_size, 0, 0,
+                                     header_size, phentsize, len(segments), 0, 0, 0)
+        phdr = b"".join(struct.pack("<IIQQQQQQ", kind, 5, 0, 0, 0, 0, 0, load_align)
+                        for kind in segments)
+    else:
+        header = ident + struct.pack("<HHIIIIIHHHHHH", 2, 40, 1, 0, header_size, 0, 0,
+                                     header_size, phentsize, len(segments), 0, 0, 0)
+        phdr = b"".join(struct.pack("<IIIIIIII", kind, 0, 0, 0, 0, 0, 5, load_align)
+                        for kind in segments)
+    return header + phdr
+
+
+def alignment_apk(source, apk, *libraries):
+    """Candidate whose native libraries are exactly the supplied (name, ELF bytes) pairs."""
+    buffer = io.BytesIO()
+    data = provenance(source)
+    members = {}
+    for path in data["inputs"]:
+        if not path.startswith(("seetouch/", "android/app/src/main/python/")):
+            continue
+        runtime = path if path.startswith("seetouch/") else path.removeprefix("android/app/src/main/python/")
+        contents = (source / path).read_bytes()
+        members[runtime + "c" if runtime.endswith(".py") else runtime] = pyc(contents) if runtime.endswith(".py") else contents
+    with zipfile.ZipFile(buffer, "w") as app:
+        for name, contents in members.items():
+            app.writestr(name, contents)
+    with zipfile.ZipFile(apk, "w") as package:
+        package.writestr("assets/build-provenance.json", json.dumps(data))
+        package.writestr("assets/chaquopy/app.imy", buffer.getvalue())
+        for name, contents in libraries:
+            package.writestr(name, contents)
+    return apk
+
+
 def candidate_apk(source, apk, *, changes=None, omitted=(), extras=None):
     data = provenance(source)
     members = {}
@@ -62,6 +113,8 @@ def candidate_apk(source, apk, *, changes=None, omitted=(), extras=None):
     with zipfile.ZipFile(apk, "w") as package:
         package.writestr("assets/build-provenance.json", json.dumps(data))
         package.writestr("assets/chaquopy/app.imy", buffer.getvalue())
+        # Native libraries live at APK top level, never inside app.imy.
+        package.writestr(NATIVE_LIB, minimal_elf(PAGE_16K))
     return apk
 
 
@@ -253,3 +306,87 @@ def test_copy_cannot_publish_changed_bytes_under_verified_hash(source, tmp_path,
     with pytest.raises(release.VerificationError, match="changed during packaging"):
         release.package_candidate(apk, source, Path("sdk"), output)
     assert not (output / "manifest.json").exists()
+
+
+# --- 16KB page alignment (#76) ---------------------------------------------
+# Android 15+ 的 16KB 页设备按 PT_LOAD.p_align 决定映射粒度；这里固定住判定口径，
+# 避免以后换成 Chaquopy 版本时静默退化到 4KB 而对真机不可见。
+
+
+@pytest.mark.parametrize("elf_class", [2, 1])
+def test_elf_load_alignments_reads_64_and_32_bit_program_headers(elf_class):
+    assert release.elf_load_alignments(minimal_elf(PAGE_16K, elf_class=elf_class)) == [PAGE_16K, PAGE_16K]
+
+
+def test_elf_load_alignments_ignores_non_load_segments():
+    # PT_NOTE(4) 与 PT_GNU_STACK 不是 PT_LOAD，不能参与判定。
+    segments = (4, 1, 1)
+    assert release.elf_load_alignments(minimal_elf(PAGE_16K, segments=segments)) == [PAGE_16K, PAGE_16K]
+
+
+@pytest.mark.parametrize("bad", [b"", b"MZ" + b"\0" * 64, b"\x7fELF" + b"\0" * 10])
+def test_elf_load_alignments_rejects_non_elf_instead_of_passing(bad):
+    with pytest.raises(release.VerificationError):
+        release.elf_load_alignments(bad)
+
+
+def test_elf_load_alignments_rejects_big_endian():
+    data = bytearray(minimal_elf(PAGE_16K))
+    data[5] = 2
+    with pytest.raises(release.VerificationError, match="little-endian"):
+        release.elf_load_alignments(bytes(data))
+
+
+def test_elf_load_alignments_rejects_truncated_program_header_table():
+    with pytest.raises(release.VerificationError, match="Truncated ELF program header"):
+        release.elf_load_alignments(minimal_elf(PAGE_16K)[:60])
+
+
+def test_4kb_aligned_library_is_rejected(source, tmp_path, monkeypatch):
+    apk = alignment_apk(source, tmp_path / "four-k.apk", (NATIVE_LIB, minimal_elf(PAGE_4K)))
+    monkeypatch.setattr(release, "sdk_tool", lambda sdk, name: Path(name))
+    monkeypatch.setattr(release, "run_tool", lambda command: "")
+    with zipfile.ZipFile(apk) as package:
+        with pytest.raises(release.VerificationError, match="16KB page alignment failed"):
+            release.verify_page_alignment(package, apk, Path("sdk"))
+
+
+def test_one_misaligned_library_among_many_is_rejected(source, tmp_path, monkeypatch):
+    apk = alignment_apk(source, tmp_path / "mixed.apk",
+                        (NATIVE_LIB, minimal_elf(PAGE_16K)),
+                        ("assets/chaquopy/bootstrap-native/arm64-v8a/zlib.cpython-312.so", minimal_elf(PAGE_4K)))
+    monkeypatch.setattr(release, "sdk_tool", lambda sdk, name: Path(name))
+    monkeypatch.setattr(release, "run_tool", lambda command: "")
+    with zipfile.ZipFile(apk) as package:
+        with pytest.raises(release.VerificationError, match="zlib.cpython-312.so"):
+            release.verify_page_alignment(package, apk, Path("sdk"))
+
+
+def test_aligned_libraries_record_evidence_and_run_official_zipalign(source, tmp_path, monkeypatch):
+    apk = alignment_apk(source, tmp_path / "aligned.apk",
+                        (NATIVE_LIB, minimal_elf(PAGE_16K)),
+                        ("assets/chaquopy/bootstrap-native/arm64-v8a/zlib.cpython-312.so", minimal_elf(PAGE_16K)))
+    monkeypatch.setattr(release, "sdk_tool", lambda sdk, name: Path(name))
+    commands = []
+    monkeypatch.setattr(release, "run_tool", lambda command: commands.append(command) or "Verification successful")
+    with zipfile.ZipFile(apk) as package:
+        result = release.verify_page_alignment(package, apk, Path("sdk"))
+    assert result == {"required_bytes": PAGE_16K, "elf_files_checked": 2,
+                      "all_load_segments_aligned": True, "zipalign_16k": True}
+    # 官方工具仍是权威口径：必须真的调用 -P 16，不能只靠自研 ELF 解析。
+    assert commands[0][1:] == ["-c", "-P", "16", "-v", "4", str(apk)]
+
+
+def test_apk_without_native_libraries_is_rejected(source, tmp_path, monkeypatch):
+    apk = candidate_apk(source, tmp_path / "no-so.apk")
+    with zipfile.ZipFile(apk) as package:
+        members = [name for name in package.namelist() if name != NATIVE_LIB]
+    stripped = tmp_path / "stripped.apk"
+    with zipfile.ZipFile(apk) as package, zipfile.ZipFile(stripped, "w") as out:
+        for name in members:
+            out.writestr(name, package.read(name))
+    monkeypatch.setattr(release, "sdk_tool", lambda sdk, name: Path(name))
+    monkeypatch.setattr(release, "run_tool", lambda command: "")
+    with zipfile.ZipFile(stripped) as package:
+        with pytest.raises(release.VerificationError, match="no native libraries"):
+            release.verify_page_alignment(package, stripped, Path("sdk"))
