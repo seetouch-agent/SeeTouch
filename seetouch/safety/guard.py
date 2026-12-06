@@ -31,14 +31,20 @@ _RISK_LEVELS = {"low", "medium", "high"}
 # 硬边界：模型说 low/medium 也不能放行的不可逆动作。只认设备 UI 上的明确证据，
 # 不按任务描述或模型自述文字猜语义。
 _IRREVERSIBLE_LABELS = {
-    "支付": {"立即支付", "确认支付", "立即付款", "确认付款", "付款", "提交订单"},
-    "删除": {"删除", "确认删除", "清空", "清除数据"},
-    "发送": {"发送", "发送消息", "确认发送"},
+    "支付": {"立即支付", "确认支付", "立即付款", "确认付款", "付款", "提交订单", "pay", "payment", "submit"},
+    "删除": {"删除", "确认删除", "清空", "清除数据", "delete", "remove", "清除"},
+    "发送": {"发送", "发送消息", "确认发送", "send", "transfer"},
 }
+_GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "continue"}
 _IRREVERSIBLE_CONTEXT = {
-    "支付": ("支付", "付款", "订单", "金额", "结算"),
-    "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除"),
-    "发送": ("发送给", "收件人", "消息", "联系人", "聊天"),
+    "支付": ("支付", "付款", "订单", "金额", "结算", "pay", "payment", "order"),
+    "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除", "delete", "remove"),
+    "发送": ("发送给", "收件人", "消息", "联系人", "聊天", "send", "recipient"),
+}
+_SUMMARY_IRREVERSIBLE = {
+    "支付": ("支付", "付款", "下单", "提交订单", "pay", "payment"),
+    "删除": ("删除", "清空", "delete", "remove"),
+    "发送": ("发送", "转发", "send", "forward"),
 }
 
 
@@ -60,11 +66,19 @@ def _target_label(out: ActionOutput, ui_context: str) -> str:
 def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
     if out.action.type not in {"CLICK", "LONG_PRESS"}:
         return ""
-    label = _target_label(out, ui_context)
-    screen = " ".join((ui_context, out.screen_summary or "", out.action_summary or ""))
+    label = _target_label(out, ui_context).lower()
+    screen = " ".join((ui_context, out.screen_summary or "", out.action_summary or "")).lower()
     for kind, labels in _IRREVERSIBLE_LABELS.items():
-        if any(word in label for word in labels) and any(word in screen for word in _IRREVERSIBLE_CONTEXT[kind]):
+        clicked = bool(label) and (any(word.lower() in label for word in labels)
+                                  or any(word in label for word in _GENERIC_CONFIRM))
+        if clicked and any(word.lower() in screen for word in _IRREVERSIBLE_CONTEXT[kind]):
             return kind
+    # 没有可定位的 UI 节点时，按模型声明的动作意图 fail-closed（宁可多问一次）。
+    if not label and out.action.type == "CLICK":
+        summary = (out.action_summary or "").lower()
+        for kind, words in _SUMMARY_IRREVERSIBLE.items():
+            if any(word.lower() in summary for word in words):
+                return kind
     return ""
 
 
@@ -74,7 +88,12 @@ def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
     if risk not in _RISK_LEVELS:
         risk = "medium"
     reason = getattr(out, "risk_reason", "") or f"risk={risk}"
-    return RiskAssessment(risk == "high", "model", reason)
+    if risk == "high":
+        return RiskAssessment(True, "model", reason)
+    kind = _irreversible_evidence(out, ui_context)
+    if kind:
+        return RiskAssessment(True, "device_boundary", kind)
+    return RiskAssessment(False, "model", reason)
 
 
 def action_is_sensitive(out: ActionOutput) -> bool:

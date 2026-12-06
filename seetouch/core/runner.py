@@ -1749,9 +1749,10 @@ class Runner:
         if decision is not None and not decision.allowed:
             self._pause_recovery(DeviceFailure(decision.code, decision.reason, retryable=False), 1)
         expected = self._expected_open_target
+        self._expected_open_target = None  # 只对紧邻的下一次观察生效，避免延迟误采纳
         if expected and package == expected:
-            self._expected_open_target = None
-        elif (self.interaction is not None and before and package and package != before
+            pass
+        elif (before and package and package != before
               and not is_desktop_package(package)
               and package not in {"android", "com.android.systemui", "com.seetouch.app"}
               and "permissioncontroller" not in package):

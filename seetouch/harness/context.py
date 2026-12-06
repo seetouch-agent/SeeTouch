@@ -178,6 +178,27 @@ def _digest_older(records: Sequence[Any], limit_notes: int = 6) -> str:
     return "\n".join(parts)
 
 
+def _fit_suffix(text: str, available: int) -> str:
+    """在预算内保留文本尾部（最近的步骤），按行边界优先。"""
+    if available <= 0 or not text:
+        return ""
+    if estimate_tokens(text) <= available:
+        return text
+    lo, hi = 0, len(text)
+    best = ""
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        candidate = text[mid:]
+        if estimate_tokens(candidate) <= available:
+            best = candidate
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    if "\n" in best:
+        best = best.split("\n", 1)[1]
+    return best
+
+
 def compact_history(
     history: Sequence[Any],
     *,
@@ -195,13 +216,8 @@ def compact_history(
     if available <= 0:
         # 预算再紧也保留最近一步的骨架，避免模型完全失忆。
         if history:
-            text = _render_step(history[-1])
-            limit = max(200, available * 2) if available > 0 else 400
-            if len(text) > limit:
-                text = text[-limit:]
-                if "\n" in text:
-                    text = text.split("\n", 1)[1]
-            return CompactionResult(text=text, kept_steps=1,
+            text = _fit_suffix(_render_step(history[-1]), available)
+            return CompactionResult(text=text, kept_steps=1 if text else 0,
                                     compressed=True, dropped_steps=len(history) - 1,
                                     estimated_tokens=estimate_tokens(text))
         return CompactionResult(text="无", compressed=True, dropped_steps=0)
@@ -238,16 +254,14 @@ def compact_history(
 
     # 2) 仍然超预算：把摘要本身截断（保留最近步骤的完整信息）
     if used > available and text:
-        cut = max(0, available * 2)
-        if cut and len(text) > cut:
-            text = text[-cut:]
-            if "\n" in text:  # 保留尾部，避免丢掉最近步骤
-                text = text.split("\n", 1)[1]
+        text = _fit_suffix(text, available)
         used = estimate_tokens(text)
 
+    text = _fit_suffix(text, available) if text else text
+    kept_steps = sum(1 for line in text.splitlines() if line.lstrip().startswith("Step "))
     return CompactionResult(
         text=text,
-        kept_steps=len(recent),
+        kept_steps=max(kept_steps, 0) if text else 0,
         digested_steps=len(older),
         dropped_steps=0,
         estimated_tokens=used,

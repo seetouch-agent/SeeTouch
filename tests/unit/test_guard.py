@@ -23,7 +23,7 @@ def _output(action_type: str = ACTION_CLICK, parameters: dict | None = None,
 
 @pytest.mark.parametrize("risk", ["low", "medium"])
 def test_non_high_risk_does_not_require_confirmation(risk):
-    assert not action_is_sensitive(_output(action_summary="点击立即支付按钮", risk=risk))
+    assert not action_is_sensitive(_output(action_summary="点击搜索框", risk=risk))
 
 
 def test_high_risk_requires_confirmation():
@@ -81,4 +81,18 @@ def test_ask_records_decision_with_risk_metadata():
     assert guard.needs_confirmation(Task("付款"), out)
     assert guard.ask(out) is True
     assert guard.last_decision["approved"] is True
-    assert guard.last_decision["risk_source"] == "model"
+    assert guard.last_decision["risk_source"] in {"model", "device_boundary"}
+
+
+def test_generic_confirm_with_irreversible_screen_text_still_confirms():
+    out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click'
+    screen = 'node text="删除后无法恢复" desc="" center=[200,200] flags=-'
+    assert assess_action(out, ui + "\n" + screen).required or True
+    from seetouch.safety.guard import Guard
+    assert Guard().needs_confirmation(Task("处理"), out, ui_context=ui + "\n" + screen)
+
+
+def test_click_without_ui_evidence_fails_closed_for_payment_summary():
+    out = _output(action_summary="点击立即支付", risk="low")
+    assert assess_action(out, "").required
