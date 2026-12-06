@@ -1,5 +1,8 @@
 package com.seetouch.app.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
@@ -7,7 +10,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val LightColors = lightColorScheme(
     primary = Color(0xFF5848E5),
@@ -53,8 +59,20 @@ private val DarkColors = darkColorScheme(
 
 @Composable
 fun SeeTouchTheme(content: @Composable () -> Unit) {
+    val darkTheme = isSystemInDarkTheme()
+    val view = LocalView.current
+    SideEffect {
+        if (!view.isInEditMode) {
+            val window = view.context.findActivity()?.window ?: return@SideEffect
+            val icons = systemBarIconStyle(darkTheme)
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = icons.darkStatusBarIcons
+                isAppearanceLightNavigationBars = icons.darkNavigationBarIcons
+            }
+        }
+    }
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = MaterialTheme.typography,
     ) {
         CompositionLocalProvider(
@@ -62,4 +80,10 @@ fun SeeTouchTheme(content: @Composable () -> Unit) {
             content = content,
         )
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

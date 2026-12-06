@@ -116,7 +116,7 @@ val coreSources = listOf(
     "task/QuestionWaiter.kt", "task/RecoveryCandidate.kt", "task/RecoveryPolicy.kt",
     "task/TaskControl.kt", "task/TaskProgress.kt", "task/TaskResult.kt",
     "task/TaskResultStore.kt", "task/TaskScreenPolicy.kt", "task/TaskState.kt",
-    "ui/ScreenshotViewport.kt"
+    "ui/ScreenshotViewport.kt", "ui/SystemBars.kt"
 )
 val androidSources = listOf(
     "SeeTouchApplication.kt", "appindex/PackageManagerAppIndexProvider.kt", "bridge/DeviceBridge.kt",
