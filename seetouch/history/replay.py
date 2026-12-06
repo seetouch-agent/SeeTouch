@@ -67,6 +67,11 @@ function eventText(event) {
   if (kind === 'app_switch') return '切换应用：' + value(event.from_label || event.from) + ' → ' + value(event.to_label || event.to);
   if (['ask_user','question','interaction_requested'].includes(kind)) return '向用户提问：' + value(event.question);
   if (['user_answer','answer','interaction_answer'].includes(kind)) return '用户回答：' + value(event.answer);
+  if (kind === 'confirmation_redirect') return '已补充新指示，将重新观察页面' + (value(event.note).trim() ? '：' + value(event.note).slice(0,1000) : '');
+  if (kind === 'unexpected_foreground') return '观察到任务以外的应用，执行器已提示模型核对目标';
+  if (kind === 'takeover_unresolved') return '多次人工接管后界面仍未恢复，自动执行已停止';
+  if (kind === 'confirmation' && event.approved === false && event.choice !== 'interrupted' && value(event.note).trim())
+    return '你已拒绝本次操作并补充新指示，将重新观察页面';
   if (kind === 'confirmation_invalidated') return '敏感操作确认已取消';
   if (kind === 'confirmation_reused') return '敏感操作确认：复用上次批准';
   if (kind === 'confirmation_interrupted') return '敏感操作确认被系统打断，稍后重试';
