@@ -149,6 +149,6 @@ def test_unexpected_foreground_is_reported_to_model(tmp_path):
     runner._target_app = "com.android.settings"
     note = runner._observe_app(runner.session, 1)
     assert "意外切到 com.tencent.mm" in note
-    assert runner._target_app == "com.tencent.mm"
+    assert runner._target_app == "com.android.settings"
     text = (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8")
     assert "unexpected_foreground" in text

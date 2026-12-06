@@ -28,6 +28,45 @@ class RiskAssessment:
 
 _RISK_LEVELS = {"low", "medium", "high"}
 
+# 硬边界：模型说 low/medium 也不能放行的不可逆动作。只认设备 UI 上的明确证据，
+# 不按任务描述或模型自述文字猜语义。
+_IRREVERSIBLE_LABELS = {
+    "支付": {"立即支付", "确认支付", "立即付款", "确认付款", "付款", "提交订单"},
+    "删除": {"删除", "确认删除", "清空", "清除数据"},
+    "发送": {"发送", "发送消息", "确认发送"},
+}
+_IRREVERSIBLE_CONTEXT = {
+    "支付": ("支付", "付款", "订单", "金额", "结算"),
+    "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除"),
+    "发送": ("发送给", "收件人", "消息", "联系人", "聊天"),
+}
+
+
+def _target_label(out: ActionOutput, ui_context: str) -> str:
+    point = out.action.parameters.get("point")
+    if not isinstance(point, (list, tuple)) or len(point) != 2:
+        return ""
+    import re
+    for row in ui_context.splitlines():
+        center = re.search(r'center=\[(\d+),\s*(\d+)\]', row)
+        if not center or "click" not in row.split("flags=")[-1]:
+            continue
+        distance = sum((float(p) - int(c)) ** 2 for p, c in zip(point, center.groups()))
+        if distance <= 40 ** 2:
+            return " ".join(re.findall(r'(?:text|desc)="([^"]*)"', row))
+    return ""
+
+
+def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
+    if out.action.type not in {"CLICK", "LONG_PRESS"}:
+        return ""
+    label = _target_label(out, ui_context)
+    screen = " ".join((ui_context, out.screen_summary or "", out.action_summary or ""))
+    for kind, labels in _IRREVERSIBLE_LABELS.items():
+        if any(word in label for word in labels) and any(word in screen for word in _IRREVERSIBLE_CONTEXT[kind]):
+            return kind
+    return ""
+
 
 def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
     """由模型自报的风险等级驱动；模型未给或非法时按 medium（不拦）。"""
@@ -68,6 +107,11 @@ class Guard:
         # 设备上下文（跨应用/群发/支付方式）是硬边界，优先于模型风险；
         # 其余交给模型自报的 risk，不再用关键词猜语义。
         self.confirmation_context = context or {}
+        if not self.confirmation_context:
+            kind = _irreversible_evidence(out, ui_context)
+            if kind:
+                self.last_assessment = RiskAssessment(True, "device_boundary", kind)
+                return True
         if self.confirmation_context:
             self.last_assessment = RiskAssessment(
                 True, "device_context", str(self.confirmation_context.get("category") or ""))

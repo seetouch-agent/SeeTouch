@@ -22,7 +22,7 @@ from ..safety.action_context import (
     blocked_target_label, bulk_context, has_payment_method_heading, payment_method_context, resolve_target,
     unverified_payment_option,
 )
-from .control import ExecutionControl, ReobserveRequired, RunStopped
+from .control import ExecutionControl, ReobserveRequired, RunStopped, TakeoverUnresolved
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
 from .event_bus import (
@@ -109,6 +109,11 @@ from ..memory.learning import finish_learning, memory_prompt
 logger = logging.getLogger(__name__)
 
 
+def _takeover_unresolved_reason(unresolved: TakeoverUnresolved) -> str:
+    return (f"连续 {unresolved.count} 次接管后屏幕仍未恢复"
+            f"（{unresolved.reason or unresolved.status}），已停止自动操作。")
+
+
 class Runner:
     """单任务执行器。
 
@@ -155,6 +160,7 @@ class Runner:
         max_popup_dismissals: int = 2,
         track_apps: bool = True,
         recovery_policy: RecoveryPolicy | None = None,
+        max_takeovers_per_step: int = 3,
     ):
         self.device = device
         self.reasoner = reasoner
@@ -191,6 +197,8 @@ class Runner:
             raise ValueError("model_retry_backoff_seconds must be >= 0")
         if max_popup_dismissals < 0:
             raise ValueError("max_popup_dismissals must be >= 0")
+        if max_takeovers_per_step < 1:
+            raise ValueError("max_takeovers_per_step must be >= 1")
         if max_tokens is not None and max_tokens <= 0:
             raise ValueError("max_tokens must be positive or None")
         self.task_timeout_seconds = task_timeout_seconds
@@ -202,6 +210,9 @@ class Runner:
         self.validate_effects = validate_effects
         self.handle_popups = handle_popups
         self.max_popup_dismissals = max_popup_dismissals
+        self.max_takeovers_per_step = max_takeovers_per_step
+        self._takeover_signature: tuple[str, str] | None = None
+        self._takeover_streak = 0
         self.track_apps = track_apps
         self.recovery_policy = recovery_policy or RecoveryPolicy()
         self._interaction_context: list[str] = []
@@ -256,6 +267,8 @@ class Runner:
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
         self._unverified_screen_streak = 0
+        self._takeover_signature = None
+        self._takeover_streak = 0
         config = getattr(self.reasoner, "_config", None)
         model_id = getattr(config, "model_id", None)
         if not isinstance(model_id, str):
@@ -388,6 +401,8 @@ class Runner:
                 self._check_takeover(check_nodes=True)
                 result = self._step_once(step, revision, attempt)
                 self._unverified_screen_streak = 0
+                self._takeover_signature = None
+                self._takeover_streak = 0
                 result = self._finish_checkpoint_failure(result)
                 if result.terminal and self.memory_store:
                     try:
@@ -410,6 +425,9 @@ class Runner:
                     attempt += 1
                 except ReobserveRequired:
                     attempt += 1
+                except TakeoverUnresolved as unresolved:
+                    return self._failure_result(step, "screen_safety_unresolved",
+                                                _takeover_unresolved_reason(unresolved))
                 except RunStopped:
                     return self._stopped_result(step)
                 except InteractionUnavailable:
@@ -431,6 +449,9 @@ class Runner:
                 return self._failure_result(step, exc.code, str(exc))
             except ReobserveRequired:
                 attempt += 1
+            except TakeoverUnresolved as unresolved:
+                return self._failure_result(step, "screen_safety_unresolved",
+                                            _takeover_unresolved_reason(unresolved))
             except RunStopped:
                 return self._stopped_result(step)
             except InteractionUnavailable:
@@ -1465,7 +1486,7 @@ class Runner:
                 raise CheckpointWriteError("after_dispatch", action=Action(ACTION_OPEN, {"app_name": target}),
                                            dispatched=True, execution_success=True) from None
             raise
-        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired):
+        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired, TakeoverUnresolved):
             raise
         except Exception:
             raise TargetAppRecoveryFailed("目标应用重新打开失败。", code=code) from None
@@ -1627,6 +1648,20 @@ class Runner:
                 raise ReobserveRequired()
         else:
             self._unverified_screen_streak = 0
+        # 同一块敏感界面反复出现时,"继续"并不能让流程前进:
+        # 观察到的还是同一屏,又会回到这里。必须设上限,否则会死循环。
+        signature = (status, reason)
+        if signature == self._takeover_signature:
+            self._takeover_streak += 1
+        else:
+            self._takeover_signature = signature
+            self._takeover_streak = 1
+        if self._takeover_streak > self.max_takeovers_per_step:
+            self._session.record_interaction({
+                "type": "takeover_unresolved", "status": status, "reason": reason,
+                "count": self._takeover_streak,
+            })
+            raise TakeoverUnresolved(status, reason, self._takeover_streak)
         reply = self.interaction({"type": "TAKE_OVER", "reason": reason})
         if reply.get("status") == "stopped":
             raise RunStopped()
@@ -1725,9 +1760,7 @@ class Runner:
                                         "from": before, "to": package})
             # 借鉴 Codex：把异常状态交给模型判断，而不是硬接管。
             note = (f"注意：前台从 {before} 意外切到 {package}。如果不是你主动打开的，"
-                    "请先返回原应用或说明原因；不要在原应用之外继续操作。")
-            self._target_app = package
-            session.target_package = package
+                    "请先返回原应用；不要在原应用之外继续操作。")
             return note
         if package and not is_desktop_package(package) and package not in {
                 "android", "com.android.systemui", "com.seetouch.app"} and "permissioncontroller" not in package:
@@ -2202,6 +2235,7 @@ class Runner:
             if not self._approved_open_target:
                 raise RuntimeError("OPEN has no approved target")
             self.device.open_resolved_app(self._approved_open_target)
+            self._expected_open_target = self._approved_open_target
         elif action.type == ACTION_BACK:
             self.device.back()
         elif action.type == ACTION_HOME:

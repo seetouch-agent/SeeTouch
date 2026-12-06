@@ -87,6 +87,18 @@ def test_credential_type_is_replaced_with_takeover_without_device_input(tmp_path
         assert "Pass123" not in path.read_text(encoding="utf-8")
 
 
+def test_repeated_takeover_of_same_screen_stops_instead_of_looping(tmp_path):
+    """同一块敏感界面反复出现时必须终止,否则会无限"继续→重观察"并写爆历史库。"""
+    interact = Mock(return_value={"status": "resumed"})
+    runner, device, _ = make_runner(tmp_path, [ActionOutput(Action("WAIT"))], interaction=interact)
+    device.takeover_reason.return_value = "检测到密码输入框"
+    result = runner.run(Task("查看页面"))
+    assert result.terminal_reason == "screen_safety_unresolved"
+    assert interact.call_count == runner.max_takeovers_per_step
+    events = (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8")
+    assert "takeover_unresolved" in events
+
+
 def test_persistence_redacts_nested_events_and_bare_echoes(tmp_path):
     session = Session(Task("密码=TestSecret"), tmp_path)
     session.record_interaction({"type": "user_answer", "answer": "验证码:654321", "nested": ["TestSecret"]})

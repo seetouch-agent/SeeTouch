@@ -256,7 +256,7 @@ def test_payment_selection_cannot_authorize_subsequent_payment(tmp_path):
     })
     assert runner.run(Task("选择支付方式并查看下一步")).aborted_reason == "user_denied"
     device.click.assert_called_once_with(500, 500)
-    assert len(requests) == 2 and requests[1]["risk_source"] in {"model", "device_context"}
+    assert len(requests) == 2 and requests[1]["risk_source"] in {"model", "device_context", "device_boundary"}
 
 
 def test_unexpected_financial_switch_after_payment_choice_blocks_next_observation(tmp_path):
