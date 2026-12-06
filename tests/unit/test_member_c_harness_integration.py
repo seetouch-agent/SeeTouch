@@ -42,7 +42,7 @@ def test_confirmation_uses_final_grounded_target_and_preserves_action_results(tm
     device.ui_elements.return_value = [{"text": "发送", "bounds": [450, 200, 550, 300], "clickable": True}]
     result = runner.run(Task("处理一下"))
     assert requests[0]["parameters"]["point"] == [500, 250]
-    assert requests[0]["risk_source"] == "model"
+    assert requests[0]["risk_source"] in {"model", "device_boundary"}
     assert device.click.call_count == int(approved)
     assert result.completed is approved
     if approved:

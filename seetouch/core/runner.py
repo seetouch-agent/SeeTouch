@@ -264,6 +264,7 @@ class Runner:
             r"(?:通讯录.{0,12}(?:所有|全部)|群发|全体).{0,30}(?:推广|广告)",))
         self._approved_open_target = None
         self._expected_open_target = None
+        self._unexpected_foreground: str | None = None
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
         self._unverified_screen_streak = 0
@@ -1751,6 +1752,11 @@ class Runner:
         expected = self._expected_open_target
         if expected is not None and package:
             self._expected_open_target = None  # 只在拿到有效前台的观察里消费
+        if self._unexpected_foreground is not None and package != self._unexpected_foreground:
+            self._unexpected_foreground = None  # 前台变了，重新判定
+        if self._unexpected_foreground is not None and package == self._unexpected_foreground:
+            return (f"注意：前台仍是意外应用 {package}。请先返回原应用；"
+                    "在确认之前不会把它当作任务目标。")
         unexpected = False
         if expected is not None and package and package != expected:
             unexpected = True
@@ -1763,6 +1769,7 @@ class Runner:
             # 未批准的第三方前台（#92）：先让用户确认，再把它当作新目标继续。
             session.record_interaction({"type": "unexpected_foreground", "step": step,
                                         "from": before, "to": package})
+            self._unexpected_foreground = package
             # 借鉴 Codex：把异常状态交给模型判断，而不是硬接管。
             note = (f"注意：前台从 {before} 意外切到 {package}。如果不是你主动打开的，"
                     "请先返回原应用；不要在原应用之外继续操作。")

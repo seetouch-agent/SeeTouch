@@ -37,10 +37,11 @@ _IRREVERSIBLE_LABELS = {
 }
 _GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "continue"}
 _IRREVERSIBLE_CONTEXT = {
-    "支付": ("支付", "付款", "订单", "金额", "结算", "pay", "payment", "order"),
+    "支付": ("支付", "付款", "订单", "金额", "结算", "购买", "扣款", "pay", "payment", "order"),
     "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除",
-             "删除", "清空", "撤销", "delete", "remove"),
-    "发送": ("发送给", "收件人", "消息", "联系人", "聊天", "send", "recipient"),
+             "删除", "清空", "撤销", "移除", "卸载", "delete", "remove", "uninstall"),
+    "发送": ("发送", "确认发送", "发送给", "收件人", "消息", "文本", "短信", "联系人", "聊天",
+             "send", "recipient", "message"),
 }
 _SUMMARY_IRREVERSIBLE = {
     "支付": ("支付", "付款", "下单", "提交订单", "pay", "payment"),

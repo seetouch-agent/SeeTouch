@@ -116,3 +116,10 @@ def test_payment_summary_fails_closed_even_if_label_is_unrelated():
 def test_click_without_ui_evidence_fails_closed_for_payment_summary():
     out = _output(action_summary="点击立即支付", risk="low")
     assert assess_action(out, "").required
+
+
+@pytest.mark.parametrize("screen_text", ["确定发送吗？", "确认发送？", "确认购买？", "立即购买 ¥6.00", "确定移除吗？", "确认卸载？"])
+def test_generic_confirm_with_irreversible_synonyms(screen_text):
+    out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + screen_text).required
