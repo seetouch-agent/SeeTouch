@@ -45,7 +45,13 @@ def bulk_context(task: str, summary: str, ui: str, action: str) -> dict:
         return {}
     count = _recipient_count(ui)
     bulk = bulk_intent(task + " " + summary + " " + ui) or (count is not None and count > 1)
-    if not bulk or not re.search(r"发送|转发|全选|多选|群发|\b(send|forward|select)\b", summary + " " + ui, re.I):
+    if not bulk:
+        return {}
+    # 只有“发送/转发类动作”或明确的“多选/全选”界面才算群发；
+    # 普通页面（如时钟加号）即使文案里出现“闹钟/群”也不应转人工（#91）。
+    send_like = re.search(r"发送|转发|群发|\b(send|forward)\b", summary, re.I)
+    multiselect = re.search(r"全选|多选|已选|已勾选|\bselected\b", ui, re.I)
+    if count is None and not (send_like or multiselect):
         return {}
     return {"category": "bulk_send", "recipient_count": count,
             "count_source": "device_ui" if count is not None else "unknown",

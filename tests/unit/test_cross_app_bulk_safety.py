@@ -368,3 +368,10 @@ def test_device_count_triggers_bulk_gate_without_task_keywords(tmp_path):
 def test_financial_app_phrasings_blocked(instruction):
     from seetouch.safety.policy import SafetyPolicy
     assert not SafetyPolicy().check_task(instruction).allowed
+
+
+def test_clock_add_alarm_is_not_bulk_send():
+    from seetouch.safety.action_context import bulk_context
+    ui = ('class="android.widget.Button" text="+" desc="添加闹钟" center=[500,867] bounds=[440,820,560,900] flags=-')
+    assert bulk_context("进入新增闹钟然后取消不保存", "点击底部加号", ui, "CLICK") == {}
+
