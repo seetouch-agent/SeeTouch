@@ -151,3 +151,17 @@ def test_confirm_cancel_account_label():
     out = _output(action_summary="点击确认注销", risk="low", parameters={"point": [500, 500]})
     ui = '- class="android.widget.Button" text="确认注销" desc="" center=[500,500] flags=click'
     assert assess_action(out, ui + "\n" + "注销账号").required
+
+
+def test_empty_text_node_with_irreversible_screen_fails_closed():
+    out = _output(action_summary="点击按钮", risk="low", parameters={"point": [500, 500]})
+    screen = ('- class="android.widget.Button" text="" desc="" center=[500,500] flags=click\n'
+              '- node text="确认支付 ¥88" desc="" center=[200,200] flags=-')
+    assert assess_action(out, screen).required
+
+
+def test_logout_button_is_irreversible():
+    out = _output(action_summary="点击退出登录", risk="low", parameters={"point": [500, 500]})
+    ui = ('- class="android.widget.Button" text="退出登录" desc="" center=[500,500] flags=click\n'
+          '- node text="退出登录" desc="" center=[200,200] flags=-')
+    assert assess_action(out, ui).required

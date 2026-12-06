@@ -34,7 +34,8 @@ _IRREVERSIBLE_LABELS = {
     "支付": {"立即支付", "确认支付", "立即付款", "确认付款", "付款", "提交订单",
              "立即购买", "购买", "转账", "确认转账", "确认注销",
              "pay", "payment", "submit", "transfer"},
-    "删除": {"删除", "确认删除", "清空", "清除数据", "delete", "remove", "清除", "注销", "确认注销"},
+    "删除": {"删除", "确认删除", "清空", "清除数据", "delete", "remove", "清除", "注销", "确认注销",
+             "退出登录", "退出账号", "log out", "logout", "sign out"},
     "发送": {"发送", "发送消息", "确认发送", "send", "transfer"},
 }
 _GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "continue",
@@ -42,8 +43,9 @@ _GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "contin
 _IRREVERSIBLE_CONTEXT = {
     "支付": ("支付", "付款", "订单", "金额", "结算", "购买", "扣款", "转账", "pay", "payment", "order", "transfer"),
     "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除",
-             "删除", "清空", "撤销", "移除", "卸载", "注销", "账号注销", "退出登录",
-             "delete", "remove", "uninstall", "sign out"),
+             "删除", "清空", "撤销", "移除", "卸载", "注销", "账号注销",
+             "退出登录", "退出账号", "log out", "logout", "sign out",
+             "delete", "remove", "uninstall"),
     "发送": ("发送", "确认发送", "发送给", "收件人", "消息", "文本", "短信", "联系人", "聊天",
              "send", "recipient", "message"),
 }
@@ -72,7 +74,7 @@ def _target_label(out: ActionOutput, ui_context: str) -> str:
 def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
     if out.action.type not in {"CLICK", "LONG_PRESS"}:
         return ""
-    label = _target_label(out, ui_context).lower()
+    label = _target_label(out, ui_context).strip().lower()
     screen = " ".join((ui_context, out.screen_summary or "")).lower()
     for kind, labels in _IRREVERSIBLE_LABELS.items():
         context_hit = any(word.lower() in screen for word in _IRREVERSIBLE_CONTEXT[kind])
