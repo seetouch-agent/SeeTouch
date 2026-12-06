@@ -1763,6 +1763,8 @@ class Runner:
             elif package is not None:
                 return (f"注意：前台仍是意外应用 {package}。请先返回原应用；"
                         "在确认之前不会把它当作任务目标。")
+            else:
+                return ""
         unexpected = False
         if expected is not None and package and package != expected:
             unexpected = True

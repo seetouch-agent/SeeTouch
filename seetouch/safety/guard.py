@@ -34,7 +34,7 @@ _IRREVERSIBLE_LABELS = {
     "支付": {"立即支付", "确认支付", "立即付款", "确认付款", "付款", "提交订单",
              "立即购买", "购买", "转账", "确认转账", "确认注销",
              "pay", "payment", "submit", "transfer"},
-    "删除": {"删除", "确认删除", "清空", "清除数据", "delete", "remove", "清除"},
+    "删除": {"删除", "确认删除", "清空", "清除数据", "delete", "remove", "清除", "注销", "确认注销"},
     "发送": {"发送", "发送消息", "确认发送", "send", "transfer"},
 }
 _GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "continue",
@@ -42,7 +42,8 @@ _GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "contin
 _IRREVERSIBLE_CONTEXT = {
     "支付": ("支付", "付款", "订单", "金额", "结算", "购买", "扣款", "转账", "pay", "payment", "order", "transfer"),
     "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除",
-             "删除", "清空", "撤销", "移除", "卸载", "delete", "remove", "uninstall"),
+             "删除", "清空", "撤销", "移除", "卸载", "注销", "账号注销", "退出登录",
+             "delete", "remove", "uninstall", "sign out"),
     "发送": ("发送", "确认发送", "发送给", "收件人", "消息", "文本", "短信", "联系人", "聊天",
              "send", "recipient", "message"),
 }
@@ -72,11 +73,17 @@ def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
     if out.action.type not in {"CLICK", "LONG_PRESS"}:
         return ""
     label = _target_label(out, ui_context).lower()
-    screen = " ".join((ui_context, out.screen_summary or "", out.action_summary or "")).lower()
+    screen = " ".join((ui_context, out.screen_summary or "")).lower()
     for kind, labels in _IRREVERSIBLE_LABELS.items():
-        clicked = bool(label) and (any(word.lower() in label for word in labels)
-                                  or any(word in label for word in _GENERIC_CONFIRM))
-        if clicked and any(word.lower() in screen for word in _IRREVERSIBLE_CONTEXT[kind]):
+        context_hit = any(word.lower() in screen for word in _IRREVERSIBLE_CONTEXT[kind])
+        if not context_hit:
+            continue
+        if not label:
+            # 证据绑定失败（容器/图标按钮/坐标偏移）：屏幕同时出现不可逆语义与确认语气时 fail-closed。
+            if any(marker in screen for marker in ("确认", "确定", "是否", "吗", "confirm", "sure")):
+                return kind
+            continue
+        if any(word.lower() in label for word in labels) or any(word in label for word in _GENERIC_CONFIRM):
             return kind
     # UI 证据不足时，按模型声明的动作意图 fail-closed（宁可多问一次）。
     if out.action.type == "CLICK":

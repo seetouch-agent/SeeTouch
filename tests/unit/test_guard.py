@@ -138,4 +138,16 @@ def test_more_confirm_synonyms(button, text):
 def test_high_risk_labels_are_irreversible_without_generic_confirm(label):
     out = _output(action_summary=f"点击{label}", risk="low", parameters={"point": [500, 500]})
     ui = f'- class="android.widget.Button" text="{label}" desc="" center=[500,500] flags=click'
-    assert assess_action(out, ui + "\n" + "转账页面").required or label in {"确认注销"}
+    assert assess_action(out, ui + "\n" + ("注销账号" if label == "确认注销" else "转账页面")).required
+
+
+def test_empty_label_with_irreversible_screen_fails_closed():
+    out = _output(action_summary="点击按钮", risk="low", parameters={"point": [500, 500]})
+    screen = '- node text="确认支付" desc="" center=[900,900] flags=click'
+    assert assess_action(out, screen).required
+
+
+def test_confirm_cancel_account_label():
+    out = _output(action_summary="点击确认注销", risk="low", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="确认注销" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + "注销账号").required
