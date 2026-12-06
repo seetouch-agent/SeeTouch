@@ -151,6 +151,7 @@ def _digest_older(records: Sequence[Any], limit_notes: int = 6) -> str:
         return ""
     counts: dict[str, int] = {}
     screens: list[str] = []
+    actions: list[str] = []
     failures: list[str] = []
     for record in records:
         kind = str(getattr(getattr(record, "action", None), "type", "") or "UNKNOWN")
@@ -158,8 +159,11 @@ def _digest_older(records: Sequence[Any], limit_notes: int = 6) -> str:
         screen = (getattr(record, "screen_summary", "") or "").strip()
         if screen and screen not in screens:
             screens.append(screen)
+        summary = (getattr(record, "action_summary", "") or "").strip()
+        if summary:
+            actions.append(f"Step {getattr(record, 'step', '?')}: {summary[:60]}")
         if getattr(record, "execution_success", None) is False:
-            note = "；".join(getattr(record, "notes", []) or [])[:120]
+            note = "；".join(getattr(record, "notes", []) or [])[:200]
             failures.append(f"Step {getattr(record, 'step', '?')}: {note or '执行失败'}")
 
     parts = [f"早期步骤摘要（已压缩 {len(records)} 步）："]
@@ -167,6 +171,8 @@ def _digest_older(records: Sequence[Any], limit_notes: int = 6) -> str:
     if screens:
         shown = "；".join(s[:40] for s in screens[:4])
         parts.append(f"- 到过的界面：{shown}")
+    if actions:
+        parts.append("- 最近做过：" + "；".join(actions[-4:]))
     if failures:
         parts.append("- 失败记录：" + "；".join(failures[:limit_notes]))
     return "\n".join(parts)
@@ -187,7 +193,12 @@ def compact_history(
     budget = budget or ContextBudget()
     available = budget.prompt_budget - fixed_tokens - estimate_tokens(pinned_text)
     if available <= 0:
-        return CompactionResult(text="无", compressed=True, dropped_steps=len(history))
+        # 预算再紧也保留最近一步的骨架，避免模型完全失忆。
+        if history:
+            text = _render_step(history[-1])
+            return CompactionResult(text=text, kept_steps=1,
+                                    compressed=True, dropped_steps=len(history) - 1)
+        return CompactionResult(text="无", compressed=True, dropped_steps=0)
 
     records = list(history)
     if not records:
@@ -221,7 +232,10 @@ def compact_history(
 
     # 2) 仍然超预算：把摘要本身截断（保留最近步骤的完整信息）
     if used > available and text:
-        text = text[: max(0, available * 2)]  # 粗截断后重新估算
+        cut = max(0, available * 2)
+        text = text[:cut]
+        if "\n" in text:  # 按行边界截断，避免切碎一条步骤
+            text = text.rsplit("\n", 1)[0]
         used = estimate_tokens(text)
 
     return CompactionResult(

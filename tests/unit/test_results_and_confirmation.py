@@ -110,3 +110,45 @@ def test_interrupted_confirmation_is_not_terminal_denial(tmp_path):
     events = [json.loads(x) for x in (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any(e.get("type") == "confirmation_interrupted" for e in events)
     assert not any(e.get("type") == "user_denied" for e in events)
+
+
+def test_user_rejection_with_note_redirects_instead_of_aborting(tmp_path):
+    """Codex 语义：拒绝并补充指示时，任务继续，模型重新规划。"""
+    requests = []
+
+    def confirm(request):
+        requests.append(request)
+        if len(requests) == 1:
+            return {"approved": False, "choice": "deny", "note": "不要发消息，改成截图保存"}
+        return {"approved": True, "choice": "allow"}
+
+    outputs = iter([
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息", risk="high"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="保存截图", risk="high"),
+        ActionOutput(Action("COMPLETE")),
+    ])
+    d = device()
+    runner = Runner(d, Mock(predict=lambda *_: next(outputs)), runs_dir=tmp_path,
+                    guard=Guard(request_fn=confirm), action_settle_seconds=0)
+    result = runner.run(Task("处理通知"))
+    assert result.completed is True
+    assert len(requests) == 2
+    assert d.click.call_count == 1
+    events = [json.loads(x) for x in (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert any(e.get("type") == "confirmation_redirect" for e in events)
+    assert not any(e.get("type") == "user_denied" for e in events)
+
+
+def test_unexpected_foreground_is_reported_to_model(tmp_path):
+    """#92：未批准的第三方前台不硬接管，而是明确告知模型，由模型决定返回/继续。"""
+    d = device()
+    d.current_app.return_value = "com.tencent.mm"
+    runner = Runner(d, Mock(predict=lambda *_: ActionOutput(Action("COMPLETE"))), runs_dir=tmp_path,
+                    interaction=lambda _: {"status": "resumed"}, action_settle_seconds=0)
+    runner.start(Task("打开蓝牙"))
+    runner._target_app = "com.android.settings"
+    note = runner._observe_app(runner.session, 1)
+    assert "意外切到 com.tencent.mm" in note
+    assert runner._target_app == "com.tencent.mm"
+    text = (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8")
+    assert "unexpected_foreground" in text

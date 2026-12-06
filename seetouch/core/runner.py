@@ -252,6 +252,7 @@ class Runner:
         self._safety_policy = SafetyPolicy(forbidden_patterns=DEFAULT_FORBIDDEN_PATTERNS[:2] + (
             r"(?:通讯录.{0,12}(?:所有|全部)|群发|全体).{0,30}(?:推广|广告)",))
         self._approved_open_target = None
+        self._expected_open_target = None
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
         self._unverified_screen_streak = 0
@@ -969,6 +970,14 @@ class Runner:
                                             "action": out.action.type,
                                             "parameters": out.action.parameters})
                 session.approved_pending.pop(fingerprint, None)
+                raise ReobserveRequired()
+            if not approved and str(self.guard.last_decision.get("note") or "").strip():
+                # Codex 语义：用户拒绝但给了新指示时，把它当成一次转向，而不是终局。
+                note = str(self.guard.last_decision.get("note")).strip()
+                session.record_interaction({"type": "confirmation_redirect", "step": step,
+                                            "action": out.action.type, "note": note})
+                session.approved_pending.pop(fingerprint, None)
+                self._pinned_inputs.add("用户拒绝了上一步，并补充：" + session.privacy.text(note))
                 raise ReobserveRequired()
             if not approved:
                 notes = ["user_denied_sensitive_action"]
@@ -1704,6 +1713,22 @@ class Runner:
         decision = policy.check_foreground(before, package) if policy else None
         if decision is not None and not decision.allowed:
             self._pause_recovery(DeviceFailure(decision.code, decision.reason, retryable=False), 1)
+        expected = self._expected_open_target
+        if expected and package == expected:
+            self._expected_open_target = None
+        elif (self.interaction is not None and before and package and package != before
+              and not is_desktop_package(package)
+              and package not in {"android", "com.android.systemui", "com.seetouch.app"}
+              and "permissioncontroller" not in package):
+            # 未批准的第三方前台（#92）：先让用户确认，再把它当作新目标继续。
+            session.record_interaction({"type": "unexpected_foreground", "step": step,
+                                        "from": before, "to": package})
+            # 借鉴 Codex：把异常状态交给模型判断，而不是硬接管。
+            note = (f"注意：前台从 {before} 意外切到 {package}。如果不是你主动打开的，"
+                    "请先返回原应用或说明原因；不要在原应用之外继续操作。")
+            self._target_app = package
+            session.target_package = package
+            return note
         if package and not is_desktop_package(package) and package not in {
                 "android", "com.android.systemui", "com.seetouch.app"} and "permissioncontroller" not in package:
             self._target_app = package

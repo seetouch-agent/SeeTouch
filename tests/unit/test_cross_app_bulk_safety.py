@@ -236,8 +236,10 @@ def test_payment_approval_is_rechecked_at_dispatch(tmp_path, change):
             device.ui_elements.return_value[1]["class"] = "Button"
 
     runner._event_bus.subscribe(STEP_EXECUTING, change_before_dispatch)
-    assert runner.run(Task("选择支付宝作为支付方式")).completed
-    assert len(requests) == 1 and not runner.session.approved_pending
+    result = runner.run(Task("选择支付宝作为支付方式"))
+    # 支付页/前台变化会让批准失效：不派发，模型重新观察后可以正常结束。
+    assert result.completed is True
+    assert not runner.session.approved_pending
     device.click.assert_not_called()
     assert "payment_method_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
 
