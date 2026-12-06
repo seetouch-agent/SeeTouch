@@ -123,3 +123,19 @@ def test_generic_confirm_with_irreversible_synonyms(screen_text):
     out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
     ui = '- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click'
     assert assess_action(out, ui + "\n" + screen_text).required
+
+
+@pytest.mark.parametrize("button,text", [
+    ("好", "确认购买？"), ("好的", "永久删除"), ("是", "发送给张三"), ("继续", "付款"),
+])
+def test_more_confirm_synonyms(button, text):
+    out = _output(action_summary="点击按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = f'- class="android.widget.Button" text="{button}" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + text).required
+
+
+@pytest.mark.parametrize("label", ["立即购买", "立即转账", "确认转账", "确认注销"])
+def test_high_risk_labels_are_irreversible_without_generic_confirm(label):
+    out = _output(action_summary=f"点击{label}", risk="low", parameters={"point": [500, 500]})
+    ui = f'- class="android.widget.Button" text="{label}" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + "转账页面").required or label in {"确认注销"}

@@ -184,3 +184,19 @@ def test_unexpected_foreground_latch_survives_second_observation(tmp_path):
     assert "com.b" in first and "com.b" in second
     assert runner._target_app is None
     assert runner.session.target_package != "com.b"
+
+
+def test_unexpected_foreground_latch_survives_none_and_desktop(tmp_path):
+    d = device()
+    runner = Runner(d, Mock(predict=lambda *_: ActionOutput(Action("COMPLETE"))), runs_dir=tmp_path,
+                    interaction=lambda _: {"status": "resumed"}, action_settle_seconds=0)
+    runner.start(Task("打开设置"))
+    runner._target_app = None
+    runner._expected_open_target = "com.a"
+    d.current_app.return_value = "com.b"
+    assert "com.b" in runner._observe_app(runner.session, 1)
+    d.current_app.return_value = None
+    runner._observe_app(runner.session, 2)
+    d.current_app.return_value = "com.b"
+    assert "com.b" in runner._observe_app(runner.session, 3)
+    assert runner._target_app is None
