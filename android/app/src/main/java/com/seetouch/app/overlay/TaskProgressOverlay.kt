@@ -8,6 +8,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -20,6 +22,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.doOnLayout
 import com.seetouch.app.task.*
 import com.seetouch.app.ui.MainActivity
@@ -33,6 +36,7 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
     private val wm = service.getSystemService(WindowManager::class.java)
     private val visibility = OverlayVisibility()
     private var added = false
+    private var overlayFailureNoticeAt = 0L
     private var closed = false
     private var expanded = false
     private var positioned = false
@@ -182,8 +186,8 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         if (!visibility.visible) { detach(); return }
         if (!added) {
             updatePosition()
-            if (runCatching { wm.addView(root, params) }.isFailure) return
-            added = true
+            if (runCatching { wm.addView(root, params) }.isSuccess) added = true
+            else { notifyOverlayUnavailable(); return }
         }
         applyVisibility()
         if (pending?.id != confirmationId) {
@@ -192,6 +196,16 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         }
         root.doOnLayout { updatePosition() }
         if (!display.active) handler.postDelayed(finishHide, 6000)
+    }
+    /** addView 失败不能静默：提示用户如何继续，并在下一次 render 时自动重试。 */
+    private fun notifyOverlayUnavailable() {
+        val now = SystemClock.uptimeMillis()
+        if (now - overlayFailureNoticeAt < 10_000L) return
+        overlayFailureNoticeAt = now
+        Log.w("TaskProgressOverlay", "addView failed: control overlay unavailable")
+        runCatching {
+            Toast.makeText(service, "任务控制浮层无法显示：请打开 SeeTouch 查看任务，或到权限中心重新开启无障碍服务。", Toast.LENGTH_LONG).show()
+        }
     }
     private fun resize() {
         val metrics = wm.currentWindowMetrics
