@@ -1749,13 +1749,17 @@ class Runner:
         if decision is not None and not decision.allowed:
             self._pause_recovery(DeviceFailure(decision.code, decision.reason, retryable=False), 1)
         expected = self._expected_open_target
-        self._expected_open_target = None  # 只对紧邻的下一次观察生效，避免延迟误采纳
-        if expected and package == expected:
-            pass
-        elif (before and package and package != before
+        if expected is not None and package:
+            self._expected_open_target = None  # 只在拿到有效前台的观察里消费
+        unexpected = False
+        if expected is not None and package and package != expected:
+            unexpected = True
+        elif (expected is None and before and package and package != before
               and not is_desktop_package(package)
               and package not in {"android", "com.android.systemui", "com.seetouch.app"}
               and "permissioncontroller" not in package):
+            unexpected = True
+        if unexpected:
             # 未批准的第三方前台（#92）：先让用户确认，再把它当作新目标继续。
             session.record_interaction({"type": "unexpected_foreground", "step": step,
                                         "from": before, "to": package})

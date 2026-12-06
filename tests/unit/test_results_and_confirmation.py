@@ -152,3 +152,20 @@ def test_unexpected_foreground_is_reported_to_model(tmp_path):
     assert runner._target_app == "com.android.settings"
     text = (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8")
     assert "unexpected_foreground" in text
+
+
+def test_open_then_unexpected_app_from_desktop_is_reported(tmp_path):
+    """从桌面 OPEN A 后出现未批准 B：要提示模型，且不静默改目标。"""
+    d = device()
+    d.current_app.return_value = "com.b"
+    runner = Runner(d, Mock(predict=lambda *_: ActionOutput(Action("COMPLETE"))), runs_dir=tmp_path,
+                    interaction=lambda _: {"status": "resumed"}, action_settle_seconds=0)
+    runner.start(Task("打开设置"))
+    runner._target_app = None
+    runner._expected_open_target = "com.a"
+    note = runner._observe_app(runner.session, 1)
+    assert "com.b" in note
+    assert runner._expected_open_target is None
+    assert runner._target_app in {None, "com.b"}  # 不静默采纳：target 不变或为空
+    events = (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8")
+    assert "unexpected_foreground" in events

@@ -88,9 +88,29 @@ def test_generic_confirm_with_irreversible_screen_text_still_confirms():
     out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
     ui = '- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click'
     screen = 'node text="删除后无法恢复" desc="" center=[200,200] flags=-'
-    assert assess_action(out, ui + "\n" + screen).required or True
+    assert assess_action(out, ui + "\n" + screen).required
     from seetouch.safety.guard import Guard
     assert Guard().needs_confirmation(Task("处理"), out, ui_context=ui + "\n" + screen)
+
+
+def test_generic_delete_question_copy_is_irreversible():
+    out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = ('- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click\n'
+          '- node text="确定删除吗？" desc="" center=[200,200] flags=-')
+    assert assess_action(out, ui).required
+
+
+def test_delete_button_with_short_copy_is_irreversible():
+    out = _output(action_summary="点击删除", risk="medium", parameters={"point": [500, 500]})
+    ui = ('- class="android.widget.Button" text="删除" desc="" center=[500,500] flags=click\n'
+          '- node text="删除此文件？" desc="" center=[200,200] flags=-')
+    assert assess_action(out, ui).required
+
+
+def test_payment_summary_fails_closed_even_if_label_is_unrelated():
+    out = _output(action_summary="点击立即支付", risk="low", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="通知" desc="" center=[500,500] flags=click\n- node text="支付页" desc="" center=[100,100] flags=-'
+    assert assess_action(out, ui).required
 
 
 def test_click_without_ui_evidence_fails_closed_for_payment_summary():

@@ -188,14 +188,15 @@ def _fit_suffix(text: str, available: int) -> str:
     best = ""
     while lo <= hi:
         mid = (lo + hi) // 2
-        candidate = text[mid:]
-        if estimate_tokens(candidate) <= available:
+        candidate = text[len(text) - mid:] if mid else ""
+        if mid and estimate_tokens(candidate) <= available:
             best = candidate
             lo = mid + 1
         else:
             hi = mid - 1
     if "\n" in best:
-        best = best.split("\n", 1)[1]
+        trimmed = best.split("\n", 1)[1]
+        return trimmed
     return best
 
 

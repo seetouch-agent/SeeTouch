@@ -38,7 +38,8 @@ _IRREVERSIBLE_LABELS = {
 _GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "continue"}
 _IRREVERSIBLE_CONTEXT = {
     "支付": ("支付", "付款", "订单", "金额", "结算", "pay", "payment", "order"),
-    "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除", "delete", "remove"),
+    "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除",
+             "删除", "清空", "撤销", "delete", "remove"),
     "发送": ("发送给", "收件人", "消息", "联系人", "聊天", "send", "recipient"),
 }
 _SUMMARY_IRREVERSIBLE = {
@@ -73,8 +74,8 @@ def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
                                   or any(word in label for word in _GENERIC_CONFIRM))
         if clicked and any(word.lower() in screen for word in _IRREVERSIBLE_CONTEXT[kind]):
             return kind
-    # 没有可定位的 UI 节点时，按模型声明的动作意图 fail-closed（宁可多问一次）。
-    if not label and out.action.type == "CLICK":
+    # UI 证据不足时，按模型声明的动作意图 fail-closed（宁可多问一次）。
+    if out.action.type == "CLICK":
         summary = (out.action_summary or "").lower()
         for kind, words in _SUMMARY_IRREVERSIBLE.items():
             if any(word.lower() in summary for word in words):
