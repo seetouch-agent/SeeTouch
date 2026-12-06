@@ -1,5 +1,6 @@
 package com.seetouch.app.history
 
+import com.seetouch.app.task.FailureReason
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -48,7 +49,8 @@ data class HistoryTask(
             finishedAt = o.optDouble("finished_at", 0.0).takeIf { it > 0 },
             totalSteps = o.optInt("total_steps"), elapsedSeconds = o.optDouble("elapsed_seconds", 0.0),
             inputUsage = o.optLong("input_usage"), outputUsage = o.optLong("output_usage"),
-            reasonCode = o.text("reason_code"), terminalReason = o.text("terminal_reason"),
+            reasonCode = FailureReason.from(o.text("reason_code"), o.text("terminal_reason"))
+                ?.name?.lowercase() ?: o.text("reason_code"), terminalReason = o.text("terminal_reason"),
             answer = o.text("answer"), sourceStep = o.optInt("source_step").takeIf { it > 0 },
             sourceScreenshot = o.text("source_screenshot").takeIf(String::isNotBlank),
             feedback = o.optJSONObject("feedback")?.let {

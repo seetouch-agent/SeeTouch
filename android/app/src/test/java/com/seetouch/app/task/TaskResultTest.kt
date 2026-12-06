@@ -5,6 +5,31 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TaskResultTest {
+    @Test fun unresolvedTakeoverHasItsOwnResultAndSurvivesSerialization() {
+        val result = TaskResult.fromRunner("""{
+            "completed":false,"reason_code":"screen_safety_unresolved",
+            "aborted_reason":"screen_safety_unresolved"
+        }""", "takeover_limit", "查看页面", 1, 1.0)
+        assertEquals(FailureReason.SCREEN_SAFETY_UNRESOLVED, result.reason)
+        assertEquals(TaskStatus.ABORTED, result.status)
+        assertEquals(result.reason, TaskResult.fromJson(result.toJson()).reason)
+        assertTrue(result.reason!!.title.contains("接管"))
+        assertTrue(result.reason!!.suggestion.isNotBlank())
+    }
+
+    @Test fun legacyRunnerSummariesKeepTheSpecificTakeoverFailure() {
+        for (reasonCode in listOf("", "device_error")) {
+            val summary = JSONObject().put("completed", false)
+                .put("aborted_reason", "screen_safety_unresolved")
+            if (reasonCode.isNotBlank()) summary.put("reason_code", reasonCode)
+            val result = TaskResult.fromRunner(summary.toString(), "old_takeover", "查看页面", 1, 1.0)
+            assertEquals(FailureReason.SCREEN_SAFETY_UNRESOLVED, result.reason)
+            assertEquals(TaskStatus.ABORTED, result.status)
+        }
+        assertEquals(FailureReason.SCREEN_SAFETY_UNRESOLVED,
+            FailureReason.classify("screen_safety_unresolved"))
+    }
+
     @Test fun unknownScreenLimitExplainsWhyTheTaskEnded() {
         val result = TaskResult.fromRunner("""{"completed":false,"reason_code":"screen_safety_unavailable"}""",
             "task_screen_limit", "查看长列表", 1, 1.0)
