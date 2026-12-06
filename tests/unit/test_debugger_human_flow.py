@@ -46,7 +46,7 @@ def debugger(tmp_path, monkeypatch):
 def test_real_confirmation_owner_only_and_no_automatic_approval(debugger, approved):
     owner, other, model, device, _ = debugger
     model.predict.side_effect = [
-        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ]
     owner.emit("start", {"instruction": "跟张三说明天开会"})
@@ -77,7 +77,7 @@ def test_real_confirmation_owner_only_and_no_automatic_approval(debugger, approv
 
 def test_disconnect_while_waiting_stops_without_click(debugger):
     owner, _, model, device, _ = debugger
-    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认支付")
+    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认支付", risk="high")
     owner.emit("start", {"instruction": "处理订单"})
     owner.emit("run")
     receive(owner, "interaction", lambda d: not d.get("closed"))
@@ -155,7 +155,7 @@ def test_authenticated_single_step_executes_only_one_action(debugger):
 
 def test_stale_or_non_boolean_confirmation_cannot_approve(debugger):
     owner, _, model, device, _ = debugger
-    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息")
+    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息", risk="high")
     owner.emit("start", {"instruction": "说明会议时间"})
     owner.emit("run")
     pending = receive(owner, "interaction", lambda d: not d.get("closed"))
@@ -172,7 +172,7 @@ def test_authorization_expiry_stops_pending_confirmation_without_an_event(tmp_pa
     device, model = Mock(), Mock()
     device.screenshot.side_effect = lambda: Image.new("RGB", (100, 200), "white")
     device.takeover_reason.return_value = None
-    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="支付订单")
+    model.predict.return_value = ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="支付订单", risk="high")
     monkeypatch.setattr("seetouch.debugger.app.AndroidController", lambda **_: device)
     monkeypatch.setattr("seetouch.debugger.app.create_reasoner", lambda *_: model)
     app, socket = create_app(AppSettings(None, tmp_path, 45, "INFO"))

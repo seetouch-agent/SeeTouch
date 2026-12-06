@@ -57,7 +57,7 @@ def test_structured_confirmation_contains_target_and_audits_choice(tmp_path, app
     def confirm(request):
         requests.append(request)
         return {"approved": approved, "choice": choice}
-    outputs = iter([ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息"),
+    outputs = iter([ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息", risk="high"),
                     ActionOutput(Action("COMPLETE"))])
     d = device()
     runner = Runner(d, Mock(predict=lambda *_: next(outputs)), runs_dir=tmp_path,
@@ -95,8 +95,8 @@ def test_interrupted_confirmation_is_not_terminal_denial(tmp_path):
         return {"approved": True, "choice": "allow"}
 
     outputs = iter([
-        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息"),
-        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息", risk="high"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="确认发送消息", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ])
     d = device()

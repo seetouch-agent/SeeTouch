@@ -131,3 +131,5 @@ class ActionOutput:
     prompt_text: str = ""
     reasoning_content: str = ""
     parse_error: bool = False
+    risk: str = "medium"
+    risk_reason: str = ""

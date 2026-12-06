@@ -37,12 +37,12 @@ def test_confirmation_uses_final_grounded_target_and_preserves_action_results(tm
         requests.append(request)
         return {"approved": approved}
     runner, device, _ = make_runner(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [510, 305]}), action_summary="点击继续"),
+        ActionOutput(Action("CLICK", {"point": [510, 305]}), action_summary="点击继续", risk="high"),
         ActionOutput(Action("COMPLETE"))], guard=Guard(request_fn=confirm))
     device.ui_elements.return_value = [{"text": "发送", "bounds": [450, 200, 550, 300], "clickable": True}]
     result = runner.run(Task("处理一下"))
     assert requests[0]["parameters"]["point"] == [500, 250]
-    assert requests[0]["risk_source"] == "target_node"
+    assert requests[0]["risk_source"] == "model"
     assert device.click.call_count == int(approved)
     assert result.completed is approved
     if approved:
@@ -54,7 +54,7 @@ def test_confirmation_uses_final_grounded_target_and_preserves_action_results(tm
 
 def test_long_press_sensitive_target_requires_confirmation(tmp_path):
     confirm = Mock(return_value={"approved": True})
-    runner, device, _ = make_runner(tmp_path, [ActionOutput(Action("LONG_PRESS", {"point": [500, 250]})),
+    runner, device, _ = make_runner(tmp_path, [ActionOutput(Action("LONG_PRESS", {"point": [500, 250]}), risk="high"),
         ActionOutput(Action("COMPLETE"))], guard=Guard(request_fn=confirm))
     device.ui_elements.return_value = [{"text": "删除", "bounds": [450, 200, 550, 300], "clickable": True}]
     assert runner.run(Task("处理一下")).completed
@@ -78,35 +78,6 @@ def test_neutral_confirmation_dispatches_without_a_card(tmp_path):
     assert runner.run(Task("设置筛选条件")).completed
     confirm.assert_not_called()
     device.click.assert_called_once_with(500, 700)
-
-
-@pytest.mark.parametrize(("choice", "dialog_text"), [("deny", "删除后无法恢复"), ("timeout", "删除")])
-def test_generic_button_with_destructive_dialog_still_confirms_and_honors_denial(tmp_path, choice, dialog_text):
-    def reject(_):
-        device.click.assert_not_called()
-        return {"approved": False, "choice": choice}
-
-    confirm = Mock(side_effect=reject)
-    runner, device, model = make_runner(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [500, 700]}), action_summary="点击“确定”按钮"),
-        ActionOutput(Action("COMPLETE")),
-    ], guard=Guard(request_fn=confirm))
-    device.ui_elements.return_value = [
-        {"text": dialog_text, "bounds": [200, 400, 800, 500]},
-        {"text": "确定", "desc": "确定", "bounds": [450, 650, 550, 750], "clickable": True},
-    ]
-
-    result = runner.run(Task("处理这份文件"))
-    assert not result.completed and result.aborted_reason == "user_denied"
-    confirm.assert_called_once()
-    assert confirm.call_args.args[0]["risk_source"] == "ui_context"
-    device.click.assert_not_called()
-    model.predict.assert_called_once()
-    events = [
-        json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8").splitlines()
-    ]
-    decisions = [event for event in events if event["type"] == "confirmation"]
-    assert len(decisions) == 1 and decisions[0]["choice"] == choice
 
 
 def test_structured_observations_filter_password_and_own_controls(tmp_path):
@@ -193,30 +164,6 @@ def _row(text, flags="-", center=(50, 50)):
 
 def _click_ui(text, extra=""):
     return _row(text) + "\n" + extra
-
-
-def test_generic_confirm_detects_irreversible_delete():
-    from seetouch.core.action import Action, ActionOutput
-    from seetouch.safety.guard import assess_action
-    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="点击确定按钮")
-    ui = _click_ui("删除联系人", _row("此操作无法撤销", flags="focus", center=(50, 60)) + "\n")
-    assert assess_action(out, ui).required
-
-
-def test_generic_confirm_detects_permission_grant():
-    from seetouch.core.action import Action, ActionOutput
-    from seetouch.safety.guard import assess_action
-    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="确定")
-    ui = _click_ui("要允许“小红书”访问你的通讯录吗？")
-    assert assess_action(out, ui).required
-
-
-def test_scroll_container_copy_is_visible():
-    from seetouch.core.action import Action, ActionOutput
-    from seetouch.safety.guard import assess_action
-    out = ActionOutput(Action("CLICK", {"point": [50, 50]}), action_summary="点击确定")
-    ui = _click_ui("确认", _row("删除后无法恢复", flags="scroll", center=(50, 60)) + "\n")
-    assert assess_action(out, ui).required
 
 
 def test_system_ui_overlay_still_requires_takeover():

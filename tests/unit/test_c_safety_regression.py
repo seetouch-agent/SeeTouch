@@ -17,22 +17,6 @@ from seetouch.safety.guard import Guard
 from seetouch.safety.privacy import CredentialRedactor, credential_screen_reason
 
 
-@pytest.mark.parametrize("label", ["发送", "支付", "提交订单", "删除", "发布", "允许访问相册",
-    "安装", "卸载", "修改密码", "关闭锁屏", "转账", "Send", "Grant permission"])
-def test_sensitive_target_overrides_benign_instruction_and_model_summary(label):
-    out = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="点击下一步")
-    nodes = f'- text="{label}" desc="" center=[500,500] flags=click'
-    guard = Guard()
-    assert guard.needs_confirmation(Task("帮我处理一下"), out, ui_context=nodes)
-    assert guard.last_assessment.source == "target_node"
-
-
-def test_sensitive_button_edge_is_also_protected():
-    out = ActionOutput(Action("CLICK", {"point": [220, 500]}), action_summary="继续")
-    assert Guard().needs_confirmation(Task("处理一下"), out,
-        ui_context='- text="发送" center=[500,500] bounds=[200,450,800,550] flags=click')
-
-
 @pytest.mark.parametrize("action,summary", [("BACK", "返回支付页面"), ("CLICK", "点击搜索框"),
     ("SCROLL", "浏览订单"), ("ANSWER", "支付方式介绍"), ("COMPLETE", "完成")])
 def test_payment_elsewhere_does_not_make_unrelated_action_sensitive(action, summary):
@@ -55,7 +39,7 @@ def make_runner(tmp_path, outputs, *, guard=None, interaction=None, control=None
 def test_two_sensitive_actions_require_two_distinct_decisions(tmp_path):
     replies = iter([{"approved": True}, {"approved": False}])
     confirm = Mock(side_effect=lambda _: next(replies))
-    outputs = [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息") for _ in range(2)]
+    outputs = [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息", risk="high") for _ in range(2)]
     runner, device, _ = make_runner(tmp_path, outputs, guard=Guard(request_fn=confirm))
     result = runner.run(Task("跟张三说明天开会"))
     assert not result.completed and result.aborted_reason == "user_denied"
@@ -64,7 +48,7 @@ def test_two_sensitive_actions_require_two_distinct_decisions(tmp_path):
 
 def test_changed_ui_invalidates_approval_and_forces_new_observation(tmp_path):
     runner, device, model = make_runner(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="发送消息"),
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="发送消息", risk="high"),
         ActionOutput(Action("COMPLETE"))], guard=Guard(request_fn=lambda _: {"approved": True}))
     device.ui_context.side_effect = ["old target", "changed target", "changed target"]
     result = runner.run(Task("处理一下"))

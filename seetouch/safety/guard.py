@@ -1,9 +1,12 @@
-"""Execution-time checks. Task wording never grants permission for an action."""
+"""Execution-time checks. Task wording never grants permission for an action.
+
+安全判定以模型输出的 risk 为主：模型给出 low/medium/high 与理由，策略层只保留
+硬边界（黑名单、凭据、设备上下文）与用户审批，不再按关键词猜语义。
+"""
 
 from __future__ import annotations
 
 import logging
-import re
 import time
 from dataclasses import dataclass
 from typing import Callable
@@ -11,49 +14,9 @@ from typing import Callable
 from ..core.action import ActionOutput
 from ..core.task import Task
 from .policy import SafetyPolicy
-from .action_context import bulk_context, bulk_intent
 
 
 logger = logging.getLogger(__name__)
-
-
-# 任务级敏感关键词:出现在 user instruction 时进入"敏感模式"
-SENSITIVE_TASK_KEYWORDS: tuple[str, ...] = (
-    "支付", "付款", "结账", "下单", "买", "购买", "订",
-    "提交", "确认", "签到打卡",
-    "发送", "发布", "发表", "发消息", "发评论",
-    "删除", "清除",
-    "转账", "转钱", "提现",
-    "登录", "注册",
-)
-
-# 可单独表明动作后果的词。确认、确定需要结合当前界面判断。
-SENSITIVE_ACTION_KEYWORDS: tuple[str, ...] = (
-    "支付", "付款", "立即支付", "确认支付",
-    "下单", "确认下单", "立即下单", "提交订单", "结算",
-    "提交", "立即购买",
-    "发送", "发布", "发表", "转发", "群发", "多选", "全选",
-    "删除", "确认删除", "清空", "清除数据",
-    "立即叫车", "确认叫车", "呼叫",
-    "转账", "提现",
-    "授予", "允许", "授权", "安装", "卸载", "修改密码", "关闭锁屏",
-    "修改安全", "修改账号", "更改密码", "更改权限",
-)
-
-_UI_LABEL = re.compile(r'(?:text|desc)="([^"]*)"')
-_GENERIC_CONFIRMATION = re.compile(
-    r'(?:点击|点按|轻触|长按|按下|选择)?\s*(?:(?:弹窗中|右侧|右下角|左侧|左下角)的?\s*)?'
-    r'["“「『]?(?:确认|确定)["”」』]?\s*(?:按钮|键)?[。！.!]?'
-)
-_SENSITIVE_CONFIRMATION_CONTEXT = re.compile(
-    r"(?:确认|确定|是否|即将|将)\s*(?:要\s*)?(?:支付|付款|结算|下单|转账|发送|转发|发布|"
-    r"删除|清空|清除数据|授权|授予|卸载|安装|修改密码|更改权限)"
-    r"|提交订单|应付金额|支付页|付款页|支付确认|付款确认|删除后|无法恢复|允许访问"
-    r"|永久|不可撤销|无法撤销|不可恢复|覆盖原|重置|注销账号"
-    r"|(?:允许|同意)[^\n]{0,12}访问"
-    r"|^(?:删除|清空|支付|付款|结算|转账|卸载|授权)$",
-    re.MULTILINE,
-)
 
 
 @dataclass(frozen=True)
@@ -63,65 +26,16 @@ class RiskAssessment:
     reason: str = ""
 
 
+_RISK_LEVELS = {"low", "medium", "high"}
+
+
 def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
-    if out.action.type not in {"CLICK", "TYPE", "LONG_PRESS"}:
-        return RiskAssessment(False)
-    candidates = []
-    point = out.action.parameters.get("point")
-    if out.action.type in {"CLICK", "LONG_PRESS"} and isinstance(point, (list, tuple)) and len(point) == 2:
-        try:
-            for row in ui_context.splitlines():
-                center = re.search(r'center=\[(\d+),\s*(\d+)\]', row)
-                if center and "click" in row.split("flags=")[-1]:
-                    distance = sum((float(p) - int(c)) ** 2 for p, c in zip(point, center.groups()))
-                    bounds = re.search(r'bounds=\[(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\]', row)
-                    inside = False
-                    if bounds:
-                        x1, y1, x2, y2 = map(int, bounds.groups())
-                        cx, cy = map(int, center.groups())
-                        if cx > 0 and cy > 0 and x1 + x2 > 0 and y1 + y2 > 0:
-                            # bounds are physical pixels; center is normalized.
-                            px = float(point[0]) * (x1 + x2) / (2 * cx)
-                            py = float(point[1]) * (y1 + y2) / (2 * cy)
-                            inside = x1 <= px <= x2 and y1 <= py <= y2
-                    if inside or distance <= 40 ** 2:
-                        candidates.extend(("target_node", label) for label in _UI_LABEL.findall(row) if label)
-        except (ValueError, TypeError, OverflowError):
-            pass
-    candidates.append(("action_summary", out.action_summary or ""))
-    # A payment label elsewhere on a page must not turn BACK/search into a payment.
-    # Screen context is only a fallback for an undescribed input/click.
-    if not out.action_summary:
-        candidates.append(("screen_summary", out.screen_summary or ""))
-    for source, text in candidates:
-        for keyword in SENSITIVE_ACTION_KEYWORDS:
-            if keyword in text:
-                return RiskAssessment(True, source, keyword)
-        if re.search(r'\b(pay|send|publish|delete|uninstall|install|allow|grant|transfer|submit)\b', text, re.I):
-            return RiskAssessment(True, source, "sensitive_target")
-    if out.action.type in {"CLICK", "LONG_PRESS"} and any(
-        _GENERIC_CONFIRMATION.fullmatch(text.strip()) for source, text in candidates
-        if source in {"target_node", "action_summary"}
-    ):
-        # For a generic affirmative button, look for a stated effect in the
-        # visible UI copy. Other actionable controls may belong to a different operation.
-        visible_copy = "\n".join(
-            label.strip() for row in ui_context.splitlines()
-            if row.strip() and row.strip().split(" ")[-1].startswith("flags=")
-            for label in _UI_LABEL.findall(row)
-        )
-        for source, text in (("ui_context", visible_copy), ("screen_summary", out.screen_summary or "")):
-            match = _SENSITIVE_CONFIRMATION_CONTEXT.search(text)
-            if match:
-                return RiskAssessment(True, source, match.group())
-    return RiskAssessment(False)
-
-
-def task_is_sensitive(instruction: str) -> bool:
-    text = (instruction or "").strip()
-    if not text:
-        return False
-    return any(kw in text for kw in SENSITIVE_TASK_KEYWORDS) or bulk_intent(text)
+    """由模型自报的风险等级驱动；模型未给或非法时按 medium（不拦）。"""
+    risk = str(getattr(out, "risk", "medium") or "medium").strip().lower()
+    if risk not in _RISK_LEVELS:
+        risk = "medium"
+    reason = getattr(out, "risk_reason", "") or f"risk={risk}"
+    return RiskAssessment(risk == "high", "model", reason)
 
 
 def action_is_sensitive(out: ActionOutput) -> bool:
@@ -151,9 +65,14 @@ class Guard:
         self.policy = policy if policy is not None else SafetyPolicy()
 
     def needs_confirmation(self, task: Task, out: ActionOutput, *, ui_context: str = "", context: dict | None = None) -> bool:
-        context = context or bulk_context(task.instruction if task_is_sensitive(task.instruction) else "", out.action_summary or "", ui_context, out.action.type)
-        self.confirmation_context = context
-        self.last_assessment = RiskAssessment(True, "device_context", context["category"]) if context else assess_action(out, ui_context)
+        # 设备上下文（跨应用/群发/支付方式）是硬边界，优先于模型风险；
+        # 其余交给模型自报的 risk，不再用关键词猜语义。
+        self.confirmation_context = context or {}
+        if self.confirmation_context:
+            self.last_assessment = RiskAssessment(
+                True, "device_context", str(self.confirmation_context.get("category") or ""))
+        else:
+            self.last_assessment = assess_action(out, ui_context)
         return self.last_assessment.required
 
     def ask(self, out: ActionOutput, *, screenshot_path: str | None = None,

@@ -141,7 +141,7 @@ def test_question_timeout_pauses_then_late_answer_continues(tmp_path):
 def test_sensitive_action_uses_same_channel_and_fails_closed(tmp_path, reply, reason):
     reader = Reader(*([reply] if reply else []))
     runner, device, _, _, _ = setup_runner(tmp_path, reader, [
-        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息")], confirmation_timeout=0.03)
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送消息", risk="high")], confirmation_timeout=0.03)
     assert runner.run(Task("通知同事" )).aborted_reason == reason
     device.click.assert_not_called()
     assert not any(t.name == "cli-human-wait" for t in threading.enumerate())

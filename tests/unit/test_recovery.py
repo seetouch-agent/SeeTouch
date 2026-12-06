@@ -87,8 +87,8 @@ class Model:
         return output
 
 
-def output(action="COMPLETE", summary="", **parameters):
-    return ActionOutput(Action(action, parameters), action_summary=summary)
+def output(action="COMPLETE", summary="", *, risk="medium", **parameters):
+    return ActionOutput(Action(action, parameters), action_summary=summary, risk=risk)
 
 
 def runner(tmp_path, device, model, requests=None, **kwargs):
@@ -311,8 +311,8 @@ def test_duplicate_sensitive_action_gets_new_confirmation_and_warning(tmp_path):
     requests = []
     guard = Guard(request_fn=lambda request: requests.append(request) or {"approved": True})
     device = Device()
-    r = runner(tmp_path, device, Model([output("CLICK", "发送消息", point=[500, 500]),
-                                      output("CLICK", "发送消息", point=[500, 500]), output()]), guard=guard)
+    r = runner(tmp_path, device, Model([output("CLICK", "发送消息", point=[500, 500], risk="high"),
+                                      output("CLICK", "发送消息", point=[500, 500], risk="high"), output()]), guard=guard)
     assert r.run(Task("test")).completed
     assert len(requests) == 2 and not requests[0].get("repeat_warning")
     assert requests[1]["repeated_sensitive_action"] is True

@@ -87,6 +87,8 @@ SYSTEM_PROMPT_STATIC = """\
 {{
   "screen_summary": "<根据当前截图、用户任务总结当前界面和任务进度>",
   "action_summary": "<根据当前截图、用户任务总结本步要执行的操作>",
+  "risk": "<low|medium|high：这一步是否有不可逆后果（支付/发送/删除/授权/进入银行或支付应用）>",
+  "risk_reason": "<一句话说明风险判断依据>",
   "action": "<CLICK|LONG_PRESS|TYPE|SCROLL|OPEN|BACK|HOME|WAIT|COMPLETE|FAIL|ASK_USER|TAKE_OVER|ANSWER>",
   "parameters": {{}}
 }}
@@ -228,7 +230,12 @@ def extract_summary_fields(raw_output: str) -> dict[str, str]:
     for cand in candidates:
         parsed = _try_parse_json(cand)
         if isinstance(parsed, dict):
+            risk = str(parsed.get("risk") or parsed.get("risk_level") or "medium").strip().lower()
+            if risk not in {"low", "medium", "high"}:
+                risk = "medium"
             return {
+                "risk": risk,
+                "risk_reason": _clean(parsed.get("risk_reason") or parsed.get("riskReason") or ""),
                 "screen_summary": _clean(parsed.get("screen_summary")
                                         or parsed.get("current_screen")
                                         or parsed.get("screen")

@@ -227,14 +227,14 @@ def test_process_resume_requires_new_confirmation_with_same_guard(tmp_path):
                   confirmations.append(request) or {"approved": next(replies)})
     first_device = Device()
     first = runner(tmp_path, first_device,
-                   Model([output("CLICK", "发送消息", point=[500, 500])]), guard=guard)
+                   Model([output("CLICK", "发送消息", point=[500, 500], risk="high")]), guard=guard)
     first.start(Task("test", task_id="approved-source"))
     assert not first.step().terminal and first_device.clicks == [(500, 500)]
     first.session.dispatch_started(Action("CLICK", {"point": [900, 900]}), "uncertain-marker")
     first.session.mark_interrupted()
     first.session.summarize()
     checkpoint = load_resume_checkpoint(tmp_path, "approved-source")
-    device, model = Device(), Model([output("CLICK", "发送消息", point=[500, 500])])
+    device, model = Device(), Model([output("CLICK", "发送消息", point=[500, 500], risk="high")])
     resumed = runner(tmp_path, device, model, guard=guard)
     resumed.start(Task("test", task_id="approved-child"), resume_from="approved-source")
     assert resumed.guard.last_decision == {}
@@ -277,7 +277,7 @@ def test_process_resume_discards_prediction_approved_at_interruption(tmp_path):
         return {"approved": False}
 
     guard, device = Guard(request_fn=confirm), Device()
-    first_model = Model([output("CLICK", "发送消息", point=[100, 200])])
+    first_model = Model([output("CLICK", "发送消息", point=[100, 200], risk="high")])
     first = Runner(device, first_model, runs_dir=tmp_path, control=control, guard=guard,
                    action_settle_seconds=0, validate_effects=False)
     result = first.run(Task("test", task_id="pending-approved-source"))
@@ -285,7 +285,7 @@ def test_process_resume_discards_prediction_approved_at_interruption(tmp_path):
     assert device.clicks == [] and guard.last_decision["approved"] is True
     checkpoint = load_resume_checkpoint(tmp_path, result.task_id)
     assert checkpoint.current_step == 0 and checkpoint.inflight is None
-    device, model = Device(), Model([output("CLICK", "发送消息", point=[600, 700])])
+    device, model = Device(), Model([output("CLICK", "发送消息", point=[600, 700], risk="high")])
     resumed = runner(tmp_path, device, model, guard=guard)
     resumed.start(Task("test", task_id="pending-approved-child"), resume_from=result.task_id)
     assert guard.last_decision == {}

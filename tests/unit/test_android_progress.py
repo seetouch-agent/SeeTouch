@@ -103,7 +103,7 @@ def test_confirmation_happens_before_any_device_action(entry, monkeypatch, appro
     module, device = entry
     events = []
     outputs = iter([
-        ActionOutput(Action("CLICK", {"point": [500, 300]}), action_summary="确认发送"),
+        ActionOutput(Action("CLICK", {"point": [500, 300]}), action_summary="确认发送", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ])
     monkeypatch.setattr(module, "_create_reasoner", lambda _: SimpleNamespace(
@@ -166,7 +166,7 @@ def test_floating_entry_preserves_current_app_and_returns_answer_source(entry, m
 def test_native_confirmation_timeout_json_is_denied_in_python(entry, monkeypatch):
     module, device = entry
     monkeypatch.setattr(module, "_create_reasoner", lambda _: SimpleNamespace(predict=lambda *_: ActionOutput(
-        Action("CLICK", {"point": [500, 300]}), action_summary="确认发送消息")))
+        Action("CLICK", {"point": [500, 300]}), action_summary="确认发送消息", risk="high")))
     result = json.loads(module.run_task("发送消息", "{}", None,
         lambda _: '{"approved":false,"choice":"timeout"}'))
     assert not result["completed"] and result["reason_code"] == "user_denied"
