@@ -120,7 +120,7 @@ val coreSources = listOf(
 )
 val androidSources = listOf(
     "SeeTouchApplication.kt", "appindex/PackageManagerAppIndexProvider.kt", "bridge/DeviceBridge.kt",
-    "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
+    "device/AccessibilityStatus.kt", "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
     "export/LogcatAppIndexExporter.kt", "helper/AppListExportActivity.kt", "history/HistoryCleanupScheduler.kt",
     "history/HistoryCleanupService.kt", "history/HistoryCleanupBootReceiver.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
     "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
