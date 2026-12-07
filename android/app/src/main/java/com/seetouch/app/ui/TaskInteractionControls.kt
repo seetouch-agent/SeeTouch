@@ -70,7 +70,7 @@ fun TaskInteractionControls(state: TaskUiState) {
             Text(state.controlReason)
             Text("恢复后重新观察屏幕；条件恢复不会自动继续。")
             if (state.recoveryCategory == "accessibility_unavailable") TextButton(onClick = {
-                context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                openAccessibilitySettings(context)
             }) { Text("重新开启无障碍服务") }
             if (state.recoveryCategory in setOf("model_auth", "model_quota")) {
                 Text("模型配置在当前任务中不会热更新。需要修改密钥或模型时，请先保存恢复点，再到设置修改。")
@@ -93,9 +93,12 @@ fun TaskInteractionControls(state: TaskUiState) {
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         notificationsAllowed = it
     }
-    if (!notificationsAllowed) TextButton(onClick = {
-        if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-    }) { Text("开启任务通知（暂停、继续和快捷回复）") }
+    if (!notificationsAllowed) {
+        NotificationDeniedHint()
+        TextButton(onClick = {
+            if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }) { Text("开启任务通知（暂停、继续和快捷回复）") }
+    }
 
     state.pendingQuestion?.let { question ->
         var answer by remember(question.id) { mutableStateOf("") }

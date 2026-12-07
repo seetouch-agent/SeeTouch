@@ -107,7 +107,8 @@ android {
 // are reported separately and exercised by the emulator instrumentation suite.
 val coreSources = listOf(
     "appindex/AppEntry.kt", "appindex/AppIndexJson.kt", "appindex/AppIndexProvider.kt",
-    "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt", "device/UiNodeFlags.kt",
+    "device/AccessibilityGuidance.kt", "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt",
+    "device/UiNodeFlags.kt",
     "export/AppIndexExporter.kt", "export/FileAppIndexExporter.kt",
     "history/HistoryExportFiles.kt", "history/HistoryModels.kt", "history/HistoryPresentation.kt",
     "overlay/OverlayOperationGate.kt", "overlay/OverlayVisibility.kt", "settings/AppSettings.kt",
@@ -125,7 +126,8 @@ val androidSources = listOf(
     "history/HistoryCleanupService.kt", "history/HistoryCleanupBootReceiver.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
     "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
     "task/SystemInterruptionMonitor.kt", "task/TaskController.kt", "task/TaskExecutionService.kt",
-    "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt", "ui/HistoryScreen.kt", "ui/HostLoginActivity.kt",
+    "ui/AccessibilityOnboarding.kt", "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt",
+    "ui/HistoryScreen.kt", "ui/HostLoginActivity.kt",
     "ui/MainActivity.kt", "ui/MarkedScreenshotView.kt", "ui/RecoveryScreen.kt", "ui/ResultCard.kt",
     "ui/SeeTouchTheme.kt", "ui/TaskInteractionControls.kt", "ui/VoiceReplyActivity.kt"
 )
