@@ -40,7 +40,7 @@ D 模块提供本地任务历史：按应用、状态、日期或关键词筛选
 
 R8 压缩 + 仅 arm64-v8a，约 **27 MB**，版本 1.7.2 / versionCode 11；国内直连，手机扫码即可安装。
 
-**原版（GitHub 托管，Debug 签名）** · [下载 APK](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SeeTouch-1.7.2-debug.apk) · [Release 说明](https://github.com/wmjwmj100/SeeTouch-releases/releases/tag/v1.7.2) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.7.1/SHA256SUMS.txt)
+**原版（GitHub 托管，Debug 签名）** · [下载 APK](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.8.0/SeeTouch-1.8.0-debug.apk) · [Release 说明](https://github.com/wmjwmj100/SeeTouch-releases/releases/tag/v1.8.0) · [SHA-256 校验文件](https://github.com/wmjwmj100/SeeTouch-releases/releases/download/v1.8.0/SHA256SUMS.txt)
 
 包含 arm64-v8a / x86_64，约 118 MB，版本 1.7.2 / versionCode 11；国内访问 GitHub 可能需要代理。
 
