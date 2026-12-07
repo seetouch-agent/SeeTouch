@@ -89,7 +89,7 @@
         <!-- 设备层核心:手势注入/截图/前台 app 跟踪/BACK/HOME -->
         <service
             android:name=".device.SeeTouchAccessibilityService"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
