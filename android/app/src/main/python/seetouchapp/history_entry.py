@@ -17,6 +17,10 @@ _RECOVERED: set[str] = set()
 _CLEANUP_INTERVAL_SECONDS = 24 * 60 * 60
 
 
+class _InvalidSettings(ValueError):
+    """Damaged content which an explicit settings save may replace."""
+
+
 def _settings_path(files: Path) -> Path:
     return files / "history_settings.json"
 
@@ -25,21 +29,30 @@ def _settings(files: Path) -> dict:
     path = _settings_path(files)
     if path.is_symlink():
         raise ValueError("Invalid history settings path")
-    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except (json.JSONDecodeError, UnicodeError) as exc:
+        raise _InvalidSettings("Invalid history settings content") from exc
     if not isinstance(data, dict):
-        raise ValueError("Invalid history settings")
+        raise _InvalidSettings("Invalid history settings")
+    version = data.get("settings_version", 1)
+    if type(version) is not int or version < 1:
+        raise _InvalidSettings("Invalid history settings version")
+    if version > 2:
+        # A downgrade must not erase fields owned by a newer application.
+        raise ValueError("History settings require a newer application")
     days = data.get("retention_days", 7)
-    legacy = data.get("settings_version", 1) < 2
+    legacy = version < 2
     if isinstance(days, bool) or not isinstance(days, int):
-        raise ValueError("Invalid retention days")
+        raise _InvalidSettings("Invalid retention days")
     if legacy:
         if not 0 <= days <= 3650:
-            raise ValueError("Invalid retention days")
+            raise _InvalidSettings("Invalid retention days")
         # The old setting controlled whole-task deletion. The new policy
         # always preserves task text and only expires screenshot files.
         days = 7 if days == 0 else min(30, max(1, days))
     elif not 1 <= days <= 30:
-        raise ValueError("Invalid retention days")
+        raise _InvalidSettings("Invalid retention days")
     migrated = {**data, "settings_version": 2,
                 "retention_policy": "screenshots_only", "retention_days": days}
     if migrated != data:
@@ -95,8 +108,16 @@ def handle(files_dir: str, cache_dir: str, request_json: str) -> str:
                 data = _settings(files)
             elif action == "settings_set":
                 days = _integer(request, "days", 7, 1, 30)
-                data = _settings(files)
-                if data["retention_days"] != days:
+                try:
+                    data = _settings(files)
+                except _InvalidSettings:
+                    # Only the user's valid save can repair damaged content.
+                    # Reads and automatic cleanup still fail closed. Path,
+                    # permission and unsupported-version errors are not caught.
+                    if "days" not in request:
+                        raise ValueError("Choose retention days before repairing settings")
+                    data = {"settings_version": 2, "retention_policy": "screenshots_only"}
+                if data.get("retention_days") != days:
                     data.pop("last_cleanup", None)
                 data["retention_days"] = days
                 _write_settings(files, data)
