@@ -3,8 +3,10 @@ package com.seetouch.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -110,7 +112,7 @@ fun RecoveryScreen(settings: AppSettings, onBack: () -> Unit) {
             .onSuccess { tasks = it; error = null }
             .onFailure { error = "无法读取恢复点，请保留历史记录并稍后重试。" }
     }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(16.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
         item {
             Row { TextButton(onClick = onBack) { Text("返回") }; TextButton(onClick = { refresh++ }) { Text("刷新") } }
             Text("中断任务恢复")

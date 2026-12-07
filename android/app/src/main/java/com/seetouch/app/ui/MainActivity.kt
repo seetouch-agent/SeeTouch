@@ -14,6 +14,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -167,12 +168,15 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val settings = AppSettings(this)
         requestedResultId = intent.getStringExtra(EXTRA_RESULT_ID)
         setContent {
             SeeTouchTheme {
-                SeeTouchApp(settings, requestedResultId, resumeVersion) { requestedResultId = null }
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    SeeTouchApp(settings, requestedResultId, resumeVersion) { requestedResultId = null }
+                }
             }
         }
     }
@@ -236,7 +240,7 @@ private fun SeeTouchApp(
             onStepChange = { onboardingStep = it },
             onFinish = { settings.onboardingComplete = true; onboardingStep = -1 },
         )
-        result != null -> Column(Modifier.fillMaxSize()) {
+        result != null -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             if (state.workerActive || state.status != TaskStatus.IDLE) TaskInteractionControls(state)
             ResultDetails(result!!) { result = null }
         }
@@ -245,7 +249,7 @@ private fun SeeTouchApp(
             HistoryScreen(onBack = { page = AppPage.HOME }, modifier = Modifier.weight(1f))
         }
         page == AppPage.RECOVERY -> RecoveryScreen(settings) { page = AppPage.HOME }
-        page == AppPage.MEMORY -> Column(Modifier.fillMaxSize()) {
+        page == AppPage.MEMORY -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             TaskInteractionControls(state)
             AgentMemoryScreen { page = AppPage.SETTINGS }
         }
