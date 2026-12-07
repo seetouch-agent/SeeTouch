@@ -141,7 +141,7 @@ class AndroidController:
             while stack:
                 node, depth = stack.pop()
                 visited += 1
-                if visited > 1000 or depth > 32:
+                if visited > 3000 or depth > 80:
                     return ScreenSafety("unknown")
                 if node.tag == "node" and node.get("visible-to-user", "true") != "false":
                     nodes.append(node.attrib)
@@ -150,10 +150,15 @@ class AndroidController:
                 stack.extend((child, depth + 1) for child in node)
             if not nodes:
                 return ScreenSafety("unknown")
-            # 只把系统弹层当作敏感窗口：SeeTouch 自己的悬浮窗会出现在目标应用之上，
-            # 若把它判成敏感，确认卡刚批准就会把自己锁进接管循环（#90）。
-            if any(node.get("package") == "com.android.systemui" and
-                   node.get("clickable") == "true" for node in nodes):
+            # 只有当前台真的是系统弹层/SeeTouch 自己时才算敏感；状态栏常驻节点不算（#90/#92）。
+            foreground = None
+            try:
+                foreground = self.current_app()
+            except Exception:
+                pass
+            if foreground in {"com.android.systemui", "com.seetouch.app"} and any(
+                    node.get("package") == foreground and node.get("clickable") == "true"
+                    for node in nodes):
                 return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
             reason = credential_screen_reason(nodes)
             return ScreenSafety("sensitive", reason) if reason else ScreenSafety("clear")

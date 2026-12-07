@@ -110,7 +110,8 @@ def test_pc_structured_xml_filters_own_controls_without_takeover():
 def test_pc_structured_xml_preserves_password_guard():
     xml = '<hierarchy><node package="com.example" password="true" text="XmlSecret" content-desc="XmlSecret" class="android.widget.EditText" bounds="[0,0][100,100]"/></hierarchy>'
     device = AndroidController.__new__(AndroidController)
-    device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml)
+    device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml,
+                                app_current=lambda: {"package": "com.android.systemui"})
     device._screen_geometry = (1000, 1000, 0)
     assert device.takeover_reason() is not None
     text = json.dumps(device.ui_elements(), ensure_ascii=False)
@@ -169,6 +170,7 @@ def _click_ui(text, extra=""):
 def test_system_ui_overlay_still_requires_takeover():
     xml = '<hierarchy><node package="com.android.systemui" text="通知栏" clickable="true" bounds="[0,0][100,100]"/></hierarchy>'
     device = AndroidController.__new__(AndroidController)
-    device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml)
+    device._d = SimpleNamespace(dump_hierarchy=lambda **_: xml,
+                                app_current=lambda: {"package": "com.android.systemui"})
     device._screen_geometry = (1000, 1000, 0)
     assert device.takeover_reason() is not None
