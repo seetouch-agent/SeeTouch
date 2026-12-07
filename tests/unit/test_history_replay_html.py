@@ -4,10 +4,16 @@ import shutil
 import subprocess
 import zipfile
 from html.parser import HTMLParser
+from unittest.mock import Mock
 
 import pytest
+from PIL import Image
 
+from seetouch.core.action import Action, ActionOutput
+from seetouch.core.runner import Runner
+from seetouch.core.task import Task
 from seetouch.history import HistoryStore
+from seetouch.safety.guard import Guard
 
 
 class _ReplayPage(HTMLParser):
@@ -83,6 +89,54 @@ def _render_export(store, tmp_path, *, next_step=False):
     )
     return json.loads(result.stdout)
 
+
+@pytest.mark.parametrize("note", ["", "不要发消息，改为保存草稿"])
+def test_real_runner_confirmation_redirect_survives_export(tmp_path, note):
+    device = Mock()
+    device.screenshot.return_value = Image.new("RGB", (100, 200), "white")
+    device.takeover_reason.return_value = None
+    responses = iter([
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), risk="high"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), risk="high"),
+        ActionOutput(Action("COMPLETE")),
+    ])
+    confirmation = Mock(side_effect=[
+        {"approved": False, "choice": "deny", "note": note},
+        {"approved": True, "choice": "allow"},
+    ])
+    runs = tmp_path / "runs"
+    runner = Runner(device, Mock(predict=lambda *_: next(responses)), runs_dir=runs,
+                    guard=Guard(request_fn=confirmation), action_settle_seconds=0)
+    result = runner.run(Task("处理通知", task_id="example"))
+    assert result.completed is bool(note)
+    assert device.click.call_count == int(bool(note))
+    rendered = _render_export(HistoryStore(runs), tmp_path)
+    if note:
+        assert rendered["stepEvents"][:2] == [
+            "你已拒绝本次操作并补充新指示，将重新观察页面",
+            "已补充新指示，将重新观察页面：" + note,
+        ]
+    else:
+        assert len(rendered["stepEvents"]) == 1
+        assert "补充新指示" not in rendered["stepEvents"][0]
+
+
+def test_exported_replay_explains_runtime_safety_events_without_debug_payload(tmp_path):
+    store = _store(tmp_path)
+    store.save_step("example", {"step": 1, "action_type": "CLICK"})
+    store.save_interaction("example", {
+        "type": "unexpected_foreground", "step": 1, "from": "test.source", "to": "test.other",
+        "reason": "private-debug-canary", "raw_output": "private-model-canary",
+    })
+    store.save_interaction("example", {
+        "type": "takeover_unresolved", "count": 4, "status": "sensitive",
+        "reason": "private-debug-canary", "raw_output": "private-model-canary",
+    })
+    store.finish_task("example", {"status": "ABORTED", "finished_at": 1002})
+    rendered = _render_export(store, tmp_path)
+    assert rendered["stepEvents"] == ["观察到任务以外的应用，执行器已提示模型核对目标"]
+    assert rendered["taskEvents"] == ["多次人工接管后界面仍未恢复，自动执行已停止"]
+    assert "canary" not in json.dumps(rendered)
 
 def _store(tmp_path):
     store = HistoryStore(tmp_path / "runs")

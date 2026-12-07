@@ -46,6 +46,9 @@ object HistoryPresentation {
         "premature_completion" -> "继续核对结果"
         "memory_loaded" -> "读取已保存经验"
         "click_grounded" -> "调整操作位置"
+        "confirmation_redirect" -> "已补充新指示"
+        "unexpected_foreground" -> "前台应用意外变化"
+        "takeover_unresolved" -> "多次接管后仍未解决"
         "recovery_pause" -> "异常暂停"
         "recovery_resumed" -> "恢复执行"
         "device_recovery_attempt" -> "检查设备连接"
@@ -69,6 +72,11 @@ object HistoryPresentation {
         // Only user-facing fields for known event types are allowed through.
         // In particular, arbitrary reason/summary/raw_output keys are not a fallback.
         fun text(key: String) = o.text(key).take(1000)
+        if (o.text("type").lowercase() in setOf("confirmation", "confirmation_resolved", "confirmation_decision") &&
+            o.text("choice") != "interrupted" && o.has("approved") &&
+            !o.optBoolean("approved") && text("note").isNotBlank()) {
+            return "你已拒绝本次操作并补充新指示，将重新观察页面"
+        }
         return when (o.text("type").lowercase()) {
             "ask_user", "question", "interaction_requested" -> text("question").ifBlank { "正在等待你的补充信息" }
             "user_answer", "answer", "interaction_answer" -> listOf(
@@ -86,6 +94,10 @@ object HistoryPresentation {
             "waiting_user" -> "等待你回答后继续"
             "take_over", "takeover_start", "takeover", "sensitive_screen", "credential_instruction_blocked" -> "自动操作已暂停，由你手动完成当前步骤"
             "takeover_end" -> "手动操作结束，将重新观察页面"
+            "confirmation_redirect" -> "已补充新指示，将重新观察页面" +
+                text("note").takeIf(String::isNotBlank)?.let { "\n补充：$it" }.orEmpty()
+            "unexpected_foreground" -> "观察到任务以外的应用，执行器已提示模型核对目标"
+            "takeover_unresolved" -> "多次人工接管后界面仍未恢复，自动执行已停止"
             "model_decision" -> "已根据当前页面确定下一步操作"
             "held_decision" -> "操作尚未执行，等待继续后重新检查"
             "model_retry" -> "本次请求暂未成功，正在重新请求"
