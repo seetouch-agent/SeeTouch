@@ -130,3 +130,11 @@ def test_pinned_text_is_reserved_from_history_budget():
         history, budget=budget, pinned_text="问题：X\n回答：Y" * 200
     )
     assert with_pinned.estimated_tokens <= plain.estimated_tokens + 1
+
+
+def test_fit_suffix_keeps_tail_when_budget_tight():
+    from seetouch.harness.context import _fit_suffix
+    text = "Step 1: alpha\nStep 2: BETA"
+    out = _fit_suffix(text, 4)
+    assert out and "BETA" in out
+    assert _fit_suffix("abcdef", 1) != ""

@@ -10,9 +10,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -114,9 +116,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.seetouch.app.R
 import com.seetouch.app.BuildConfig
+import com.seetouch.app.device.AccessibilityStatus
 import com.seetouch.app.device.SeeTouchAccessibilityService
+import com.seetouch.app.history.HistoryClient
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.settings.HostAccount
 import com.seetouch.app.task.StepInfo
@@ -128,6 +133,7 @@ import com.seetouch.app.task.TaskResult
 import com.seetouch.app.task.TaskResultStore
 import com.seetouch.app.task.TaskStatus
 import com.seetouch.app.task.TaskUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -148,6 +154,15 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         visibleActivity = WeakReference(this)
         pauseActiveTask()
+        lifecycleScope.launch {
+            try {
+                HistoryClient(applicationContext).cleanupIfDue()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("SeeTouchHistory", "Foreground cleanup did not complete: ${error.javaClass.simpleName}")
+            }
+        }
     }
 
     override fun onResume() {
@@ -168,12 +183,15 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val settings = AppSettings(this)
         requestedResultId = intent.getStringExtra(EXTRA_RESULT_ID)
         setContent {
             SeeTouchTheme {
-                SeeTouchApp(settings, requestedResultId, resumeVersion) { requestedResultId = null }
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    SeeTouchApp(settings, requestedResultId, resumeVersion) { requestedResultId = null }
+                }
             }
         }
     }
@@ -237,7 +255,7 @@ private fun SeeTouchApp(
             onStepChange = { onboardingStep = it },
             onFinish = { settings.onboardingComplete = true; onboardingStep = -1 },
         )
-        result != null -> Column(Modifier.fillMaxSize()) {
+        result != null -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             if (state.workerActive || state.status != TaskStatus.IDLE) TaskInteractionControls(state)
             ResultDetails(result!!) { result = null }
         }
@@ -246,7 +264,7 @@ private fun SeeTouchApp(
             HistoryScreen(onBack = { page = AppPage.HOME }, modifier = Modifier.weight(1f))
         }
         page == AppPage.RECOVERY -> RecoveryScreen(settings) { page = AppPage.HOME }
-        page == AppPage.MEMORY -> Column(Modifier.fillMaxSize()) {
+        page == AppPage.MEMORY -> Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             TaskInteractionControls(state)
             AgentMemoryScreen { page = AppPage.SETTINGS }
         }
@@ -551,24 +569,36 @@ private fun OnboardingPermissionStep(
 ) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(resumeVersion) }
+    var statusTick by remember { mutableIntStateOf(0) }
+    // 服务绑定有延迟：每秒重读一次系统授权，避免“已经开了但页面还显示未开启”。
+    LaunchedEffect(resumeVersion) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            statusTick++
+        }
+    }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
-    val accessibilityReady = remember(resumeVersion, refresh) { SeeTouchAccessibilityService.instance != null }
+    val accessibilityReady = remember(resumeVersion, refresh, statusTick) {
+        AccessibilityStatus.isGranted(context)
+    }
     val notificationReady = remember(resumeVersion, refresh) { hasNotificationPermission(context) }
-    OnboardingScaffold("必要权限", 4, onBack) {
+    OnboardingScaffold("必要权限", 4, onBack, scrollable = true) {
         Text("完成系统配置", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("无障碍服务用于截图和执行操作；通知用于显示任务状态。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(18.dp))
-        PermissionRow("无障碍服务", "执行点击、输入和滑动", accessibilityReady) { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        PermissionRow("无障碍服务", "执行点击、输入和滑动", accessibilityReady) { openAccessibilitySettings(context) }
+        if (!accessibilityReady) AccessibilitySetupCard()
         PermissionRow("通知权限", "任务在后台时显示进度", notificationReady) {
             if (Build.VERSION.SDK_INT >= 33) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        if (!notificationReady) NotificationDeniedHint()
         PhoneMonitoringPermission(refresh + resumeVersion) { notificationLauncher.launch(Manifest.permission.READ_PHONE_STATE) }
         PermissionRow("悬浮球入口", "从任意应用快速发起任务", settings.floatingEntryEnabled) {
             settings.floatingEntryEnabled = true
             SeeTouchAccessibilityService.instance?.refreshFloatingEntry()
             refresh++
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
         Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("继续") }
     }
 }
@@ -634,7 +664,16 @@ private fun TaskScreen(
     var instruction by rememberSaveable { mutableStateOf("") }
     var warning by remember { mutableStateOf<String?>(null) }
     var showAllSteps by rememberSaveable { mutableStateOf(false) }
-    val accessibilityReady = remember(resumeVersion) { SeeTouchAccessibilityService.instance != null }
+    var statusTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(resumeVersion) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            statusTick++
+        }
+    }
+    val accessibilityReady = remember(resumeVersion, statusTick) {
+        AccessibilityStatus.isGranted(context)
+    }
     val networkAvailable = remember(resumeVersion) { isNetworkAvailable(context) }
     val configured = settings.connectionError() == null
     val active = state.workerActive
@@ -1422,17 +1461,29 @@ private fun AccountMetric(label: String, value: String, modifier: Modifier = Mod
 private fun PermissionCenter(settings: AppSettings, resumeVersion: Int, onBack: () -> Unit) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(resumeVersion) }
+    var statusTick by remember { mutableIntStateOf(0) }
+    // 服务绑定有延迟：每秒重读一次系统授权，避免“已经开了但页面还显示未开启”。
+    LaunchedEffect(resumeVersion) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            statusTick++
+        }
+    }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
-    val accessibilityReady = remember(resumeVersion, refresh) { SeeTouchAccessibilityService.instance != null }
+    val accessibilityReady = remember(resumeVersion, refresh, statusTick) {
+        AccessibilityStatus.isGranted(context)
+    }
     val notificationReady = remember(resumeVersion, refresh) { hasNotificationPermission(context) }
     val networkAvailable = remember(resumeVersion, refresh) { isNetworkAvailable(context) }
     Scaffold(topBar = { AppTopBar("权限中心", onBack) }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("必要配置", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            PermissionRow("无障碍服务", "截图、识别界面并执行操作", accessibilityReady) { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            PermissionRow("无障碍服务", "截图、识别界面并执行操作", accessibilityReady) { openAccessibilitySettings(context) }
+            if (!accessibilityReady) AccessibilitySetupCard()
             PermissionRow("通知权限", "后台显示任务进度和结果", notificationReady) {
                 if (Build.VERSION.SDK_INT >= 33) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+            if (!notificationReady) NotificationDeniedHint()
             PermissionRow("网络连接", "调用模型服务并执行联网任务", networkAvailable) {
                 context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
             }

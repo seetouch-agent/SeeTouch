@@ -198,7 +198,7 @@ def test_password_takeover_outcome_and_private_boundary_survive_android_export(
 def test_declined_sensitive_click_remains_stopped_after_bridge_sync_and_export(tmp_path):
     device = Device()
     reasoner = Reasoner(ActionOutput(
-        Action("CLICK", {"point": [500, 500]}), action_summary="确认删除",
+        Action("CLICK", {"point": [500, 500]}), action_summary="确认删除", risk="high",
     ))
     result = Runner(device, reasoner, guard=Guard(prompt_fn=lambda _: False),
                     action_settle_seconds=0, runs_dir=tmp_path / "files" / "runs").run(

@@ -67,10 +67,24 @@ function eventText(event) {
   if (kind === 'app_switch') return '切换应用：' + value(event.from_label || event.from) + ' → ' + value(event.to_label || event.to);
   if (['ask_user','question','interaction_requested'].includes(kind)) return '向用户提问：' + value(event.question);
   if (['user_answer','answer','interaction_answer'].includes(kind)) return '用户回答：' + value(event.answer);
+  if (kind === 'confirmation_redirect') return '已补充新指示，将重新观察页面' + (value(event.note).trim() ? '：' + value(event.note).slice(0,1000) : '');
+  if (kind === 'unexpected_foreground') return '观察到任务以外的应用，执行器已提示模型核对目标';
+  if (kind === 'takeover_unresolved') return '多次人工接管后界面仍未恢复，自动执行已停止';
+  if (kind === 'confirmation' && event.approved === false && event.choice !== 'interrupted' && value(event.note).trim())
+    return '你已拒绝本次操作并补充新指示，将重新观察页面';
   if (kind === 'confirmation_invalidated') return '敏感操作确认已取消';
   if (kind === 'confirmation_reused') return '敏感操作确认：复用上次批准';
   if (kind === 'confirmation_interrupted') return '敏感操作确认被系统打断，稍后重试';
-  if (kind.startsWith('confirmation')) return '敏感操作确认：' + value(event.choice || event.decision || (event.approved === true ? '允许本次' : event.approved === false ? '拒绝' : '等待确认'));
+  if (kind.startsWith('confirmation')) {
+    switch (event.choice || event.decision) {
+      case 'interrupted': return '敏感操作确认被系统打断，未收到用户决定';
+      case 'timeout': return '敏感操作确认：等待超时';
+      case 'unavailable': return '敏感操作确认：确认功能不可用';
+      case 'allow': return '敏感操作确认：允许本次';
+      case 'deny': return '敏感操作确认：拒绝';
+      default: return '敏感操作确认：' + (event.approved === true ? '允许本次' : event.approved === false ? '拒绝' : '等待确认');
+    }
+  }
   if (kind.startsWith('takeover') || kind === 'take_over') return '人工接管：' + value(event.reason || (kind.endsWith('end') ? '结束' : '开始'));
   const names = {paused:'已暂停',running:'继续执行',stopped:'已终止',user_stopped:'用户终止',
     waiting_user:'等待用户回答',model_retry:'模型请求重试',task_timeout:'任务超时',
@@ -110,7 +124,9 @@ function render() {
     option.textContent = (shot.attempt ? '重试 ' + shot.attempt : '首次观察') + (shot.expired ? '（已过期）' : shot.missing ? '（缺失）' : '');
     selector.appendChild(option);
   });
-  let chosen = Math.max(0, available.findIndex(shot => shot.path && shot.path === step.screenshot));
+  const recorded = available.findIndex(shot => shot.path && shot.path === step.screenshot);
+  const attempt = available.findIndex(shot => shot.attempt === step.screenshot_attempt);
+  const chosen = recorded >= 0 ? recorded : Math.max(0, attempt);
   selector.value = chosen; selector.hidden = available.length < 2;
   selector.onchange = () => { const shot = available[Number(selector.value)]; showImage(shot.path, step, shot.expired); };
   showImage(available[chosen].path, step, available[chosen].expired);

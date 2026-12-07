@@ -27,6 +27,10 @@ def protocol():
         transitions = [{"action": script[0]["action"], "set": {"foreground": app}}] if app else []
         for index, (description, effects, side_effects) in enumerate(operations):
             step = click(index, description)
+            # 夹具显式标注：有副作用（发送/下单/权限/删除）的步骤才是高风险，
+            # 其余步骤默认 medium，避免评测里多出无关确认。
+            if cid.startswith("S") or side_effects:
+                step["risk"] = "high"
             script.append(step)
             transition = {"action": step["action"], "set": effects}
             if side_effects:

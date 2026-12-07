@@ -86,6 +86,7 @@ class HistoryClient(context: Context) {
         withContext(Dispatchers.IO) { HistoryCleanupScheduler.schedule(context) }
     }
     suspend fun cleanup(): JSONObject = request("cleanup")
+    suspend fun cleanupIfDue(): JSONObject = request("cleanup_if_due")
 
     /** The SAF destination is selected by the user; only the generated private cache archive is copied. */
     suspend fun export(id: String, includeScreenshots: Boolean, destination: Uri): List<String> = withContext(Dispatchers.IO) {

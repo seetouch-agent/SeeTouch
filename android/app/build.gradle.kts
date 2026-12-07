@@ -107,7 +107,8 @@ android {
 // are reported separately and exercised by the emulator instrumentation suite.
 val coreSources = listOf(
     "appindex/AppEntry.kt", "appindex/AppIndexJson.kt", "appindex/AppIndexProvider.kt",
-    "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt", "device/UiNodeFlags.kt",
+    "device/AccessibilityGuidance.kt", "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt",
+    "device/UiNodeFlags.kt",
     "export/AppIndexExporter.kt", "export/FileAppIndexExporter.kt",
     "history/HistoryExportFiles.kt", "history/HistoryModels.kt", "history/HistoryPresentation.kt",
     "overlay/OverlayOperationGate.kt", "overlay/OverlayVisibility.kt", "settings/AppSettings.kt",
@@ -116,16 +117,17 @@ val coreSources = listOf(
     "task/QuestionWaiter.kt", "task/RecoveryCandidate.kt", "task/RecoveryPolicy.kt",
     "task/TaskControl.kt", "task/TaskProgress.kt", "task/TaskResult.kt",
     "task/TaskResultStore.kt", "task/TaskScreenPolicy.kt", "task/TaskState.kt",
-    "ui/ScreenshotViewport.kt"
+    "ui/ScreenshotViewport.kt", "ui/SystemBars.kt"
 )
 val androidSources = listOf(
     "SeeTouchApplication.kt", "appindex/PackageManagerAppIndexProvider.kt", "bridge/DeviceBridge.kt",
-    "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
+    "device/AccessibilityStatus.kt", "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
     "export/LogcatAppIndexExporter.kt", "helper/AppListExportActivity.kt", "history/HistoryCleanupScheduler.kt",
     "history/HistoryCleanupService.kt", "history/HistoryCleanupBootReceiver.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
     "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
     "task/SystemInterruptionMonitor.kt", "task/TaskController.kt", "task/TaskExecutionService.kt",
-    "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt", "ui/HistoryScreen.kt", "ui/HostLoginActivity.kt",
+    "ui/AccessibilityOnboarding.kt", "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt",
+    "ui/HistoryScreen.kt", "ui/HostLoginActivity.kt",
     "ui/MainActivity.kt", "ui/MarkedScreenshotView.kt", "ui/RecoveryScreen.kt", "ui/ResultCard.kt",
     "ui/SeeTouchTheme.kt", "ui/TaskInteractionControls.kt", "ui/VoiceReplyActivity.kt"
 )

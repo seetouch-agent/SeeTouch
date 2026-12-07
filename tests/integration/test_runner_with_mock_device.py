@@ -179,6 +179,7 @@ def test_runner_aborts_on_user_denial(tmp_path: Path):
             action=Action(type=ACTION_CLICK, parameters={"point": [500, 800]}),
             screen_summary="结算页",
             action_summary="点击立即支付",
+            risk="high",
         ),
     ])
     runner = Runner(

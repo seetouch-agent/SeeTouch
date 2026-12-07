@@ -1,13 +1,21 @@
 """Exercise the exported viewer's real script using a minimal DOM and Node.js."""
 import json
+import os
 import shutil
 import subprocess
+import time
 import zipfile
 from html.parser import HTMLParser
+from unittest.mock import Mock
 
 import pytest
+from PIL import Image
 
+from seetouch.core.action import Action, ActionOutput
+from seetouch.core.runner import Runner
+from seetouch.core.task import Task
 from seetouch.history import HistoryStore
+from seetouch.safety.guard import Guard
 
 
 class _ReplayPage(HTMLParser):
@@ -62,15 +70,18 @@ process.stdout.write(JSON.stringify({
   taskEvents: textList('task-events'),
   stepEvents: textList('events'),
   counter: nodes.get('counter').textContent,
+  selectedShot: Number(nodes.get('shots').value),
+  imageSource: nodes.get('image').src || null,
+  missingImage: nodes.get('missing').textContent,
 }));
 """
 
 
-def _render_export(store, tmp_path, *, next_step=False):
+def _render_export(store, tmp_path, *, next_step=False, include_screenshots=False):
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node.js is needed to execute the offline replay viewer regression")
-    exported = store.export_task("example", tmp_path / "exports")
+    exported = store.export_task("example", tmp_path / "exports", include_screenshots)
     assert exported["ok"]
     with zipfile.ZipFile(exported["path"]) as archive:
         page = _ReplayPage(archive.read("replay.html").decode("utf-8"))
@@ -83,6 +94,54 @@ def _render_export(store, tmp_path, *, next_step=False):
     )
     return json.loads(result.stdout)
 
+
+@pytest.mark.parametrize("note", ["", "不要发消息，改为保存草稿"])
+def test_real_runner_confirmation_redirect_survives_export(tmp_path, note):
+    device = Mock()
+    device.screenshot.return_value = Image.new("RGB", (100, 200), "white")
+    device.takeover_reason.return_value = None
+    responses = iter([
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), risk="high"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), risk="high"),
+        ActionOutput(Action("COMPLETE")),
+    ])
+    confirmation = Mock(side_effect=[
+        {"approved": False, "choice": "deny", "note": note},
+        {"approved": True, "choice": "allow"},
+    ])
+    runs = tmp_path / "runs"
+    runner = Runner(device, Mock(predict=lambda *_: next(responses)), runs_dir=runs,
+                    guard=Guard(request_fn=confirmation), action_settle_seconds=0)
+    result = runner.run(Task("处理通知", task_id="example"))
+    assert result.completed is bool(note)
+    assert device.click.call_count == int(bool(note))
+    rendered = _render_export(HistoryStore(runs), tmp_path)
+    if note:
+        assert rendered["stepEvents"][:2] == [
+            "你已拒绝本次操作并补充新指示，将重新观察页面",
+            "已补充新指示，将重新观察页面：" + note,
+        ]
+    else:
+        assert len(rendered["stepEvents"]) == 1
+        assert "补充新指示" not in rendered["stepEvents"][0]
+
+
+def test_exported_replay_explains_runtime_safety_events_without_debug_payload(tmp_path):
+    store = _store(tmp_path)
+    store.save_step("example", {"step": 1, "action_type": "CLICK"})
+    store.save_interaction("example", {
+        "type": "unexpected_foreground", "step": 1, "from": "test.source", "to": "test.other",
+        "reason": "private-debug-canary", "raw_output": "private-model-canary",
+    })
+    store.save_interaction("example", {
+        "type": "takeover_unresolved", "count": 4, "status": "sensitive",
+        "reason": "private-debug-canary", "raw_output": "private-model-canary",
+    })
+    store.finish_task("example", {"status": "ABORTED", "finished_at": 1002})
+    rendered = _render_export(store, tmp_path)
+    assert rendered["stepEvents"] == ["观察到任务以外的应用，执行器已提示模型核对目标"]
+    assert rendered["taskEvents"] == ["多次人工接管后界面仍未恢复，自动执行已停止"]
+    assert "canary" not in json.dumps(rendered)
 
 def _store(tmp_path):
     store = HistoryStore(tmp_path / "runs")
@@ -133,4 +192,51 @@ def test_exported_replay_explains_recovery_and_invalidated_confirmation(tmp_path
         "异常暂停", "检查设备连接", "重新打开目标应用", "异常处理未完成",
         "敏感操作确认已取消", "执行已中断",
     ]
+
+
+def test_exported_replay_distinguishes_confirmation_outcomes(tmp_path):
+    store = _store(tmp_path)
+    store.save_step("example", {"step": 1, "action_type": "CLICK"})
+    for choice, approved in (
+        ("interrupted", False), ("allow", True), ("deny", False),
+        ("timeout", False), ("unavailable", False),
+    ):
+        store.save_interaction("example", {
+            "type": "confirmation", "step": 1, "choice": choice, "approved": approved,
+        })
+    for kind in ("confirmation_interrupted", "confirmation_reused"):
+        store.save_interaction("example", {"type": kind, "step": 1})
+    store.finish_task("example", {"completed": False, "finished_at": 1005})
+
+    assert _render_export(store, tmp_path)["stepEvents"] == [
+        "敏感操作确认被系统打断，未收到用户决定", "敏感操作确认：允许本次", "敏感操作确认：拒绝",
+        "敏感操作确认：等待超时", "敏感操作确认：确认功能不可用",
+        "敏感操作确认被系统打断，稍后重试", "敏感操作确认：复用上次批准",
+    ]
+
+
+@pytest.mark.parametrize("retry_image", ["present", "missing", "expired"])
+def test_export_defaults_to_the_executed_retry_even_without_its_image(tmp_path, retry_image):
+    store = _store(tmp_path)
+    folder = store.runs_dir / "example"
+    folder.mkdir()
+    original = folder / "step_001.png"
+    retry = folder / "step_001_retry_2.png"
+    original.write_bytes(b"original screenshot")
+    if retry_image != "missing":
+        retry.write_bytes(b"retry screenshot")
+    store.add_screenshot("example", 1, 0, str(original))
+    store.save_step("example", {"step": 1, "action_type": "CLICK", "screenshot": str(retry)})
+    store.finish_task("example", {"completed": True, "finished_at": 1005})
+    if retry_image == "expired":
+        old = time.time() - 8 * 86400
+        os.utime(retry, (old, old))
+        assert store.cleanup_expired(7)["deleted_screenshots"] == 1
+    rendered = _render_export(store, tmp_path, include_screenshots=True)
+    assert rendered["selectedShot"] == 1
+    if retry_image == "present":
+        assert rendered["imageSource"] == "screenshots/step_001_retry_2.png"
+    else:
+        assert rendered["imageSource"] is None
+        assert ("过保留期" if retry_image == "expired" else "没有可用截图") in rendered["missingImage"]
 

@@ -7,6 +7,8 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -21,6 +23,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.doOnLayout
 import com.seetouch.app.R
 import com.seetouch.app.settings.AppSettings
@@ -39,6 +42,7 @@ class FloatingTaskEntry(private val service: AccessibilityService) {
     private val visibility = OverlayVisibility()
     private val settings = AppSettings(service)
     private var added = false
+    private var entryFailureNoticeAt = 0L
     private var closed = false
     private var expanded = false
     private var starting = false
@@ -120,9 +124,22 @@ class FloatingTaskEntry(private val service: AccessibilityService) {
         }
         position(false)
         if (!visibility.visible) { hide(); return }
-        if (!added) { if (runCatching { wm.addView(root, params) }.isFailure) return; added = true }
+        if (!added) {
+            if (runCatching { wm.addView(root, params) }.isSuccess) added = true
+            else { notifyEntryUnavailable(); return }
+        }
         applyVisibility()
         root.doOnLayout { position(false) }
+    }
+    /** addView 失败不能静默：提示用户，并在下次 render 时自动重试。 */
+    private fun notifyEntryUnavailable() {
+        val now = SystemClock.uptimeMillis()
+        if (now - entryFailureNoticeAt < 10_000L) return
+        entryFailureNoticeAt = now
+        Log.w("FloatingTaskEntry", "addView failed: floating entry unavailable")
+        runCatching {
+            Toast.makeText(service, "悬浮球无法显示：请到权限中心重新开启无障碍服务后重试。", Toast.LENGTH_LONG).show()
+        }
     }
     fun acceptsVoice(id: Long): Boolean = expanded && id == sessionId && !lastState.workerActive
     fun voiceDraft(id: Long, text: String?) {

@@ -191,6 +191,8 @@ class OpenAIReasoner:
             raw_output=raw_output,
             screen_summary=summary.get("screen_summary", ""),
             action_summary=summary.get("action_summary", ""),
+            risk=summary.get("risk", "medium"),
+            risk_reason=summary.get("risk_reason", ""),
             usage=usage,
             prompt_text=f"{system_text}\n\n{prompt}\n\n[截图]",
             reasoning_content=reasoning if isinstance(reasoning, str) else "",

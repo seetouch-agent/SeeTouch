@@ -10,6 +10,49 @@ import java.io.File
 import java.nio.file.Files
 
 class HistoryModelsTest {
+    @Test fun redirectConfirmationDoesNotClaimTheTaskEnded() {
+        val decision = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation","approved":false,"choice":"deny","note":"改为保存草稿"
+        }"""))
+        assertTrue(decision.body.contains("补充新指示"))
+        assertFalse(decision.body.contains("任务已终止"))
+        val redirect = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation_redirect","note":"改为保存草稿","raw_output":"private-canary"
+        }"""))
+        assertEquals("已补充新指示", HistoryPresentation.eventLabel(redirect.type))
+        assertTrue(redirect.body.contains("改为保存草稿"))
+        assertFalse(redirect.body.contains("canary"))
+        val interrupted = HistoryPresentation.eventSummary(JSONObject("""{
+            "type":"confirmation","approved":false,"choice":"interrupted","note":"尚未发送的草稿"
+        }"""))
+        assertFalse(interrupted.contains("补充新指示"))
+    }
+
+    @Test fun unexpectedForegroundAndUnresolvedTakeoverHaveSpecificSummaries() {
+        val unexpected = HistoryEvent.fromJson(JSONObject("""{
+            "type":"unexpected_foreground","from":"test.source","to":"test.other","reason":"private-canary"
+        }"""))
+        val unresolved = HistoryEvent.fromJson(JSONObject("""{
+            "type":"takeover_unresolved","count":4,"status":"sensitive","reason":"private-canary"
+        }"""))
+        assertEquals("前台应用意外变化", HistoryPresentation.eventLabel(unexpected.type))
+        assertTrue(unexpected.body.contains("核对目标"))
+        assertEquals("多次接管后仍未解决", HistoryPresentation.eventLabel(unresolved.type))
+        assertTrue(unresolved.body.contains("自动执行已停止"))
+        assertFalse((unexpected.body + unresolved.body).contains("canary"))
+    }
+
+    @Test fun legacyHistoryKeepsTheSpecificTakeoverFailure() {
+        val task = HistoryTask.fromJson(JSONObject("""{
+            "task_id":"old","reason_code":"device_error","terminal_reason":"screen_safety_unresolved"
+        }"""))
+        assertEquals("screen_safety_unresolved", task.reasonCode)
+        assertEquals("多次接管后界面仍未恢复", HistoryPresentation.reason(task.reasonCode))
+        val precise = HistoryTask.fromJson(JSONObject("""{
+            "task_id":"specific","reason_code":"network_error","terminal_reason":"screen_safety_unresolved"
+        }"""))
+        assertEquals("network_error", precise.reasonCode)
+    }
     @Test fun replayStartsWithTheScreenshotUsedByTheExecutedRetry() {
         val detail = HistoryDetail.fromJson(JSONObject("""{
             "task":{"task_id":"retry_task"},
@@ -47,6 +90,34 @@ class HistoryModelsTest {
         assertTrue(paused.body.contains("检查网络"))
         assertFalse(paused.body.contains("canary"))
     }
+    @Test fun confirmationHistoryDistinguishesInterruptionFromRejection() {
+        val event = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation","choice":"interrupted","approved":false,"step":1
+        }"""))
+        assertTrue(event.body.contains("被系统打断"))
+        assertFalse(event.body.contains("任务已终止"))
+        val rejected = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation","choice":"deny","approved":false
+        }"""))
+        assertTrue(rejected.body.contains("你未允许"))
+        val unavailable = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation","choice":"unavailable","approved":false
+        }"""))
+        assertTrue(unavailable.body.contains("确认功能不可用"))
+        assertFalse(unavailable.body.contains("你未允许"))
+    }
+
+    @Test fun confirmationFollowUpEventsExplainWhatHappened() {
+        val interrupted = HistoryEvent.fromJson(JSONObject("""{"type":"confirmation_interrupted"}"""))
+        val reused = HistoryEvent.fromJson(JSONObject("""{"type":"confirmation_reused"}"""))
+        val cancelled = HistoryEvent.fromJson(JSONObject("""{"type":"confirmation_invalidated"}"""))
+        assertEquals("确认被打断", HistoryPresentation.eventLabel(interrupted.type))
+        assertTrue(interrupted.body.contains("被系统打断"))
+        assertEquals("复用上次批准", HistoryPresentation.eventLabel(reused.type))
+        assertTrue(reused.body.contains("上次批准"))
+        assertTrue(cancelled.body.contains("需要重新确认"))
+    }
+
     @get:Rule val temporary = TemporaryFolder()
 
     @Test fun detailKeepsRetryImagesAndControlEventsWhenAScreenshotIsMissing() {

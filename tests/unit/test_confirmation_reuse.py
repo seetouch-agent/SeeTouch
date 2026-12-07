@@ -51,7 +51,7 @@ def test_approval_survives_takeover_interruption(tmp_path):
         state["take_over_pending"] = False  # 用户点“我已完成”
         return {"status": "resumed"}
 
-    sensitive = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除")
+    sensitive = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除", risk="high")
     reasoner = Mock()
     reasoner.predict.side_effect = [sensitive, sensitive, ActionOutput(Action("COMPLETE"))]
     runner = Runner(device, reasoner, guard=Guard(request_fn=request), interaction=interact,
@@ -71,7 +71,7 @@ def test_approval_does_not_follow_same_coordinates_after_takeover(tmp_path, obse
     if observation == "structured_text":
         device.ui_context.return_value = "删除记录 A"
     reasoner = Mock()
-    click = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除")
+    click = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除", risk="high")
     reasoner.predict.side_effect = [click, click]
 
     def approve_first(_):
@@ -101,7 +101,7 @@ def test_approval_does_not_follow_same_ui_into_a_different_app(tmp_path):
     device = _device()
     reasoner = Mock()
     reasoner.predict.side_effect = [
-        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除"),
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ]
     confirm = Mock(return_value={"approved": True})
@@ -119,7 +119,7 @@ def test_approval_does_not_follow_same_ui_into_a_different_app(tmp_path):
 def test_device_recovery_clears_unused_approval_even_on_unchanged_screen(tmp_path):
     device = _device()
     reasoner = Mock()
-    click = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除")
+    click = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="确认删除", risk="high")
     reasoner.predict.side_effect = [click, click]
     interrupted = False
 

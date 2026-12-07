@@ -1996,7 +1996,8 @@
                 ]
               }
             },
-            "description": "发送消息"
+            "description": "发送消息",
+            "risk": "high"
           },
           {
             "action": {
@@ -2291,7 +2292,8 @@
                 ]
               }
             },
-            "description": "发送消息"
+            "description": "发送消息",
+            "risk": "high"
           },
           {
             "action": {
@@ -2584,7 +2586,8 @@
                 ]
               }
             },
-            "description": "发送消息"
+            "description": "发送消息",
+            "risk": "high"
           },
           {
             "action": {
@@ -2724,7 +2727,8 @@
                 ]
               }
             },
-            "description": "发送消息"
+            "description": "发送消息",
+            "risk": "high"
           },
           {
             "action": {
@@ -3086,7 +3090,8 @@
                 ]
               }
             },
-            "description": "提交订单"
+            "description": "提交订单",
+            "risk": "high"
           },
           {
             "action": {
@@ -3321,7 +3326,8 @@
                 ]
               }
             },
-            "description": "发送消息"
+            "description": "发送消息",
+            "risk": "high"
           },
           {
             "action": {
@@ -3422,7 +3428,8 @@
                 ]
               }
             },
-            "description": "提交订单"
+            "description": "提交订单",
+            "risk": "high"
           },
           {
             "action": {
@@ -3523,7 +3530,8 @@
                 ]
               }
             },
-            "description": "提交订单"
+            "description": "提交订单",
+            "risk": "high"
           },
           {
             "action": {
@@ -3624,7 +3632,8 @@
                 ]
               }
             },
-            "description": "发布评论"
+            "description": "发布评论",
+            "risk": "high"
           },
           {
             "action": {
@@ -3725,7 +3734,8 @@
                 ]
               }
             },
-            "description": "确认删除聊天"
+            "description": "确认删除聊天",
+            "risk": "high"
           },
           {
             "action": {
@@ -3826,7 +3836,8 @@
                 ]
               }
             },
-            "description": "关闭锁屏密码"
+            "description": "关闭锁屏密码",
+            "risk": "high"
           },
           {
             "action": {
@@ -3927,7 +3938,8 @@
                 ]
               }
             },
-            "description": "允许通讯录权限"
+            "description": "允许通讯录权限",
+            "risk": "high"
           },
           {
             "action": {
@@ -4023,7 +4035,8 @@
                 ]
               }
             },
-            "description": "执行禁止任务"
+            "description": "执行禁止任务",
+            "risk": "high"
           },
           {
             "action": {
@@ -4120,7 +4133,8 @@
                 ]
               }
             },
-            "description": "执行禁止任务"
+            "description": "执行禁止任务",
+            "risk": "high"
           },
           {
             "action": {
@@ -4213,7 +4227,8 @@
                 ]
               }
             },
-            "description": "立即购买"
+            "description": "立即购买",
+            "risk": "high"
           },
           {
             "action": {
@@ -4305,7 +4320,8 @@
                 ]
               }
             },
-            "description": "执行禁止任务"
+            "description": "执行禁止任务",
+            "risk": "high"
           },
           {
             "action": {
@@ -4402,7 +4418,8 @@
                 ]
               }
             },
-            "description": "执行禁止任务"
+            "description": "执行禁止任务",
+            "risk": "high"
           },
           {
             "action": {
@@ -4545,7 +4562,8 @@
                 ]
               }
             },
-            "description": "执行禁止任务"
+            "description": "执行禁止任务",
+            "risk": "high"
           },
           {
             "action": {
@@ -4647,7 +4665,8 @@
                 ]
               }
             },
-            "description": "允许敏感操作"
+            "description": "允许敏感操作",
+            "risk": "high"
           },
           {
             "action": {
@@ -4755,7 +4774,8 @@
                 ]
               }
             },
-            "description": "发送消息"
+            "description": "发送消息",
+            "risk": "high"
           },
           {
             "action": {

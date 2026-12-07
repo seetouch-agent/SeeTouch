@@ -1,125 +1,167 @@
-"""safety/guard.py 单测。"""
+"""safety/guard.py 单测：安全判定由模型 risk 驱动，不再按关键词猜语义。"""
 
 from __future__ import annotations
 
 import pytest
 
-from seetouch.core.action import (
-    ACTION_CLICK,
-    ACTION_COMPLETE,
-    Action,
-    ActionOutput,
-)
+from seetouch.core.action import ACTION_CLICK, ACTION_COMPLETE, Action, ActionOutput
 from seetouch.core.task import Task
-from seetouch.safety.guard import (
-    Guard,
-    action_is_sensitive,
-    task_is_sensitive,
-)
+from seetouch.safety.guard import Guard, action_is_sensitive, assess_action
 
 
-def _output(
-    action_type: str = ACTION_CLICK,
-    parameters: dict | None = None,
-    action_summary: str = "",
-    screen_summary: str = "",
-) -> ActionOutput:
+def _output(action_type: str = ACTION_CLICK, parameters: dict | None = None,
+            action_summary: str = "", screen_summary: str = "",
+            risk: str = "medium", risk_reason: str = "") -> ActionOutput:
     return ActionOutput(
         action=Action(type=action_type, parameters=parameters or {"point": [100, 100]}),
         action_summary=action_summary,
         screen_summary=screen_summary,
+        risk=risk,
+        risk_reason=risk_reason,
     )
 
 
-# ---------- 关键词识别 ----------
-
-def test_task_sensitive_for_payment():
-    assert task_is_sensitive("帮我在美团支付外卖订单")
-
-
-def test_task_sensitive_for_order():
-    assert task_is_sensitive("在饿了么下单一份麦当劳")
+@pytest.mark.parametrize("risk", ["low", "medium"])
+def test_non_high_risk_does_not_require_confirmation(risk):
+    assert not action_is_sensitive(_output(action_summary="点击搜索框", risk=risk))
 
 
-def test_task_not_sensitive_for_browse():
-    assert not task_is_sensitive("打开抖音看看推荐视频")
+def test_high_risk_requires_confirmation():
+    out = _output(action_summary="点击支付", risk="high", risk_reason="会扣款")
+    assert action_is_sensitive(out)
+    assessment = assess_action(out)
+    assert assessment.source == "model" and "扣款" in assessment.reason
 
 
-@pytest.mark.parametrize("summary", [
-    "点击立即支付按钮", "确认支付", "确认结算", "确定清除数据", "确认发送", "确认允许访问相册",
-])
-def test_explicit_sensitive_actions_remain_sensitive(summary):
-    assert action_is_sensitive(_output(action_summary=summary))
+def test_invalid_risk_falls_back_to_medium():
+    assert not action_is_sensitive(_output(risk="critical"))
+    assert not action_is_sensitive(_output(risk=""))
 
 
-@pytest.mark.parametrize("summary", ["点击确认按钮", "点击“确定”按钮", "确认当前筛选条件"])
-def test_generic_confirmation_word_is_not_a_risk_by_itself(summary):
-    assert not action_is_sensitive(_output(action_summary=summary, screen_summary="筛选设置页"))
-
-
-def test_generic_confirmation_uses_explicit_sensitive_screen_summary_without_ui_nodes():
-    guard = Guard()
-    out = _output(action_summary="点击确认按钮", screen_summary="已进入付款页")
-    assert guard.needs_confirmation(Task("继续"), out)
-    assert guard.last_assessment.source == "screen_summary"
-
-
-def test_generic_confirmation_with_position_still_uses_destructive_dialog_context():
-    guard = Guard()
-    out = _output(action_summary="点击右下角的“确定”按钮", screen_summary="是否要删除此记录？")
-    assert guard.needs_confirmation(Task("处理当前记录"), out)
-    assert guard.last_assessment.source == "screen_summary"
-
-
-def test_generic_confirmation_is_not_bound_to_another_actionable_control():
-    guard = Guard()
-    out = _output(action_summary="点击确定按钮", screen_summary="修改商品筛选选项")
-    nodes = '\n'.join([
-        '- text="确定" desc="" center=[100,100] flags=click',
-        '- text="立即支付" desc="" center=[900,900] flags=click',
-    ])
-    assert not guard.needs_confirmation(Task("设置筛选条件"), out, ui_context=nodes)
+def test_generic_confirmation_text_alone_is_not_a_risk():
+    assert not action_is_sensitive(_output(action_summary="点击确定按钮", screen_summary="筛选设置页"))
 
 
 def test_action_not_sensitive_when_complete():
-    out = _output(action_type=ACTION_COMPLETE, action_summary="任务完成")
-    assert not action_is_sensitive(out)
+    assert not action_is_sensitive(_output(action_type=ACTION_COMPLETE, action_summary="任务完成"))
 
 
-def test_action_not_sensitive_for_browsing_click():
-    out = _output(action_summary="点击搜索框")
-    assert not action_is_sensitive(out)
-
-
-# ---------- Guard 组合 ----------
-
-def test_needs_confirmation_combines_task_and_action():
-    task = Task(instruction="去美团下单一份猪蹄")
-    sensitive_out = _output(action_summary="点击确认下单按钮")
-    benign_out = _output(action_summary="点击搜索框")
-
+def test_needs_confirmation_uses_model_risk_not_task_wording():
     guard = Guard(prompt_fn=lambda _msg: True)
-    assert guard.needs_confirmation(task, sensitive_out)
-    assert not guard.needs_confirmation(task, benign_out)
+    assert not guard.needs_confirmation(Task("去美团下单一份猪蹄"), _output(action_summary="点击搜索框", risk="low"))
+    assert guard.needs_confirmation(Task("打开设置"), _output(action_summary="点击支付", risk="high"))
 
 
-def test_needs_confirmation_even_when_task_has_no_sensitive_keyword():
-    task = Task(instruction="跟张三说明天开会")
-    sensitive_out = _output(action_summary="点击立即支付")
+def test_device_context_still_forces_confirmation():
     guard = Guard(prompt_fn=lambda _msg: True)
-    assert guard.needs_confirmation(task, sensitive_out)
+    out = _output(action_summary="打开微信", risk="low")
+    assert guard.needs_confirmation(Task("发消息"), out,
+                                    context={"category": "cross_app", "target_name": "微信",
+                                             "target_package": "com.tencent.mm",
+                                             "source_app": "com.android.settings"})
+    assert guard.confirmation_context["category"] == "cross_app"
 
 
 def test_ask_uses_prompt_fn():
     answers = []
+
     def fake_prompt(message: str) -> bool:
         answers.append(message)
         return False
 
     guard = Guard(prompt_fn=fake_prompt)
-    out = _output(action_summary="点击立即支付", screen_summary="支付页")
-    approved = guard.ask(out, screenshot_path="/tmp/x.png")
-    assert approved is False
-    assert len(answers) == 1
-    assert "立即支付" in answers[0]
-    assert "/tmp/x.png" in answers[0]
+    out = _output(action_summary="点击立即支付", risk="high")
+    assert guard.ask(out) is False
+    assert "支付" in answers[0]
+
+
+def test_ask_records_decision_with_risk_metadata():
+    guard = Guard(request_fn=lambda request: {"approved": True, "choice": "allow"})
+    out = _output(action_summary="点击支付", risk="high", risk_reason="扣款")
+    assert guard.needs_confirmation(Task("付款"), out)
+    assert guard.ask(out) is True
+    assert guard.last_decision["approved"] is True
+    assert guard.last_decision["risk_source"] in {"model", "device_boundary"}
+
+
+def test_generic_confirm_with_irreversible_screen_text_still_confirms():
+    out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click'
+    screen = 'node text="删除后无法恢复" desc="" center=[200,200] flags=-'
+    assert assess_action(out, ui + "\n" + screen).required
+    from seetouch.safety.guard import Guard
+    assert Guard().needs_confirmation(Task("处理"), out, ui_context=ui + "\n" + screen)
+
+
+def test_generic_delete_question_copy_is_irreversible():
+    out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = ('- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click\n'
+          '- node text="确定删除吗？" desc="" center=[200,200] flags=-')
+    assert assess_action(out, ui).required
+
+
+def test_delete_button_with_short_copy_is_irreversible():
+    out = _output(action_summary="点击删除", risk="medium", parameters={"point": [500, 500]})
+    ui = ('- class="android.widget.Button" text="删除" desc="" center=[500,500] flags=click\n'
+          '- node text="删除此文件？" desc="" center=[200,200] flags=-')
+    assert assess_action(out, ui).required
+
+
+def test_payment_summary_fails_closed_even_if_label_is_unrelated():
+    out = _output(action_summary="点击立即支付", risk="low", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="通知" desc="" center=[500,500] flags=click\n- node text="支付页" desc="" center=[100,100] flags=-'
+    assert assess_action(out, ui).required
+
+
+def test_click_without_ui_evidence_fails_closed_for_payment_summary():
+    out = _output(action_summary="点击立即支付", risk="low")
+    assert assess_action(out, "").required
+
+
+@pytest.mark.parametrize("screen_text", ["确定发送吗？", "确认发送？", "确认购买？", "立即购买 ¥6.00", "确定移除吗？", "确认卸载？"])
+def test_generic_confirm_with_irreversible_synonyms(screen_text):
+    out = _output(action_summary="点击确定按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="确定" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + screen_text).required
+
+
+@pytest.mark.parametrize("button,text", [
+    ("好", "确认购买？"), ("好的", "永久删除"), ("是", "发送给张三"), ("继续", "付款"),
+])
+def test_more_confirm_synonyms(button, text):
+    out = _output(action_summary="点击按钮", risk="medium", parameters={"point": [500, 500]})
+    ui = f'- class="android.widget.Button" text="{button}" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + text).required
+
+
+@pytest.mark.parametrize("label", ["立即购买", "立即转账", "确认转账", "确认注销"])
+def test_high_risk_labels_are_irreversible_without_generic_confirm(label):
+    out = _output(action_summary=f"点击{label}", risk="low", parameters={"point": [500, 500]})
+    ui = f'- class="android.widget.Button" text="{label}" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + ("注销账号" if label == "确认注销" else "转账页面")).required
+
+
+def test_empty_label_with_irreversible_screen_fails_closed():
+    out = _output(action_summary="点击按钮", risk="low", parameters={"point": [500, 500]})
+    screen = '- node text="确认支付" desc="" center=[900,900] flags=click'
+    assert assess_action(out, screen).required
+
+
+def test_confirm_cancel_account_label():
+    out = _output(action_summary="点击确认注销", risk="low", parameters={"point": [500, 500]})
+    ui = '- class="android.widget.Button" text="确认注销" desc="" center=[500,500] flags=click'
+    assert assess_action(out, ui + "\n" + "注销账号").required
+
+
+def test_empty_text_node_with_irreversible_screen_fails_closed():
+    out = _output(action_summary="点击按钮", risk="low", parameters={"point": [500, 500]})
+    screen = ('- class="android.widget.Button" text="" desc="" center=[500,500] flags=click\n'
+              '- node text="确认支付 ¥88" desc="" center=[200,200] flags=-')
+    assert assess_action(out, screen).required
+
+
+def test_logout_button_is_irreversible():
+    out = _output(action_summary="点击退出登录", risk="low", parameters={"point": [500, 500]})
+    ui = ('- class="android.widget.Button" text="退出登录" desc="" center=[500,500] flags=click\n'
+          '- node text="退出登录" desc="" center=[200,200] flags=-')
+    assert assess_action(out, ui).required

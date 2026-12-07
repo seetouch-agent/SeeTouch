@@ -15,6 +15,21 @@ class ReobserveRequired(Exception):
     pass
 
 
+class TakeoverUnresolved(Exception):
+    """接管后同一敏感界面反复出现,必须终止而不是无限循环。
+
+    没有这个上限时,只要屏幕状态不变,Runner 会无限循环
+    "请求接管 → 用户选择继续 → 重新观察 → 再次请求接管",
+    并持续写历史库(实测一次卡死跑出过 36 万条事件)。
+    """
+
+    def __init__(self, status: str, reason: str, count: int):
+        self.status = status
+        self.reason = reason
+        self.count = count
+        super().__init__(reason or status)
+
+
 class ExecutionControl:
     def __init__(self, state_reader: Callable[[], dict] | None = None,
                  pause_request: Callable[[dict], None] | None = None):

@@ -207,5 +207,7 @@ class ScriptedReasoner:
         action = item["action"]
         return ActionOutput(Action(action["type"], copy.deepcopy(action.get("parameters", {}))),
                             action_summary=item.get("description", ""),
+                            risk=item.get("risk", "medium"),
+                            risk_reason=item.get("risk_reason", ""),
                             screen_summary=item.get("screen", "Mock application fixture"),
                             usage={"input_tokens": 12, "output_tokens": 5})

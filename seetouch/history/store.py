@@ -1179,12 +1179,17 @@ class HistoryStore:
             manifest["exported_at"] = time.time()
             manifest["includes_screenshots"] = bool(include_screenshots)
             mapping: dict[str, str] = {}
+            screenshot_attempts: dict[tuple[int, str], int] = {}
             images: list[tuple[Path, str]] = []
             for shot in detail["screenshots"]:
-                if not include_screenshots or not shot.get("path"):
+                source_path = shot.get("path")
+                if not source_path:
+                    continue
+                screenshot_attempts.setdefault((shot["step"], source_path), shot["attempt"])
+                if not include_screenshots:
                     continue
                 try:
-                    image_path = self._screenshot_path(task_id, shot["path"])
+                    image_path = self._screenshot_path(task_id, source_path)
                     if not image_path.is_file():
                         continue
                     if image_path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
@@ -1199,7 +1204,15 @@ class HistoryStore:
             # Remove legacy aliases as well as normalized screenshot references.
             manifest["task"].pop("answer_screenshot", None)
             for step, original_step in zip(manifest["steps"], redacted["steps"], strict=True):
-                step["screenshot"] = mapping.get(step.get("screenshot"))
+                source_path = step.get("screenshot")
+                step["screenshot"] = mapping.get(source_path)
+                # The attempt still identifies the executed image after its
+                # local path has been removed from the portable manifest.
+                attempt = screenshot_attempts.get((step["step"], source_path)) if source_path else None
+                if attempt is not None:
+                    step["screenshot_attempt"] = attempt
+                else:
+                    step.pop("screenshot_attempt", None)
                 # The phase named "reasoning" is a duration, unlike private model reasoning.
                 timings = original_step.get("phase_timings")
                 if isinstance(timings, dict):

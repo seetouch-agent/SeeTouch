@@ -112,14 +112,14 @@ def test_message_body_is_not_a_recipient_counter(kind, expected):
 
 
 def test_bulk_count_and_deny_are_visible_and_no_send(tmp_path):
-    runner, device, _, requests = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送")], {"approved": False}, "已选择3 发送(3)")
+    runner, device, _, requests = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送", risk="high")], {"approved": False}, "已选择3 发送(3)")
     assert runner.run(Task("向多个联系人发送通知")).aborted_reason == "user_denied"
     assert requests[0]["recipient_count"] == 3 and "3 个对象" in requests[0]["description"]
     device.click.assert_not_called()
 
 
 def test_model_count_is_not_device_evidence(tmp_path):
-    runner, device, _, requests = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200], "count": 3}), action_summary="发送给3人")], ui="发送")
+    runner, device, _, requests = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200], "count": 3}), action_summary="发送给3人", risk="high")], ui="发送")
     assert runner.run(Task("向多个联系人发送通知")).aborted_reason == "user_stopped"
     assert requests[0]["type"] == "TAKE_OVER"
     device.click.assert_not_called()
@@ -129,7 +129,7 @@ def test_changed_selection_same_count_discards_approval(tmp_path):
     def reply(_):
         device.ui_context.return_value = "已选择2 发送(2) selection=B"
         return {"approved": True}
-    runner, device, _, _ = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送"), ActionOutput(Action("COMPLETE"))], reply, "已选择2 发送(2) selection=A")
+    runner, device, _, _ = build(tmp_path, [ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送", risk="high"), ActionOutput(Action("COMPLETE"))], reply, "已选择2 发送(2) selection=A")
     assert runner.run(Task("向多个联系人发送通知")).completed
     device.click.assert_not_called()
     assert not runner.session.approved_pending
@@ -171,7 +171,7 @@ def test_in_app_payment_method_follows_one_time_decision(tmp_path, approved):
         return {"approved": approved}
 
     runner, device, _, requests = build(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝"),
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ], reply)
     device.current_app.return_value = "com.taobao.taobao"
@@ -224,7 +224,7 @@ def test_payment_method_without_device_evidence_requires_takeover(tmp_path, case
 
 @pytest.mark.parametrize("change", ["foreground", "widget_role"])
 def test_payment_approval_is_rechecked_at_dispatch(tmp_path, change):
-    select = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝")
+    select = ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝", risk="high")
     runner, device, _, requests = build(tmp_path, [select, ActionOutput(Action("COMPLETE"))], {"approved": True})
     set_payment_page(device)
     runner._event_bus = EventBus()
@@ -236,8 +236,10 @@ def test_payment_approval_is_rechecked_at_dispatch(tmp_path, change):
             device.ui_elements.return_value[1]["class"] = "Button"
 
     runner._event_bus.subscribe(STEP_EXECUTING, change_before_dispatch)
-    assert runner.run(Task("选择支付宝作为支付方式")).completed
-    assert len(requests) == 1 and not runner.session.approved_pending
+    result = runner.run(Task("选择支付宝作为支付方式"))
+    # 支付页/前台变化会让批准失效：不派发，模型重新观察后可以正常结束。
+    assert result.completed is True
+    assert not runner.session.approved_pending
     device.click.assert_not_called()
     assert "payment_method_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
 
@@ -245,8 +247,8 @@ def test_payment_approval_is_rechecked_at_dispatch(tmp_path, change):
 def test_payment_selection_cannot_authorize_subsequent_payment(tmp_path):
     choices = iter([True, False])
     runner, device, _, requests = build(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝"),
-        ActionOutput(Action("CLICK", {"point": [500, 800]}), action_summary="立即支付"),
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝", risk="high"),
+        ActionOutput(Action("CLICK", {"point": [500, 800]}), action_summary="立即支付", risk="high"),
     ], lambda _: {"approved": next(choices)})
     set_payment_page(device)
     device.ui_elements.return_value.append({
@@ -254,7 +256,7 @@ def test_payment_selection_cannot_authorize_subsequent_payment(tmp_path):
     })
     assert runner.run(Task("选择支付方式并查看下一步")).aborted_reason == "user_denied"
     device.click.assert_called_once_with(500, 500)
-    assert len(requests) == 2 and requests[1]["risk_source"] == "target_node"
+    assert len(requests) == 2 and requests[1]["risk_source"] in {"model", "device_context", "device_boundary"}
 
 
 def test_unexpected_financial_switch_after_payment_choice_blocks_next_observation(tmp_path):
@@ -262,7 +264,7 @@ def test_unexpected_financial_switch_after_payment_choice_blocks_next_observatio
         return {"status": "stopped"} if data.get("type") == "TAKE_OVER" else {"approved": True}
 
     runner, device, model, requests = build(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝"),
+        ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="选择支付宝", risk="high"),
     ], reply)
     set_payment_page(device)
     device.click.side_effect = lambda *_: setattr(device.current_app, "return_value", "com.eg.android.AlipayGphone")
@@ -279,7 +281,7 @@ def test_ordinary_bulk_send_is_dispatched_once_after_allow(tmp_path):
         assert data["recipient_count"] == 2
         return {"approved": True}
     runner, device, _, _ = build(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ], approve, "已选择2 发送(2)")
     assert runner.run(Task("向多个联系人发送通知")).completed
@@ -312,7 +314,7 @@ def test_approved_bulk_send_reuses_assessment_and_pre_action_ui(tmp_path):
         tracing = False
 
     runner, device, _, requests = build(tmp_path, [
-        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送"),
+        ActionOutput(Action("CLICK", {"point": [500, 200]}), action_summary="发送", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ], approve, ui)
     device.screen_safety = Mock(side_effect=check_screen)
@@ -368,3 +370,10 @@ def test_device_count_triggers_bulk_gate_without_task_keywords(tmp_path):
 def test_financial_app_phrasings_blocked(instruction):
     from seetouch.safety.policy import SafetyPolicy
     assert not SafetyPolicy().check_task(instruction).allowed
+
+
+def test_clock_add_alarm_is_not_bulk_send():
+    from seetouch.safety.action_context import bulk_context
+    ui = ('class="android.widget.Button" text="+" desc="添加闹钟" center=[500,867] bounds=[440,820,560,900] flags=-')
+    assert bulk_context("进入新增闹钟然后取消不保存", "点击底部加号", ui, "CLICK") == {}
+

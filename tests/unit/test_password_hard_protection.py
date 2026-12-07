@@ -310,7 +310,7 @@ def pc_device(xml='<hierarchy><node text="搜索" class="EditText"/></hierarchy>
 
 
 @pytest.mark.parametrize("xml", ["", "not XML", "<hierarchy/>",
-    '<hierarchy>' + '<node>' * 35 + '</node>' * 35 + '</hierarchy>'])
+    '<hierarchy>' + '<node>' * 90 + '</node>' * 90 + '</hierarchy>'])
 def test_pc_unreadable_empty_and_truncated_are_unknown(xml):
     assert pc_device(xml).screen_safety().status == "unknown"
 
