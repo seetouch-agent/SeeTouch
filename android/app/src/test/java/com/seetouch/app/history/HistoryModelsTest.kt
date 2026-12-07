@@ -90,6 +90,34 @@ class HistoryModelsTest {
         assertTrue(paused.body.contains("检查网络"))
         assertFalse(paused.body.contains("canary"))
     }
+    @Test fun confirmationHistoryDistinguishesInterruptionFromRejection() {
+        val event = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation","choice":"interrupted","approved":false,"step":1
+        }"""))
+        assertTrue(event.body.contains("被系统打断"))
+        assertFalse(event.body.contains("任务已终止"))
+        val rejected = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation","choice":"deny","approved":false
+        }"""))
+        assertTrue(rejected.body.contains("你未允许"))
+        val unavailable = HistoryEvent.fromJson(JSONObject("""{
+            "type":"confirmation","choice":"unavailable","approved":false
+        }"""))
+        assertTrue(unavailable.body.contains("确认功能不可用"))
+        assertFalse(unavailable.body.contains("你未允许"))
+    }
+
+    @Test fun confirmationFollowUpEventsExplainWhatHappened() {
+        val interrupted = HistoryEvent.fromJson(JSONObject("""{"type":"confirmation_interrupted"}"""))
+        val reused = HistoryEvent.fromJson(JSONObject("""{"type":"confirmation_reused"}"""))
+        val cancelled = HistoryEvent.fromJson(JSONObject("""{"type":"confirmation_invalidated"}"""))
+        assertEquals("确认被打断", HistoryPresentation.eventLabel(interrupted.type))
+        assertTrue(interrupted.body.contains("被系统打断"))
+        assertEquals("复用上次批准", HistoryPresentation.eventLabel(reused.type))
+        assertTrue(reused.body.contains("上次批准"))
+        assertTrue(cancelled.body.contains("需要重新确认"))
+    }
+
     @get:Rule val temporary = TemporaryFolder()
 
     @Test fun detailKeepsRetryImagesAndControlEventsWhenAScreenshotIsMissing() {
