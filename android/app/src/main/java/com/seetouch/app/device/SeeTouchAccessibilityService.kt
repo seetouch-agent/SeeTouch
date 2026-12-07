@@ -56,6 +56,13 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private var foregroundPackage: String? = null
     @Volatile private var foregroundClass: String = ""
 
+    override fun onCreate() {
+        super.onCreate()
+        // 某些 OEM（荣耀/Android 17）会在 UI 进程重建后延迟回调 onServiceConnected；
+        // 先在 onCreate 里占位，避免主界面把“已授权”误判成“未开启”。
+        instance = this
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -63,11 +70,16 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         sensitiveScanJob?.cancel()
         progressOverlay?.close()
         floatingEntry?.close()
-        val overlay = TaskProgressOverlay(this)
-        progressOverlay = overlay
-        val entry = FloatingTaskEntry(this)
-        floatingEntry = entry
-        overlayJob = overlayScope.launch { TaskController.state.collect { overlay.render(it); entry.render(it) } }
+        try {
+            val overlay = TaskProgressOverlay(this)
+            progressOverlay = overlay
+            val entry = FloatingTaskEntry(this)
+            floatingEntry = entry
+            overlayJob = overlayScope.launch { TaskController.state.collect { overlay.render(it); entry.render(it) } }
+        } catch (exc: Throwable) {
+            // 悬浮层失败不能拖垮无障碍主能力（点击/截图/输入仍可用）。
+            Log.e(TAG, "overlay init failed", exc)
+        }
         Log.i(TAG, "accessibility service connected")
     }
 
