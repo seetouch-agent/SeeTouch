@@ -14,6 +14,7 @@ from seetouch.safety.privacy import CredentialRedactor
 
 _LOCK = threading.RLock()
 _RECOVERED: set[str] = set()
+_CLEANUP_INTERVAL_SECONDS = 24 * 60 * 60
 
 
 def _settings_path(files: Path) -> Path:
@@ -94,9 +95,20 @@ def handle(files_dir: str, cache_dir: str, request_json: str) -> str:
                 data = _settings(files)
             elif action == "settings_set":
                 days = _integer(request, "days", 7, 1, 30)
-                data = {**_settings(files), "retention_days": days}
+                data = _settings(files)
+                if data["retention_days"] != days:
+                    data.pop("last_cleanup", None)
+                data["retention_days"] = days
                 _write_settings(files, data)
             else:
+                is_cleanup = action in ("cleanup", "cleanup_if_due")
+                cleanup_settings = _settings(files) if is_cleanup else None
+                if action == "cleanup_if_due":
+                    now = time.time()
+                    last_cleanup = cleanup_settings.get("last_cleanup")
+                    if (type(last_cleanup) in (int, float)
+                            and now - _CLEANUP_INTERVAL_SECONDS < last_cleanup <= now):
+                        return json.dumps({"ok": True, "data": {"skipped": True, "deleted_screenshots": 0}})
                 store = HistoryStore(files / "runs", files / "results")
                 protected = request.get("protected_task_id")
                 protected_values = request.get("protected_task_ids")
@@ -148,18 +160,16 @@ def handle(files_dir: str, cache_dir: str, request_json: str) -> str:
                     if not isinstance(include, bool):
                         raise ValueError("Expected screenshot choice")
                     data = store.export_task(request.get("task_id", ""), cache / "history-exports", include)
-                elif action == "cleanup":
-                    days = _settings(files)["retention_days"]
-                    data = store.cleanup_expired(days, protected_task_ids=protected_ids)
+                elif is_cleanup:
+                    data = store.cleanup_expired(cleanup_settings["retention_days"], protected_task_ids=protected_ids)
                     if data.get("ok", True):
-                        config = _settings(files)
-                        _write_settings(files, {**config, "last_cleanup": time.time()})
+                        _write_settings(files, {**cleanup_settings, "last_cleanup": time.time()})
                 elif action == "sync":
                     data = sync
                 else:
                     raise ValueError("Unknown history operation")
                 if isinstance(data, dict) and data.get("ok") is False:
-                    if action == "cleanup":
+                    if is_cleanup:
                         return json.dumps({"ok": False, "error":
                             "部分过期截图未能清理，请关闭占用文件后重试。任务文字和评价仍保留。",
                             "data": {"deleted_screenshots": data.get("deleted_screenshots", 0),

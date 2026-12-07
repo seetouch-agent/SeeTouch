@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -99,10 +100,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.seetouch.app.R
 import com.seetouch.app.BuildConfig
 import com.seetouch.app.device.AccessibilityStatus
 import com.seetouch.app.device.SeeTouchAccessibilityService
+import com.seetouch.app.history.HistoryClient
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.settings.HostAccount
 import com.seetouch.app.task.StepInfo
@@ -114,6 +117,7 @@ import com.seetouch.app.task.TaskResult
 import com.seetouch.app.task.TaskResultStore
 import com.seetouch.app.task.TaskStatus
 import com.seetouch.app.task.TaskUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -134,6 +138,15 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         visibleActivity = WeakReference(this)
         pauseActiveTask()
+        lifecycleScope.launch {
+            try {
+                HistoryClient(applicationContext).cleanupIfDue()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("SeeTouchHistory", "Foreground cleanup did not complete: ${error.javaClass.simpleName}")
+            }
+        }
     }
 
     override fun onResume() {
