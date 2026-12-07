@@ -101,6 +101,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.seetouch.app.R
 import com.seetouch.app.BuildConfig
+import com.seetouch.app.device.AccessibilityStatus
 import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.settings.HostAccount
@@ -536,8 +537,18 @@ private fun OnboardingPermissionStep(
 ) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(resumeVersion) }
+    var statusTick by remember { mutableIntStateOf(0) }
+    // 服务绑定有延迟：每秒重读一次系统授权，避免“已经开了但页面还显示未开启”。
+    LaunchedEffect(resumeVersion) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            statusTick++
+        }
+    }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
-    val accessibilityReady = remember(resumeVersion, refresh) { SeeTouchAccessibilityService.instance != null }
+    val accessibilityReady = remember(resumeVersion, refresh, statusTick) {
+        AccessibilityStatus.isGranted(context)
+    }
     val notificationReady = remember(resumeVersion, refresh) { hasNotificationPermission(context) }
     OnboardingScaffold("必要权限", 4, onBack) {
         Text("完成系统配置", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -618,7 +629,16 @@ private fun TaskScreen(
     val state by TaskController.state.collectAsState()
     var instruction by remember { mutableStateOf("") }
     var warning by remember { mutableStateOf<String?>(null) }
-    val accessibilityReady = remember(resumeVersion) { SeeTouchAccessibilityService.instance != null }
+    var statusTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(resumeVersion) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            statusTick++
+        }
+    }
+    val accessibilityReady = remember(resumeVersion, statusTick) {
+        AccessibilityStatus.isGranted(context)
+    }
     val networkAvailable = remember(resumeVersion) { isNetworkAvailable(context) }
     val configured = settings.connectionError() == null
     val displayState = state
@@ -1177,8 +1197,18 @@ private fun AccountMetric(label: String, value: String, modifier: Modifier = Mod
 private fun PermissionCenter(settings: AppSettings, resumeVersion: Int, onBack: () -> Unit) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(resumeVersion) }
+    var statusTick by remember { mutableIntStateOf(0) }
+    // 服务绑定有延迟：每秒重读一次系统授权，避免“已经开了但页面还显示未开启”。
+    LaunchedEffect(resumeVersion) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            statusTick++
+        }
+    }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
-    val accessibilityReady = remember(resumeVersion, refresh) { SeeTouchAccessibilityService.instance != null }
+    val accessibilityReady = remember(resumeVersion, refresh, statusTick) {
+        AccessibilityStatus.isGranted(context)
+    }
     val notificationReady = remember(resumeVersion, refresh) { hasNotificationPermission(context) }
     val networkAvailable = remember(resumeVersion, refresh) { isNetworkAvailable(context) }
     Scaffold(topBar = { AppTopBar("权限中心", onBack) }) { padding ->
