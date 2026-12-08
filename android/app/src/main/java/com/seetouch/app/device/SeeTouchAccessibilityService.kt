@@ -193,13 +193,30 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     fun screenSafety(): ScreenSafety {
         return try {
-            val root = rootInActiveWindow ?: return ScreenSafety.unknown()
+            // 页面切换瞬间(WebView 重新挂载、窗口动画) rootInActiveWindow 会短暂为 null。
+            // 取不到就立刻判 unknown 会让浏览器类页面中止任务，这里给一次短重试。
+            val root = activeRootWithRetry() ?: return ScreenSafety.unknown()
             val pkg = root.packageName?.toString()
             SystemWindowPolicy.issue(pkg.orEmpty(), foregroundClass)?.let {
                 return ScreenSafety("sensitive", it.reason)
             }
-            if (pkg == packageName || pkg == "com.android.systemui")
+            if (pkg == "com.android.systemui") {
                 return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
+            }
+            if (pkg == packageName) {
+                // 读到本应用自己的窗口有两种情况：
+                //   1. 任务期间用户真的回到了 SeeTouch 首页 -> 确实是敏感界面；
+                //   2. 任务进行中，浮层/确认框恰好成了活动窗口 -> 瞬态，判 sensitive
+                //      会反复打断任务(实测打开笔记时循环中断)。
+                // 用「最近一次记录的真实前台应用」区分：它记录的是上一个非本应用的窗口。
+                val lastTarget = foregroundPackage?.takeIf { it != packageName }
+                return if (lastTarget == null) {
+                    ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
+                } else {
+                    // 自己的窗口不含目标应用内容，没有敏感信息可判，按 clear 放行。
+                    ScreenSafety("clear")
+                }
+            }
             ScreenSafetyScanner.inspect(root, read = { node ->
                 val visible = node.isVisibleToUser
                 val password = visible && PasswordFields.matches(node.isPassword, node.inputType)
@@ -213,6 +230,26 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 )
             }, children = { node -> (0 until node.childCount).map { node.getChild(it) } })
         } catch (_: Exception) { ScreenSafety.unknown() }
+    }
+
+    /**
+     * 取活动窗口根节点；瞬时为空时按渐进间隔重试。
+     *
+     * 浏览器/WebView 冷启动加载需要 1~3 秒，这期间窗口尚未挂载，rootInActiveWindow
+     * 一直为 null。原来的 2×120ms 远不够，会把"正在加载"判成"无法获取界面"。
+     * 现在累计等待约 2.1 秒，仍为空才返回 null。
+     */
+    private fun activeRootWithRetry(): AccessibilityNodeInfo? {
+        rootInActiveWindow?.let { return it }
+        for (delayMs in ROOT_RETRY_DELAYS_MS) {
+            try {
+                Thread.sleep(delayMs)
+            } catch (_: InterruptedException) {
+                return null
+            }
+            rootInActiveWindow?.let { return it }
+        }
+        return null
     }
 
     fun takeoverReason(): String? = screenSafety().reason.takeIf { it.isNotEmpty() }
@@ -438,6 +475,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         private const val LONG_PRESS_DURATION_MS = 800L
         private const val SCREENSHOT_TIMEOUT_S = 5L
         private const val GESTURE_TIMEOUT_S = 5L
+
+        /** 活动窗口根节点为空时的重试间隔，累计约 2.1s 覆盖浏览器冷启动加载。 */
+        private val ROOT_RETRY_DELAYS_MS = longArrayOf(150L, 250L, 400L, 600L, 700L)
 
         @Volatile
         var instance: SeeTouchAccessibilityService? = null
