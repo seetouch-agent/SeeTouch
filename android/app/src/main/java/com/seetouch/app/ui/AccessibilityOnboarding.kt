@@ -21,11 +21,18 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.seetouch.app.device.AccessibilityGrantState
+import com.seetouch.app.device.AccessibilityRestore
+import com.seetouch.app.device.accessibilityRevokedNotice
 import com.seetouch.app.device.guidanceFor
 import com.seetouch.app.device.notificationDeniedExplanation
 import com.seetouch.app.device.oemFamily
@@ -38,20 +45,43 @@ import com.seetouch.app.device.restrictedSettingsNotice
  * 厂商判断和文案来自 device/AccessibilityGuidance.kt，可单测。
  */
 @Composable
-fun AccessibilitySetupCard(modifier: Modifier = Modifier) {
+fun AccessibilitySetupCard(
+    modifier: Modifier = Modifier,
+    revoked: Boolean = false,
+    onRestored: () -> Unit = {},
+) {
     val context = LocalContext.current
     val family = remember { oemFamily(Build.MANUFACTURER) }
     val guidance = remember(family) { guidanceFor(family) }
-    val restrictedNotice = remember(family) { restrictedSettingsNotice(Build.VERSION.SDK_INT, family) }
+    // #98：只有侧载/浏览器安装的应用才受 Android 13+ 受限设置影响；
+    // 应用商店安装的不显示误导性提示。
+    val assessment = remember { AccessibilityRestore.installAssessment(context) }
+    val restrictedNotice = remember(family, assessment) {
+        if (assessment.likelyRestricted) restrictedSettingsNotice(Build.VERSION.SDK_INT, family) else null
+    }
     ElevatedCard(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("开通无障碍（2 步）", fontWeight = FontWeight.SemiBold)
+            if (revoked) {
+                Text("无障碍授权被系统清除", fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.error)
+                Text(
+                    accessibilityRevokedNotice(AccessibilityGrantState.REVOKED).orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            } else {
+                Text("开通无障碍（2 步）", fontWeight = FontWeight.SemiBold)
+            }
             guidance.accessibilitySteps.forEach {
                 Text(it, style = MaterialTheme.typography.bodyMedium)
             }
             if (restrictedNotice != null) {
                 Text(restrictedNotice, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error)
+                assessment.reason?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             guidance.manualNote?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall,
@@ -68,12 +98,136 @@ fun AccessibilitySetupCard(modifier: Modifier = Modifier) {
                 }
                 OutlinedButton(onClick = { openBatteryOptimizationSettings(context) }) { Text("电池设置") }
             }
+            if (revoked) RestoreAccessibilityControl(onRestored)
             Text(guidance.batteryHint, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (restrictedNotice != null) {
                 TextButton(onClick = { openAppDetails(context) }) { Text("打开应用信息（允许受限设置）") }
             }
         }
+    }
+}
+
+/**
+ * #98：授权被清除时的首页横幅。比权限中心更醒目，提供一键恢复 / 去设置重开。
+ */
+@Composable
+fun AccessibilityRevokedBanner(onRestored: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    ElevatedCard(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("无障碍授权被系统清除", fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.error)
+            Text(
+                accessibilityRevokedNotice(AccessibilityGrantState.REVOKED).orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { openAccessibilitySettings(context) }) { Text("去设置重开") }
+            }
+            RestoreAccessibilityControl(onRestored)
+        }
+    }
+}
+
+/**
+ * #98：一键恢复控件。按可用通道展示按钮；Shizuku 未授权时先申请授权。
+ */
+@Composable
+fun RestoreAccessibilityControl(onRestored: () -> Unit) {
+    val context = LocalContext.current
+    var channel by remember { mutableStateOf(AccessibilityRestore.channel(context)) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var isError by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            channel = AccessibilityRestore.channel(context)
+            kotlinx.coroutines.delay(1_000)
+        }
+    }
+
+    fun finish(outcome: AccessibilityRestore.Outcome) {
+        busy = false
+        when (outcome) {
+            is AccessibilityRestore.Outcome.Ready -> {
+                message = if (outcome.bound) "已恢复，无障碍服务已重新连接。"
+                else "授权已写回，但服务尚未连接；若开关灰置，请先在应用信息中允许受限设置，再回系统设置开启。"
+                isError = false
+                onRestored()
+            }
+            AccessibilityRestore.Outcome.PermissionRequired -> {
+                message = "需要 Shizuku 授权后才能一键恢复。"
+                isError = true
+            }
+            AccessibilityRestore.Outcome.NotAvailable -> {
+                message = "没有可用的恢复通道，请使用「去开启」手动开启。"
+                isError = true
+            }
+            is AccessibilityRestore.Outcome.Failed -> {
+                message = outcome.message
+                isError = true
+            }
+        }
+    }
+
+    fun runRestore() {
+        if (busy) return
+        busy = true
+        message = "正在写回授权并等待服务重连…"
+        isError = false
+        // 用应用级作用域：横幅可能在恢复中途因“已授权”而卸载，协程不能跟着被取消。
+        AccessibilityRestore.restoreAsync(context) { finish(it) }
+    }
+
+    when (channel) {
+        AccessibilityRestore.Channel.WRITE_SECURE_SETTINGS,
+        AccessibilityRestore.Channel.SHIZUKU_READY -> Button(
+            onClick = ::runRestore,
+            enabled = !busy,
+        ) { Text(if (busy) "恢复中…" else "一键恢复") }
+
+        AccessibilityRestore.Channel.SHIZUKU_PERMISSION_REQUIRED -> OutlinedButton(
+            onClick = {
+                if (busy) return@OutlinedButton
+                busy = true
+                message = "等待 Shizuku 授权…"
+                isError = false
+                AccessibilityRestore.requestShizukuPermission { granted ->
+                    if (granted) {
+                        busy = false
+                        runRestore()
+                    } else {
+                        busy = false
+                        message = "Shizuku 授权被拒绝，请使用「去开启」手动开启。"
+                        isError = true
+                    }
+                }
+            },
+            enabled = !busy,
+        ) { Text(if (busy) "等待授权…" else "用 Shizuku 一键恢复") }
+
+        AccessibilityRestore.Channel.SHIZUKU_NOT_RUNNING -> Text(
+            "检测到 Shizuku 已安装但未运行；启动 Shizuku 并授权后可一键恢复。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        AccessibilityRestore.Channel.UNAVAILABLE -> Text(
+            "一键恢复需要 Shizuku，或通过 ADB 授予 WRITE_SECURE_SETTINGS。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    message?.let {
+        Text(
+            it,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (isError) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
