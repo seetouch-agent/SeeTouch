@@ -22,12 +22,15 @@ from ...safety.screen import ScreenSafety, ScreenCheckRequired
 from ...harness import nodes_from_rows, render_nodes
 from ...perception.screen import norm_to_pixel
 from ..android.app_index import AppIndexEntry
-from ..android.app_launcher import AppLauncher
+from ..android.app_launcher import AppLauncher, DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 logger = logging.getLogger(__name__)
 
 SCROLL_DURATION_MS = 400
+
+# 启动后等待前台的秒数;冷启动 + 权限弹窗经常超过 3s(#94)。
+LAUNCH_VERIFY_TIMEOUT_SECONDS = DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 def _bridge():
@@ -55,6 +58,7 @@ class NativeAndroidController:
             go_home=self.go_home,
             verify_launch=self._verify_launch,
             index_source=_BridgeAppIndexSource(self._b),
+            verify_timeout=LAUNCH_VERIFY_TIMEOUT_SECONDS,
         )
 
     # ------------------------- DeviceController API -------------------------
@@ -268,7 +272,10 @@ class NativeAndroidController:
         if not self._action("startApp", package):
             raise DeviceError(f"no launch intent for package: {package}")
 
-    def _verify_launch(self, package: str, timeout: float = 3.0) -> bool:
+    def _verify_launch(
+        self, package: str, timeout: float = LAUNCH_VERIFY_TIMEOUT_SECONDS
+    ) -> bool:
+        """轮询前台包名;冷启动慢时不能过早判定"未安装"(#94)。"""
         deadline = time.time() + timeout
         while time.time() < deadline:
             if self.current_app() == package:
