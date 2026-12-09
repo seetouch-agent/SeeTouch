@@ -1,0 +1,91 @@
+{
+  "code_commit": "afee0a45626684c2ee848e9a6875770d93ae83a0",
+  "publication_receipt_available_at_capture": true,
+  "record_type": "existing recorded readback inspected if available; no network request",
+  "scope": "Source ZIPs and hashes establish the frozen local implementation even if the publication receipt is not yet available.",
+  "files": [
+    {
+      "path": "android/app/build.gradle.kts",
+      "source_sha256": "1fc4a933b2f2b53f36d790bdf8a7ebf9ffeea09d3437852755d685685759535e",
+      "recorded_gitlab_readback_sha256": "1fc4a933b2f2b53f36d790bdf8a7ebf9ffeea09d3437852755d685685759535e",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+      "source_sha256": "5a993ebd885426f5ca29b76c040788775e7ce45d7cd5d0243b861e99f15dd580",
+      "recorded_gitlab_readback_sha256": "5a993ebd885426f5ca29b76c040788775e7ce45d7cd5d0243b861e99f15dd580",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "source_sha256": "608e1f62079f6fb808e9216aafc7aff70373d461d89daa02657b6dd8c319b0c3",
+      "recorded_gitlab_readback_sha256": "608e1f62079f6fb808e9216aafc7aff70373d461d89daa02657b6dd8c319b0c3",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/BiliResultCardsTest.kt",
+      "source_sha256": "465dfd67f201d310ae6f88af14499a05669237065ff1717d6880b5a84b126299",
+      "recorded_gitlab_readback_sha256": "465dfd67f201d310ae6f88af14499a05669237065ff1717d6880b5a84b126299",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "release/version.properties",
+      "source_sha256": "f7bcb6e222c0ed3213bdabb3ccc7ef0426b30b4ec96c86efa98384a960b9fb95",
+      "recorded_gitlab_readback_sha256": "f7bcb6e222c0ed3213bdabb3ccc7ef0426b30b4ec96c86efa98384a960b9fb95",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "source_sha256": "a683f344fbb01be39120c23c8456ee6a61f1f459d6c13a538e8ffd65dbc83c56",
+      "recorded_gitlab_readback_sha256": "617a5f6dce5bf73e756baa422807909406b4063e363a0e1d8a498ed01396a147",
+      "bytes_equal": false,
+      "only_crlf_to_lf": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "source_sha256": "da58ebc12eff444e7f930c18c37007ba4d31db077d5077e6f275dc30046c0414",
+      "recorded_gitlab_readback_sha256": "da58ebc12eff444e7f930c18c37007ba4d31db077d5077e6f275dc30046c0414",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "seetouch/harness/nodes.py",
+      "source_sha256": "ae74ca332c573116685c39ad5984acb45ea8aab4570396c7d833f3d2e6052f93",
+      "recorded_gitlab_readback_sha256": "ae74ca332c573116685c39ad5984acb45ea8aab4570396c7d833f3d2e6052f93",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "seetouch/harness/video_results.py",
+      "source_sha256": "f27845b1acd818594f969f0f9fdb35ddd14c0942f2076eb800554bd7807ceacb",
+      "recorded_gitlab_readback_sha256": "f27845b1acd818594f969f0f9fdb35ddd14c0942f2076eb800554bd7807ceacb",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "tests/unit/test_app_context_runner.py",
+      "source_sha256": "c7965ca377ec13e916dbb53f77e091dca9f409f8083b207516a538cc0fa7e0bf",
+      "recorded_gitlab_readback_sha256": "c7965ca377ec13e916dbb53f77e091dca9f409f8083b207516a538cc0fa7e0bf",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "tests/unit/test_harness_nodes.py",
+      "source_sha256": "6da028e83beeba376d70f576089bbe10766249ad442940aaecc874ca021ecb0f",
+      "recorded_gitlab_readback_sha256": "6da028e83beeba376d70f576089bbe10766249ad442940aaecc874ca021ecb0f",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    }
+  ],
+  "initial_source_freeze": {
+    "captured_at_utc": "2026-12-09T13:21:25.616185+00:00",
+    "publication_receipt_included": false,
+    "code_commit": null
+  },
+  "later_publication_recorded_at_utc": "2026-12-09T13:23:29.433001+00:00"
+}
