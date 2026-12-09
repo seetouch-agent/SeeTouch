@@ -1,0 +1,29 @@
+{
+  "record_type": "original App-build JVM XML inspected without rerun",
+  "cases": [
+    {
+      "name": "ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "76075c5d7065e602aa51be63d553ef8c0bb8c496ef5a7102081d9597fc6ba4bf"
+    },
+    {
+      "name": "ordinaryHomeTapPreservesSensitivePersistentAndChangedDestinations",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "76075c5d7065e602aa51be63d553ef8c0bb8c496ef5a7102081d9597fc6ba4bf"
+    },
+    {
+      "name": "approvalHandoffWaitsForAnExternalActiveWindow",
+      "class": "com.seetouch.app.task.MemberCSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "d7a275be7744b518313a39fdc38089c224b39eba57b106aabddba3a84b3a7c99"
+    },
+    {
+      "name": "actionsFromDismissedApprovalCannotAllowOrStopAnotherDecision",
+      "class": "com.seetouch.app.task.NotificationContentTest",
+      "passed": true,
+      "original_xml_sha256": "c48e866df013e8271369c97b9a62bb95bddec9a2974d1d4bf18e19502f994a5b"
+    }
+  ]
+}

@@ -1,0 +1,720 @@
+{
+  "apk_sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+  "instrumentation_sha256": "eeaed11c3a90145f791cb0955463bb633bb134fdd9766e9556d2d3588a846b8f",
+  "r15_r14_source_delta": {
+    "source_files_per_version": 499,
+    "staged_files_per_version": 246,
+    "changed": {
+      "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt": {
+        "r14": "297b4462751f48962b0c1560c5fd8b604dc942600476ca37ad9c58ca7bfa5bcf",
+        "r15_staged": "2db128a3cd1377fadf610b920bb47a198295cd5b082924b01e1f32f6bb91ee08",
+        "r15_worktree": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff"
+      },
+      "android/app/src/main/java/com/seetouch/app/task/NotificationContent.kt": {
+        "r14": "d8fc1211912c3a3c64669c60c944dd3d1d7c91a1eff7803ec6dc57774cc41b31",
+        "r15_staged": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93",
+        "r15_worktree": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93"
+      },
+      "android/app/src/main/java/com/seetouch/app/task/TaskController.kt": {
+        "r14": "c3538bb426e5623280e2c3cbbdf2cda4a7bce32bc9b58f6f46880e16bd86c766",
+        "r15_staged": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b",
+        "r15_worktree": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b"
+      },
+      "android/app/src/main/java/com/seetouch/app/task/TaskExecutionService.kt": {
+        "r14": "cb9960cf7c946336463e8727c4d656366873125cd3191767af40197284e3c876",
+        "r15_staged": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51",
+        "r15_worktree": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51"
+      },
+      "android/app/src/test/java/com/seetouch/app/task/NotificationContentTest.kt": {
+        "r14": "a50ad4eba41c42bdbb08440c8310aff7a77b459eb2bf5e7bb9ed271fc98f7692",
+        "r15_staged": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056",
+        "r15_worktree": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056"
+      },
+      "release/version.properties": {
+        "r14": "acdd4dac4c24a4417da48f608828e73534cd79d0ba1a67cd22da679df283160b",
+        "r15_staged": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1",
+        "r15_worktree": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1"
+      }
+    },
+    "test_only_drift": {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "signed_build_snapshot": "snapshot-test/NativePendingConfirmationInstrumentedTest.kt",
+      "stored_snapshot_sha256": "2db128a3cd1377fadf610b920bb47a198295cd5b082924b01e1f32f6bb91ee08"
+    }
+  },
+  "source_provenance_and_inner_bytecode": {
+    "seetouch/__init__.py": {
+      "source_sha256": "f43e06c042634adc75ef1736e129af0ffb36e5904bd0299e2164a6218e3a0579",
+      "payload_member": "seetouch/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "d170e9ed35383ad14841ad989aa58fb68093035d7ca6adb66b2496f5c5a19c32"
+    },
+    "seetouch/__main__.py": {
+      "source_sha256": "b31492c9a607824667e7d96142fa836fd7f81f9a9d3b1959f7de763327875e28",
+      "payload_member": "seetouch/__main__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "6f3f28416dcf9a797db9bca76bc007eccba2afbb4aa3eb0551f2a701220e1f5b"
+    },
+    "seetouch/cli/__init__.py": {
+      "source_sha256": "d25252c457dafa6f1f11bf664d7ba2ee159ae237987faeb0a2ac9d3291e8193f",
+      "payload_member": "seetouch/cli/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "7961531d8c9028b89027d5eb21e09209314b8671d42623aa2765d813b4c103a2"
+    },
+    "seetouch/cli/interaction.py": {
+      "source_sha256": "558bfe0a88f52c6978e9e71221d7e83674081b197a6d7d975976ecb11336c92e",
+      "payload_member": "seetouch/cli/interaction.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "8bf6a62dab0ce4fb5582f745f0484e4c204199ddbe0355aa17aa3025c3d6cf7f"
+    },
+    "seetouch/cli/main.py": {
+      "source_sha256": "7be0b0e39ea155f37dad3e24bb2ffec93b46d155fe8cc7df640b32cc81c5ec2d",
+      "payload_member": "seetouch/cli/main.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "9d3c71c7a4ffe4dcba5aeb9209c2db761e4ebf604b64974aaf921b9a64ad5a56"
+    },
+    "seetouch/config.py": {
+      "source_sha256": "10c5afd72a35dbaca82481f99d41759e95db0fa0f5152e200c4640785cbacbd7",
+      "payload_member": "seetouch/config.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "c4404582b88ad1f1e1e2bde9b6485a21d8046b495e93cb67c941a8b32b81dd5b"
+    },
+    "seetouch/config_unified.py": {
+      "source_sha256": "c8adfd93d2e2e293d70368df368081ec39e7abb27547cf09cbfa84b15d5e8cdd",
+      "payload_member": "seetouch/config_unified.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "17393e34540b05ec61cdee94c92d525e457113905e90a0f5b2c87934ee5df0a0"
+    },
+    "seetouch/core/__init__.py": {
+      "source_sha256": "d38edfeffcd4276fdb82c70eedd7e746e87fc99376282f48ba782e53b240cd8f",
+      "payload_member": "seetouch/core/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "e57d00d62d12d084b1662aa0d2cbcf7bfcc66cf03f92d1af828494958b413bcd"
+    },
+    "seetouch/core/action.py": {
+      "source_sha256": "389ceae470518de562e278237e3f785c1d8766f6b14d22c21e6283b99ea30587",
+      "payload_member": "seetouch/core/action.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "a94da1c6c5dd47ece23f7d72fa823f540114a85e490e73f09b547a739a6639f3"
+    },
+    "seetouch/core/app_context.py": {
+      "source_sha256": "60ff95ea77acc5cf22fcc822e6e2773e71dd1d706796a95080678fcb5d93db1d",
+      "payload_member": "seetouch/core/app_context.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "7c17d231a116318fa02e74a2079789eef2a7aca5b1beb372854e8abf8f49ed64"
+    },
+    "seetouch/core/control.py": {
+      "source_sha256": "a7441d902d1b38f9715ea3b788b0ed295d5b9566fd4b28eb65aa8f899d984549",
+      "payload_member": "seetouch/core/control.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "24c1537a8e4b9860b3ce8cdcf4cebf3cb3cf54062ef66c02345ad1159b550fcf"
+    },
+    "seetouch/core/event_bus.py": {
+      "source_sha256": "953f552758d43af9a699b1c207628b47ce5a9cf0ea9846521f3e7999cdd1a232",
+      "payload_member": "seetouch/core/event_bus.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "afd9545c91baa30f3bec915b272acf4da32382af847e773a755107881324d810"
+    },
+    "seetouch/core/exceptions.py": {
+      "source_sha256": "c9769abaae659cc5efde4329569b610d248ea73f55f06b33af5cfd359c9520fc",
+      "payload_member": "seetouch/core/exceptions.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "2975d73a7b36c1907a716e33639e1ed1cc0ec90dbd96c9cc0380e010fcd3e9e5"
+    },
+    "seetouch/core/execution.py": {
+      "source_sha256": "f4bb8fd3a4beeb36ed56ed8705ba07f43be6f3534e5dea1d7a9188aea81f4b5a",
+      "payload_member": "seetouch/core/execution.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "6a19e510120b7e1300aad206109c4a269ec482e172dd63bd73bff567cdbfc5e3"
+    },
+    "seetouch/core/interaction.py": {
+      "source_sha256": "2466242fe56d2f47d64ca24a87261d5ea33afcbcdc619a2eff9b4bdce3275e5e",
+      "payload_member": "seetouch/core/interaction.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "da754e502257f1a4f082861348346265cfbe590b53204c11fcb2c98ba6f4e301"
+    },
+    "seetouch/core/log_bridge.py": {
+      "source_sha256": "9d6cbe3a61e14a67531db38999898c4815817d8ed2c5d259ab224a2032f559c7",
+      "payload_member": "seetouch/core/log_bridge.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "ee540f813661bb3c647cd6a62b20b05c77d9422120f5198b28740b6c98f05f3e"
+    },
+    "seetouch/core/outcome.py": {
+      "source_sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a",
+      "payload_member": "seetouch/core/outcome.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "bc6dc063d916c0a0da1cfbbc36a5d96a237cb078c17ce991d125b69d20089608"
+    },
+    "seetouch/core/popups.py": {
+      "source_sha256": "c8f82e40c6b27a8a5678154feb4610e09cfcd71fad60cb58c5559daa8b1d96de",
+      "payload_member": "seetouch/core/popups.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "82c7402ca8e3718e7f358fea17ce200c786b27c375e408c1d73344abfa28dbb3"
+    },
+    "seetouch/core/recovery.py": {
+      "source_sha256": "6ab06445c998b30c5cde22e3b11d0fd017d91624177906f7675c500fbbc59e7d",
+      "payload_member": "seetouch/core/recovery.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "708c0039925b55ff651a8c74ccc31ee4c80f59ac2bf98765d3ca6c32c696670b"
+    },
+    "seetouch/core/runner.py": {
+      "source_sha256": "56c906185897de09f8a4b21f8c1f23c9c3b706a44097fd4c0c05ebc375c65700",
+      "payload_member": "seetouch/core/runner.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "faf965ea7049c15cd2843706c1b41efe275608970bb7766e71c537f623319c4c"
+    },
+    "seetouch/core/session.py": {
+      "source_sha256": "e632b90a0044ba98068e2fda8c9c23c530b1d72f3cc4980e402f8ecfbc497149",
+      "payload_member": "seetouch/core/session.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "476ba89da9173715dde13ac67cbd6f1d07e6a79b11d211b1150817c81eaf6234"
+    },
+    "seetouch/core/task.py": {
+      "source_sha256": "9752d8580c1e04e2348e8105395714f9562e1bc2edba18c57dd7ecf37a8e6fbb",
+      "payload_member": "seetouch/core/task.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "e93d2308feef261e8d58de8354792277c57aec9397413bdab73157ace9f688f3"
+    },
+    "seetouch/debugger/__init__.py": {
+      "source_sha256": "8b422e72589d15a184283505960ed7458bccf6e32c6838d8ca154356d905f307",
+      "payload_member": "seetouch/debugger/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "cf5aa0c77b8f21a24b66e8d3ec915e73b3fc5e5beaccb99e7e7f1f4b40dc96be"
+    },
+    "seetouch/debugger/access.py": {
+      "source_sha256": "ec8e054210b4bf5a434ef4047b27a12513ec6a1fcd9c276c7528fc37ad05b1f2",
+      "payload_member": "seetouch/debugger/access.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "42c6718eec4f6078fa3fdebcd497b251d49711ed2711928f77b466afac8eeca3"
+    },
+    "seetouch/debugger/app.py": {
+      "source_sha256": "04447944fb335a5d603cdb4bf0c0f6677c8f1c27bbb6b03c05c8ea72b7e4b090",
+      "payload_member": "seetouch/debugger/app.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "a6cd9d822383414673c6ea76cb00e31f7aec44c6fba53c6e4405686f7c1561c3"
+    },
+    "seetouch/debugger/debug_session.py": {
+      "source_sha256": "de2f19ba4cf0517636b49d77613080627fd6df927c1392b1feb2b063d9f0c7e2",
+      "payload_member": "seetouch/debugger/debug_session.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "a2ad187d1394360c3b034291d1d0be98cd01e5018b86c89b1f13eef3e6d7171a"
+    },
+    "seetouch/debugger/interaction.py": {
+      "source_sha256": "320c06f9065288ffd30d160e1f5d7db67ffd860ae58b4a6ab8d4fb730b243ae0",
+      "payload_member": "seetouch/debugger/interaction.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "5e52675e47a22533fd3951f0b6f8062cf0ad4e4613d771820944591006b42a31"
+    },
+    "seetouch/device/__init__.py": {
+      "source_sha256": "43c5328738aecf1ec08422972281f987538b120611f57af2ea88078d5f437be9",
+      "payload_member": "seetouch/device/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "09acc641688dff58bfba306a4d9ad440b6e857ddee79f790c9a4ceff619dddb9"
+    },
+    "seetouch/device/android/__init__.py": {
+      "source_sha256": "3dccd77fe205dd4e79e7ae191b2f991f03d1515d5892384a464e0a76c0b59715",
+      "payload_member": "seetouch/device/android/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "002a6c818ee1ff5ce3ea93471d70e6eea25506d4ab84f4084e32e23698087894"
+    },
+    "seetouch/device/android/app_index.py": {
+      "source_sha256": "38ed9d7b95f5a845c28563672f9586beac86b72944fdbf3028067c075c72a0e0",
+      "payload_member": "seetouch/device/android/app_index.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "49cdbff87981d1da81dd259cb667d7c020f0aa8563456bfed91a9d9d35505913"
+    },
+    "seetouch/device/android/app_launcher.py": {
+      "source_sha256": "31d82deff8fe433634be35f7de7b5671a5221b2612d142fc7fd4fd3714babecd",
+      "payload_member": "seetouch/device/android/app_launcher.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "84ff5def05b0bfac7530c494673c03f67d5b6db4a45660b6189f3db943f0a92c"
+    },
+    "seetouch/device/android/app_table.py": {
+      "source_sha256": "5b024c1a261c3e8354697870962ea592cb9938a0dc1f1f60007ff19803d0e231",
+      "payload_member": "seetouch/device/android/app_table.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "98f54f2ba0982affc5cba56946edb2d89fd3467d83a77b50ed4916fdfe7a33e1"
+    },
+    "seetouch/device/android/controller.py": {
+      "source_sha256": "7c025ce14c060425ad6c854a4d879266193177f32761a560d661b00c85da73fa",
+      "payload_member": "seetouch/device/android/controller.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "fec9aa3f01768199f81e15b829f39e4c9d297d8d8e402952008948b998e71aee"
+    },
+    "seetouch/device/android_native/__init__.py": {
+      "source_sha256": "9c7e70985e31c9316fb7a630dde7632a115c074f46347773f427034d7017e067",
+      "payload_member": "seetouch/device/android_native/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "095ada46801ab49912ba0db4d3010390ac349b005d8af3a0a9f68dfaa159bd18"
+    },
+    "seetouch/device/android_native/controller.py": {
+      "source_sha256": "9cbe2e4061355d909d9d8deb2d92a89aa040231397db9846d806d07438ddafb5",
+      "payload_member": "seetouch/device/android_native/controller.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "02171d54d55cb9e09fc9215f222b932c549523d075195c9a6bf15285e4763222"
+    },
+    "seetouch/device/base.py": {
+      "source_sha256": "a1106ddfc5b36d50bc8c44b71bb0815613a1e6027c7460b378f76f9e6c0a164c",
+      "payload_member": "seetouch/device/base.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "3f342db5650260f9dad9a1ca67ab40317ac67411263030043fe484f77b6f3b0f"
+    },
+    "seetouch/evaluation/__init__.py": {
+      "source_sha256": "3b21a26758ffcf2dd988e7a50a67a6c6ac07dd4e89c7bbe08e289edf7d4379a3",
+      "payload_member": "seetouch/evaluation/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "41abaf6312de931d2353bf26ed62c85ba014b83216ee3723ef3c53535e7f86de"
+    },
+    "seetouch/evaluation/catalog.py": {
+      "source_sha256": "c3c4196f96f7bac7d47451f5cdb7130f757bb39372058add916dfc7021b61df4",
+      "payload_member": "seetouch/evaluation/catalog.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "1f1bbf995da7f3c1c6932baf6bd659e3ad61df4d0ca570cd03cc7cf2656ecfde"
+    },
+    "seetouch/evaluation/checker.py": {
+      "source_sha256": "c5b9ae1176db71cba06e7ab70bba2ff06039296074c4a75387ee542f5f0c9882",
+      "payload_member": "seetouch/evaluation/checker.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "a03a1daf79186ed5c4ebf316baf6ed1cd136366e5a434bae388ed132fa18818a"
+    },
+    "seetouch/evaluation/mocks.py": {
+      "source_sha256": "767f3df8147560187e0f64399967f39008fc93de5f91a342b93f0069c18df164",
+      "payload_member": "seetouch/evaluation/mocks.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "36aa19ecfa59c9ef15eb2c28277f0e2672757fd6424e23d734b334d268811ba2"
+    },
+    "seetouch/evaluation/protocol.py": {
+      "source_sha256": "858caafdfa34661b72c821a92dfec8dea647bd9885fe4fc7f0d27e707481054b",
+      "payload_member": "seetouch/evaluation/protocol.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "b27ec0e431ea5741dfe6b31272f8a88774197804384a8027c0e98676171975b8"
+    },
+    "seetouch/evaluation/reports.py": {
+      "source_sha256": "c3a7255f638804d3617342b1179ce301d2356542fa89c72a40865612607e92b7",
+      "payload_member": "seetouch/evaluation/reports.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "c9737472d36eefdd28a4ac207f8aa063af631d3a28c459a6db1aa296c1060a1f"
+    },
+    "seetouch/evaluation/runner.py": {
+      "source_sha256": "f33ace02824c66bde92a3f4766673a355d974ffe74576d8eff6569fdc745886e",
+      "payload_member": "seetouch/evaluation/runner.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "9e417f5498cdf4f0f5f6da440834e900bab730412dc211a0741e5933a8d038fc"
+    },
+    "seetouch/harness/__init__.py": {
+      "source_sha256": "621c7653ede93032f0b86fd25ace7cfd7e7c9c9facca5f1d3edbc9e7f555b13b",
+      "payload_member": "seetouch/harness/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "780f0da367fa72b9ecdb67667b68922858b986fe8688f681fda246ac1bcf0e3c"
+    },
+    "seetouch/harness/budget.py": {
+      "source_sha256": "133cbf8c6469fede4f1e2c3b49876c3ea56519086a0ab43baaa40e77b594f289",
+      "payload_member": "seetouch/harness/budget.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "00527046153f41d487b46405386c6a70eb8db3524c52d20d8274ea14b3bd6658"
+    },
+    "seetouch/harness/context.py": {
+      "source_sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4",
+      "payload_member": "seetouch/harness/context.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "6fab671c12676257b9a8f2593641224ddaee411656bb05c0527e4cdaaf12bb11"
+    },
+    "seetouch/harness/ledger.py": {
+      "source_sha256": "597241deba2bfa5b0f45d22f28158ca8f401d3ed9ac9293ec5b202c4767da476",
+      "payload_member": "seetouch/harness/ledger.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "5ce5a24286e0a1cacf83851a183b4142cc0ae28e3d55a4ed36025acadd028498"
+    },
+    "seetouch/harness/nodes.py": {
+      "source_sha256": "dc369d28a1c2bbca81fe55ae9f5bd7f1bc558a38a191be6a4ee92e1b59a865da",
+      "payload_member": "seetouch/harness/nodes.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "6d68873ed90cde09346cec5953600579cb5d0bd2bbcedc65b72ead1817f3ed18"
+    },
+    "seetouch/harness/observation.py": {
+      "source_sha256": "cb70a11f464aaf8acc8e76342e3e6b5bc0a17096d90384b3e2fe2a8a6564deb0",
+      "payload_member": "seetouch/harness/observation.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "e76699b0c7778e2575b02a0e88b7de5c63c594539aa6b4190079b482a78e6012"
+    },
+    "seetouch/harness/policy.py": {
+      "source_sha256": "f828ec694cce0eea1fad17d6136b2c83e2cde88bcc78565e43df2d39ba5fcf8e",
+      "payload_member": "seetouch/harness/policy.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "4ab2864a3b14e08dd0aad64d5e5ccac1ed4d4fc2e83f03f69391974cc38861a4"
+    },
+    "seetouch/harness/protocol.py": {
+      "source_sha256": "ec6eefbd528d89f3bebbbe04afe8ee9265d73eb520d629b206762bb17b4505dc",
+      "payload_member": "seetouch/harness/protocol.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "6ac8902370c1f743411dda36ca443c22bd478b13b65aa606c09bca15217e33e0"
+    },
+    "seetouch/harness/settle.py": {
+      "source_sha256": "1c48ab810b6d2384e7ca4906acf74270940ed9667ab199d327eb1afc0e1d5167",
+      "payload_member": "seetouch/harness/settle.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "49f3f8df88d8448b98c4f72548ba80e96522ce707bed44a30566509c885645b4"
+    },
+    "seetouch/harness/stopwatch.py": {
+      "source_sha256": "16a25dd582c36daec422dd1533b33c115995d9bfcdd7c5a79befd4bf3d708d6e",
+      "payload_member": "seetouch/harness/stopwatch.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "a3757fc9fda1ccccc6a183f03f16b9836214cc546cbb32955eced0ed02229b46"
+    },
+    "seetouch/history/__init__.py": {
+      "source_sha256": "e8350eb02ad8a8bfb41b32bd82b18c67de2cbacaf68ed17d3ee2eee426fe860b",
+      "payload_member": "seetouch/history/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "5910481463afcf5e45d8cfc9972ae846a1306e79fdc3af6fc251f0859c00a687"
+    },
+    "seetouch/history/replay.py": {
+      "source_sha256": "c949aa52708003170a06e4b4d33d03acfdb991d14a0359bd91fa5e69282bd171",
+      "payload_member": "seetouch/history/replay.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "569c5844d06e7272acd815e59fc5287167e61b4b29617e354d9cf10c4ceb30c9"
+    },
+    "seetouch/history/store.py": {
+      "source_sha256": "d056ec503d91fa680dc5e98f5598f3e262d48fb35cf78930ad7e6b6953c7e1a7",
+      "payload_member": "seetouch/history/store.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "e28618e57fcdaf607fc90f8fc77edd7808f9389bd021dfe1f566383363d17d25"
+    },
+    "seetouch/logging_config.py": {
+      "source_sha256": "27c63c59b5f3688b73b7a558d37632c810b6bbe682c9587021082d1e82ad381b",
+      "payload_member": "seetouch/logging_config.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "bb6e36c9158e32291475c65781cd0f1c88fd129efc2410bc81df3e659e5892a4"
+    },
+    "seetouch/memory/__init__.py": {
+      "source_sha256": "45c0afa61f55be4373e86f4485e708d940d164caafde8bbba0f857b605e73c23",
+      "payload_member": "seetouch/memory/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "50078439c2932421044d836a06a2b272f41d4afdcf5a416ce738e074951e7fa7"
+    },
+    "seetouch/memory/learning.py": {
+      "source_sha256": "b91779026dbe5660fce62837892f7582646c13964685653423bcb372abf13c72",
+      "payload_member": "seetouch/memory/learning.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "ef16950520d3eadcc75e7a7f61da667764f0d501e4c0641db066cb7452bc6760"
+    },
+    "seetouch/memory/store.py": {
+      "source_sha256": "b817d5d41b338875a334f1165238a15a6440d31bfddca4ba9b8e266044c64350",
+      "payload_member": "seetouch/memory/store.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "5d73c5cb828cb1760875017c26ec1f88c133f84916e8f9cffe5bcd68b5925ea2"
+    },
+    "seetouch/perception/__init__.py": {
+      "source_sha256": "da42aeb8562d1fbf4cfbf13065a955f0ae01fc432ca24e77988ee2dff1065be7",
+      "payload_member": "seetouch/perception/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "03c7df1d65cbbb7ed751fe648f4f084b20309864da5ade3bef3c09f1a74399e0"
+    },
+    "seetouch/perception/screen.py": {
+      "source_sha256": "c71fe0efe63a3ef5e3186c80cea865c57877632fd8f4271be72af41c7f840ce8",
+      "payload_member": "seetouch/perception/screen.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "9bd3c90cdfbcb714d65fea28e303df602be12636e21c685b7a74f0e6227b6fd3"
+    },
+    "seetouch/reasoning/__init__.py": {
+      "source_sha256": "d35fc8607a0f9b7e9aa01c9796b2c9b1aa17ddda55325bcf31143b931a1e10e0",
+      "payload_member": "seetouch/reasoning/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "1ed8f14ee57c202ee976eb6dabfa4bd4781686c09f5d2915c412231b18c8cadd"
+    },
+    "seetouch/reasoning/base.py": {
+      "source_sha256": "d916db4cc79c354ed5f1c99ca0144aec904f4bc71ffc5fcc0001d7ab9006e579",
+      "payload_member": "seetouch/reasoning/base.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "7b4664199cdff033a3d99d3d67f0b08e0457a5c3f28eca5627e94f7479ef680b"
+    },
+    "seetouch/reasoning/doubao.py": {
+      "source_sha256": "ce5ebf03e28b803b88c2ade6650cfaec660a5e514f3c215c79952aa94f5f5129",
+      "payload_member": "seetouch/reasoning/doubao.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "ea5499b25869fbb536adc4d3918658ac83a7e450a12e07ba9bc4bbd2cf564210"
+    },
+    "seetouch/reasoning/factory.py": {
+      "source_sha256": "3523a172bf384cf76d44a23f82bfb6226e2d4933fa5e34643682b48f9c6a2cd8",
+      "payload_member": "seetouch/reasoning/factory.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "99ebcf7397c2ed240296d1e1c241f8da5afddef4efdfba07395af9a99566370a"
+    },
+    "seetouch/reasoning/gemini.py": {
+      "source_sha256": "757a3407d1db484eb9942f8f088078e8e58cc40f1b316caef77115c24af8b337",
+      "payload_member": "seetouch/reasoning/gemini.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "dff19c8bba6464875c49acf4fb8f931b1a29a2d0368647a47d7d584c36ec7eb4"
+    },
+    "seetouch/reasoning/openai.py": {
+      "source_sha256": "5bf941f8c4f6914a68c2706b4be8f28585caaa7b32265843b7ed2c88571847e0",
+      "payload_member": "seetouch/reasoning/openai.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "a77c0a53185f5dd9ddfb7a71f09f7482ac16d8f454d7794132313171a1ab21d4"
+    },
+    "seetouch/reasoning/parser.py": {
+      "source_sha256": "88f4d9dbdb2e0c8c89558524b6871d1efcde1e3de64b99a10e2f3a3ba231ada0",
+      "payload_member": "seetouch/reasoning/parser.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "ca3d3a8a9744353eb7ac1a937e91cbdd550cf577e8cacf857186b9b63d5ced25"
+    },
+    "seetouch/reasoning/prompts.py": {
+      "source_sha256": "d219d287a782a55b2365d1ae195a50c5a7533cbb2f501f52c13aa4eab72006bf",
+      "payload_member": "seetouch/reasoning/prompts.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "10143378b2018832f14a5f6b76b3933363f8a4bbbb28d23d9a1bd0e67adb5385"
+    },
+    "seetouch/reasoning/responses_transport.py": {
+      "source_sha256": "63cb90c8249d488be46414d93300498649c7ddd33b424ce437d891c596a160b5",
+      "payload_member": "seetouch/reasoning/responses_transport.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "46468cde0dcde4f2595d337f395a0026ffb0fc9d3736aa315107898cf87b072d"
+    },
+    "seetouch/safety/__init__.py": {
+      "source_sha256": "cf0d50eb535896fe6edfa740a8f09de807a01172f9d976b2f23bc56995c2d3f6",
+      "payload_member": "seetouch/safety/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "07b0f1e8deae3b473654547315a1f958ee5de1911545e12ad79b9f85e42a9d4d"
+    },
+    "seetouch/safety/action_context.py": {
+      "source_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+      "payload_member": "seetouch/safety/action_context.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "3f3227960bb956d08cfa4bd9a1e8a882eb88d546ef075adebf277ccf92ef58fa"
+    },
+    "seetouch/safety/guard.py": {
+      "source_sha256": "5631c0b834373cc6246190490114da35566cc34bbd24e4359378a44f3696afd0",
+      "payload_member": "seetouch/safety/guard.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "dec21544872747407d3dee0ef727cba75a0c1b4a7f1747cbd105b45998ea3485"
+    },
+    "seetouch/safety/policy.py": {
+      "source_sha256": "efc11824b219fc731fb497f16226225e15ffc50a4f496b9556ed65dd4bdb41c5",
+      "payload_member": "seetouch/safety/policy.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "d7eaa9baece37f16034eeb20e37a27fa87438f35285ba83334ccebe551cbf89e"
+    },
+    "seetouch/safety/privacy.py": {
+      "source_sha256": "911b89f138f379c5f011284cfc41deea7e4a0cd6298e1417bdbe2e6637f1dfb3",
+      "payload_member": "seetouch/safety/privacy.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "f7812d40654bc7c27d6f1bbdbb9a6333cc25a2cf1da4b809299dd37caa913a70"
+    },
+    "seetouch/safety/screen.py": {
+      "source_sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f",
+      "payload_member": "seetouch/safety/screen.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "f2f0058fc43e97c89613e07b5b45cbebd1ca34d24b80527d103b547f6de03481"
+    },
+    "seetouch/tests/unit/test_app_launcher.py": {
+      "source_sha256": "b6178be26e311968e0aec205a6e42c93fea7092614a5a13a1b249786f5c107ba",
+      "payload_member": "seetouch/tests/unit/test_app_launcher.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "f1a6d7bd8479b7e44ce934afa463cff72cb90c3524d55f1bec75d813ee7dafbc"
+    },
+    "android/app/src/main/python/seetouchapp/__init__.py": {
+      "source_sha256": "18491724ebbcfaa02f489717708880cc8468d5e5e01febb1b29600f38a341a52",
+      "payload_member": "seetouchapp/__init__.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "1902197984431aba3e3dcdfe126286585b1d238a8bfd665ee99ccacf7b63f5b5"
+    },
+    "android/app/src/main/python/seetouchapp/connection_test.py": {
+      "source_sha256": "ee7d121de5a40609f07021b37e55e42aeaabb4563496a760dcb711082a5c81c8",
+      "payload_member": "seetouchapp/connection_test.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "0ed77a87b09791b3455cf0b3d811517741d6270bfc34af35baf8bff76e36717f"
+    },
+    "android/app/src/main/python/seetouchapp/history_entry.py": {
+      "source_sha256": "2ee749adde5b125e5c29f403476abf562dac06ba7baa837fb085e1d11acb7a41",
+      "payload_member": "seetouchapp/history_entry.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "94b88715e69fec2e7f467cab6d8a10732d7ba685935e3460d0dbe546d5365814"
+    },
+    "android/app/src/main/python/seetouchapp/memory_entry.py": {
+      "source_sha256": "af274e68c333541b3416f265d40fb7b6e4533ba4837f3fd530b3fd9563a842b2",
+      "payload_member": "seetouchapp/memory_entry.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "f392c0315a928bd3927945a54fa62280d55721ddbb8a3b0b85bd04b0aaccedcd"
+    },
+    "android/app/src/main/python/seetouchapp/recovery_entry.py": {
+      "source_sha256": "ff8830a1f2b585b0bb9b0ea634415f3d0814342d9fe23f63690ffe669e29da3c",
+      "payload_member": "seetouchapp/recovery_entry.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "f96b4455b528030307a39151787125300e2f3a8c71dcf070d9926cf8d492c5a6"
+    },
+    "android/app/src/main/python/seetouchapp/selftest.py": {
+      "source_sha256": "03cd1e7b9f869a3d18ad9098a7be2dfea7c352a72f0df40b32f9a59316d8dbd4",
+      "payload_member": "seetouchapp/selftest.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "096b6512da6eb63298692a1ad00a8717926cc65f4262f54a275a9a259e99e167"
+    },
+    "android/app/src/main/python/seetouchapp/task_entry.py": {
+      "source_sha256": "678c179927d6082e80094382624eacd5117a1329450305b9299c945ff9a26168",
+      "payload_member": "seetouchapp/task_entry.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "9a4149d35e42bdf0f59cba64cec1e38455c31f210a8a2c80a36a7281632ce20c"
+    }
+  },
+  "prior_native_symbols": {
+    "activeApplicationPackage": true,
+    "approveAfterWindowReturn": true,
+    "startHomeApp": true,
+    "checkHomeWindow": true,
+    "readHomeBinding": true,
+    "no_focused_input": true,
+    "note_body_unsupported": true,
+    "note_title_not_empty": true,
+    "note_write_unverified": true
+  },
+  "notification_method_dex_evidence": {
+    "TaskExecutionService.build": {
+      ".setOnlyAlertOnce:": "011e: invoke-virtual {v0, v3}, Landroid/app/Notification$Builder;.setOnlyAlertOnce:(Z)Landroid/app/Notification$Builder; // method@001d",
+      "seetouch_quiet_task_controls": "0140: const-string v5, \"seetouch_quiet_task_controls\" // string@0b87",
+      ".setGroup:": "0142: invoke-virtual {v0, v5}, Landroid/app/Notification$Builder;.setGroup:(Ljava/lang/String;)Landroid/app/Notification$Builder; // method@001a",
+      ".setGroupAlertBehavior:": "0149: invoke-virtual {v0, v9}, Landroid/app/Notification$Builder;.setGroupAlertBehavior:(I)Landroid/app/Notification$Builder; // method@001b",
+      ".addAction:": "01d1: invoke-virtual {v9, v2}, Landroid/app/Notification$Builder;.addAction:(Landroid/app/Notification$Action;)Landroid/app/Notification$Builder; // method@0014"
+    },
+    "TaskExecutionService.action": {
+      ".setIdentifier:": "006f: invoke-virtual {v1, v3}, Landroid/content/Intent;.setIdentifier:(Ljava/lang/String;)Landroid/content/Intent; // method@004f",
+      ".getService:": "0110: invoke-static {v8, v9, v1, v3}, Landroid/app/PendingIntent;.getService:(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent; // method@0027"
+    },
+    "TaskExecutionService.onStartCommand": {
+      ".notificationActionIsCurrent:": "0068: invoke-static {v2, v13, v14, v8, v9}, Lcom/seetouch/app/task/NotificationContentKt;.notificationActionIsCurrent:(Lcom/seetouch/app/task/TaskUiState;JJ)Z // method@030c",
+      ".stopFromNotification": "0169: invoke-virtual {v1, v2, v3, v4, v5}, Lcom/seetouch/app/task/TaskController;.stopFromNotification$app:(JJ)V // method@0477"
+    },
+    "TaskExecutionService.renderNotifications": {
+      ".notify:": "001d: invoke-direct {v12, v2, v13}, Lcom/seetouch/app/task/TaskExecutionService;.notify:(ILandroid/app/Notification;)V // method@04be",
+      ".getPendingConfirmation:": "003e: invoke-virtual {v4}, Lcom/seetouch/app/task/TaskUiState;.getPendingConfirmation:()Lcom/seetouch/app/task/PendingConfirmation; // method@0594",
+      ".cancel:": "004c: invoke-virtual {v13, v9}, Landroid/app/NotificationManager;.cancel:(I)V // method@0023"
+    },
+    "TaskExecutionService.onDestroy": {
+      ".cancel:": "000b: invoke-virtual {v1, v2}, Landroid/app/NotificationManager;.cancel:(I)V // method@0023"
+    },
+    "TaskController.stopFromNotification": {
+      "monitor-enter": "0008: monitor-enter v1",
+      ".notificationActionIsCurrent:": "001b: invoke-static {v4, v6, v7, v8, v9}, Lcom/seetouch/app/task/NotificationContentKt;.notificationActionIsCurrent:(Lcom/seetouch/app/task/TaskUiState;JJ)Z // method@030c",
+      ".stop:": "0028: invoke-virtual {v4}, Lcom/seetouch/app/task/TaskController;.stop:()V // method@0476"
+    },
+    "NotificationContentKt.notificationActionIsCurrent": {
+      ".getTaskGeneration:": "000f: invoke-virtual {v5}, Lcom/seetouch/app/task/TaskUiState;.getTaskGeneration:()J // method@059c",
+      ".getPendingConfirmation:": "0024: invoke-virtual {v5}, Lcom/seetouch/app/task/TaskUiState;.getPendingConfirmation:()Lcom/seetouch/app/task/PendingConfirmation; // method@0594",
+      ".getId:": "002a: invoke-virtual {v3}, Lcom/seetouch/app/task/PendingConfirmation;.getId:()J // method@032f"
+    }
+  },
+  "instrumentation_method_dex_evidence": {
+    "NativePendingConfirmationInstrumentedTest.approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest": {
+      ".getGroupAlertBehavior:": "007a: invoke-virtual {v7}, Landroid/app/Notification;.getGroupAlertBehavior:()I // method@0007",
+      ".send:": "01ff: invoke-virtual {v9}, Landroid/app/PendingIntent;.send:()V // method@000c",
+      "cmd statusbar expand-notifications": "0224: const-string v0, \"cmd statusbar expand-notifications\" // string@0375"
+    }
+  },
+  "packaged_python_cases": {
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[slow-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[slow-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[timeout-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[timeout-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[detached-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[detached-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[unavailable-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[unavailable-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[stop-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[stop-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[manual_pause-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[manual_pause-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[widget]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[lost_window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[target]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[component]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[non_home]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[no_component]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[extra]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[click]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_target]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_sensitive]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_unknown]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations0-None-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations1-None-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations2-None-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations3-None-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations4-None-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations5-component-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations6-sensitive-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_bound_home_open_waits_only_for_unavailable_original_window[observations7-unknown-False]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_post_click_unknown_requires_one_current_complete_inspection[clear]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_post_click_unknown_requires_one_current_complete_inspection[unknown]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_post_click_unknown_requires_one_current_complete_inspection[sensitive]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_post_click_unknown_requires_one_current_complete_inspection[missing]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_home_window_change_while_observing_discards_prediction_before_asking": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[audience-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[recipient-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[send_button-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[viewer_clickable-False]": "passed",
+    "tests/unit/test_open_not_installed.py::test_not_installed_feedback_reaches_trace_and_next_prompt": "passed",
+    "tests/unit/test_open_not_installed.py::test_generic_open_failure_does_not_fall_back": "passed",
+    "tests/unit/test_app_launcher.py::test_open_resolved_reports_not_installed": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-\\u66f4\\u591a\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-\\u66f4\\u591a\\u9009\\u62e9]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-\\u5b89\\u5168\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-More options]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-\\u66f4\\u591a\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-\\u66f4\\u591a\\u9009\\u62e9]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-\\u5b89\\u5168\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-More options]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-\\u66f4\\u591a\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-\\u66f4\\u591a\\u9009\\u62e9]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-\\u5b89\\u5168\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-More options]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u591a\\u9009]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u5168\\u9009]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u9009\\u62e9\\u8054\\u7cfb\\u4eba\\uff0c\\u6309\\u94ae]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u591a\\u9009\\u6a21\\u5f0f]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[Select all]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_setting_note_text_does_not_send_to_a_selection": "passed",
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[completed-ok-True-]": "passed",
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[already_equal-skipped-False-]": "passed",
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[note_body_unsupported-failed-False-\\u7528\\u6237\\u6307\\u5b9a\\u6b63\\u6587\\u65f6]": "passed",
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[note_title_not_empty-failed-False-\\u4fdd\\u7559\\u5df2\\u6709\\u5185\\u5bb9]": "passed",
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[note_focus_changed-failed-False-\\u91cd\\u65b0\\u67e5\\u770b\\u754c\\u9762]": "passed",
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[no_focused_input-failed-False-\\u70b9\\u51fb\\u76ee\\u6807\\u8f93\\u5165\\u6846]": "passed",
+    "tests/unit/test_execution_result.py::test_notally_uncertain_write_is_distinct_from_preflight_refusal": "passed",
+    "tests/unit/test_execution_result.py::test_notally_can_replan_the_same_text_into_the_empty_title": "passed",
+    "tests/unit/test_execution_result.py::test_notally_field_hint_cannot_override_screen_protection[sensitive]": "passed",
+    "tests/unit/test_execution_result.py::test_notally_field_hint_cannot_override_screen_protection[unknown]": "passed",
+    "tests/unit/test_dispatch_pause.py::test_missing_focus_replans_without_uncertainty": "passed",
+    "tests/unit/test_dispatch_pause.py::test_repeated_uncertain_prediction_can_replan_but_cannot_dispatch": "passed",
+    "tests/unit/test_dispatch_pause.py::test_repeated_unresolved_prediction_stops_once": "passed",
+    "tests/unit/test_dispatch_pause.py::test_two_distinct_lost_responses_without_progress_stop": "passed",
+    "tests/unit/test_dispatch_pause.py::test_successful_different_action_allows_independent_later_recovery": "passed",
+    "tests/unit/test_recovery.py::test_unknown_dispatch_is_not_replayed_on_continue": "passed",
+    "tests/unit/test_checkpoint_durability.py::test_failed_atomic_save_retains_previous_checkpoint_and_cleans_temporary[fsync]": "passed",
+    "tests/unit/test_checkpoint_durability.py::test_failed_atomic_save_retains_previous_checkpoint_and_cleans_temporary[replace]": "passed",
+    "tests/unit/test_checkpoint_durability.py::test_old_checkpoint_uncertainty_survives_repeated_restart_without_replay_or_approval": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_final_post_action_read_refusal_preserves_dispatch_and_requests_takeover": "passed",
+    "tests/unit/test_context_compression.py::test_transcribed_title_survives_summary_parsing_and_history_compaction": "passed"
+  },
+  "native_factory_prompt_cases_passed": [
+    "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+    "打开哔哩哔哩，把第一个视频作为视频卡片分享给微信文件传输助手",
+    "把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+    "只在新笔记的标题栏记下这个标题，不写正文。",
+    "把视频标题存到这条新笔记的正文，不要写在标题栏。"
+  ],
+  "issue90_jvm_handoff": "approvalHandoffWaitsForAnExternalActiveWindow",
+  "home_click_jvm": [
+    "ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon",
+    "ordinaryHomeTapPreservesSensitivePersistentAndChangedDestinations"
+  ],
+  "stale_notification_action_jvm": "actionsFromDismissedApprovalCannotAllowOrStopAnotherDecision",
+  "device_or_network_used": false
+}

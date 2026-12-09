@@ -1,0 +1,55 @@
+{
+  "captured_at_utc": "2026-12-09T12:13:49.915538+00:00",
+  "application_sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+  "initial_instrumentation": {
+    "sha256": "eeaed11c3a90145f791cb0955463bb633bb134fdd9766e9556d2d3588a846b8f",
+    "source_sha256": "2db128a3cd1377fadf610b920bb47a198295cd5b082924b01e1f32f6bb91ee08"
+  },
+  "rebuilt_instrumentation": {
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+    "build_successful": true,
+    "execution_receipt_included": false,
+    "execution_pass_claim": false
+  },
+  "jvm_and_lint_source": "original App build",
+  "jvm": {
+    "tests": 169,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "lint": {
+    "Warning": 50
+  },
+  "python_suite": {
+    "passed": 1307,
+    "skipped": 1,
+    "warnings": 1,
+    "pytest_seconds": 320.04
+  },
+  "packaged_python_cases": {
+    "total": 94,
+    "passed": 94,
+    "device_or_network_used": false
+  },
+  "approval_replay": {
+    "total": 6,
+    "passed": 6
+  },
+  "configuration_prompt_cases": {
+    "total": 5,
+    "uses_model_service": false
+  },
+  "application_provenance_inputs": 192,
+  "application_provenance_mismatches": [],
+  "current_rebuilt_test_input_count": 246,
+  "current_rebuilt_test_input_mismatches": [],
+  "first_build_vs_current_test_source_drift_preserved": true,
+  "real_task_acceptance": {
+    "included_in_this_stage": false,
+    "heads_up_absence_claim": false,
+    "whole_apk_accepted": false
+  },
+  "body_input_supported": false
+}

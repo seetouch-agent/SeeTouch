@@ -1,0 +1,61 @@
+{
+  "captured_at_utc": "2026-12-09T12:06:30.942225+00:00",
+  "source_path": "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+  "original_build_test_source_sha256": "2db128a3cd1377fadf610b920bb47a198295cd5b082924b01e1f32f6bb91ee08",
+  "current_review_test_source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+  "original_instrumentation_apk": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "eeaed11c3a90145f791cb0955463bb633bb134fdd9766e9556d2d3588a846b8f",
+    "bytes": 1671973,
+    "zip_entries": 45
+  },
+  "application_apk": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r15",
+    "version_code": "25",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+    "bytes": 118207922,
+    "zip_entries": 983
+  },
+  "app_source_provenance_mismatches": [],
+  "original_build_input_drift_in_working_copy": [
+    "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt"
+  ],
+  "original_test_snapshot_matches_build_input": true,
+  "new_assertion_literal_absent_from_original_test_dex": "another real task is active",
+  "review_delta": "Adds an active-task precondition, a 300ms notification-publication wait, null-safe action access, and acceptance of already-canceled stale PendingIntents.",
+  "acceptance": "Do not count the current-source refinements as present or executed in the initial test APK. A rebuilt instrumentation artifact and its actual execution receipt must be recorded independently.",
+  "original_full_build_input_archive": "r15-app-build-inputs.zip",
+  "review_source_archive": "r15-reviewed-source-delta.zip",
+  "resolved_by_separate_test_rebuild": {
+    "source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+    "instrumentation": {
+      "package": "com.seetouch.app.test",
+      "version_name": "",
+      "version_code": "",
+      "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+      "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+      "bytes": 1672353,
+      "zip_entries": 45
+    },
+    "application_reference": {
+      "package": "com.seetouch.app",
+      "version_name": "1.8.0-qa.90.99.r15",
+      "version_code": "25",
+      "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+      "sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+      "bytes": 118207922,
+      "zip_entries": 983
+    },
+    "verification_receipt": "test-rebuild/verification.json",
+    "input_archive": "r15-test-rebuild-inputs.zip",
+    "input_archive_sha256": "280d00e3321d7d8662e2245eb40db0ae973a0f58fce5eccc6ee214bdc9f0cc37",
+    "added_assertion_literal_present_in_new_dex": "another real task is active",
+    "execution_pass_claim": false
+  },
+  "captured_after_test_rebuild_at_utc": "2026-12-09T12:08:27.494925+00:00"
+}
