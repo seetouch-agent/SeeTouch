@@ -20,10 +20,11 @@ internal object PasswordFields {
 }
 
 internal data class SafetyWindow(val owner: String, val id: Int)
-internal data class WindowScan(val window: SafetyWindow?, val safety: ScreenSafety) {
+internal data class WindowScan(val window: SafetyWindow?, val safety: ScreenSafety,
+                              val inspectedWindow: SafetyWindow? = window) {
     fun verified(current: SafetyWindow?): WindowScan =
         if (safety.status == "sensitive" || window == current) this
-        else WindowScan(current, ScreenSafety.unknown("window_changed"))
+        else WindowScan(current, ScreenSafety.unknown("window_changed"), inspectedWindow)
 }
 
 internal data class LaunchSafetyWait(val target: String?, val source: SafetyWindow?, val generation: Long, val revision: Long,
@@ -38,9 +39,10 @@ internal object ScreenSafetyScanner {
     /** Transitions can temporarily detach a root or a child. Each retry must
      * fetch a fresh tree; only a complete inspection can return clear. */
     fun settled(inspect: () -> WindowScan, wait: (Long) -> Unit, now: () -> Long,
-                launch: () -> LaunchSafetyWait?): WindowScan {
+                launch: () -> LaunchSafetyWait?, onLateWindow: (SafetyWindow?, SafetyWindow) -> Unit = { _, _ -> }): WindowScan {
         val delays = longArrayOf(100, 200, 350, 500)
         var retries = 0
+        val startedDuring = launch()?.takeIf { now() < it.deadlineMs }
         var awaiting: LaunchSafetyWait? = null
         var observedOwner: String? = null
         while (true) {
@@ -49,7 +51,8 @@ internal object ScreenSafetyScanner {
             val currentLaunch = launch()
             val owner = result.window?.owner
             val expected = awaiting
-            if (expected != null && expected != currentLaunch)
+            val scope = expected ?: startedDuring
+            if (scope != null && scope != currentLaunch)
                 return WindowScan(result.window, ScreenSafety.unknown("launch_scope_changed"))
             // A tap on the verified default HOME may have no labeled icon. After an
             // incomplete scan, bind reinspection to the first observed new owner.
@@ -63,6 +66,26 @@ internal object ScreenSafetyScanner {
             }
             if (result.safety.status != "unknown") return result
             val time = now()
+            // A Binder read begun during a launch can outlast its deadline. When it
+            // returns, verified() may have identified the destination without ever
+            // inspecting its tree. Give that exact new window one immediate read.
+            // A stable unknown, another owner or another window gets no extension.
+            if (scope != null && time >= scope.deadlineMs && result.safety.unknownCause == "window_changed") {
+                val destination = result.window ?: return result
+                val inspected = result.inspectedWindow
+                val firstOwner = inspected?.takeUnless { it == scope.source }?.owner
+                val target = scope.target ?: observedOwner ?: firstOwner ?: destination.owner
+                if (destination.id < 0 || destination == inspected || destination.owner == scope.source?.owner ||
+                    destination.owner != target || (firstOwner != null && firstOwner != target)) return result
+                onLateWindow(inspected, destination)
+                val fresh = inspect()
+                if (fresh.safety.status == "sensitive") return fresh
+                if (launch() != scope)
+                    return WindowScan(fresh.window, ScreenSafety.unknown("launch_scope_changed"))
+                if (fresh.window != destination || fresh.inspectedWindow != destination)
+                    return WindowScan(fresh.window, ScreenSafety.unknown("launch_target_changed"))
+                return fresh
+            }
             if (currentLaunch != null && time < currentLaunch.deadlineMs &&
                 (owner == null || owner == currentLaunch.target ||
                     (currentLaunch.target == null && owner != currentLaunch.source?.owner))) {

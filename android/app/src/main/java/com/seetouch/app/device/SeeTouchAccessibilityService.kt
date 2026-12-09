@@ -334,10 +334,12 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             return scan
         }
         val result = if (Looper.myLooper() == Looper.getMainLooper()) observe() else
-            ScreenSafetyScanner.settled(::observe, Thread::sleep, SystemClock::elapsedRealtime) {
+            ScreenSafetyScanner.settled(::observe, Thread::sleep, SystemClock::elapsedRealtime, launch = {
                 launchWait?.takeIf { it.generation == TaskController.state.value.taskGeneration &&
                     it.revision == TaskController.scanRevision() }
-            }
+            }, onLateWindow = { inspected, destination ->
+                Log.i(TAG, "launch window recheck inspected=${inspected?.id} destination=${destination.id}")
+            })
         if (firstUnknown != null) Log.i(TAG, "screen scan first=$firstUnknown final=${result.safety.status}" +
             " cause=${result.safety.unknownCause} window=${result.window?.id} ms=${SystemClock.elapsedRealtime() - began}")
         return result

@@ -97,6 +97,62 @@ class ScreenSafetyTest {
         assertEquals(ScreenSafety.PASSWORD_REASON, sensitive.first.safety.reason)
     }
 
+    // The observed Android trace spent 11035 ms in the scan. After an empty
+    // root, a Binder read for the splash returned against a new activity window.
+    private fun lateWindow(scope: LaunchSafetyWait, old: SafetyWindow?, arrival: SafetyWindow,
+                           fresh: WindowScan, invalidateOnFinalRead: Boolean = false): Pair<WindowScan, Int> {
+        var ms = 0L
+        var reads = 0
+        var active: LaunchSafetyWait? = scope
+        val result = ScreenSafetyScanner.settled({
+            when (++reads) {
+                1 -> WindowScan(null, ScreenSafety.unknown("no_root"))
+                2 -> {
+                    ms = 11035L
+                    WindowScan(old, ScreenSafety.unknown("missing_child")).verified(arrival)
+                }
+                3 -> {
+                    if (invalidateOnFinalRead) active = null
+                    fresh
+                }
+                else -> error("Rechecked beyond the one new window")
+            }
+        }, { ms += it }, { ms }, { active })
+        return result to reads
+    }
+
+    @Test fun slowOpenAndHomeTapReadTheNewTargetBeforeRequestingTakeover() {
+        for (scope in listOf(launch, launch.copy(target = null))) {
+            for (old in listOf(null, source, splash)) {
+                val (result, reads) = lateWindow(scope, old, home, WindowScan(home, ScreenSafety("clear")))
+                assertEquals(3, reads)
+                assertEquals(home, result.inspectedWindow)
+                assertEquals("clear", result.safety.status)
+            }
+        }
+    }
+
+    @Test fun lateLaunchRecheckKeepsPasswordUnknownAnrAndControlBoundaries() {
+        val other = SafetyWindow("other.app", 23)
+        val code = ScreenSafety.unknown("missing_child")
+        val anr = WindowScan(SafetyWindow("android", 24), ScreenSafety("sensitive", "system_anr"))
+        for (scope in listOf(launch, launch.copy(target = null))) {
+            for (check in listOf(WindowScan(home, ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON)),
+                                 anr, WindowScan(home, code))) {
+                val (result, reads) = lateWindow(scope, splash, home, check)
+                assertEquals(check, result)
+                assertEquals(3, reads)
+            }
+            assertEquals("launch_target_changed", lateWindow(scope, splash, home,
+                WindowScan(other, ScreenSafety("clear"))).first.safety.unknownCause)
+            assertEquals("launch_scope_changed", lateWindow(scope, splash, home,
+                WindowScan(home, ScreenSafety("clear")), invalidateOnFinalRead = true).first.safety.unknownCause)
+            val foreign = lateWindow(scope, other, home, WindowScan(home, ScreenSafety("clear")))
+            assertEquals(2, foreign.second)
+            assertEquals("unknown", foreign.first.safety.status)
+        }
+    }
+
     @Test fun ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon() {
         val tap = launch.copy(target = null)
         val clear = duringLaunch({ tap }) { t ->
