@@ -11,6 +11,27 @@ class ScreenSafetyTest {
             { it.kids }, maxNodes, maxDepth)
 
     @Test fun missingRootIsUnknown() { assertEquals("unknown", inspect(null).status) }
+    @Test fun drawerTapCanObserveOnlyOneExactLaunchableComponent() {
+        val component = "tv.danmaku.bili/.Main"
+        assertEquals(component, launchComponentForIcon("哔哩哔哩", "哔哩哔哩") { sequenceOf(component) })
+        assertNull(launchComponentForIcon("哔哩哔哩", "打开收藏") { error("shortcut queried") })
+        assertNull(launchComponentForIcon("", "") { error("empty label queried") })
+        assertNull(launchComponentForIcon("哔哩哔哩", "哔哩哔哩") { emptySequence() })
+        assertNull(launchComponentForIcon("哔哩哔哩", "哔哩哔哩") { sequenceOf(component, "other/.Main") })
+    }
+
+    @Test fun drawerTapRescansColdDestinationWithoutReplayingGestureOrReleasingSensitiveWindows() {
+        val cold = duringLaunch { t -> WindowScan(splash,
+            if (t < 2000) ScreenSafety.unknown("missing_child") else ScreenSafety("clear")) }
+        assertEquals("clear", cold.first.safety.status)
+        assertTrue(cold.second in 2000..6000)
+        for (owner in listOf(splash, SafetyWindow("com.android.systemui", 14))) {
+            val stopped = duringLaunch { t -> if (t == 0L) WindowScan(null, ScreenSafety.unknown("no_root"))
+                else WindowScan(owner, ScreenSafety("sensitive", "manual")) }
+            assertEquals("sensitive", stopped.first.safety.status)
+            assertEquals(100L, stopped.second)
+        }
+    }
     @Test fun transientTreeSettlesButPasswordAndPersistentUnknownStayBlocked() {
         fun run(vararg statuses: String): Pair<String, Int> {
             var reads = 0

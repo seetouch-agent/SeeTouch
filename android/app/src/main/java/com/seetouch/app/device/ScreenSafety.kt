@@ -29,6 +29,10 @@ internal data class WindowScan(val window: SafetyWindow?, val safety: ScreenSafe
 internal data class LaunchSafetyWait(val target: String, val source: SafetyWindow?, val generation: Long, val revision: Long,
                                      val deadlineMs: Long)
 
+/** Unknown or ambiguous labels must not change the ordinary tap's scan deadline. */
+internal fun launchComponentForIcon(text: String, description: String?, matches: () -> Sequence<String>): String? =
+    if (text.isBlank() || text != description) null else matches().distinct().singleOrNull()
+
 /** A bounded traversal must report unknown when any subtree was not inspected. */
 internal object ScreenSafetyScanner {
     /** Transitions can temporarily detach a root or a child. Each retry must

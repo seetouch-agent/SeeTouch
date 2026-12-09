@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.Path
 import android.content.res.Configuration
 import android.content.Intent
+import android.content.pm.LauncherApps
+import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.Handler
@@ -22,6 +24,7 @@ import com.seetouch.app.overlay.TaskProgressOverlay
 import com.seetouch.app.overlay.FloatingTaskEntry
 import com.seetouch.app.overlay.OverlayOperationGate
 import com.seetouch.app.task.TaskController
+import com.seetouch.app.task.TaskStatus
 import com.seetouch.app.task.SystemWindowPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -210,14 +213,70 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     }
 
     internal fun launchApprovedApp(target: String, start: () -> Unit) = controlled {
+        startTracked(target, activeSafetyWindow(), start)
+    }
+
+    private fun startTracked(target: String, source: SafetyWindow?, start: () -> Unit) {
         // Install the deadline under the final dispatch lock, before Android emits launch events.
-        launchWait = LaunchSafetyWait(target, activeSafetyWindow(), TaskController.state.value.taskGeneration,
-            TaskController.scanRevision(), SystemClock.elapsedRealtime() + 6000L)
+        observeLaunch(target, source)
         try {
             start()
         } catch (failure: Exception) {
             launchWait = null
             throw failure
+        }
+    }
+
+    private fun observeLaunch(target: String, source: SafetyWindow?): LaunchSafetyWait =
+        LaunchSafetyWait(target, source, TaskController.state.value.taskGeneration,
+            TaskController.scanRevision(), SystemClock.elapsedRealtime() + 6000L).also { launchWait = it }
+
+    /** Only the resolved default HOME, on the display we observe. Never use cached foreground events. */
+    private fun liveHomeToken(source: String, scanned: SafetyWindow?): String? {
+        if (!TaskController.isRunning || TaskController.state.value.status != TaskStatus.RUNNING ||
+            scanned == null || scanned.owner != source || scanned.id < 0) return null
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val pm = packageManager
+        val resolved = pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo ?: return null
+        if (resolved.packageName != source) return null
+        // A resolver UI is not a default home activity.
+        if (pm.queryIntentActivities(home.setPackage(source), PackageManager.MATCH_DEFAULT_ONLY)
+                .none { it.activityInfo.name == resolved.name }) return null
+        val root = rootInActiveWindow ?: return null
+        val window = root.window ?: return null
+        if (root.packageName?.toString() != source || root.windowId != scanned.id || window.id != scanned.id ||
+            window.type != AccessibilityWindowInfo.TYPE_APPLICATION || !window.isActive ||
+            window.displayId != Display.DEFAULT_DISPLAY) return null
+        return listOf(source, resolved.name, window.id, displayRotation(), TaskController.state.value.taskGeneration,
+            TaskController.scanRevision()).joinToString("|")
+    }
+
+    internal fun homeWindowToken(source: String): String? = runCatching {
+        liveHomeToken(source, activeSafetyWindow())
+    }.getOrNull()
+
+    private fun packageLaunchIntent(target: String): Intent? =
+        packageManager.getLaunchIntentForPackage(target)?.takeIf { intent ->
+            intent.action == Intent.ACTION_MAIN && intent.categories == setOf(Intent.CATEGORY_LAUNCHER) &&
+                intent.component?.packageName == target && intent.data == null && intent.type == null &&
+                intent.selector == null && intent.clipData == null && intent.extras?.isEmpty != false
+        }
+
+    internal fun homeLaunchComponent(target: String): String? = runCatching {
+        packageLaunchIntent(target)?.component?.flattenToString()
+    }.getOrNull()
+
+    internal fun startHomeApp(source: String, token: String, target: String, component: String): String {
+        // A fresh, complete inspection of the bound window. Keep traversal outside the task control lock.
+        val scan = screenInspection()
+        if (scan.safety.status != "clear") return scan.safety.status
+        return TaskController.withDeviceAction {
+            val intent = packageLaunchIntent(target)
+            if (intent == null || intent.component?.flattenToString() != component ||
+                liveHomeToken(source, scan.window) != token) return@withDeviceAction "changed"
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            startTracked(target, scan.window) { startActivity(intent) }
+            "started"
         }
     }
 
@@ -388,13 +447,41 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 }
             }
         }
+        val icon = homeIconObservation(pkg, x.toInt(), y.toInt())
         val path = Path().apply { moveTo(x, y) }
         dispatchUnobstructedGesture(
             GestureDescription.Builder()
                 .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_DURATION_MS))
-                .build()
+                .build(), icon
         )
     }
+
+    private data class HomeIconObservation(val window: SafetyWindow, val token: String, val target: String)
+
+    /** A matching launcher label predicts a destination for reinspection only. A shortcut
+     * may present the very same label, so the original coordinate gesture is preserved. */
+    private fun homeIconObservation(owner: String?, x: Int, y: Int): HomeIconObservation? = runCatching {
+        val source = activeSafetyWindow() ?: return null
+        if (owner != source.owner) return null
+        val token = liveHomeToken(source.owner, source) ?: return null
+        val scan = screenInspection()
+        if (scan.window != source || scan.safety.status != "clear") return null
+        val root = rootInActiveWindow ?: return null
+        if (root.windowId != source.id || root.packageName?.toString() != source.owner) return null
+        val icon = root.findAccessibilityNodeInfosByViewId("${source.owner}:id/icon").singleOrNull {
+            it.windowId == source.id && it.packageName?.toString() == source.owner && it.isVisibleToUser &&
+                it.isEnabled && it.isClickable && !it.isEditable && !it.isPassword && !it.isCheckable &&
+                it.childCount == 0 && it.className?.toString() == "android.widget.TextView" && covers(it, x, y)
+        } ?: return null
+        val label = icon.text?.toString() ?: return null
+        val component = launchComponentForIcon(label, icon.contentDescription?.toString()) {
+            getSystemService(LauncherApps::class.java)?.getActivityList(null, android.os.Process.myUserHandle())
+                .orEmpty().asSequence().filter { it.label?.toString() == label }.map { it.componentName.flattenToString() }
+        } ?: return null
+        val target = component.substringBefore('/')
+        if (target == source.owner || homeLaunchComponent(target) != component) return null
+        HomeIconObservation(source, token, target)
+    }.getOrNull()
 
     private fun covers(node: AccessibilityNodeInfo, x: Int, y: Int): Boolean =
         android.graphics.Rect().also { node.getBoundsInScreen(it) }.contains(x, y)
@@ -445,26 +532,26 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private fun dispatchGestureBlocking(gesture: GestureDescription): Boolean =
         withoutProgressOverlay { dispatchUnobstructedGesture(gesture) }
 
-    private fun dispatchUnobstructedGesture(gesture: GestureDescription): Boolean {
+    private fun dispatchUnobstructedGesture(gesture: GestureDescription, icon: HomeIconObservation? = null): Boolean {
         val latch = CountDownLatch(1)
         var ok = false
-        val dispatched = controlled(blockOwnUi = true) { dispatchGesture(
-            gesture,
-            object : GestureResultCallback() {
-                override fun onCompleted(g: GestureDescription?) {
-                    ok = true
-                    latch.countDown()
-                }
-
-                override fun onCancelled(g: GestureDescription?) {
-                    latch.countDown()
-                }
-            },
-            null,
-        ) }
-        if (!dispatched) return false
-        latch.await(GESTURE_TIMEOUT_S, TimeUnit.SECONDS)
-        return ok
+        var observed: LaunchSafetyWait? = null
+        return try {
+            val dispatched = controlled(blockOwnUi = true) {
+                if (icon != null && liveHomeToken(icon.window.owner, activeSafetyWindow()) == icon.token)
+                    observed = observeLaunch(icon.target, icon.window)
+                dispatchGesture(gesture, object : GestureResultCallback() {
+                    override fun onCompleted(g: GestureDescription?) {
+                        ok = true
+                        latch.countDown()
+                    }
+                    override fun onCancelled(g: GestureDescription?) { latch.countDown() }
+                }, null)
+            }
+            dispatched && latch.await(GESTURE_TIMEOUT_S, TimeUnit.SECONDS) && ok
+        } finally {
+            if (!ok && observed != null && launchWait === observed) launchWait = null
+        }
     }
 
     // ------------------------- 文本输入 -------------------------

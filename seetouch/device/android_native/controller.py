@@ -17,7 +17,7 @@ from typing import Tuple
 
 from PIL import Image
 
-from ..base import DeviceError
+from ..base import DeviceError, OpenAppNotFound
 from ...core.exceptions import NoFocusedInput
 from ...safety.screen import ScreenSafety, ScreenCheckRequired
 from ...harness import nodes_from_rows, render_nodes
@@ -206,6 +206,26 @@ class NativeAndroidController:
 
     def open_resolved_app(self, package: str) -> None:
         self._launcher.open_resolved(package)
+
+    def home_window_token(self, source: str) -> str | None:
+        try:
+            value = self._b.homeWindowToken(source)
+            return str(value) if value else None
+        except Exception:
+            return None
+
+    def home_launch_component(self, package: str) -> str | None:
+        try:
+            value = self._b.homeLaunchComponent(package)
+            return str(value) if value else None
+        except Exception:
+            return None
+
+    def open_from_home(self, source: str, token: str, package: str, component: str) -> str:
+        status = str(self._b.startHomeApp(source, token, package, component))
+        if status == "started" and not self._verify_launch(package):
+            raise OpenAppNotFound(package, [])
+        return status
 
     def open_app(self, name_or_package: str) -> None:
         self._launcher.open(name_or_package)

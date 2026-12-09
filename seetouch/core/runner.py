@@ -13,6 +13,7 @@ import os
 import time
 import json
 from dataclasses import replace
+from inspect import getattr_static
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
@@ -82,7 +83,7 @@ from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard, approval_description_key
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
-from ..safety.screen import inspect_screen, ScreenCheckRequired, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
+from ..safety.screen import inspect_screen, ScreenCheckRequired, ScreenSafety, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
 from ..safety.privacy import CREDENTIAL_INPUT
 from .execution import (
     EFFECT_CHANGED,
@@ -508,6 +509,11 @@ class Runner:
         # Revalidate before capture rather than waiting until after the image exists.
         self._checkpoint(revision)
         self._check_takeover(check_nodes=True)
+        # Bind the original observation, before showing any approval overlay. Older adapters use the UI comparison.
+        home_probe = getattr(self.device, "home_window_token", None) if (
+            getattr_static(self.device, "open_from_home", None) is not None) else None
+        home_source = self._safe_current_app() if callable(home_probe) else None
+        home_token = home_probe(home_source) if home_source else None
         screenshot_started = time.perf_counter()
         try:
             screenshot = self.device.screenshot()
@@ -554,6 +560,7 @@ class Runner:
         node_assist_used = False
         self._step_trace_flags["ui_nodes_read"] = ui_nodes_read
         ui_context = session.privacy.text(self._observation.render() or ui_context)
+        home_observation_matched = home_token and home_probe(home_source) == home_token
         if timer is None:
             timer = countdown(ui_context)
         lap_reset = stopped_laps_reset(self._target_app, self._observation)
@@ -953,7 +960,8 @@ class Runner:
 
         # 4. Device-grounded target/count evidence; never trust model-supplied N.
         self._approved_open_target = None
-        safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type)
+        safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type,
+                                      observation=self._observation)
         payment_context = {}
         payment_page = (
             out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and has_payment_method_heading(self._observation)
@@ -1008,15 +1016,31 @@ class Runner:
         fingerprint = self._action_fingerprint(out.action) if needs_confirmation else None
         confirmed_ui: str | None = None
         approval_source: str | None = None
+        home_component = None
         if fingerprint is not None:
             approval_source = self._safe_current_app()
+            if (home_token and home_source != self._approved_open_target and out.action.type == ACTION_OPEN and
+                    set(out.action.parameters) == {"app_name"}):
+                home_component = self.device.home_launch_component(self._approved_open_target)
+                if home_component:
+                    self._check_takeover(check_nodes=True)
+                if home_component and (not home_observation_matched or approval_source != home_source or
+                                       home_probe(home_source) != home_token):
+                    session.approved_pending.pop(fingerprint, None)
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": "home_window_changed", "executed": False})
+                    raise ReobserveRequired()
+            if out.action.type == ACTION_OPEN:
+                session.record_interaction({"type": "home_open_scope", "step": step,
+                                            "window_bound": bool(home_observation_matched), "component_bound": bool(home_component)})
             approval_scope = None
             if approval_source and not payment_context:
                 # Reuse only within the same step, with the same visible target and risk context.
                 visible_ui = ui_context or hashlib.sha256(screenshot.tobytes()).hexdigest()
                 scope = json.dumps(
                     (step, approval_source, self._observation_geometry(), visible_ui,
-                     safety_context, approval_description_key(self.guard, out, ui_context)), sort_keys=True, ensure_ascii=False,
+                     safety_context, approval_description_key(self.guard, out, ui_context),
+                     (home_token, home_component) if home_component else None), sort_keys=True, ensure_ascii=False,
                 )
                 approval_scope = hashlib.sha256(scope.encode("utf-8")).hexdigest()
             reused = approval_scope is not None and session.approved_pending.get(fingerprint) == approval_scope
@@ -1088,7 +1112,18 @@ class Runner:
                     raise ReobserveRequired()
             current_observation = self._build_observation(screenshot, raw_size)
             confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
-            if cross_app and ui_context and confirmed_ui != ui_context:
+            if home_component:
+                same_window = home_probe(home_source) == home_token
+                same_component = self.device.home_launch_component(self._approved_open_target) == home_component
+                session.record_interaction({"type": "home_open_check", "step": step,
+                                            "same_window": same_window, "same_component": same_component,
+                                            "ui_changed": confirmed_ui != ui_context})
+                if not same_window or not same_component:
+                    session.approved_pending.pop(fingerprint, None)
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": "home_binding_changed", "executed": False})
+                    raise ReobserveRequired()
+            elif cross_app and ui_context and confirmed_ui != ui_context:
                 # Let a departing overlay settle. A passive live viewer count
                 # may tick continuously while the rest of the tree stays fixed.
                 for wait in (0.12, 0.24, 0.36, 0.48):
@@ -1109,7 +1144,7 @@ class Runner:
                     if only_audience_count_changed(self._observation, current_observation):
                         session.record_interaction({"type": "confirmation_viewer_count_changed", "step": step})
                         break
-            if confirmed_ui != ui_context and not (
+            if not home_component and confirmed_ui != ui_context and not (
                     cross_app and only_audience_count_changed(self._observation, current_observation)):
                 session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
@@ -1160,12 +1195,35 @@ class Runner:
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "approval_foreground_changed", "executed": False})
                 raise ReobserveRequired()
+            if home_component and resolve_target(self.device, safety_context["target_name"]) != self._approved_open_target:
+                session.approved_pending.pop(fingerprint, None)
+                session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                            "reason": "app_target_changed", "executed": False})
+                raise ReobserveRequired()
             self._checkpoint(revision)
+            prior_dispatch = fingerprint in session.dispatched_fingerprints
             if out.action.type != ACTION_WAIT:
                 session.dispatch_started(out.action, fingerprint)
                 if fingerprint is not None:
                     session.approved_pending.pop(fingerprint, None)
-            self._execute(out.action)
+            if home_component:
+                status = self.device.open_from_home(home_source, home_token, self._approved_open_target, home_component)
+                if status in {"changed", "sensitive", "unknown"}:
+                    # Native explicitly returned before startActivity. Roll back only this attempt's write-ahead record.
+                    if not prior_dispatch:
+                        session.dispatched_fingerprints.discard(fingerprint)
+                    if not session.dispatch_finished():
+                        raise CheckpointWriteError("home_dispatch_refused", action=out.action)
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": "home_dispatch_" + status, "executed": False})
+                    if status != "changed":
+                        raise ScreenCheckRequired(ScreenSafety(status, "当前界面需要人工处理，请回到普通页面后继续。"))
+                    raise ReobserveRequired()
+                if status != "started":
+                    raise DeviceError("Home launch dispatch outcome unavailable")
+                self._expected_open_target = self._approved_open_target
+            else:
+                self._execute(out.action)
             success = True
             if out.action.type != ACTION_WAIT:
                 self._uncertain_action = None

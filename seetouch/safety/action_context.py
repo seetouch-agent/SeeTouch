@@ -41,10 +41,17 @@ def _recipient_count(ui: str) -> int | None:
     return count
 
 
-def bulk_context(task: str, summary: str, ui: str, action: str) -> dict:
+def bulk_context(task: str, summary: str, ui: str, action: str, *, observation: Observation | None = None) -> dict:
     if action not in {"CLICK", "LONG_PRESS", "TYPE"}:
         return {}
     count = _recipient_count(ui)
+    if action == "TYPE" and count is None and observation and not bulk_intent(task + " " + summary):
+        # TYPE sets the value of the focused editor. A text selection menu
+        # ("select all") is not a recipient picker; the later send click is gated separately.
+        field = observation.focused_node
+        recipient_ui = re.search(r"收件人|接收人|选择联系人|选择群聊|发送给|群发|recipients?", ui, re.I)
+        if field and field.editable and not field.password and not recipient_ui:
+            return {}
     bulk = bulk_intent(task + " " + summary + " " + ui) or (count is not None and count > 1)
     if not bulk:
         return {}

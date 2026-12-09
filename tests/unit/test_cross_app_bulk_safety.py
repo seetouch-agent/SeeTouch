@@ -98,6 +98,80 @@ def test_resolved_financial_package_cannot_be_approved(tmp_path):
     device.open_resolved_app.assert_not_called()
 
 
+@pytest.mark.parametrize("change", [
+    "widget", "window", "lost_window", "target", "component", "non_home", "no_component", "extra", "click",
+    "final_target", "final_window", "final_sensitive", "final_unknown",
+])
+def test_package_only_open_from_bound_home(tmp_path, change):
+    import json
+
+    source, target, component = "org.default.home", "org.target", "org.target/.Main"
+    params = {"app_name": "目标", **({"url": "unused"} if change == "extra" else {})}
+    action = (ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="删除", risk="high")
+              if change == "click" else ActionOutput(Action("OPEN", params)))
+
+    def reply(request):
+        if request.get("type") == "TAKE_OVER":
+            return {"status": "stopped"}
+        if change in {"widget", "non_home", "no_component", "extra", "click"}:
+            device.ui_context.return_value = "桌面时钟 12:01"
+        elif change in {"window", "lost_window"}:
+            device.home_window_token.return_value = "second" if change == "window" else None
+        elif change == "target":
+            device.resolve_app.return_value = "org.other"
+        elif change == "component":
+            device.home_launch_component.return_value = "org.target/.Other"
+        return {"approved": True}
+
+    runner, device, _, requests = build(tmp_path, [action, ActionOutput(Action("COMPLETE"))], reply, ui="桌面时钟 12:00")
+    device.current_app.return_value = source
+    device.resolve_app.return_value = target
+    device.home_window_token = Mock(return_value=None if change == "non_home" else "first")
+    device.home_launch_component = Mock(return_value=None if change == "no_component" else component)
+    status = {"final_window": "changed", "final_unknown": "unknown", "final_sensitive": "sensitive"}.get(change, "started")
+    device.open_from_home = Mock(return_value=status)
+    if change == "final_target":
+        runner._event_bus = EventBus()
+        runner._event_bus.subscribe(STEP_EXECUTING, lambda **_: setattr(device.resolve_app, "return_value", "org.other"))
+    result = runner.run(Task("查看普通页面"))
+    events = [json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
+    assert sum(event["type"] == "confirmation" for event in events) == 1
+    device.open_resolved_app.assert_not_called()
+    device.click.assert_not_called()
+    assert not runner.session._inflight
+    if change == "widget":
+        assert result.completed
+        device.open_from_home.assert_called_once_with(source, "first", target, component)
+        audit = next(event for event in events if event["type"] == "home_open_check")
+        assert audit["same_window"] and audit["same_component"] and audit["ui_changed"]
+        assert len(runner.session.dispatched_fingerprints) == 1
+    else:
+        if status != "started":
+            device.open_from_home.assert_called_once_with(source, "first", target, component)
+        else:
+            device.open_from_home.assert_not_called()
+        assert not runner.session.dispatched_fingerprints
+        assert any(event["type"] == "confirmation_invalidated" for event in events)
+        if status in {"unknown", "sensitive"}:
+            assert result.aborted_reason == "user_stopped"
+            assert requests[-1]["type"] == "TAKE_OVER"
+
+
+def test_home_window_change_while_observing_discards_prediction_before_asking(tmp_path):
+    from itertools import chain, repeat
+
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], {"approved": True})
+    device.home_window_token = Mock(side_effect=chain(["first"], repeat("second")))
+    device.home_launch_component = Mock(return_value="org.target/.Main")
+    device.open_from_home = Mock()
+    runner.run(Task("查看普通页面"))
+    assert not requests
+    device.open_from_home.assert_not_called()
+    device.open_resolved_app.assert_not_called()
+    assert "home_window_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
+
+
 @pytest.mark.parametrize("changed,launches", [
     ("audience", True), ("recipient", False), ("send_button", False), ("viewer_clickable", False),
 ])
