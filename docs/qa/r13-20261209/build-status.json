@@ -1,0 +1,21 @@
+{
+  "started": "2026-12-09T19:22:40.3169088+08:00",
+  "finished": "2026-12-09T19:27:28.1182876+08:00",
+  "exit_code": 0,
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:lintDebug",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "gradle_seconds": 271,
+  "build_wrapper_seconds": 287.801379,
+  "stage": "build_complete; scoped package/title checks passed; body unsupported; source-test stages distinguished",
+  "original_build_run_sha256": "c8f19810c408103f4c896e286293b94a2f656f22297dffeb734b1fe8c114eb69",
+  "original_build_log_sha256": "a068382870fb45b7f368e4a3cf7579a1711ca188833a09d20182492e7c69342e",
+  "redactions": [
+    "Build source and temporary filesystem paths are omitted; timing, tasks, exit code and source hashes are retained."
+  ],
+  "stage_at_build_capture": "build_and_source_verification_complete_additional_tests_pending",
+  "regression_receipt": "regression-status.json"
+}

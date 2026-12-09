@@ -1,0 +1,9 @@
+{
+  "record_type": "read-only parsing of frozen production-source declarations; not a test run",
+  "source_path": "android/app/build.gradle.kts",
+  "source_sha256": "e05767df50497ce0a67595885429af32543de5f1b9f060183d40118909d504d9",
+  "same_bytes_as_r12": true,
+  "unclassified_sources": [],
+  "declared_but_missing_sources": [],
+  "change": "The failed unclassified NoteBodyInput adapter was removed; the final Gradle inventory itself is unchanged."
+}
