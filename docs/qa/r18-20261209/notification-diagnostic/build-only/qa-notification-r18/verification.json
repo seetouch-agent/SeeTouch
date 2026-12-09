@@ -1,0 +1,22 @@
+{
+  "reference": "dispatch-r18",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r18",
+    "version_code": "28",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+    "bytes": 118256882,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "937370de15b6ca4a6c2acf9a25e5ad25823f706cd3ac8736974a9e7724084f29",
+    "bytes": 1682629,
+    "zip_entries": 45
+  },
+  "matching_noninstrumentation_inputs": 234
+}

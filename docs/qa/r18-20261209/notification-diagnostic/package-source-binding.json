@@ -1,0 +1,33 @@
+{
+  "main_app_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "main_build_instrumentation_sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+  "main_build_native_source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+  "supplemental_builds": [
+    {
+      "build": "qa-notification-r18",
+      "test_apk_sha256": "937370de15b6ca4a6c2acf9a25e5ad25823f706cd3ac8736974a9e7724084f29",
+      "test_source": "source/independent-observer-NativePendingConfirmationInstrumentedTest.kt",
+      "test_source_sha256": "b6d130ea69c14a379f743b8639a6a56721392064504154f231f6e9e78985cad4",
+      "noninstrumentation_inputs_equal": 234,
+      "actual_binary_digest_verified": true,
+      "build_tasks": [
+        ":app:assembleDebugAndroidTest"
+      ],
+      "main_app_rebuilt": false
+    },
+    {
+      "build": "qa-notification-drawn-r18",
+      "test_apk_sha256": "f577381ec4b152996634f520470896a45948d8f3de8a492b42bfc24945bada85",
+      "test_source": "source/drawn-shade-NativePendingConfirmationInstrumentedTest.kt",
+      "test_source_sha256": "725205b9cb79fa5722ea5b8dbeaf55388dc15ca9780f1c5a6316e2151f7847b7",
+      "noninstrumentation_inputs_equal": 234,
+      "actual_binary_digest_verified": true,
+      "build_tasks": [
+        ":app:assembleDebugAndroidTest"
+      ],
+      "main_app_rebuilt": false
+    }
+  ],
+  "source_comparison_r17_base_sha256": "d296fff0d9001ea20c8e01f8daaaa9d7fe329fe9c043169d2882ef8e99a6ff27",
+  "r17_runs_not_reused_as_r18_results": true
+}

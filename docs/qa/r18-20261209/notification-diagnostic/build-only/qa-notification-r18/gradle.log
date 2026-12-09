@@ -1,0 +1,183 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.useSystemProxies=false
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: The option setting 'android.overridePathCheck=true' is experimental.
+The current default is 'false'.
+WARNING: The option setting 'android.r8.gradual.support=true' is experimental.
+The current default is 'false'.
+
+> Task :app:syncSeetouchPython
+> Task :app:writeBuildProvenance
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:generateDebugBuildConfig
+> Task :app:extractDebugPythonBuildPackages
+
+> Task :app:installDebugPythonRequirements
+Chaquopy: Installing for arm64-v8a
+Looking in indexes: https://pypi.org/simple, https://chaquo.com/pypi-13.1
+Collecting openai==1.30.0
+  Using cached openai-1.30.0-py3-none-any.whl.metadata (21 kB)
+Collecting pydantic==1.10.22
+  Using cached pydantic-1.10.22-py3-none-any.whl.metadata (154 kB)
+Collecting httpx==0.27.2
+  Using cached httpx-0.27.2-py3-none-any.whl.metadata (7.1 kB)
+Collecting pillow
+  Using cached https://chaquo.com/pypi-13.1/pillow/pillow-11.0.0-0-cp312-cp312-android_24_arm64_v8a.whl (582 kB)
+Collecting python-dotenv>=1.0.0
+  Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Collecting anyio<5,>=3.5.0 (from openai==1.30.0)
+  Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting distro<2,>=1.7.0 (from openai==1.30.0)
+  Using cached distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting sniffio (from openai==1.30.0)
+  Using cached sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting tqdm>4 (from openai==1.30.0)
+  Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting typing-extensions<5,>=4.7 (from openai==1.30.0)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting certifi (from httpx==0.27.2)
+  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx==0.27.2)
+  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting idna (from httpx==0.27.2)
+  Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx==0.27.2)
+  Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting chaquopy-freetype>=2.9.1 (from pillow)
+  Using cached https://chaquo.com/pypi-13.1/chaquopy-freetype/chaquopy_freetype-2.9.1-2-py3-none-android_21_arm64_v8a.whl (533 kB)
+Collecting chaquopy-libjpeg>=1.5.3 (from pillow)
+  Using cached https://chaquo.com/pypi-13.1/chaquopy-libjpeg/chaquopy_libjpeg-1.5.3-1-py3-none-android_21_arm64_v8a.whl (176 kB)
+Using cached openai-1.30.0-py3-none-any.whl (320 kB)
+Using cached pydantic-1.10.22-py3-none-any.whl (166 kB)
+Using cached httpx-0.27.2-py3-none-any.whl (76 kB)
+Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+Using cached distro-1.9.0-py3-none-any.whl (20 kB)
+Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+Using cached idna-3.21-py3-none-any.whl (69 kB)
+Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+Using cached sniffio-1.3.1-py3-none-any.whl (10 kB)
+Installing collected packages: chaquopy-libjpeg, chaquopy-freetype, typing-extensions, tqdm, sniffio, python-dotenv, pillow, idna, h11, distro, certifi, pydantic, httpcore, anyio, httpx, openai
+
+Successfully installed anyio-4.16.0 certifi-2026.11.20 chaquopy-freetype-2.9.1 chaquopy-libjpeg-1.5.3 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpx-0.27.2 idna-3.21 openai-1.30.0 pillow-11.0.0 pydantic-1.10.22 python-dotenv-1.2.4 sniffio-1.3.1 tqdm-4.70.1 typing-extensions-4.16.0
+
+Chaquopy: Installing for x86_64
+Looking in indexes: https://pypi.org/simple, https://chaquo.com/pypi-13.1
+Collecting chaquopy-freetype==2.9.1
+  Using cached https://chaquo.com/pypi-13.1/chaquopy-freetype/chaquopy_freetype-2.9.1-2-py3-none-android_21_x86_64.whl (567 kB)
+Collecting chaquopy-libjpeg==1.5.3
+  Using cached https://chaquo.com/pypi-13.1/chaquopy-libjpeg/chaquopy_libjpeg-1.5.3-1-py3-none-android_21_x86_64.whl (147 kB)
+Collecting pillow==11.0.0
+  Using cached https://chaquo.com/pypi-13.1/pillow/pillow-11.0.0-0-cp312-cp312-android_24_x86_64.whl (603 kB)
+Installing collected packages: chaquopy-libjpeg, chaquopy-freetype, pillow
+
+Successfully installed chaquopy-freetype-2.9.1 chaquopy-libjpeg-1.5.3 pillow-11.0.0
+
+> Task :app:mergeDebugPythonSources
+> Task :app:generateDebugPythonProxies
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugRFile
+> Task :app:compileDebugNavigationResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:generateDebugAndroidTestResources
+> Task :app:packageDebugAndroidTestResources
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:parseDebugAndroidTestLocalResources
+> Task :app:generateDebugAndroidTestRFile
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:generateDebugAndroidTestGlobalSynthetics
+
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/task/SystemInterruptionMonitor.kt:18:8 'class PhoneStateListener : Any' is deprecated. Deprecated in Java.
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/task/SystemInterruptionMonitor.kt:37:30 'class PhoneStateListener : Any' is deprecated. Deprecated in Java.
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/ui/HostLoginActivity.kt:166:88 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/ui/MainActivity.kt:633:67 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/ui/MainActivity.kt:913:40 'val Icons.Rounded.KeyboardArrowRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.KeyboardArrowRight.
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/ui/MainActivity.kt:1266:67 'val Icons.Rounded.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.HelpOutline.
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/ui/MainActivity.kt:1589:78 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/main/java/com/seetouch/app/ui/MainActivity.kt:1645:28 'val Icons.Rounded.KeyboardArrowRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.KeyboardArrowRight.
+
+> Task :app:checkDebugAndroidTestDuplicateClasses
+
+> Task :app:compileDebugJavaWithJavac
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.useSystemProxies=false
+
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.useSystemProxies=false
+
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.useSystemProxies=false
+
+
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:processDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:generateDebugPythonJniLibs
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:compileDebugAndroidTestKotlin
+w: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt:51:36 Java type mismatch: inferred type is 'Any?', but 'Any' was expected.
+
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:compileDebugAndroidTestJavaWithJavac
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+
+[Incubating] Problems report is available at: file:///C:/Users/Weyne/AppData/Local/Temp/seetouch-combined-449ac5b9779a4b8796a9623b77efe810/source/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 39s
+60 actionable tasks: 60 executed
