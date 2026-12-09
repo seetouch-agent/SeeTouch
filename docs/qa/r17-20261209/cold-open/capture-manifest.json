@@ -1,0 +1,121 @@
+{
+  "captured_at_utc": "2026-12-09T13:00:10.430528+00:00",
+  "mode": "stable disk copies and read-only receipt checks; no device operation",
+  "application_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "task_id": "task_1796820743_1a332c",
+  "parent_files_preserved": [
+    "README.md",
+    "approval-replay.jsonl",
+    "build-inputs.json",
+    "build-provenance.json",
+    "build-status.json",
+    "checkpoint-label.json",
+    "interpretation-boundary.json",
+    "packaged-fixes.json",
+    "payload-byte-verification.json",
+    "publication-integrity.json",
+    "r17-build-inputs.zip",
+    "r17-evidence-bytes.zip",
+    "r17-reviewed-source-delta.zip",
+    "r17-test-sources.zip",
+    "regression-status.json",
+    "selected-jvm-cases.json",
+    "source-change-manifest.json",
+    "source-inputs.json",
+    "source-note.md",
+    "source-publication-status.json",
+    "source-python-regression.json",
+    "test-source-index.json",
+    "verification.json"
+  ],
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/receipt.json",
+      "published_path": "receipt.json",
+      "bytes": 9484,
+      "sha256": "9cdbebd6041ed6703ab95f776efdd90028360596b551458123f863dca92abcea",
+      "source_modified_at_utc": "2026-12-09T12:54:00.233571+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/task.json",
+      "published_path": "task.json",
+      "bytes": 380,
+      "sha256": "e1403e39668209fc5e7e6a6b02d4bea48ab8f15328e11945be3417d89ebe4b81",
+      "source_modified_at_utc": "2026-12-09T12:52:26.918033+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/cold-before.json",
+      "published_path": "cold-before.json",
+      "bytes": 270,
+      "sha256": "ebbecfdf7b10f6816f1d304967efe0dcb68b2b4de4e2f8c2a0ac8e3164d5d065",
+      "source_modified_at_utc": "2026-12-09T12:51:51.536087+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/goal.txt",
+      "published_path": "goal.txt",
+      "bytes": 121,
+      "sha256": "5f67b63e85879e5ec4dba2b18d045d99a15b77edb402a1830818cc3711e8e427",
+      "source_modified_at_utc": "2026-12-09T12:14:47.750773+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/supplemental-pass.json",
+      "published_path": "supplemental-pass.json",
+      "bytes": 614,
+      "sha256": "e0110e71edd5384fc679ec5a165d53edb8d89f36af57123f3e98bad5978bb2a5",
+      "source_modified_at_utc": "2026-12-09T12:54:02.493387+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/launch-log.json",
+      "published_path": "launch-log.json",
+      "bytes": 1279,
+      "sha256": "c6bd7ba1113cca740faf5d4790b7e69bc5ccaae114382dd3bf4793fa03ec8f30",
+      "source_modified_at_utc": "2026-12-09T12:54:25.118784+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/operator.jsonl",
+      "published_path": "operator.jsonl",
+      "bytes": 90,
+      "sha256": "4ff50d1e1ebd70080234e208271e23bbc3c1604c032ef245a7a121ede8b34def",
+      "source_modified_at_utc": "2026-12-09T12:52:59.918283+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34-cold-open/first-action.png",
+      "published_path": "first-action.png",
+      "bytes": 216625,
+      "sha256": "18b35a608dd54e196497b630eaf77013df7249d1fb5fffe01f2be3c990da68b0",
+      "source_modified_at_utc": "2026-12-09T12:52:34.663794+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796820743_1a332c-cold-open-and-scroll-completed-20261209T125507648414Z/step_006.png",
+      "published_path": "step_006.png",
+      "bytes": 558724,
+      "sha256": "3be2cfcf6cecf0e700ab1091640c2b7719af99a9ee1227f054aa40ca6d9bc42b",
+      "source_modified_at_utc": "2026-12-09T12:54:01.955019+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796820743_1a332c-cold-open-and-scroll-completed-20261209T125507648414Z/step_007.png",
+      "published_path": "step_007.png",
+      "bytes": 595273,
+      "sha256": "8b9a6cf92e3a900a3406f5506e45e7891832fe0e8e10943136b981ba1b55798c",
+      "source_modified_at_utc": "2026-12-09T12:54:02.492873+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796820743_1a332c-cold-open-and-scroll-completed-20261209T125507648414Z/capture-manifest.json",
+      "published_path": "observer-capture-manifest.json",
+      "bytes": 2479,
+      "sha256": "9c9a6ad42c2dead363853183d7aa787577a61bc3fbbcaf751447e82a54c61046",
+      "source_modified_at_utc": "2026-12-09T12:55:07.667544+00:00",
+      "captured_at_utc": "2026-12-09T13:00:10.430528+00:00"
+    }
+  ]
+}

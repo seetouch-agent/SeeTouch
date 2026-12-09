@@ -1,0 +1,62 @@
+{
+  "task_id": "task_1796820743_1a332c",
+  "application_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "record_type": "Frozen completed explicit OPEN supplement and existing selected launch log; no rerun",
+  "status": "supplemental_cold_open_and_scroll_passed",
+  "cold_before_process_absent": true,
+  "goal_binding": {
+    "goal_sha256": "a86b529b423e051cb44b85a9d9173e7c291045be465682bec304afc311a326c9",
+    "file": "goal.txt",
+    "file_sha256": "5f67b63e85879e5ec4dba2b18d045d99a15b77edb402a1830818cc3711e8e427",
+    "hash_semantics": "UTF-8 goal text after removing the single final newline, matching the existing task input loader; raw file bytes are preserved."
+  },
+  "first_action": "OPEN",
+  "home_window_bound": true,
+  "component_bound": true,
+  "approved_once": true,
+  "dispatch_accepted": true,
+  "subsequent_independent_action": {
+    "step": 2,
+    "action": "CLICK",
+    "effect": "changed"
+  },
+  "steps": 7,
+  "http_200": 7,
+  "checkpoint_status": "COMPLETED",
+  "summary_status": "COMPLETED",
+  "history_saved": true,
+  "takeover_events": 0,
+  "pause_events": 0,
+  "confirmation_invalidated_events": 0,
+  "launch_log": {
+    "source": "launch-log.json",
+    "selected_log_not_complete_trace": true,
+    "start_log": "2026-12-09T12:52:58.881Z",
+    "displayed_log": "2026-12-09T12:53:02.892Z",
+    "displayed_elapsed_as_logged_ms": 4030,
+    "scan_final_log": "2026-12-09T12:53:13.433Z",
+    "scan_first": "no_root",
+    "scan_final": "clear",
+    "scan_window_id": 716,
+    "scan_elapsed_ms": 14478,
+    "open_execution_latency_field_ms": 11227,
+    "scope": "14478ms is the selected full safety-scan log's elapsed field, not the OPEN execution latency or total task duration."
+  },
+  "frame_observation": {
+    "inspection": "existing images visually inspected without edits",
+    "first_action": "first-action.png shows one pending launcher-to-Bilibili OPEN confirmation",
+    "before_scroll": "step_006.png shows search 英伟达 at the upper comprehensive results, including the account card, live row and advertisement",
+    "after_scroll": "step_007.png shows the search result list shifted upward, with the advertisement near the top and the Huang Renxun video and lower results visible",
+    "both_scroll_frames_no_takeover_card_visible": true,
+    "before_sha256": "3be2cfcf6cecf0e700ab1091640c2b7719af99a9ee1227f054aa40ca6d9bc42b",
+    "after_sha256": "8b9a6cf92e3a900a3406f5506e45e7891832fe0e8e10943136b981ba1b55798c"
+  },
+  "operator_boundary": "One normal OPEN approval is recorded. No unexpected takeover recovery is present in this receipt; this is not a claim of zero human input.",
+  "acceptance_boundary": {
+    "second_complete_cross_app_scenario": false,
+    "notally_or_other_app_persistence_test": false,
+    "notification_or_device_matrix_pass": false,
+    "whole_package_pass": false,
+    "prior_r16_scan_reordering_proven": false
+  }
+}

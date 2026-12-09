@@ -1,0 +1,7 @@
+{
+  "task": "task_1796820743_1a332c",
+  "goal": "请先用 OPEN 打开哔哩哔哩，搜索“英伟达”。在搜索结果页向上滑动一次，然后停在该页。",
+  "goal_sha256": "a86b529b423e051cb44b85a9d9173e7c291045be465682bec304afc311a326c9",
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "since": "12-09 12:52:23.000"
+}

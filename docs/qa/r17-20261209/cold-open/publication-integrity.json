@@ -1,0 +1,88 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T13:00:10.430528+00:00",
+  "task_id": "task_1796820743_1a332c",
+  "application_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "evidence_byte_archive": {
+    "path": "cold-open-evidence-bytes.zip",
+    "members": 10,
+    "sha256": "6b9f31745f57dceff9ef837bde5168a716829f789a10601796399a8148c9b0dd"
+  },
+  "files": [
+    {
+      "path": "capture-manifest.json",
+      "bytes": 5624,
+      "sha256": "d9db578f477075480eae6b2112a863c1319a7b6e2e8dcc108c09b395a91c5e14"
+    },
+    {
+      "path": "cold-before.json",
+      "bytes": 270,
+      "sha256": "ebbecfdf7b10f6816f1d304967efe0dcb68b2b4de4e2f8c2a0ac8e3164d5d065"
+    },
+    {
+      "path": "cold-open-evidence-bytes.zip",
+      "bytes": 8872,
+      "sha256": "6b9f31745f57dceff9ef837bde5168a716829f789a10601796399a8148c9b0dd"
+    },
+    {
+      "path": "first-action.png",
+      "bytes": 216625,
+      "sha256": "18b35a608dd54e196497b630eaf77013df7249d1fb5fffe01f2be3c990da68b0"
+    },
+    {
+      "path": "goal.txt",
+      "bytes": 121,
+      "sha256": "5f67b63e85879e5ec4dba2b18d045d99a15b77edb402a1830818cc3711e8e427"
+    },
+    {
+      "path": "launch-log.json",
+      "bytes": 1279,
+      "sha256": "c6bd7ba1113cca740faf5d4790b7e69bc5ccaae114382dd3bf4793fa03ec8f30"
+    },
+    {
+      "path": "observer-capture-manifest.json",
+      "bytes": 2479,
+      "sha256": "9c9a6ad42c2dead363853183d7aa787577a61bc3fbbcaf751447e82a54c61046"
+    },
+    {
+      "path": "operator.jsonl",
+      "bytes": 90,
+      "sha256": "4ff50d1e1ebd70080234e208271e23bbc3c1604c032ef245a7a121ede8b34def"
+    },
+    {
+      "path": "phase-result.json",
+      "bytes": 2977,
+      "sha256": "cf612a4a3a16dafb2a02fd19860c7aa21d128295221f53fcaddf3fde1587daf8"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2813,
+      "sha256": "b2f62efd17346c1921af66023143a1411f51e7d8edeed69ab20b5ba72471f640"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 9484,
+      "sha256": "9cdbebd6041ed6703ab95f776efdd90028360596b551458123f863dca92abcea"
+    },
+    {
+      "path": "step_006.png",
+      "bytes": 558724,
+      "sha256": "3be2cfcf6cecf0e700ab1091640c2b7719af99a9ee1227f054aa40ca6d9bc42b"
+    },
+    {
+      "path": "step_007.png",
+      "bytes": 595273,
+      "sha256": "8b9a6cf92e3a900a3406f5506e45e7891832fe0e8e10943136b981ba1b55798c"
+    },
+    {
+      "path": "supplemental-pass.json",
+      "bytes": 614,
+      "sha256": "e0110e71edd5384fc679ec5a165d53edb8d89f36af57123f3e98bad5978bb2a5"
+    },
+    {
+      "path": "task.json",
+      "bytes": 380,
+      "sha256": "e1403e39668209fc5e7e6a6b02d4bea48ab8f15328e11945be3417d89ebe4b81"
+    }
+  ]
+}

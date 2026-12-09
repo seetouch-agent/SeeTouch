@@ -1,0 +1,35 @@
+{
+  "task": "task_1796820743_1a332c",
+  "apk": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "events": [
+    {
+      "type": "confirmation",
+      "timestamp": 1796820778.379,
+      "step": 1,
+      "approved": true,
+      "target_package": "tv.danmaku.bili",
+      "action": "OPEN"
+    },
+    {
+      "type": "open_dispatch_accepted",
+      "timestamp": 1796820778.8870852,
+      "step": 1,
+      "approved": null,
+      "target_package": "tv.danmaku.bili",
+      "action": null
+    },
+    {
+      "type": "model_decision",
+      "timestamp": 1796820803.1858323,
+      "step": 2,
+      "approved": null,
+      "target_package": null,
+      "action": "CLICK"
+    }
+  ],
+  "log": [
+    "12-09 12:52:58.881   546  2437 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 pkg=tv.danmaku.bili cmp=tv.danmaku.bili/.MainActivityV2} with LAUNCH_SINGLE_TOP from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0",
+    "12-09 12:53:02.892   546   564 I ActivityTaskManager: Displayed tv.danmaku.bili/.MainActivityV2 for user 0: +4s30ms",
+    "12-09 12:53:13.433 27541 27656 I SeeTouchA11y: screen scan first=no_root final=clear cause= window=716 ms=14478"
+  ]
+}
