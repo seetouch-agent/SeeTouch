@@ -1,0 +1,27 @@
+{
+  "captured_at_utc": "2026-12-09T11:17:11.524584+00:00",
+  "record_type": "frozen original native instrumentation output and its result receipt; not a rerun",
+  "apk_sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+  "android_api": 34,
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "03698527cc5ac8b98b75e93d0b0201ed43a39ee55fc1590130d21c4ab10c5566",
+      "bytes": 372,
+      "source_modified_at_utc": "2026-12-09T11:11:57.009902+00:00"
+    },
+    {
+      "path": "instrument.txt",
+      "sha256": "06f742368f6340a61f88e58c731419ccff2ac47d9b2f3652c0e4d31f4a6e673d",
+      "bytes": 2003,
+      "source_modified_at_utc": "2026-12-09T11:11:54.244253+00:00"
+    }
+  ],
+  "result": {
+    "tests": 1,
+    "failures": 1,
+    "expected_status": "completed",
+    "actual_status": "note_write_unverified"
+  },
+  "acceptance": "The input completion assertion failed before the later equality, non-overwrite and input-flag assertions; those later assertions are not passes."
+}

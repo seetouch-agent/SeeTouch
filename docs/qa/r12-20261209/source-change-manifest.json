@@ -1,0 +1,278 @@
+{
+  "recorded_date": "2026-12-09",
+  "baseline_snapshot": "dispatch-r11",
+  "published_r11_code_commit": "a481188505eb3ac10db3cef2f479297ef0348f85",
+  "source_snapshot": "dispatch-r12",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r12",
+    "version_code": "22",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+    "bytes": 118224078,
+    "zip_entries": 983
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 247,
+    "apk_provenance_inputs": 193,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 166,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 51
+    },
+    "additional_regression_status": "not_passed: packaged checks passed, full-source coverage scope and native Notally input failed",
+    "packaged_controlled_cases": 63,
+    "packaged_cases_use_device_or_network": false,
+    "native_regression": {
+      "receipt_available_at_capture": false,
+      "passed": null,
+      "total": null
+    },
+    "source_pytest": {
+      "exit_code": 1,
+      "failed": 1,
+      "passed": 1281,
+      "skipped": 1,
+      "warnings": 1,
+      "test_seconds": 320.66,
+      "wrapper_duration_ms": 323632,
+      "record_type": "observed original command result, not a separately saved stdout file or a new rerun",
+      "failure": "new NoteBodyInput.kt absent from declared coverage scope"
+    },
+    "notally_native_input": {
+      "api": 34,
+      "total": 1,
+      "passed": 0,
+      "failures": 1,
+      "same_apk_sha256": true,
+      "expected": "completed",
+      "actual": "note_write_unverified",
+      "later_assertions_reached": false
+    },
+    "menu_classifier_replay": {
+      "receipt": "more-options-classifier-replay.json",
+      "sha256": "9319e01630fcfaf0af4986cfc5d81fa205f02ff01478b64ebdf0fb47c5b10c58",
+      "classifier_source_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+      "matches_frozen_apk_provenance": true,
+      "same_saved_inputs_as_r11": true,
+      "r11_result": "bulk_send; unknown recipient count",
+      "r12_result": "no bulk context",
+      "positive_control": "Changing only the More options label to a real multi-select label still requires recipient count",
+      "network_or_device_used": false,
+      "limitations": "Source-classifier replay only. Inputs are full saved step-7 UI and step-8 CLICK summary; complete live step-8 UI is unavailable. Does not verify input writing or saved-note acceptance."
+    }
+  },
+  "changes": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NotallyBodyInputTest.kt",
+      "change": "add",
+      "r11_sha256": null,
+      "r12_sha256": "3cb95342c7240c16222225e81adb46a5b2f9f902e10cf0430d7a4ea4ff115482",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "change": "modify",
+      "r11_sha256": "9c22531fc2ca68db04087707ab463f22bc959239123dcadfbc4a2545648caf64",
+      "r12_sha256": "4a91df875257151065c2b2bd595fcf12f272691db9ad242ceb2753c99e9d5de1",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt",
+      "change": "add",
+      "r11_sha256": null,
+      "r12_sha256": "24575e9b1de7c9c813464429445d7d141912a37e8f9cfc9722ffded74ad4c2bc",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r11_sha256": "967864ba4a63f760073cc4617bec3d68cb4abf78ba5ff7d8587ad6b679dcd509",
+      "r12_sha256": "741ebae16884e1e191ffc5568c2ae7e4e969a6ecf3f15c0150796f2b131a9bcc",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt",
+      "change": "modify",
+      "r11_sha256": "18ec4b73c560176f4c7c8262b0f191a5db82631d590a0396eb6370bdfdc54e6b",
+      "r12_sha256": "2ec2a4dbfc65d8744a561bc269d438864e123c3ac6e17de97cadc219f539cfbb",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/TaskResultTest.kt",
+      "change": "modify",
+      "r11_sha256": "6b748d5ed4a02552b40fc34532833a5cd7275c9242248b9536d1977d3b943a9c",
+      "r12_sha256": "a6d60c9e310e925e8693224d17d74e957df79ff158c5207c2ea1f17784046c74",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r11_sha256": "11dc89206036bd39bfcdfc9ffebdb04f6ba075d9d9f9fe2887859ca5050de75c",
+      "r12_sha256": "478d177629d808a00eb57cbf7cb605031b5b800c54c5a9d834f23b38ba8c465d",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/exceptions.py",
+      "change": "modify",
+      "r11_sha256": "67d7e127b7e46ba6cac6735499e600a70e29761015e1facd6dca69ac1adcd757",
+      "r12_sha256": "018ca755f0e489d9b891d62054ef992dccf2040dd4037e3e127c5011dd36e9b7",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/outcome.py",
+      "change": "modify",
+      "r11_sha256": "b798a06a64d18d6b9a9265e723d3d63fe9ab88543a284fadb5c9fced99d880da",
+      "r12_sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "r11_sha256": "5e70b854dd611f8350ad7ddee1576723ecd56f6efaa88c31566c422f67d016c6",
+      "r12_sha256": "fc120c3ba33bbbe656e914af831c0f6837a225c4d4dc7a0e8679ae0f14d4191b",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/device/android/app_launcher.py",
+      "change": "modify",
+      "r11_sha256": "aae2dea4e3f7a73c3857b1eaf1cf5c71f7648af978125f7d8955c460097ca53b",
+      "r12_sha256": "31d82deff8fe433634be35f7de7b5671a5221b2612d142fc7fd4fd3714babecd",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/device/android/controller.py",
+      "change": "modify",
+      "r11_sha256": "34acce9e9063d5ada81bfe8da5cc9d8404ad36c812aece7d38d7114bcef7cf96",
+      "r12_sha256": "7c025ce14c060425ad6c854a4d879266193177f32761a560d661b00c85da73fa",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "change": "modify",
+      "r11_sha256": "e565a36e7c84ab4d2fbcfa01c7c98dc634d10c6d9786d6987f5c16fddd7bb19e",
+      "r12_sha256": "77e319555a5fc1ad642e2cc19ff0b896f1e1f4def2ed94efd4771c35ee841e47",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/safety/action_context.py",
+      "change": "modify",
+      "r11_sha256": "e5733ed458b3a5a4df6f6cbffac23284cc77258c8214b83c4a0fe83ea7f934bf",
+      "r12_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "change": "modify",
+      "r11_sha256": "0ba20a0619b3276c36930150520a43e019994fed83f3c92f29191068b38a756f",
+      "r12_sha256": "56a7d7dbdf2c02b35ed5437da6920d40f120e5720b784511fc57974249790be9",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_note_editor_bulk.py",
+      "change": "modify",
+      "r11_sha256": "cc640d1f8fde4569079dc92102a66575dc8d3643bab6928b22efe39d2892d18d",
+      "r12_sha256": "0af988e69ce1a4e31f8cdcf02f54a27ea6a0f838e54169277cce4a563494e543",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_open_not_installed.py",
+      "change": "modify",
+      "r11_sha256": "0fe1326eb82dfa2d1ba8f3bcea47ce782815a4210433b8b603b5585e5644adc2",
+      "r12_sha256": "f7e4162acee491dd2935cc63b991d2cfe8dfc18afae94d91f959da2779db31df",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    }
+  ],
+  "groups": [
+    {
+      "issue": 94,
+      "subject": "启动请求、实时前台确认和未安装分类分离",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt",
+        "android/app/src/test/java/com/seetouch/app/task/TaskResultTest.kt",
+        "seetouch/core/outcome.py",
+        "seetouch/core/runner.py",
+        "seetouch/device/android/app_launcher.py",
+        "seetouch/device/android/controller.py",
+        "seetouch/device/android_native/controller.py",
+        "tests/unit/test_cross_app_bulk_safety.py",
+        "tests/unit/test_open_not_installed.py"
+      ]
+    },
+    {
+      "issue": 109,
+      "subject": "完整控件标签匹配，消除“更多选项”中“多选”子串的误判",
+      "paths": [
+        "seetouch/safety/action_context.py",
+        "tests/unit/test_note_editor_bulk.py"
+      ]
+    },
+    {
+      "issue": 110,
+      "subject": "Notally 空白正文的一次输入兼容与逐字回读",
+      "paths": [
+        "android/app/src/androidTest/java/com/seetouch/app/NotallyBodyInputTest.kt",
+        "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "seetouch/core/exceptions.py",
+        "seetouch/core/runner.py",
+        "seetouch/device/android_native/controller.py"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "候选版本标识",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+    "seetouch/device/android_native/controller.py",
+    "seetouch/core/runner.py"
+  ],
+  "recommended_commit": "fix(android): distinguish launch outcomes, match selection controls and verify note input (#94, #109, #110)",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "existing upstream implementation preserved; r12 does not reattribute that original fix"
+  },
+  "real_task_acceptance": "This build and controlled-regression record establishes no real cross-application task completion or saved-note acceptance. Real task evidence is recorded separately.",
+  "published_code_commit": "7293a7505a8990e8ea97719585a0ec62bd1a1334",
+  "publication_bytes": {
+    "recorded_code_commit": "7293a7505a8990e8ea97719585a0ec62bd1a1334",
+    "exact_bytes_equal": 16,
+    "crlf_to_lf_only": [
+      "seetouch/core/runner.py"
+    ],
+    "original_bytes_in": "r12-build-inputs.zip"
+  }
+}

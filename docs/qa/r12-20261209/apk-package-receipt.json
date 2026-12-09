@@ -1,0 +1,12 @@
+{
+  "package_id": 108,
+  "package_name": "seetouch-qa-r12",
+  "version": "1.8.0-qa.90.99.r12",
+  "file_id": 336,
+  "file_name": "SeeTouch-1.8.0-qa.90.99.r12-debug.apk",
+  "bytes": 118224078,
+  "sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+  "created_at": "2026-12-09T11:12:31.551Z",
+  "url": "https://git.tongji.edu.cn/api/v4/projects/1650/packages/generic/seetouch-qa-r12/1.8.0-qa.90.99.r12/SeeTouch-1.8.0-qa.90.99.r12-debug.apk",
+  "package_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/packages/108"
+}

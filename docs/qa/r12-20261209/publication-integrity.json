@@ -1,0 +1,128 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T11:17:11.524584+00:00",
+  "apk_sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+  "evidence_byte_archive": {
+    "path": "r12-evidence-bytes.zip",
+    "members": 19,
+    "sha256": "3a4652ecdf0ec8f3442378c3f7a56d555e9b5ee4e3a45ba2fcd23fa929f71ffc"
+  },
+  "files": [
+    {
+      "path": "apk-package-receipt.json",
+      "bytes": 555,
+      "sha256": "207349121832c7c530ebc8b8b99b48dd00136b049f2629791964701071e72b5a"
+    },
+    {
+      "path": "approval-replay.jsonl",
+      "bytes": 845,
+      "sha256": "6ec99e80336616ec7e6e69fb6bd87ff12c3fc64140d81d9ff48ffff40f58e102"
+    },
+    {
+      "path": "build-inputs.json",
+      "bytes": 40987,
+      "sha256": "1ee8599a4cd52202b31447c235873e306e28a05ba9bb438b163adbaad3a6a107"
+    },
+    {
+      "path": "build-provenance.json",
+      "bytes": 22561,
+      "sha256": "b9d51a386363574482855f61700a347705c62735650c69b9fc3c6ba73d1684ff"
+    },
+    {
+      "path": "build-status.json",
+      "bytes": 921,
+      "sha256": "4414cb57ffe796530b51acda8d97a9b65ee6f66633087a2c45722045fde60bd5"
+    },
+    {
+      "path": "checkpoint-label.json",
+      "bytes": 224,
+      "sha256": "12c76d6aa30159627d1efc05d8fce66bf23040c3ce4ec6e4bd33979c51a98d05"
+    },
+    {
+      "path": "coverage-scope-inspection.json",
+      "bytes": 488,
+      "sha256": "c94fd778117a67a75c46004642016b9a4e1c78e6005df0735926835ae038a3bc"
+    },
+    {
+      "path": "more-options-classifier-replay.json",
+      "bytes": 2237,
+      "sha256": "9319e01630fcfaf0af4986cfc5d81fa205f02ff01478b64ebdf0fb47c5b10c58"
+    },
+    {
+      "path": "notally-input-failure/capture.json",
+      "bytes": 1040,
+      "sha256": "a41720f67e897c6ee9a7cda770988e064cd664054faa3156856439035532ffb9"
+    },
+    {
+      "path": "notally-input-failure/instrument.txt",
+      "bytes": 2003,
+      "sha256": "06f742368f6340a61f88e58c731419ccff2ac47d9b2f3652c0e4d31f4a6e673d"
+    },
+    {
+      "path": "notally-input-failure/result.json",
+      "bytes": 372,
+      "sha256": "03698527cc5ac8b98b75e93d0b0201ed43a39ee55fc1590130d21c4ab10c5566"
+    },
+    {
+      "path": "observed-source-tests.json",
+      "bytes": 4629,
+      "sha256": "c1c9b0b30f84e709c7c8aa8e5d084e13679bacc33e3e38b0779ac3b64a186af9"
+    },
+    {
+      "path": "packaged-fixes.json",
+      "bytes": 14766,
+      "sha256": "166b7c1afb5fabc5cf686d241e2b0fef0bc5d649ce3bc0b84b4b08dee460e688"
+    },
+    {
+      "path": "payload-byte-verification.json",
+      "bytes": 6420,
+      "sha256": "48cf20147485b86fd9b9e6bcd0e2a62e37601548477fcfc9b87445d54431eeea"
+    },
+    {
+      "path": "r12-build-inputs.zip",
+      "bytes": 1524366,
+      "sha256": "adcbd411181821717fa0b9d80ce8653eb782a7c3e5887528e4c4ac10cae40d8d"
+    },
+    {
+      "path": "r12-evidence-bytes.zip",
+      "bytes": 56002,
+      "sha256": "3a4652ecdf0ec8f3442378c3f7a56d555e9b5ee4e3a45ba2fcd23fa929f71ffc"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5293,
+      "sha256": "c9374e6f0a40c76de3fe4304ce087352b7ba39c7448e0fea3c2669563d18f6d0"
+    },
+    {
+      "path": "regression-status.json",
+      "bytes": 2868,
+      "sha256": "91761152e7ff13b3a7d26fb76395005eda2119e0ebf9cdd9780183605e5abe01"
+    },
+    {
+      "path": "source-change-manifest.json",
+      "bytes": 11440,
+      "sha256": "94e7d57071cea39e6ff34707e017d0b96b0b35babcec79e102b92f8508a6c6e7"
+    },
+    {
+      "path": "source-inputs.json",
+      "bytes": 47340,
+      "sha256": "fd38ac8d105ee5bc6b82570351230ac53d5fd1db99821d00a2e08f9426d53d72"
+    },
+    {
+      "path": "source-note.md",
+      "bytes": 5593,
+      "sha256": "3b263b5bce6540a853922247069dc55bdb941919ff1612d10a188cff92623649"
+    },
+    {
+      "path": "source-publication-comparison.json",
+      "bytes": 6296,
+      "sha256": "599404b3d98caca2820325efb7da2f23df3d64c6dc4187fe44ae77c2d1181007"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 890,
+      "sha256": "a16bc00a931900cb840193c4cea4d2c81368fb99111f1c367cf75873c29435b3"
+    }
+  ],
+  "additional_evidence_frozen_at_utc": "2026-12-09T11:19:13.526285+00:00"
+}
