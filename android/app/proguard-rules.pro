@@ -12,6 +12,13 @@
 -keep class com.chaquo.python.** { *; }
 -dontwarn com.chaquo.python.**
 
+# Shizuku: ShizukuProvider 在 Manifest 中声明、由系统通过类名实例化；
+# IShizukuService/IRemoteProcess 参与 binder 跨进程调用。整包保留作为防御，
+# 避免 R8 裁剪/内联影响 provider 的 attachInfo 与 AIDL Stub。
+-keep class rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
+-dontwarn moe.shizuku.**
+
 # Chaquopy 会按 Java 反射访问 Python 传进来的对象
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;

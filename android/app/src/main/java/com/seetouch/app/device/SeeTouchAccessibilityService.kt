@@ -61,11 +61,14 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         // 某些 OEM（荣耀/Android 17）会在 UI 进程重建后延迟回调 onServiceConnected；
         // 先在 onCreate 里占位，避免主界面把“已授权”误判成“未开启”。
         instance = this
+        // #98：服务真正启动即证明授权成功，持久化“曾授权”标记供撤销检测。
+        AccessibilityStatus.recordGranted(this)
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        AccessibilityStatus.recordGranted(this)
         overlayJob?.cancel()
         sensitiveScanJob?.cancel()
         progressOverlay?.close()
