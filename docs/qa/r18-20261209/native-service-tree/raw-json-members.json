@@ -1,0 +1,51 @@
+{
+  "archive": "raw-json-bytes.zip",
+  "archive_sha256": "2166d338f24628c6f3b464dc680b8af0a78aa5321983f424926ef00e4e28b12a",
+  "members": [
+    {
+      "path": "build/actual-diagnostic/build-inputs.json",
+      "bytes": 41527,
+      "sha256": "41b2770366a449d8d18b9f4d6f907af841f49269ab6fca27d016a0df2eaae8dc"
+    },
+    {
+      "path": "build/actual-diagnostic/build-run.json",
+      "bytes": 466,
+      "sha256": "d1087c23b926af04c1922be4437c591b2f33382953d6ccff860c4cd8db87ecb5"
+    },
+    {
+      "path": "build/actual-diagnostic/verification.json",
+      "bytes": 775,
+      "sha256": "62b1e202e0ded76aef390778fe370be933be12e7937e7b07301feac62ab67b48"
+    },
+    {
+      "path": "build/earlier-diagnostic/build-inputs.json",
+      "bytes": 41527,
+      "sha256": "1a9ef9eba9feb03ca53b812f35ad3e1136d34ce8b551a1bc4019003e9cb8be81"
+    },
+    {
+      "path": "build/earlier-diagnostic/build-run.json",
+      "bytes": 467,
+      "sha256": "553a080a9385e2382c924d09562589823b6294958da2280660263b8c55334b5c"
+    },
+    {
+      "path": "build/earlier-diagnostic/verification.json",
+      "bytes": 775,
+      "sha256": "f03341b17fdf4a8a831972c5e36e5bad32c6a9242582125f7f8ac3d926e3f5f3"
+    },
+    {
+      "path": "build/main-app/build-inputs.json",
+      "bytes": 41326,
+      "sha256": "754cf0687b2df432c6746f02d4b67638121b32114a6e310bc481e6bd9977c743"
+    },
+    {
+      "path": "build/main-app/verification.json",
+      "bytes": 892,
+      "sha256": "6b0fdb7562a00a3b358fb168d75291c84c8f3a84bc458ef47040dc5bce3b1533"
+    },
+    {
+      "path": "original/result.json",
+      "bytes": 37065,
+      "sha256": "c457dcadd09c9f3415ab15fc9f36ce01ae922a0c250aa5462a6b5155c4cdafb0"
+    }
+  ]
+}

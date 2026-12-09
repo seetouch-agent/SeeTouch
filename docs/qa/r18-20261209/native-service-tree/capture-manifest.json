@@ -1,0 +1,167 @@
+{
+  "recorded_at_utc": "2026-12-09T13:49:56.533543+00:00",
+  "stage": "completed original same-window reversible service flag diagnostic evidence",
+  "sources": [
+    {
+      "path": "original/result.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r18-api34/native-service-tree-214207/result.json",
+      "bytes": 37065,
+      "sha256": "c457dcadd09c9f3415ab15fc9f36ce01ae922a0c250aa5462a6b5155c4cdafb0",
+      "source_modified_at_utc": "2026-12-09T13:42:16.296016+00:00",
+      "captured_at_utc": "2026-12-09T13:45:01.145585+00:00"
+    },
+    {
+      "path": "original/instrument.txt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r18-api34/native-service-tree-214207/instrument.txt",
+      "bytes": 11142,
+      "sha256": "a79191f59fe2abc4c3b271ce84c77f8ece96c63f951847049a0467a23a499525",
+      "source_modified_at_utc": "2026-12-09T13:42:16.296016+00:00",
+      "captured_at_utc": "2026-12-09T13:45:01.145585+00:00"
+    },
+    {
+      "path": "build/actual-diagnostic/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-v2-r18/build-inputs.json",
+      "bytes": 41527,
+      "sha256": "41b2770366a449d8d18b9f4d6f907af841f49269ab6fca27d016a0df2eaae8dc",
+      "source_modified_at_utc": "2026-12-09T13:39:02.850898+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "build/earlier-diagnostic/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-r18/build-inputs.json",
+      "bytes": 41527,
+      "sha256": "1a9ef9eba9feb03ca53b812f35ad3e1136d34ce8b551a1bc4019003e9cb8be81",
+      "source_modified_at_utc": "2026-12-09T13:33:53.493745+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "earlier_build_not_executed_in_this_result"
+    },
+    {
+      "path": "build/actual-diagnostic/build-run.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-v2-r18/build-run.json",
+      "bytes": 466,
+      "sha256": "d1087c23b926af04c1922be4437c591b2f33382953d6ccff860c4cd8db87ecb5",
+      "source_modified_at_utc": "2026-12-09T13:42:05.343543+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "build/earlier-diagnostic/build-run.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-r18/build-run.json",
+      "bytes": 467,
+      "sha256": "553a080a9385e2382c924d09562589823b6294958da2280660263b8c55334b5c",
+      "source_modified_at_utc": "2026-12-09T13:37:02.113136+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "earlier_build_not_executed_in_this_result"
+    },
+    {
+      "path": "build/actual-diagnostic/gradle.log",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-v2-r18/gradle.log",
+      "bytes": 11129,
+      "sha256": "5bccc0a5340ff0a9e70d99772ea9a060fffe72eb27b2a55fab6dc90bf92c6972",
+      "source_modified_at_utc": "2026-12-09T13:41:54.603060+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "build/earlier-diagnostic/gradle.log",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-r18/gradle.log",
+      "bytes": 11129,
+      "sha256": "3b55afd2bc0e44b69fa5dc805342a8d349e4084dacc3dbe988c7309adbe9c2e8",
+      "source_modified_at_utc": "2026-12-09T13:36:53.672348+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "earlier_build_not_executed_in_this_result"
+    },
+    {
+      "path": "build/actual-diagnostic/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-v2-r18/verification.json",
+      "bytes": 775,
+      "sha256": "62b1e202e0ded76aef390778fe370be933be12e7937e7b07301feac62ab67b48",
+      "source_modified_at_utc": "2026-12-09T13:42:06.282736+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "build/earlier-diagnostic/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-bili-tree-r18/verification.json",
+      "bytes": 775,
+      "sha256": "f03341b17fdf4a8a831972c5e36e5bad32c6a9242582125f7f8ac3d926e3f5f3",
+      "source_modified_at_utc": "2026-12-09T13:37:16.887414+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "earlier_build_not_executed_in_this_result"
+    },
+    {
+      "path": "build/main-app/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r18/verification.json",
+      "bytes": 892,
+      "sha256": "6b0fdb7562a00a3b358fb168d75291c84c8f3a84bc458ef47040dc5bce3b1533",
+      "source_modified_at_utc": "2026-12-09T13:20:59.374312+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "build/main-app/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r18/build-inputs.json",
+      "bytes": 41326,
+      "sha256": "754cf0687b2df432c6746f02d4b67638121b32114a6e310bc481e6bd9977c743",
+      "source_modified_at_utc": "2026-12-09T13:16:00.761934+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "source/BiliNativeResultDiagnosticTest.kt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r18-api34/BiliNativeResultDiagnosticTest.kt",
+      "bytes": 9071,
+      "sha256": "4f050a149e2299dd685dfa1408079fcc16af030848813967fd064773cb6661da",
+      "source_modified_at_utc": "2026-12-09T13:38:47.159220+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "source/earlier-BiliNativeResultDiagnosticTest.kt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r19-api34/BiliNativeResultDiagnosticTest.kt",
+      "bytes": 8803,
+      "sha256": "7af6cce623136a6e55c3b5e75132eede896410b9e6b6fbc05407a06b4081c3fc",
+      "source_modified_at_utc": "2026-12-09T13:34:48.920683+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "earlier_build_not_executed_in_this_result"
+    },
+    {
+      "path": "source/BiliResultCards.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r18/android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+      "bytes": 4784,
+      "sha256": "5a993ebd885426f5ca29b76c040788775e7ce45d7cd5d0243b861e99f15dd580",
+      "source_modified_at_utc": "2026-12-09T13:13:33.843729+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "source/SeeTouchAccessibilityService.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r18/android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "bytes": 41022,
+      "sha256": "608e1f62079f6fb808e9216aafc7aff70373d461d89daa02657b6dd8c319b0c3",
+      "source_modified_at_utc": "2026-12-09T13:13:34.027203+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "source/DeviceBridge.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r18/android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "bytes": 6499,
+      "sha256": "ab939765bf99f85c3e2a5cbb4be7051166c632e0a17dcaa5b2ef795afbd6dd3e",
+      "source_modified_at_utc": "2026-12-09T11:37:06.657957+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    },
+    {
+      "path": "source/accessibility_service_config.xml",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r18/android/app/src/main/res/xml/accessibility_service_config.xml",
+      "bytes": 821,
+      "sha256": "df95ff4e1742b3a18555628c0b58fcdd03a67974238f7acd121a8f0af333812f",
+      "source_modified_at_utc": "2026-12-08T15:06:31.035684+00:00",
+      "captured_at_utc": "2026-12-09T13:49:56.533543+00:00",
+      "provenance_role": "actual_run_source_or_main_app_reference"
+    }
+  ],
+  "source_count": 18
+}

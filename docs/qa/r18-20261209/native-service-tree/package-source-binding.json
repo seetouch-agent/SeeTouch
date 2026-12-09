@@ -1,0 +1,22 @@
+{
+  "main_app_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "actual_diagnostic_build": "qa-bili-tree-v2-r18",
+  "diagnostic_test_sha256": "3b9a3c8a8d5a3c09399b763f660dac0f4af5f8078fb36a60581f52666e6a5c87",
+  "diagnostic_test_source_sha256": "4f050a149e2299dd685dfa1408079fcc16af030848813967fd064773cb6661da",
+  "application_and_actual_test_binary_digests_verified": true,
+  "test_source_matches_actual_diagnostic_build_input": true,
+  "captured_production_sources_match_main_and_actual_diagnostic_inputs": true,
+  "matching_noninstrumentation_inputs": 234,
+  "build_tasks": [
+    ":app:assembleDebugAndroidTest"
+  ],
+  "production_app_rebuilt": false,
+  "main_app_original_test_sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+  "earlier_distinct_build": {
+    "build": "qa-bili-tree-r18",
+    "test_sha256": "37024cc6efbf4a3f10ed6976e6f1cac4cdffa48fe7dea4f2770dc0d28a133c27",
+    "test_source_sha256": "7af6cce623136a6e55c3b5e75132eede896410b9e6b6fbc05407a06b4081c3fc",
+    "executed_in_this_result": false,
+    "included_for_provenance_distinction": true
+  }
+}
