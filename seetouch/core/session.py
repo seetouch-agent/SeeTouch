@@ -185,8 +185,10 @@ class Session:
                        "target_reopens": sorted(self.target_reopens),
                        "dispatched_fingerprints": sorted(self.dispatched_fingerprints)}
             try:
-                # 落盘属于存储边界：除了凭据，还要按 D 模块的策略脱敏手机号/邮箱
-                write_checkpoint(self.dir.parent, self.privacy.artifact(payload))
+                # Keep the session's own addressing and control fields intact.
+                # Free text still uses the full storage redactor.
+                text = self.privacy.artifact({"instruction": payload["instruction"], "reason": payload["reason"]})
+                write_checkpoint(self.dir.parent, {**payload, **text})
             except Exception as exc:
                 self.checkpoint_failed = True
                 self._history_problem("checkpoint_write_failed", exc)

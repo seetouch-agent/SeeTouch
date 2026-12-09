@@ -128,6 +128,19 @@ def test_redaction_is_independent_of_field_order():
     assert safe["raw_output"] == "[已隐藏]"
 
 
+def test_settings_label_and_short_credential_leave_checkpoint_addressable(tmp_path):
+    session = Session(Task("查看 Android 版本"), tmp_path)
+    label = "Passwords & accounts"
+    assert session.privacy.text(label) == label
+    assert session.privacy.text("task_settings") == "task_settings"
+    session.privacy.text("password=s")
+    assert session.privacy.text("s") == "[已隐藏]"
+    assert session.checkpoint("PAUSED", "s")
+    checkpoint = json.loads((session.dir / "checkpoint.json").read_text(encoding="utf-8"))
+    assert checkpoint["task_id"] == session.task.task_id
+    assert checkpoint["status"] == "PAUSED" and checkpoint["reason"] == "[已隐藏]"
+
+
 def test_output_collects_all_fields_before_exposing_raw_text():
     out = ActionOutput(Action("WAIT"), raw_output="PromptSecret", prompt_text="password: PromptSecret")
     assert CredentialRedactor().output(out).raw_output == "[已隐藏]"

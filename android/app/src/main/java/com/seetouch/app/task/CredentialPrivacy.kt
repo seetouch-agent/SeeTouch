@@ -70,7 +70,10 @@ class CredentialPrivacy(initial: String = "") {
             "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+(?![A-Za-z0-9_-])")
         private val MOBILE = Regex("(?<![A-Za-z0-9_])(?:\\+?86[ -]?)?1[3-9][0-9]{9}(?![A-Za-z0-9_])")
         private val SECRET_FIELD = Regex("(?:支付密码|登录密码|密码|验证码|动态口令|password|passcode|otp|api[_ -]?key|access[_ -]?token|payment_password|verification_code|pin)", RegexOption.IGNORE_CASE)
-        private val LABELLED = Regex("((?:支付密码|登录密码|密码|验证码|动态口令|password|passcode|otp|api[_ -]?key|access[_ -]?token)(?:[\\s\"']*[:：=是为][\\s\"']*|[\\s\"']+|(?=[A-Za-z0-9])))([^\\s,，。;；\"'<>}{]+)", RegexOption.IGNORE_CASE)
+        private val LABELLED = Regex(
+            """((?:支付密码|登录密码|密码|验证码|动态口令|(?<![A-Za-z])(?:password|passcode|otp|api[_ -]?key|access[_ -]?token)(?![A-Za-z]))""" +
+                """(?:[\s"']*[:：=是为][\s"']*|\s+is\s+|[\s"']+|(?=[A-Za-z0-9])))([^\s,，。;；"'<>}{]+)""",
+            RegexOption.IGNORE_CASE)
         private val KEY = Regex("\\b(?:sk-[A-Za-z0-9_-]{12,}|glpat-[A-Za-z0-9_-]{10,})\\b")
     }
 }

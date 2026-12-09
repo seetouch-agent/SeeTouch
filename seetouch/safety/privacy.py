@@ -15,9 +15,13 @@ from typing import Any
 
 from ..core.action import Action
 
-LABEL = r"(?:支付密码|登录密码|密码|验证码|动态口令|password|passcode|otp|api[_ -]?key|access[_ -]?token)"
+CN_LABEL = r"(?:支付密码|登录密码|密码|验证码|动态口令)"
+EN_LABEL = r"(?:password|passcode|otp|api[_ -]?key|access[_ -]?token)"
+LABEL = rf"(?:{CN_LABEL}|{EN_LABEL})"
 LABELLED = re.compile(
-    rf'({LABEL}(?:[\s"\']*[:：=是为][\s"\']*|[\s"\']+|(?=[A-Za-z0-9])))([^\s,，。;；"\'<>}}{{]+)', re.I)
+    rf'((?:{CN_LABEL}|(?<![A-Za-z]){EN_LABEL}(?![A-Za-z]))'
+    r'(?:[\s"\x27]*[:：=是为][\s"\x27]*|\s+is\s+|[\s"\x27]+|(?=[A-Za-z0-9])))'
+    r'([^\s,，。;；"\x27<>{}]+)', re.I)
 KEY = re.compile(r'\b(?:sk-[A-Za-z0-9_-]{12,}|glpat-[A-Za-z0-9_-]{10,})\b')
 CREDENTIAL_INPUT = re.compile(r"密码|验证码|口令|凭据|password|passcode|\botp\b", re.I)
 SECRET_FIELD = re.compile(rf"(?:{LABEL}|payment_password|verification_code|pin)", re.I)
