@@ -313,6 +313,9 @@ class NativeAndroidController:
                 "focused": node.focused,
                 "password": node.password,
                 "shown_hint": node.shown_hint,
+                **({"package": node.package, "result_role": node.result_role,
+                    "result_title": node.result_title, "result_list_start": node.result_list_start}
+                   if node.result_role else {}),
             }
             for node in nodes[:limit]
         ]

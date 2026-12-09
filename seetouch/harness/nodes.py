@@ -17,7 +17,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -52,12 +54,21 @@ class UiNode:
     package: str = ""
     password: bool = False
     shown_hint: str = ""
+    result_role: str = ""
+    result_title: str = ""
+    result_list_start: bool = False
 
     def __post_init__(self) -> None:
         if self.password:
             object.__setattr__(self, "text", "")
             object.__setattr__(self, "desc", "")
             object.__setattr__(self, "shown_hint", "")
+        if not self.result_role and not self.result_title and not self.result_list_start:
+            return
+        if not _valid_result(self):
+            object.__setattr__(self, "result_role", "")
+            object.__setattr__(self, "result_title", "")
+            object.__setattr__(self, "result_list_start", False)
 
     # ------------------------------------------------ 派生属性
 
@@ -167,6 +178,20 @@ def _clean_text(value: Any, limit: int = 80) -> str:
     return text[:limit]
 
 
+def _valid_result(node: UiNode) -> bool:
+    title = node.result_title
+    if (node.password or node.editable or node.shown_hint or node.package != "tv.danmaku.bili"
+            or node.resource.rsplit("/", 1)[-1] != "title" or node.cls.rsplit(".", 1)[-1] != "TextView"
+            or node.result_role not in ("video", "nested", "live") or type(node.result_list_start) is not bool
+            or (node.result_list_start and node.result_role != "video")
+            or not isinstance(title, str) or not title.strip() or len(title) > 4096
+            or "[已隐藏" in title or any(unicodedata.category(c) in ("Cc", "Cs") or c in "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069" for c in title)):
+        return False
+    # The Android preview is cut at 80 UTF-16 units, before Python collapses whitespace.
+    preview = title.strip().replace('"', "'").encode("utf-16-le")[:160].decode("utf-16-le", "ignore")
+    return node.text == _clean_text(preview)
+
+
 def _as_flags(value: Any) -> set[str]:
     if isinstance(value, (set, frozenset, list, tuple)):
         return {str(v).strip().lower() for v in value if str(v).strip()}
@@ -216,6 +241,9 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
         focused=_as_bool(element.get("focused")) or "focus" in flags,
         package=str(element.get("package") or "").strip(),
         password=password,
+        result_role=element.get("result_role", "") if not password else "",
+        result_title=element.get("result_title", "") if not password else "",
+        result_list_start=element.get("result_list_start", False) if not password else False,
     )
 
 
@@ -255,17 +283,28 @@ def nodes_from_rows(rows: Iterable[str], *, screen: tuple[int, int] = (0, 0)) ->
     elements: list[dict[str, Any]] = []
     for row in rows:
         parts = str(row).split("\t")
-        if len(parts) != 9:
+        if len(parts) < 9:
             continue
-        text, desc, resource, klass, left, top, right, bottom, flags = parts
+        text, desc, resource, klass, left, top, right, bottom, flags = parts[:9]
         try:
             bounds = (int(left), int(top), int(right), int(bottom))
         except ValueError:
             continue
-        elements.append({
+        element = {
             "text": text, "desc": desc, "resource": resource, "class": klass,
             "bounds": bounds, "flags": flags,
-        })
+        }
+        if (len(parts) == 12 and parts[9] in ("video", "nested", "live") and parts[11] in ("true", "false")
+                and resource == "title" and klass == "TextView" and not is_password_element(element)
+                and not {"edit", "hint"} & _as_flags(flags) and len(parts[10]) <= 6 * 4096 + 2):
+            try:
+                raw_title = json.loads(parts[10])
+            except (ValueError, RecursionError):
+                raw_title = None
+            if isinstance(raw_title, str):
+                element.update(package="tv.danmaku.bili", result_role=parts[9], result_title=raw_title,
+                               result_list_start=parts[11] == "true")
+        elements.append(element)
     return nodes_from_elements(elements, screen=screen)
 
 

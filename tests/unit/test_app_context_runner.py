@@ -125,6 +125,59 @@ def test_switch_note_is_injected_into_next_prompt(tmp_path):
     assert "离开 设置 时的界面：设置页：蓝牙已开启" in second
 
 
+def test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title(tmp_path):
+    from seetouch.harness.video_results import VideoResults
+
+    nested, live, first = "《游戏》介绍", "直播间标题", '【测评】A  与 "B"'
+    class Device(CrossAppDevice):
+        written = ""
+
+        def ui_elements(self):
+            if self.app == "tv.danmaku.bili":
+                return [{"resource": "title", "class": "TextView", "package": self.app, "text": text,
+                         "result_role": role, "result_title": text, "result_list_start": role == "video",
+                         "bounds": (20, y, 400, y+40)}
+                        for y, role, text in [(110, "nested", nested), (240, "live", live), (350, "video", first)]]
+            return [{"resource": "EnterTitle", "class": "EditText", "focused": True, "editable": True,
+                     "text": self.written, "bounds": (20, 60, 900, 120)}]
+
+        def resolve_app(self, name):
+            return "com.omgodse.notally"
+
+        def open_resolved_app(self, package):
+            self.app = package
+
+        def type_text(self, text):
+            self.written = text
+
+        def focused_text(self):
+            return self.written
+
+    device = Device("tv.danmaku.bili")
+    outputs = [open_app("Notally", summary="第一个是嵌在卡内的游戏视频"),
+               ActionOutput(action=Action("TYPE", {"text": nested})),
+               ActionOutput(action=Action("TYPE", {"text": first})), complete()]
+    reasoner = ScriptedReasoner(outputs)
+    runner = Runner(device, reasoner, guard=Guard(request_fn=lambda _: {"approved": True}),
+                    runs_dir=tmp_path, action_settle_seconds=0)
+    goal = "搜索关键词，把搜索结果里第一条独立视频的完整标题保存到笔记"
+    runner.run(Task(goal, task_id="video-source"))
+    assert device.written == first
+    rows = trace(tmp_path, "video-source")
+    assert rows[1]["action_type"] == "WAIT" and rows[2]["action_type"] == "TYPE"
+    events = [e for row in rows for e in row["interactions"]]
+    assert [e["dispatched"] for e in events if e["type"] == "source_title_mismatch"] == [False]
+    evidence = VideoResults.restore(next(e for e in events if e["type"] == "video_result_observation"))
+    assert evidence.first == first
+    assert evidence.describe() in reasoner.instructions[2]
+    assert not evidence.conflicts_with_copy("把账号卡里的第一个视频的完整标题保存到笔记", nested)
+    assert not evidence.conflicts_with_copy(goal, first)
+    assert evidence.conflicts_with_copy(goal, first + "。")
+    assert evidence.conflicts_with_copy("把第一条独立视频的完整标题保存到 Notally 的一条新笔记里。", "第二条独立视频")
+    assert not evidence.conflicts_with_copy(goal + "，用英文标题", "Translated Title")
+    assert not VideoResults(evidence.cards).conflicts_with_copy(goal, live)
+
+
 def test_steps_record_app_and_trace(tmp_path):
     _, _, runner, _ = run_cross_app(tmp_path, "cross-trace")
 

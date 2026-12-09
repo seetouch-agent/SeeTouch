@@ -79,6 +79,7 @@ from ..harness.settle import (
     wait_until_stable,
 )
 from ..harness.stopwatch import STOPPED_LAPS, keep_laps, stopped_laps_reset
+from ..harness.video_results import VideoResults
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard, approval_description_key
@@ -308,6 +309,7 @@ class Runner:
         self._unknown_pause_pending = False
         self._repeat_blocked = False
         self._pinned_inputs.clear()
+        self._video_results: VideoResults | None = None
         if self.control:
             self.control.event_sink = self._record_control_event
         self._current_step = 0
@@ -315,6 +317,8 @@ class Runner:
             self._session.restore_context(checkpoint)
             self._current_step = max((record.step for record in self._session.history), default=0)
             for event in checkpoint.events:
+                if event.get("type") == "video_result_observation":
+                    self._video_results = VideoResults.restore(event)
                 if event.get("type") == "user_answer" and isinstance(event.get("answer"), str):
                     self._pinned_inputs.add(self._session.privacy.text(
                         f"问题：{event.get('question', '')}\n回答：{event['answer']}"))
@@ -561,6 +565,14 @@ class Runner:
         # 弹窗已在截图前处理；设备提供结构化节点时用它覆盖文本树，没有时复用
         # 本步已读到的 ui_context，避免同一步重复读取界面。
         self._observation = self._build_observation(screenshot, raw_size)
+        source_page = self._target_app == "tv.danmaku.bili"
+        if source_page:
+            results = VideoResults.observe(self._observation)
+            if results != self._video_results:
+                self._video_results = results
+                session.record_interaction({"type": "video_result_observation", "step": step,
+                                            "cards": list(results.cards) if results else [],
+                                            "first": results.first if results else ""})
         # FR-EXE-09：记录本步是否读到结构化节点；node_assist_used 在落点校准后确定。
         ui_nodes_read = self._observation.has_nodes
         node_assist_used = False
@@ -621,6 +633,9 @@ class Runner:
                 instruction += "\n\n" + app_note
             if lap_reset is not None:
                 instruction += "\n\n" + STOPPED_LAPS
+            if self._video_results:
+                source = "当前 B 站结果页" if source_page else "之前观察到的 B 站结果页"
+                instruction += "\n\n" + source + "。按用户要找的结果类型选择标题。\n" + self._video_results.describe()
             if ui_context:
                 instruction += (
                     "\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；"
@@ -682,6 +697,10 @@ class Runner:
                     terminal=True, terminal_reason="unparsable_response",
                 )
             # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
+            if source_page and self._video_results and out.action.type == ACTION_OPEN:
+                # The destination must inherit observed card membership even when the
+                # model has called a recommendation inside an account card a search hit.
+                out.screen_summary = self._video_results.describe() + "\n" + out.screen_summary
             self._remember_screen_summary(out.screen_summary)
         except VLMAPIError as exc:
             self._checkpoint(revision)
@@ -732,6 +751,17 @@ class Runner:
             # manual completion; a fresh observation follows the user's return.
             out.action = Action(ACTION_TAKE_OVER, {"reason": PASSWORD_REASON})
             out.raw_output = "[凭据动作已拦截]"
+
+        focused = self._observation.focused_node
+        if (out.action.type == ACTION_TYPE and self._video_results and not self._unexpected_foreground
+                and self._target_app == "com.omgodse.notally"
+                and focused is not None and focused.editable and not focused.password and not focused.text
+                and focused.resource.rsplit("/", 1)[-1] == "EnterTitle"
+                and self._video_results.conflicts_with_copy(task.instruction, out.action.parameters["text"])):
+            session.record_interaction({"type": "source_title_mismatch", "step": step,
+                                        "proposed_action": ACTION_TYPE, "dispatched": False})
+            out.action = Action(ACTION_WAIT, {"seconds": 0.5})
+            out.action_summary = "拟输入的标题与来源原文不一致。重新核对来源后再填写。"
 
 
         # 落点校准：把"差一点点"的点击吸附到真实控件中心，并把诊断写进 trace。

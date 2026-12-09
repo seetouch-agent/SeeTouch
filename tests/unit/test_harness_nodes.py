@@ -1,5 +1,7 @@
 """UI 节点模型：多来源归一化、渲染与签名。"""
 
+import json
+
 from seetouch.harness.nodes import (
     UiNode,
     node_from_element,
@@ -106,3 +108,40 @@ def test_signature_ignores_focus_but_tracks_content():
     assert nodes_signature([base]) == nodes_signature([focused])
     assert nodes_signature([base]) != nodes_signature([other])
     assert nodes_signature([]) == ""
+
+
+def test_bili_title_round_trips_without_changing_punctuation_or_truncating():
+    from seetouch.safety.privacy import CredentialRedactor
+    from seetouch.device.android_native.controller import NativeAndroidController
+    full = '这段包含  两个空格、“AI”，及 "GPU"！' + "长" * 93
+    preview = full.replace('"', "'")[:80]
+    row = "\t".join([preview, "", "title", "TextView", "1", "2", "21", "42", "-",
+                     "video", json.dumps(full, ensure_ascii=False), "true"])
+    class Bridge:
+        def uiNodes(self):
+            return [row]
+    class Device:
+        _b = Bridge()
+        def refresh_screen_geometry(self):
+            return (1080, 1920, 0)
+    elements = NativeAndroidController.ui_elements(Device())
+    observed, = nodes_from_elements(CredentialRedactor().clean(elements))
+    assert (observed.result_role, observed.result_title, observed.result_list_start) == ("video", full, True)
+    assert len(observed.text) <= 80
+    sensitive = full + " " + "sk-test12345678912345"
+    elements[0]["result_title"] = sensitive
+    redacted, = nodes_from_elements(CredentialRedactor().clean(elements))
+    assert not redacted.result_title
+
+
+def test_invalid_or_protected_bili_title_metadata_keeps_legacy_observation():
+    row = "普通标题\t\ttitle\tTextView\t1\t2\t21\t42\t-"
+    for suffix in ('', '\tvideo\tbroken@@@\ttrue', '\tvideo\t"另外一条"\ttrue',
+                   '\tlive\t"普通标题"\ttrue', '\tvideo\t"普通标题"\t1'):
+        n, = nodes_from_rows([row + suffix])
+        assert n.text == "普通标题" and not n.result_role and not n.result_title and not n.result_list_start
+    secret, = nodes_from_rows([row[:-1] + 'password\tvideo\t"普通标题"\ttrue'])
+    assert secret.password and not secret.text and not secret.result_title
+    n = node_from_element(dict(text="普通标题", resource="title", **{"class": "TextView"}, package="other",
+                               result_role="video", result_title="普通标题", result_list_start=True))
+    assert not n.result_role

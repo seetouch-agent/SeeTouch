@@ -183,14 +183,44 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         val root = rootInActiveWindow ?: return emptyArray()
         val out = mutableListOf<String>()
         val seen = HashSet<String>()
+        val bili = root.packageName?.toString() == BiliResultCards.PACKAGE
+        var biliRoot: BiliResultNode? = null
+        var groupingValid = bili
         var visited = 0
         fun clean(value: CharSequence?): String =
             (value?.toString() ?: "").replace('\t', ' ').replace('\n', ' ')
                 .replace('"', '\'').trim().take(80)
-        fun walk(node: AccessibilityNodeInfo?, depth: Int) {
+        fun walk(node: AccessibilityNodeInfo?, depth: Int, parent: BiliResultNode?, index: Int, inResults: Boolean) {
             if (node == null || depth > 30 || visited >= 400 || out.size >= limit) return
             visited++
             val pkg = node.packageName?.toString() ?: ""
+            val qualified = if (groupingValid) runCatching { node.viewIdResourceName.orEmpty() }
+                .getOrElse { groupingValid = false; "" } else ""
+            val biliId = qualified.takeIf { it.startsWith(BiliResultCards.PACKAGE + ":id/") }?.substringAfter('/') ?: ""
+            val inResultTree = inResults || biliId == "result_container"
+            val childCount = node.childCount
+            val resultNode = if (groupingValid) runCatching {
+                val protected = PasswordFields.matches(node.isPassword, node.inputType) ||
+                    (android.os.Build.VERSION.SDK_INT >= 34 && node.isAccessibilityDataSensitive)
+                val visible = node.isVisibleToUser
+                val trusted = pkg == BiliResultCards.PACKAGE && !protected
+                val label = if (inResultTree && visible && trusted && !node.isEditable && !node.isShowingHintText) {
+                    val raw = node.text
+                    if (biliId == "title" && node.className?.toString() == "android.widget.TextView" &&
+                        raw != null && raw.length in 1..4096) raw.toString()
+                    else if (biliId != "title") listOf(raw, node.contentDescription).firstOrNull {
+                        it != null && it.length in 1..12 && it.toString() in BiliResultCards.externalCta
+                    }?.toString().orEmpty() else ""
+                } else ""
+                val scroll = if (biliId in setOf("recycler_view", "search_nested_container", "search_result_layout"))
+                    node.actionList.map { it.id } else emptyList()
+                val collectionRow = if (parent?.id == "recycler_view") node.collectionItemInfo?.rowIndex else null
+                BiliResultNode(biliId, childCount, index, visible, node.isClickable, trusted, label,
+                    AccessibilityNodeInfo.ACTION_SCROLL_FORWARD in scroll,
+                    AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD in scroll, collectionRow).also {
+                    if (parent == null) biliRoot = it else parent.children.add(it)
+                }
+            }.getOrElse { groupingValid = false; null } else null
             if (pkg != "com.android.systemui" && pkg != packageName && node.isVisibleToUser) {
                 val password = PasswordFields.matches(node.isPassword, node.inputType)
                 val showingHint = !password && node.isEditable && node.isShowingHintText
@@ -214,16 +244,24 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                             text, desc, id, node.className?.toString()?.substringAfterLast('.') ?: "",
                             rect.left, rect.top, rect.right, rect.bottom, flags,
                         ).joinToString("\t")
-                        if (seen.add(line)) out.add(line)
+                        if (seen.add(line)) {
+                            resultNode?.outputRow = out.size
+                            out.add(line)
+                        }
                     }
                 }
             }
-            for (i in 0 until node.childCount) {
+            for (i in 0 until childCount) {
                 if (out.size >= limit || visited >= 400) break
-                walk(node.getChild(i), depth + 1)
+                walk(node.getChild(i), depth + 1, resultNode, i, inResultTree)
             }
         }
-        walk(root, 0)
+        walk(root, 0, null, 0, false)
+        if (groupingValid && activeSafetyWindow() == SafetyWindow(BiliResultCards.PACKAGE, root.windowId)) {
+            biliRoot?.let(BiliResultCards::labels)?.forEach { (row, label) ->
+                out[row] += "\t" + label.role + "\t" + org.json.JSONObject.quote(label.title) + "\t" + label.listStart
+            }
+        }
         return out.toTypedArray()
     }
 
