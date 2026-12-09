@@ -1,0 +1,251 @@
+{
+  "branch": "fix/2454266-r8-task-recovery-20261209",
+  "head": "7f42d0321182dae2795bcc72b8ff988286a075bc",
+  "apk_sha256": "c5fadabc1ffd17b03eb595bcfc6792112c435e9d1c125c4ee3715efd61678de6",
+  "files": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ApprovalReuseAfterTakeoverTest.kt",
+      "repository_sha256": "2fc4f6b277b8156614cb65ea6b318424d76d56dc94a542dd67d1a8cd8aa5b056",
+      "verified_input_sha256": "2fc4f6b277b8156614cb65ea6b318424d76d56dc94a542dd67d1a8cd8aa5b056",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+      "repository_sha256": "5ba45ec4d82bf6e026d611e0f941083943df110be19a86d6b7722a6438dc3c19",
+      "verified_input_sha256": "5ba45ec4d82bf6e026d611e0f941083943df110be19a86d6b7722a6438dc3c19",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "repository_sha256": "52a24199ce07c63eff1059917f3df2798af65fe40a1ff0efa33953f9c85ac1e8",
+      "verified_input_sha256": "297b4462751f48962b0c1560c5fd8b604dc942600476ca37ad9c58ca7bfa5bcf",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/appindex/AppEntry.kt",
+      "repository_sha256": "35977e3d073678fb482d93d2fb330c41a4f21a10123b01a45f938ca53a6be2f1",
+      "verified_input_sha256": "35977e3d073678fb482d93d2fb330c41a4f21a10123b01a45f938ca53a6be2f1",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/appindex/PackageManagerAppIndexProvider.kt",
+      "repository_sha256": "82f07651c8ebb5eca201e872c8730858ad7da34536ffe11ed62c1c000c02cd45",
+      "verified_input_sha256": "82f07651c8ebb5eca201e872c8730858ad7da34536ffe11ed62c1c000c02cd45",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "repository_sha256": "aca4e0bbddb61791e42c351d7027f404b435eaeee6d417d6a85d26a7fbb59006",
+      "verified_input_sha256": "aca4e0bbddb61791e42c351d7027f404b435eaeee6d417d6a85d26a7fbb59006",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "repository_sha256": "4577ef741207f20784a57cc4bfaed50241c33d9ec80a6eb12f1b1f2db7688b1b",
+      "verified_input_sha256": "4577ef741207f20784a57cc4bfaed50241c33d9ec80a6eb12f1b1f2db7688b1b",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "repository_sha256": "5e933c9f2f546c28590c19e07e00e9a50b12337e46b6aa53a3cedcc9917a221f",
+      "verified_input_sha256": "5e933c9f2f546c28590c19e07e00e9a50b12337e46b6aa53a3cedcc9917a221f",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/overlay/TaskProgressOverlay.kt",
+      "repository_sha256": "61090ce6e36687ea57280c63a495dad26c36e3019a8b87924a50078772425fdf",
+      "verified_input_sha256": "e1687286393a729dc621c4eb802d5b425b72a65d610bd09d55d8515824ce3045",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/CredentialPrivacy.kt",
+      "repository_sha256": "85d38ee06b72fc770275b17f1ba0e7dce4598c53beb1cfc24535d1ff0e8bec46",
+      "verified_input_sha256": "f77caf43081649c1acadf0b2a924acea0a9d79cbfdec7e753b006dfcf11b3f08",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+      "repository_sha256": "a4b48efe490142e27a4bf69bb950c2d605542e98fc7f3f06d53819f7d575793c",
+      "verified_input_sha256": "c3538bb426e5623280e2c3cbbdf2cda4a7bce32bc9b58f6f46880e16bd86c766",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt",
+      "repository_sha256": "18ec4b73c560176f4c7c8262b0f191a5db82631d590a0396eb6370bdfdc54e6b",
+      "verified_input_sha256": "18ec4b73c560176f4c7c8262b0f191a5db82631d590a0396eb6370bdfdc54e6b",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "repository_sha256": "905adccab5d69727be720f2cfd659ef2d0224c14d9a1502ee7ba033b441579a8",
+      "verified_input_sha256": "905adccab5d69727be720f2cfd659ef2d0224c14d9a1502ee7ba033b441579a8",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/MemberCSafetyTest.kt",
+      "repository_sha256": "e57d514514a1c17c459188d3150df8781170cb0abd135c0d35e8efa2b43a9cf2",
+      "verified_input_sha256": "00afb4dd57f83fde01b704f435893289933e9072ea7ce32434850a8638b739d1",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/SettingsLabelPrivacyTest.kt",
+      "repository_sha256": "084bfaebdbacbafd227c630e628142d39170259ff710a2a115d99656bedbdc2f",
+      "verified_input_sha256": "084bfaebdbacbafd227c630e628142d39170259ff710a2a115d99656bedbdc2f",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "docs/android-interactions.md",
+      "repository_sha256": "a26a23da93892c633d1d51e89b22153860ca247e824360eab942e8a5df4b42a3",
+      "verified_input_sha256": "19a29fb400f6502d6f49956468b18f81a4c77a67d06f3222bf2d0fb465e51cb7",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "release/version.properties",
+      "repository_sha256": "fde2cc568b72e0b6f346e3dc2e6db6814ccf747907ac0d5a234823715c43379f",
+      "verified_input_sha256": "fde2cc568b72e0b6f346e3dc2e6db6814ccf747907ac0d5a234823715c43379f",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/core/exceptions.py",
+      "repository_sha256": "67d7e127b7e46ba6cac6735499e600a70e29761015e1facd6dca69ac1adcd757",
+      "verified_input_sha256": "67d7e127b7e46ba6cac6735499e600a70e29761015e1facd6dca69ac1adcd757",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/core/outcome.py",
+      "repository_sha256": "b798a06a64d18d6b9a9265e723d3d63fe9ab88543a284fadb5c9fced99d880da",
+      "verified_input_sha256": "b798a06a64d18d6b9a9265e723d3d63fe9ab88543a284fadb5c9fced99d880da",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "repository_sha256": "8db286479b1dadef23de6bebabc03a265aad36c89186d20480b0e2ab5d45e159",
+      "verified_input_sha256": "57d4030caf0d3575702b1a332f1ed9b7c5b74f62930019bda7613d255d4eeef0",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/core/session.py",
+      "repository_sha256": "e632b90a0044ba98068e2fda8c9c23c530b1d72f3cc4980e402f8ecfbc497149",
+      "verified_input_sha256": "e632b90a0044ba98068e2fda8c9c23c530b1d72f3cc4980e402f8ecfbc497149",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/device/android/app_index.py",
+      "repository_sha256": "38ed9d7b95f5a845c28563672f9586beac86b72944fdbf3028067c075c72a0e0",
+      "verified_input_sha256": "38ed9d7b95f5a845c28563672f9586beac86b72944fdbf3028067c075c72a0e0",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "repository_sha256": "c997e9284b503d39bd82df0dc755826b47aa54abd84c90ee0cc94bf2b37e2153",
+      "verified_input_sha256": "c997e9284b503d39bd82df0dc755826b47aa54abd84c90ee0cc94bf2b37e2153",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/harness/stopwatch.py",
+      "repository_sha256": "16a25dd582c36daec422dd1533b33c115995d9bfcdd7c5a79befd4bf3d708d6e",
+      "verified_input_sha256": "16a25dd582c36daec422dd1533b33c115995d9bfcdd7c5a79befd4bf3d708d6e",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/reasoning/prompts.py",
+      "repository_sha256": "8bd8bc4208253575803aab61d539483a5a47bd896229f8866f5915210b522c0b",
+      "verified_input_sha256": "8bd8bc4208253575803aab61d539483a5a47bd896229f8866f5915210b522c0b",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/safety/guard.py",
+      "repository_sha256": "82397a5d2891f2ac8e5348bd7f8c1c3bf8ad72b6690aca0507daaeda5e20a11a",
+      "verified_input_sha256": "5631c0b834373cc6246190490114da35566cc34bbd24e4359378a44f3696afd0",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "seetouch/safety/privacy.py",
+      "repository_sha256": "911b89f138f379c5f011284cfc41deea7e4a0cd6298e1417bdbe2e6637f1dfb3",
+      "verified_input_sha256": "911b89f138f379c5f011284cfc41deea7e4a0cd6298e1417bdbe2e6637f1dfb3",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "tests/unit/test_app_index.py",
+      "repository_sha256": "e32fe1fe4de00a095d9aa423be259774c2b2d494d8e066c50b8803abaae95e06",
+      "verified_input_sha256": "e32fe1fe4de00a095d9aa423be259774c2b2d494d8e066c50b8803abaae95e06",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "tests/unit/test_c_safety_regression.py",
+      "repository_sha256": "224cb05a2985776729eca4dc14b006c02c100a6ed3ce43e9b5d52c32736c24e9",
+      "verified_input_sha256": "224cb05a2985776729eca4dc14b006c02c100a6ed3ce43e9b5d52c32736c24e9",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "tests/unit/test_confirmation_reuse.py",
+      "repository_sha256": "17cefb2e34ca5560fdb1f1c7eba1d635d4a2b833a382f299eddd049dc04f71ae",
+      "verified_input_sha256": "c2093c5f92a5b6eaf220984410d8cd309b38557c199f6d79f9ee08962f135569",
+      "bytes_match": false,
+      "text_matches": true
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "repository_sha256": "696f7f81ce64ab4d56d24c887e71b8e2a1a6940df1278d9d5ea5962359241a37",
+      "verified_input_sha256": "696f7f81ce64ab4d56d24c887e71b8e2a1a6940df1278d9d5ea5962359241a37",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "tests/unit/test_dispatch_pause.py",
+      "repository_sha256": "005df98db07d9604929b5dc438e5b7463cd852094748216191f3494486d745af",
+      "verified_input_sha256": "005df98db07d9604929b5dc438e5b7463cd852094748216191f3494486d745af",
+      "bytes_match": true,
+      "text_matches": true
+    },
+    {
+      "path": "tests/unit/test_stopwatch_retention.py",
+      "repository_sha256": "d8b3b6cac0e7a9992c792f7f602190be5770ef48aac4ab5d92641a40d89b40ba",
+      "verified_input_sha256": "d8b3b6cac0e7a9992c792f7f602190be5770ef48aac4ab5d92641a40d89b40ba",
+      "bytes_match": true,
+      "text_matches": true
+    }
+  ],
+  "byte_identical": 24,
+  "line_ending_only": [
+    "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+    "android/app/src/main/java/com/seetouch/app/overlay/TaskProgressOverlay.kt",
+    "android/app/src/main/java/com/seetouch/app/task/CredentialPrivacy.kt",
+    "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+    "android/app/src/test/java/com/seetouch/app/task/MemberCSafetyTest.kt",
+    "docs/android-interactions.md",
+    "seetouch/core/runner.py",
+    "seetouch/safety/guard.py",
+    "tests/unit/test_confirmation_reuse.py"
+  ],
+  "content_mismatches": []
+}

@@ -1,0 +1,17 @@
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+....................                                                     [100%]
+============================== warnings summary ===============================
+tests/test_gemini_reasoner.py::test_api_failure_raises_instead_of_reporting_complete
+  C:\Users\Weyne\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: FutureWarning: 
+  
+  All support for the `google.generativeai` package has ended. It will no longer be receiving 
+  updates or bug fixes. Please switch to the `google.genai` package as soon as possible.
+  See README for more details:
+  
+  https://github.com/google-gemini/deprecated-generative-ai-python/blob/main/README.md
+  
+    return _bootstrap._gcd_import(name[level:], package, level)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+164 passed, 1 warning in 35.09s

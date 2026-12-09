@@ -1,0 +1,180 @@
+{
+  "recorded_date": "2026-12-09",
+  "files": [
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-original-events.json",
+      "sha256": "e5acbbe65554650b852b2501e6f5a0b476a0a5d5627164be574f64ac226c4907",
+      "bytes": 539
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-pause-probe.json",
+      "sha256": "f8e027199918f9df731aa3c5aec17fe54e561716cb573b74877d593840fae700",
+      "bytes": 1136
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-pause-probe.py",
+      "sha256": "fe33ff84004c650438e38dd2b14c0493d4c52733f340db50a59a30de8011716f",
+      "bytes": 2556
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/approval-replay.jsonl",
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4",
+      "bytes": 847
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/checkpoint-label.json",
+      "sha256": "726dda7c51a59703bca2161d9d8b8076ef12d901406b3afc0bdf2e1664cd24cd",
+      "bytes": 224
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/integrated_verify/emulator.json",
+      "sha256": "16342a0f4a2f1c90ac88b577dd7671da1daddaf328668de88181cda735182ef9",
+      "bytes": 2715
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/integrated/11-rewordedOpenAfterActualTakeoverUsesTheSingleApproval.txt",
+      "sha256": "c7d502418a0dabe3d5d5867772bc143b948067b8919926d195d2192d0412cd75",
+      "bytes": 2589
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/integrated/localized-settings.txt",
+      "sha256": "06d92e8adec051a0b684faee3ca7e884bf459d75afa3d0792472ba9bea60bda5",
+      "bytes": 786
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r2-long/receipt.json",
+      "sha256": "bc0d170030e10b5b85227b89c89e53b4e6904abceaa666d5725c9743ab0559bc",
+      "bytes": 17267
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r3-long/packaged_checkpoint.py",
+      "sha256": "1591ed212fd2ae6171ed8cd25072ca80fcf5a5392ce3789f60063982b09c6cb2",
+      "bytes": 1890
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r3-long/receipt.json",
+      "sha256": "d3d32625a03fc4d456e174b395eb9b4296b7d58efefdea6b8267d392eeb1de05",
+      "bytes": 11026
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r4-final/receipt.json",
+      "sha256": "dd1a2227bc0536c58fa6eb9fc0cd25e5b634b039f78ede212501c0fd2fb2cb99",
+      "bytes": 27900
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r5-long/receipt.json",
+      "sha256": "93ca8e995c08cacfb021bbf97250a3e14251531a1ffbe3747c94ed8626a824ee",
+      "bytes": 27982
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r6-long/receipt.json",
+      "sha256": "19a3b2c7c3b3399d7e75c885d4694aa382f5d850d00df052647e8da6ffc2f080",
+      "bytes": 27656
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r7-long/receipt.json",
+      "sha256": "f4141ae4326426b5c90a83d62962c95967fd754cfa5aeaa2f4468ddacf01080d",
+      "bytes": 11206
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/completed.png",
+      "sha256": "fb7377a07ff5649d20566d9d1dcf77be9cbd3d98015ecb001aa930aa21fb6752",
+      "bytes": 31889
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/receipt.json",
+      "sha256": "31589fdfc00f9a15693e051113db4ab4ccfa4556bdad003340d073bdf0d8d79f",
+      "bytes": 17373
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/step_012.png",
+      "sha256": "72c475c2f30ccc6d768681a900ec1a28212adf686d49dbec28f8ccde4c74d10b",
+      "bytes": 84077
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/step_015.png",
+      "sha256": "17efb331253283982f9fa27921d4e482772907e9b5f0257d42155da944eae815",
+      "bytes": 191547
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/step_017.png",
+      "sha256": "fe6cb790006f0f00f9f01b17f03de2d315e792ee1673413fb9269655cf5be6f1",
+      "bytes": 137685
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/step_019.png",
+      "sha256": "9e27db235ea661fd6bb8954e6caef874384744ec7f09e4ced8aee933b77f211a",
+      "bytes": 61916
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/verified-draft.json",
+      "sha256": "b5de9532abd81c03bd6feb0f0e0a73b25cd78ee532f8d1beaa9295f7f6280541",
+      "bytes": 468
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/r8b-long/verified-result.json",
+      "sha256": "7bae83c4cb0bad49e931b2ab7be773c2af9fab09ffc5da1d0b84bbc632799392",
+      "bytes": 541
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/verification.json",
+      "sha256": "14e48c5d4102890c0123ade95fdce013aeb338825a3245d4085ad0d36217186d",
+      "bytes": 891
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/build-inputs.json",
+      "sha256": "39a42d364107077eee7abbb54863595af946cc529ceb48e2fa955cdc8834f3d7",
+      "bytes": 40611
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/python-unit-integration.log",
+      "sha256": "8818bda0bc7e70d9bb5d91d928b436eca93772c910f2bced88036f02e4181d65",
+      "bytes": 1457
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/dispatch-r8/python-other.log",
+      "sha256": "31b8da4ed23092de276b2b97b4e125a11944351205fb5a845044eae96e948d52",
+      "bytes": 1005
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/approval-99/original-apk.jsonl",
+      "sha256": "bb73ff72f79860df2a877ec7cb8086a38dd1fca8895fbcedd8383d3617658b22",
+      "bytes": 867
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/approval-99/first-combined-apk.jsonl",
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4",
+      "bytes": 847
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/bili-wechat-r8/first-launch-receipt.json",
+      "sha256": "7ba849b029e79b0b65e5249c42193dcb880c2bf82ae6e2a1971ae5df5e17298f",
+      "bytes": 2231
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/bili-wechat-r8/first-launch-takeover.png",
+      "sha256": "426cc1a7dde06d277728ca384f72d7549b5f1d56632472d196e18c1ad7b858db",
+      "bytes": 77366
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/bili-wechat-r8/receipt.json",
+      "sha256": "2b3d6e5ecab3b3589f2aba837a0f7637ef9d55c474867897b37d3b6b8da737f0",
+      "bytes": 11056
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/bili-wechat-r8/cold-safety.json",
+      "sha256": "11c663c8def1cf31eadf33ada53edb5abb22767d4d7006bf8c6c0ff1ed09811c",
+      "bytes": 6614
+    },
+    {
+      "path": "docs/qa/r8-20261209/evidence/bili-wechat-r8/operator.jsonl",
+      "sha256": "9717df6883460fd33b681a338b4896329c90d7196785c620b2f455ee46c3a597",
+      "bytes": 272
+    }
+  ],
+  "verified_build_inputs": {
+    "path": "verified-build-inputs.zip",
+    "files": 245,
+    "sha256": "68da18f002b596abb97e41e1a5d270f124d31a213818d594955f1d7de46138aa"
+  }
+}
