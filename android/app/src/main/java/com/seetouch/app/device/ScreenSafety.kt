@@ -21,14 +21,45 @@ internal object PasswordFields {
 
 internal data class SafetyWindow(val owner: String, val id: Int)
 internal data class WindowScan(val window: SafetyWindow?, val safety: ScreenSafety,
-                              val inspectedWindow: SafetyWindow? = window) {
+                              val inspectedWindow: SafetyWindow? = window, val read: LaunchRead? = null) {
     fun verified(current: SafetyWindow?): WindowScan =
         if (safety.status == "sensitive" || window == current) this
         else WindowScan(current, ScreenSafety.unknown("window_changed"), inspectedWindow)
 }
 
 internal data class LaunchSafetyWait(val target: String?, val source: SafetyWindow?, val generation: Long, val revision: Long,
-                                     val deadlineMs: Long)
+                                     val deadlineMs: Long) {
+    companion object {
+        fun windowMs(target: String?) = if (target == null) 6000L else 18000L
+    }
+}
+
+internal data class LaunchRead(val scope: LaunchSafetyWait, val sequence: Long)
+
+/** An older asynchronous scan must not publish a stale unknown after a newer full check.
+ * Never reuse a prior clear for a mandatory read, a different window, or a sensitive finding. */
+internal class LaunchReadOrder {
+    private var sequence = 0L
+    private var latest: WindowScan? = null
+
+    @Synchronized fun begin(scope: LaunchSafetyWait) = LaunchRead(scope, ++sequence)
+
+    @Synchronized fun completed(scan: WindowScan, current: LaunchSafetyWait?) {
+        val read = scan.read ?: return
+        if (read.scope === current && read.sequence > (latest?.read?.sequence ?: 0L)) latest = scan
+    }
+
+    @Synchronized fun report(scan: WindowScan, live: SafetyWindow?, current: LaunchSafetyWait?, takeover: () -> Unit) {
+        val last = latest
+        val read = scan.read
+        val lastRead = last?.read
+        if (scan.safety.status == "unknown" && read != null && last?.safety?.status == "clear" &&
+            lastRead != null && lastRead.scope === current && read.scope === current && lastRead.sequence > read.sequence &&
+            live != null && live.id >= 0 && live.owner == read.scope.target && live == scan.window &&
+            live == last.window && live == last.inspectedWindow) return
+        takeover()
+    }
+}
 
 /** Only an unambiguous launcher label can identify an expected destination. */
 internal fun launchComponentForIcon(text: String, description: String?, matches: () -> Sequence<String>): String? =
@@ -45,6 +76,8 @@ internal object ScreenSafetyScanner {
         val startedDuring = launch()?.takeIf { now() < it.deadlineMs }
         var awaiting: LaunchSafetyWait? = null
         var observedOwner: String? = null
+        val destinationWindows = mutableSetOf<SafetyWindow>()
+        var lastDestination: SafetyWindow? = null
         while (true) {
             var result = inspect()
             if (result.safety.status == "sensitive") return result
@@ -52,8 +85,19 @@ internal object ScreenSafetyScanner {
             val owner = result.window?.owner
             val expected = awaiting
             val scope = expected ?: startedDuring
-            if (scope != null && scope != currentLaunch)
+            if (scope != null && scope !== currentLaunch)
                 return WindowScan(result.window, ScreenSafety.unknown("launch_scope_changed"))
+            if (scope?.target != null) {
+                if (listOfNotNull(result.inspectedWindow, result.window).any {
+                        it != scope.source && (it.owner != scope.target || it.id < 0)
+                    }) return WindowScan(result.window, ScreenSafety.unknown("launch_target_changed"))
+                val window = result.window
+                if (window != null && window != scope.source && window != lastDestination) {
+                    if (!destinationWindows.add(window) || destinationWindows.size > 3)
+                        return WindowScan(window, ScreenSafety.unknown("launch_window_churn"))
+                    lastDestination = window
+                }
+            }
             // A tap on the verified default HOME may have no labeled icon. After an
             // incomplete scan, bind reinspection to the first observed new owner.
             if (expected != null && expected.target == null && observedOwner == null &&
@@ -80,7 +124,7 @@ internal object ScreenSafetyScanner {
                 onLateWindow(inspected, destination)
                 val fresh = inspect()
                 if (fresh.safety.status == "sensitive") return fresh
-                if (launch() != scope)
+                if (launch() !== scope)
                     return WindowScan(fresh.window, ScreenSafety.unknown("launch_scope_changed"))
                 if (fresh.window != destination || fresh.inspectedWindow != destination)
                     return WindowScan(fresh.window, ScreenSafety.unknown("launch_target_changed"))
@@ -94,7 +138,7 @@ internal object ScreenSafetyScanner {
             }
             val baseline = delays.getOrNull(retries++)
             val budget = awaiting?.let { it.deadlineMs - time }
-            val delay = if (budget == null) baseline ?: 0L else minOf(baseline ?: 400L, budget)
+            val delay = if (budget == null) baseline ?: 0L else minOf(baseline ?: 800L, budget)
             if (delay <= 0) return result
             wait(delay)
         }

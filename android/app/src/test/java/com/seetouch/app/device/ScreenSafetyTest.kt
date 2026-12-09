@@ -153,6 +153,78 @@ class ScreenSafetyTest {
         }
     }
 
+    @Test fun coldTargetCanFinishARealTreeAfterTheOriginalSixSecondBudget() {
+        val known = launch.copy(deadlineMs = LaunchSafetyWait.windowMs(home.owner))
+        assertEquals(18000L, known.deadlineMs)
+        for ((slowRead, cause) in listOf(7498L to "missing_child", 11035L to "window_changed",
+                                        8000L to "node_read_failed")) {
+            var clock = 0L
+            var reads = 0
+            val result = ScreenSafetyScanner.settled({
+                when (++reads) {
+                    1 -> WindowScan(null, ScreenSafety.unknown("no_root"))
+                    2 -> {
+                        clock = slowRead
+                        if (cause == "window_changed") WindowScan(splash, ScreenSafety("clear")).verified(home)
+                        else WindowScan(home, ScreenSafety.unknown(cause))
+                    }
+                    3 -> WindowScan(home, ScreenSafety.unknown("missing_child"))
+                    else -> WindowScan(home, ScreenSafety("clear"))
+                }
+            }, { clock += it }, { clock }, { known })
+            assertEquals("clear", result.safety.status)
+            assertEquals(4, reads)
+            assertTrue(clock in slowRead..known.deadlineMs)
+        }
+        val noTree = duringLaunch({ known }) { WindowScan(null, ScreenSafety.unknown("no_root")) }
+        assertEquals("unknown", noTree.first.safety.status)
+        assertEquals(known.deadlineMs, noTree.second)
+        val incomplete = duringLaunch({ known }) { WindowScan(home, ScreenSafety.unknown("missing_child")) }
+        assertEquals("unknown", incomplete.first.safety.status)
+        assertEquals(known.deadlineMs, incomplete.second)
+    }
+
+    @Test fun samePackageCannotCycleThroughWindowsOrCrossIntoAnotherOwner() {
+        for (sequence in listOf(listOf(12, 13, 12), listOf(12, 13, 14, 15))) {
+            var index = 0
+            val stopped = duringLaunch {
+                val window = SafetyWindow(home.owner, sequence[index++])
+                WindowScan(window, if (index < sequence.size) ScreenSafety.unknown("missing_child") else ScreenSafety("clear"))
+            }.first
+            assertEquals("launch_window_churn", stopped.safety.unknownCause)
+        }
+        val foreign = SafetyWindow("other.app", 14)
+        for (scan in listOf(WindowScan(foreign, ScreenSafety("clear")),
+                            WindowScan(foreign, ScreenSafety.unknown("missing_child")).verified(home))) {
+            assertEquals("launch_target_changed", duringLaunch { scan }.first.safety.unknownCause)
+        }
+    }
+
+    @Test fun aLateBackgroundUnknownCannotOverrideANewerCompleteReadOfTheSameLaunchWindow() {
+        val order = LaunchReadOrder()
+        val first = order.begin(launch)
+        val second = order.begin(launch)
+        val late = WindowScan(home, ScreenSafety.unknown("missing_child"), read = first)
+        val clear = WindowScan(home, ScreenSafety("clear"), read = second)
+        fun reported(scan: WindowScan, live: SafetyWindow? = home, scope: LaunchSafetyWait = launch): Boolean {
+            var reported = false
+            order.report(scan, live, scope) { reported = true }
+            return reported
+        }
+        order.completed(clear, launch)
+        order.completed(late, launch)
+        assertFalse(reported(late))
+        assertTrue(reported(late.copy(safety = ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON))))
+        assertTrue(reported(late, live = splash))
+        assertTrue(reported(late, scope = launch.copy(revision = 3)))
+        assertTrue(reported(late, scope = launch.copy())) // identical fields, independent dispatch
+        assertTrue(reported(late.copy(read = null)))
+        val newestUnknown = late.copy(read = order.begin(launch))
+        order.completed(newestUnknown, launch)
+        assertTrue(reported(newestUnknown))
+        assertTrue(reported(late))
+    }
+
     @Test fun ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon() {
         val tap = launch.copy(target = null)
         val clear = duringLaunch({ tap }) { t ->

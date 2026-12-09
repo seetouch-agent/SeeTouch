@@ -61,6 +61,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private var foregroundPackage: String? = null
     @Volatile private var foregroundClass: String = ""
     @Volatile private var launchWait: LaunchSafetyWait? = null
+    private val launchReads = LaunchReadOrder()
 
     override fun onCreate() {
         super.onCreate()
@@ -132,11 +133,15 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 var result = screenInspection()
                 val current = activeSafetyWindow()
                 // An event from a disappearing window can finish after the destination is ready.
-                if (result.safety.status == "unknown" && result.window != current) result = screenInspection()
+                if (result.safety.status == "unknown" &&
+                    (result.window != current || result.safety.unknownCause == "launch_scope_changed")) result = screenInspection()
                 val live = activeSafetyWindow()
                 if (live?.owner != packageName && result.safety.reason.isNotEmpty() &&
-                    (result.safety.status != "unknown" || result.window == live))
-                    TaskController.takeoverFromScan(result.safety.reason, generation, revision)
+                    (result.safety.status != "unknown" || result.window == live)) {
+                    launchReads.report(result, live, activeLaunch()) {
+                        TaskController.takeoverFromScan(result.safety.reason, generation, revision)
+                    }
+                }
             }
         }
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -241,7 +246,11 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     private fun observeLaunch(target: String?, source: SafetyWindow?): LaunchSafetyWait =
         LaunchSafetyWait(target, source, TaskController.state.value.taskGeneration,
-            TaskController.scanRevision(), SystemClock.elapsedRealtime() + 6000L).also { launchWait = it }
+            TaskController.scanRevision(), SystemClock.elapsedRealtime() + LaunchSafetyWait.windowMs(target)).also { launchWait = it }
+
+    private fun activeLaunch(): LaunchSafetyWait? = launchWait?.takeIf {
+        it.generation == TaskController.state.value.taskGeneration && it.revision == TaskController.scanRevision()
+    }
 
     /** Only the resolved default HOME, on the display we observe. Never use cached foreground events. */
     private fun readHomeBinding(source: String, scanned: SafetyWindow?, expected: String? = null): String {
@@ -329,17 +338,17 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         val began = SystemClock.elapsedRealtime()
         var firstUnknown: String? = null
         fun observe(): WindowScan {
-            val scan = inspectActiveWindow().verified(activeSafetyWindow())
+            val ticket = activeLaunch()?.takeIf { began < it.deadlineMs }?.let(launchReads::begin)
+            val scan = inspectActiveWindow().verified(activeSafetyWindow()).copy(read = ticket)
             if (firstUnknown == null && scan.safety.status == "unknown") firstUnknown = scan.safety.unknownCause
             return scan
         }
         val result = if (Looper.myLooper() == Looper.getMainLooper()) observe() else
-            ScreenSafetyScanner.settled(::observe, Thread::sleep, SystemClock::elapsedRealtime, launch = {
-                launchWait?.takeIf { it.generation == TaskController.state.value.taskGeneration &&
-                    it.revision == TaskController.scanRevision() }
-            }, onLateWindow = { inspected, destination ->
+            ScreenSafetyScanner.settled(::observe, Thread::sleep, SystemClock::elapsedRealtime, launch = ::activeLaunch,
+                onLateWindow = { inspected, destination ->
                 Log.i(TAG, "launch window recheck inspected=${inspected?.id} destination=${destination.id}")
             })
+        launchReads.completed(result, activeLaunch())
         if (firstUnknown != null) Log.i(TAG, "screen scan first=$firstUnknown final=${result.safety.status}" +
             " cause=${result.safety.unknownCause} window=${result.window?.id} ms=${SystemClock.elapsedRealtime() - began}")
         return result
@@ -483,6 +492,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 check(root != null && root.windowId == item.windowId && root.packageName == item.packageName &&
                     item.refresh() && item.isEnabled && item.isVisibleToUser && item.isClickable &&
                     covers(item, x.toInt(), y.toInt())) { "Document item changed before dispatch" }
+                launchWait = null
                 item.performAction(AccessibilityNodeInfo.ACTION_CLICK).also {
                     Log.d(TAG, "DocumentsUI item activation acknowledged=$it")
                 }
@@ -585,6 +595,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             val dispatched = controlled(blockOwnUi = true) {
                 if (homeTap != null && liveHomeToken(homeTap.window.owner, activeSafetyWindow()) == homeTap.token)
                     observed = observeLaunch(homeTap.target, homeTap.window)
+                else launchWait = null
                 dispatchGesture(gesture, object : GestureResultCallback() {
                     override fun onCompleted(g: GestureDescription?) {
                         ok = true
@@ -643,6 +654,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             val args = Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
             }
+            launchWait = null
             if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) "completed"
             else if (title != null) "note_write_unverified" else "unknown"
         }
@@ -666,11 +678,14 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     // ------------------------- 全局导航 -------------------------
 
-    fun pressBack(): Boolean = withoutProgressOverlay { controlled { performGlobalAction(GLOBAL_ACTION_BACK) } }
+    fun pressBack(): Boolean = withoutProgressOverlay { controlled { launchWait = null; performGlobalAction(GLOBAL_ACTION_BACK) } }
 
     // The app's task entry uses HOME to leave its own window before observing.
     // This narrow navigation exception never permits screenshots or text input.
-    fun pressHome(): Boolean = withoutProgressOverlay { controlled(leaveOwnUi = true) { performGlobalAction(GLOBAL_ACTION_HOME) } }
+    fun pressHome(): Boolean = withoutProgressOverlay { controlled(leaveOwnUi = true) {
+        launchWait = null
+        performGlobalAction(GLOBAL_ACTION_HOME)
+    } }
 
     /** Explicit notification-control navigation, outside automated task actions. */
     fun dismissNotificationShade() {
