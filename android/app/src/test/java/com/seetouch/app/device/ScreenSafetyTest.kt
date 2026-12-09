@@ -11,6 +11,18 @@ class ScreenSafetyTest {
             { it.kids }, maxNodes, maxDepth)
 
     @Test fun missingRootIsUnknown() { assertEquals("unknown", inspect(null).status) }
+    @Test fun transientTreeSettlesButPasswordAndPersistentUnknownStayBlocked() {
+        fun run(vararg statuses: String): Pair<String, Int> {
+            var reads = 0
+            val check = ScreenSafetyScanner.settled(
+                { ScreenSafety(statuses[minOf(reads++, statuses.lastIndex)]) }, {})
+            return check.status to reads
+        }
+        assertEquals("clear" to 2, run("unknown", "clear"))
+        assertEquals("unknown" to 5, run("unknown"))
+        assertEquals("sensitive" to 2, run("unknown", "sensitive", "clear"))
+        assertEquals("sensitive" to 1, run("sensitive", "clear"))
+    }
     @Test fun missingChildIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(null))).status) }
     @Test fun limitIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxNodes = 1).status) }
     @Test fun depthIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxDepth = 0).status) }

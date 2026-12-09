@@ -202,6 +202,14 @@ object TaskController {
         finishResult("{}")
     }
 
+    internal fun scanRevision(): Long = synchronized(control) { control.revision }
+
+    internal fun takeoverFromScan(reason: String, generation: Long, revision: Long) = synchronized(control) {
+        val state = _state.value
+        if (state.taskGeneration == generation && control.revision == revision &&
+            control.mode == TaskStatus.RUNNING && state.pendingConfirmation == null) requestTakeover(reason)
+    }
+
     fun requestTakeover(reason: String = "用户选择我来操作") = synchronized(control) {
         if (!control.active || control.mode == TaskStatus.STOPPED || control.mode == TaskStatus.TAKEOVER ||
             (control.mode == TaskStatus.PAUSED && _state.value.recoveryCategory.isNotBlank()))

@@ -117,16 +117,15 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             pkg != packageName && sensitiveScanJob?.isActive != true) {
             // Node reads can involve hundreds of remote calls. Never block overlay removal/callbacks on main.
             val generation = state.taskGeneration
+            val revision = TaskController.scanRevision()
             sensitiveScanJob = overlayScope.launch(Dispatchers.IO) {
                 // A target event can precede focus moving to our confirmation
                 // overlay. Our own UI is not a target-screen safety finding.
                 // Native dispatch still performs its mandatory safety check.
                 if (rootInActiveWindow?.packageName?.toString() == packageName) return@launch
                 val reason = screenSafety().reason.takeIf { it.isNotEmpty() }
-                val current = TaskController.state.value
-                if (reason != null && current.taskGeneration == generation &&
-                    current.status == com.seetouch.app.task.TaskStatus.RUNNING && current.pendingConfirmation == null &&
-                    rootInActiveWindow?.packageName?.toString() != packageName) TaskController.requestTakeover(reason)
+                if (reason != null && rootInActiveWindow?.packageName?.toString() != packageName)
+                    TaskController.takeoverFromScan(reason, generation, revision)
             }
         }
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -198,6 +197,11 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     }
 
     fun screenSafety(): ScreenSafety {
+        if (Looper.myLooper() == Looper.getMainLooper()) return inspectActiveWindow()
+        return ScreenSafetyScanner.settled(::inspectActiveWindow, Thread::sleep)
+    }
+
+    private fun inspectActiveWindow(): ScreenSafety {
         return try {
             val root = rootInActiveWindow ?: return ScreenSafety.unknown()
             val pkg = root.packageName?.toString()

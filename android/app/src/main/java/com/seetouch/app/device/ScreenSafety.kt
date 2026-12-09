@@ -21,6 +21,18 @@ internal object PasswordFields {
 
 /** A bounded traversal must report unknown when any subtree was not inspected. */
 internal object ScreenSafetyScanner {
+    /** Transitions can temporarily detach a root or a child. Each retry must
+     * fetch a fresh tree; only a complete inspection can return clear. */
+    fun settled(inspect: () -> ScreenSafety, wait: (Long) -> Unit): ScreenSafety {
+        var result = inspect()
+        for (delayMs in longArrayOf(100, 200, 350, 500)) {
+            if (result.status != "unknown") break
+            wait(delayMs)
+            result = inspect()
+        }
+        return result
+    }
+
     fun <T : Any> inspect(root: T?, read: (T) -> SensitiveScreenDetector.Node,
                          children: (T) -> List<T?>, maxNodes: Int = 400, maxDepth: Int = 30): ScreenSafety {
         if (root == null) return ScreenSafety.unknown()
