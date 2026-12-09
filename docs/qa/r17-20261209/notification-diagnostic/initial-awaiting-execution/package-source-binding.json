@@ -1,0 +1,18 @@
+{
+  "reference_app_run": "dispatch-r17",
+  "app_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "main_build_test_apk_sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+  "main_build_native_source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+  "diagnostic_test_run": "qa-notification-r17",
+  "diagnostic_test_apk_sha256": "b554efe5b4450a464445a60beb787e903cc4e1a70ae1a86b87e16989d50e35cb",
+  "diagnostic_native_source_sha256": "d296fff0d9001ea20c8e01f8daaaa9d7fe329fe9c043169d2882ef8e99a6ff27",
+  "actual_local_app_and_diagnostic_test_bytes_verified": true,
+  "current_sources_match_each_build_manifest": true,
+  "matching_noninstrumentation_inputs": 231,
+  "noninstrumentation_input_mismatches": [],
+  "test_build_tasks": [
+    ":app:assembleDebugAndroidTest"
+  ],
+  "production_app_rebuilt_by_test_only_run": false,
+  "runtime_execution_receipt_included": false
+}

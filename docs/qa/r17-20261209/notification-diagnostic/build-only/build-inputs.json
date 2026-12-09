@@ -1,0 +1,986 @@
+[
+  {
+    "path": "android\\.gitignore",
+    "sha256": "b5ada53f6e04c40983dd9128f8fe4602417b3ff6a1f2f1772fd0a3e0866c895a"
+  },
+  {
+    "path": "android\\build.gradle.kts",
+    "sha256": "8c18c81a83432a3983cf5a107520aaa8df0e1db89eb8a69c7bde50b4c939334c"
+  },
+  {
+    "path": "android\\gradle.properties",
+    "sha256": "9a79208603b99a88174502c96307e4a5b57c4870c7d84b091907c0bc98a1634a"
+  },
+  {
+    "path": "android\\gradlew",
+    "sha256": "3238afb2aed5cb16eb7d6718077e7138059108f007b54179e9cc157c5a6e0e89"
+  },
+  {
+    "path": "android\\gradlew.bat",
+    "sha256": "94102713eb8fb22d032397924c0f38ab2da783ba60d07054339f1190a0c4e2cd"
+  },
+  {
+    "path": "android\\README.md",
+    "sha256": "9853010d3acbdd64730cc502c60de04f7409942e86bb322358b1429d7cf089c6"
+  },
+  {
+    "path": "android\\settings.gradle.kts",
+    "sha256": "f6d05d8b2d72ad311dcbf4c6b4e1a10902798d2780f4134d35995bc934bd79cf"
+  },
+  {
+    "path": "android\\app\\.gitignore",
+    "sha256": "5c3174b74edc6f2b9e0743594b8bd3c7f31e4f4405758cc9872b3fe1de1d28b4"
+  },
+  {
+    "path": "android\\app\\build.gradle.kts",
+    "sha256": "e05767df50497ce0a67595885429af32543de5f1b9f060183d40118909d504d9"
+  },
+  {
+    "path": "android\\app\\proguard-rules.pro",
+    "sha256": "059aabd53548e63d73c1c3d3f842971ef71f9cf32ead08f381d487565dc093f7"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\AndroidManifest.xml",
+    "sha256": "e865ff56e0eaf5e400f8b4c82aaf42935db2cebe1506eaecee0ce17cd532f42a"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\assets\\password_native_gate_probe.py",
+    "sha256": "aad48540fa0e3c004617715e47a9318845138dabb5f380c61735f0fe078838f1"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\assets\\password_safety_probe.py",
+    "sha256": "02cad18833854a34f5ecc94f68a6cfe826564797b9866c53972c73f07c4830a3"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\assets\\process_recovery_probe.py",
+    "sha256": "187a1c75a042f7b4a62d25da6e61789ad2c2285407b8a0a2d824e6fea002e07c"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\assets\\recovery_control_probe.py",
+    "sha256": "4965dba79ab466dd63c82c48e61b9c8edef1ba813128c82989da814a0accb52f"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\ApprovalReuseAfterTakeoverTest.kt",
+    "sha256": "2fc4f6b277b8156614cb65ea6b318424d76d56dc94a542dd67d1a8cd8aa5b056"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\ConfirmationOverlayOpenTest.kt",
+    "sha256": "4f50ceb619f318a151d2730f585910204410f782a203db7c78a54c40e7678250"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\ExampleInstrumentedTest.kt",
+    "sha256": "8cbf01efbe80019c902da829fe686167c72cbe9ddb8f280116733e66b075eb7c"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\NativePendingConfirmationInstrumentedTest.kt",
+    "sha256": "d296fff0d9001ea20c8e01f8daaaa9d7fe329fe9c043169d2882ef8e99a6ff27"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\NotallyTitleInputTest.kt",
+    "sha256": "6ba8be61036f4d399ba5189076ac3f2c1606ebb9f1532460a18bc7d116f99e72"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\PasswordProtectionInstrumentedTest.kt",
+    "sha256": "8bafb225d36bfe92738723a41db891629169d1fed2246626f77afb8c972ea9fc"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\ProcessDeathRecoveryInstrumentedTest.kt",
+    "sha256": "70f55dfc3d38465f04edad0cc95493a727c65bbb9fb94b45efbe92a6aff8d34d"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\app\\SystemRecoveryInstrumentedTest.kt",
+    "sha256": "98d84ad3d72615d4a09d1f6d52e1d3bc31ced4ece01836e786b716fc47df870c"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\fixture\\PasswordFixtureActivity.java",
+    "sha256": "4520dd49d5c338205a5505afd359d35cb6e3b318b37c05116853e83113963e67"
+  },
+  {
+    "path": "android\\app\\src\\androidTest\\java\\com\\seetouch\\fixture\\PendingConfirmationFixtureActivity.java",
+    "sha256": "acce6e5d196671f9c0a8e51330e35088bf6070e7ad9004ae764d6b4a9a2d324a"
+  },
+  {
+    "path": "android\\app\\src\\main\\AndroidManifest.xml",
+    "sha256": "c6cd2db25babe91c726154061ec228e9392984fbceba27e6461c6623a311e46b"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\SeeTouchApplication.kt",
+    "sha256": "4286b7bbd896a8aac97c5039dc6081b8f618651fe394469ee27d6f8c400bfea1"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\appindex\\AppEntry.kt",
+    "sha256": "35977e3d073678fb482d93d2fb330c41a4f21a10123b01a45f938ca53a6be2f1"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\appindex\\AppIndexJson.kt",
+    "sha256": "8ae1ccef9c76d00456bab7c8904be6462d401112f0eca007dd0833d4e8160dbe"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\appindex\\AppIndexProvider.kt",
+    "sha256": "fec50a3f79e13eea42b351b2cbc21dcb586653bddae22c9969dbe5c266722f6b"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\appindex\\PackageManagerAppIndexProvider.kt",
+    "sha256": "82f07651c8ebb5eca201e872c8730858ad7da34536ffe11ed62c1c000c02cd45"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\bridge\\DeviceBridge.kt",
+    "sha256": "ab939765bf99f85c3e2a5cbb4be7051166c632e0a17dcaa5b2ef795afbd6dd3e"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\device\\AccessibilityGuidance.kt",
+    "sha256": "122e928417e7d33e680b13748585779b696de48c9f84ce24f5b42e388a1b018c"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\device\\AccessibilityStatus.kt",
+    "sha256": "efd79e08e7edf3a4d1b1a710ec13ba05d35b4baddd9744cfce1ab45933a89c3c"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\device\\ScreenSafety.kt",
+    "sha256": "2b84d9f70e5a1bc72ec94f0f0d1ce0c54bda2eb6765a968d40a12d9960bcae95"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\device\\SeeTouchAccessibilityService.kt",
+    "sha256": "671868d15c8d62ce12ef2487ffea54bcbf0d2ce7b007bf58112266f6cabbb57f"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\device\\SensitiveScreenDetector.kt",
+    "sha256": "6375c22c793402d2dae8297f5a733ee134b0caa12f9a8369ba0f7f541efbfc39"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\device\\UiNodeFlags.kt",
+    "sha256": "93df4b206cfa3fbc5666a7e01ca1d0f60625e9c7ceb3cb880a86347ee6958f7e"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\diag\\PythonSelfTestActivity.kt",
+    "sha256": "4fdb88599b9efd97e35b9e44f077f4fb43c5a9a15e046fb9868e4def3a8e7df2"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\diag\\TaskRunActivity.kt",
+    "sha256": "458b91b2fe00b37490eccdf15c90b69ad31b2cdd34d5fb64a3d60b68d25980f3"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\export\\AppIndexExporter.kt",
+    "sha256": "2f637f63292a2f89877f376fa89339f4296ed04f419a9b6624edf2b1679ae2e8"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\export\\FileAppIndexExporter.kt",
+    "sha256": "7d0cf9957558758d665b1267efe812fc49f8fb5e427ba699fc6afc3a5f1e1d8d"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\export\\LogcatAppIndexExporter.kt",
+    "sha256": "fe28e842c612d1f24e82b0c94bb5a1412c3689a7500d512846ed1f00eaf3bd94"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\helper\\AppListExportActivity.kt",
+    "sha256": "84c4406cd96498788d85982a06559d79d0efd4c799289e779bb9d99a281dca0e"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\history\\HistoryCleanupBootReceiver.kt",
+    "sha256": "9ac55b63d28442d1573126705199b0b871b9d6c4b24e6e351c5e4e08efb31550"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\history\\HistoryCleanupScheduler.kt",
+    "sha256": "4f6401a14a577547787272a0256a0dfe3fbafb0d329287c890dc5016f7f8e78a"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\history\\HistoryCleanupService.kt",
+    "sha256": "a80f60805ef3b23de55429b6a273f58d094dddf995e6585cfba9aed5c225e244"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\history\\HistoryClient.kt",
+    "sha256": "e9c73ec838361dc0fb81a3114ece86874939373879b1c7f50674bdb1dd5a7801"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\history\\HistoryExportFiles.kt",
+    "sha256": "fb2a15137ee34679248b7ec569c007046acf8eed882df4a9bc4e57d391113367"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\history\\HistoryModels.kt",
+    "sha256": "4fa1a42495a73024221bd93f8121624a41720f5321ee5f292d0194e66edc8c40"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\history\\HistoryPresentation.kt",
+    "sha256": "9ddc50ba5d2ddd8aa1b9a1a3ba0655e8345218ca2fe2d04355bf658fd2ff8320"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\overlay\\FloatingTaskEntry.kt",
+    "sha256": "7943b45a75de06574e74d4c4398bbce69bea3221acc2c93212a0534c754175b1"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\overlay\\OverlayOperationGate.kt",
+    "sha256": "30ef8b187e84af69f929225e88fbb0557f577d6ea74dae527ca878e45aa088a9"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\overlay\\OverlayVisibility.kt",
+    "sha256": "f7f5464791a7b8e84a0c0ecb2b2c491a0862a094640b62ede3a7d69290e7962c"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\overlay\\TaskProgressOverlay.kt",
+    "sha256": "e1687286393a729dc621c4eb802d5b425b72a65d610bd09d55d8515824ce3045"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\settings\\AppSettings.kt",
+    "sha256": "7262ba9d594831ebb2916d5fa66a703ab15adc9183198693674d5deb88aa9c3f"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\settings\\HostAccount.kt",
+    "sha256": "2a63113f4f2585a9e0d2ed03b761644c6bbe73f66dfa9fdc3274065d45e1bfa7"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\AgentMemory.kt",
+    "sha256": "7b320d72dbdf89be9062254400168a9741849b0b39f3615c7101c70f8f541788"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\ConfirmationGate.kt",
+    "sha256": "401f588da3130aadee0d9da3033fbb1f098f6e88a3c4966fb8f7f502fcb97767"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\CredentialPrivacy.kt",
+    "sha256": "f77caf43081649c1acadf0b2a924acea0a9d79cbfdec7e753b006dfcf11b3f08"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\NotificationContent.kt",
+    "sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\QuestionWaiter.kt",
+    "sha256": "744a4434c18ea315bf5ee715f8638e226ac5e797ade9039ca7f63a444d9563c3"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\RecoveryCandidate.kt",
+    "sha256": "5199a8b208d569447c0676edac49733215593e5c7532cd8a9714e7acfe7b620e"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\RecoveryPolicy.kt",
+    "sha256": "34873b42f40323c502d10222405d5af750b4ef31d37218a36aa3f91337a11e85"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\ResultSpeaker.kt",
+    "sha256": "44351c05be0c386368c6b1784c7eb88e00e936aefe94b2b60d9ff9c17e3ec0e4"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\SystemInterruptionMonitor.kt",
+    "sha256": "0bccb18b837feb3606697958c8ca7097aa0ac80bdcbaf0eb718349118ff96dca"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskControl.kt",
+    "sha256": "6469338b37984c3a48684ac689ea4d89252248d9493d59fbb9821f1447ed8b70"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskController.kt",
+    "sha256": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskExecutionService.kt",
+    "sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskProgress.kt",
+    "sha256": "c86cec7f2cd61db3d783c274c3b0b4c2d5c745336acb742202bafb0d245c0f37"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskResult.kt",
+    "sha256": "2ec2a4dbfc65d8744a561bc269d438864e123c3ac6e17de97cadc219f539cfbb"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskResultStore.kt",
+    "sha256": "79491e061f2a976f9ed1522990a3e955288de2eae01b1e13e455abd02db49d95"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskScreenPolicy.kt",
+    "sha256": "b8f630490f2f1896a42d03ea4a05ff07a3135bdf28e200dc6b0442afd30ed370"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\task\\TaskState.kt",
+    "sha256": "8638c2e3cf15ea937b20d0651a6113292bcd2f96b766cf5a610fb98d3fca4519"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\AccessibilityOnboarding.kt",
+    "sha256": "887ba96f882d5b6c40022d8be82e1e6debb0cbf49a5adb45190964a71add6ac3"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\AgentMemoryScreen.kt",
+    "sha256": "189c0f120f1cb43850042dfa17a86b413fc0aae55bd3bc8534cb1daee9f419e7"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\ConfirmationCard.kt",
+    "sha256": "b077f7f08154fa869de79fe8607d4d7a3f305b7d11a579f2208328df8dc11b1b"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\ConnectionTestButton.kt",
+    "sha256": "a452df31296e328fdb263e65d8904ab9ee3e1b0ad704cad8d5a84a576f12adfa"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\HistoryScreen.kt",
+    "sha256": "92766922b71afb9d916774646b395b6b8b12c1fcb9edc83bae28a4bb10615367"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\HostLoginActivity.kt",
+    "sha256": "fb60f0c542345f1e2782908d079af4208c3e1bbea83d92d0105eb3db26e67a16"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\MainActivity.kt",
+    "sha256": "fe9087177f62a75e8770baaf8f042ac4ba09cb482e1bedc5910446d5b5795339"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\MarkedScreenshotView.kt",
+    "sha256": "1d0dbbb88fb193ae197ddf51a91254ab3c7e091e40fe8f5d9840bd7e9db1967c"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\RecoveryScreen.kt",
+    "sha256": "9fd58315a061309154ff259ca87099edc6d86ed07c3c11f5f756efa7ede11895"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\ResultCard.kt",
+    "sha256": "5656f9340f8f0ab48a8d8cb495aec3357c92ff32e20a39d42e1e28d7b086f91a"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\ScreenshotViewport.kt",
+    "sha256": "7552ad6d8fc7727543d8d284d366e08ace61fa9924f1b40cbf03f6b01e9df80e"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\SeeTouchTheme.kt",
+    "sha256": "66f3ac568845d26a671904d1cacb6ac1f897adae950d7e8502ab4dab24b61843"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\SystemBars.kt",
+    "sha256": "1a05528641fc32f0decdc6967f343b552c95da07190258163e7c6d5cd5bcea5f"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\TaskInteractionControls.kt",
+    "sha256": "9a6bc5b0829d6f76407c57cfb9f366e9f2ab274292fe06a93b15984cde6976ee"
+  },
+  {
+    "path": "android\\app\\src\\main\\java\\com\\seetouch\\app\\ui\\VoiceReplyActivity.kt",
+    "sha256": "31f9706711f12b01c532b426e22449a9b89cc9b87912171e3c50f1bb58a6a404"
+  },
+  {
+    "path": "android\\app\\src\\main\\keepRules\\rules.keep",
+    "sha256": "cd9f36ade2d8604e1b7cf24eff5b171f9c0816c0aa013ba7eb55be4fe2e1dac7"
+  },
+  {
+    "path": "android\\app\\src\\main\\python\\seetouchapp\\__init__.py",
+    "sha256": "18491724ebbcfaa02f489717708880cc8468d5e5e01febb1b29600f38a341a52"
+  },
+  {
+    "path": "android\\app\\src\\main\\python\\seetouchapp\\connection_test.py",
+    "sha256": "ee7d121de5a40609f07021b37e55e42aeaabb4563496a760dcb711082a5c81c8"
+  },
+  {
+    "path": "android\\app\\src\\main\\python\\seetouchapp\\history_entry.py",
+    "sha256": "2ee749adde5b125e5c29f403476abf562dac06ba7baa837fb085e1d11acb7a41"
+  },
+  {
+    "path": "android\\app\\src\\main\\python\\seetouchapp\\memory_entry.py",
+    "sha256": "af274e68c333541b3416f265d40fb7b6e4533ba4837f3fd530b3fd9563a842b2"
+  },
+  {
+    "path": "android\\app\\src\\main\\python\\seetouchapp\\recovery_entry.py",
+    "sha256": "ff8830a1f2b585b0bb9b0ea634415f3d0814342d9fe23f63690ffe669e29da3c"
+  },
+  {
+    "path": "android\\app\\src\\main\\python\\seetouchapp\\selftest.py",
+    "sha256": "03cd1e7b9f869a3d18ad9098a7be2dfea7c352a72f0df40b32f9a59316d8dbd4"
+  },
+  {
+    "path": "android\\app\\src\\main\\python\\seetouchapp\\task_entry.py",
+    "sha256": "678c179927d6082e80094382624eacd5117a1329450305b9299c945ff9a26168"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\drawable\\ic_launcher_background.xml",
+    "sha256": "ed423c73a6f40a4d2909f0901e60527b3a807cd59e1b5593bcaae1808b1c6321"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\drawable\\ic_launcher_foreground.xml",
+    "sha256": "01d1a6a6c1234eb7fe270d097eb283d72b9c95ae5118886f1b6573aad280f1f7"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\drawable-nodpi\\seetouch_orb.png",
+    "sha256": "665c98fdd5bc828bd63fe905404ff783a130a3e887f45cceba95523eed86a489"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-anydpi\\ic_launcher_round.xml",
+    "sha256": "88f7653499ef524126ea5018a99baf9cc3269e7e584d6205dfdd76db39f39cc0"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-anydpi\\ic_launcher.xml",
+    "sha256": "88f7653499ef524126ea5018a99baf9cc3269e7e584d6205dfdd76db39f39cc0"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher_round.webp",
+    "sha256": "1ed73f5341a69d3b41c7e02e126803f50cc8c3284adf4bbb737f0c93577aef07"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher.webp",
+    "sha256": "dd00996198640ed28fbc09cdcd7a3807cf8707f3eb255b659634da3ca6a6ff01"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher_round.webp",
+    "sha256": "4e2c58b91de01130e6479e00cbbaaf6e77cd961dd2c8e303cf13cd077fa92632"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher.webp",
+    "sha256": "846219e6f72fe9a6c104ca8919cbee36a101e7d2ff8da9da67b689a5888f060d"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher_round.webp",
+    "sha256": "91b490aef86574901137f0a252272e1f1add99c1ad709e0696ed68929b88d261"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher.webp",
+    "sha256": "398340dad816fc9a6338cb151a8cf1e45b926f9bfb70628b24c4bd2523cc94d4"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher_round.webp",
+    "sha256": "3009fad079f5772f30ecd767f98924367fbe0f81c30048d672d4fda2d5ca7d12"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher.webp",
+    "sha256": "58ae87fa0c5b5d1562d27fd648d2c061553fe20e3ed570bde588162d01ea7a27"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher_round.webp",
+    "sha256": "5faf033745c8c882c43bb1b372d4e4a5890caec63d9892a2e756c954108b85dc"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher.webp",
+    "sha256": "f98fef5bc3bfe5b65692c40ad1cbae2bec4faf9f1b249c397626740db71b62d8"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\values\\colors.xml",
+    "sha256": "b5626527d503417f0d8e5b1e08f338de7b31173bf0e122815f03e64932adbd88"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\values\\history_strings.xml",
+    "sha256": "0399aafd1313479b78fe46ebf3dc2138fbcd2f85c5e397ebc26976cf54604f91"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\values\\strings.xml",
+    "sha256": "e91aea6450b2e3974327346994d2e0b56355a7b45b45259428968ac61f8c5577"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\values\\themes.xml",
+    "sha256": "0b15137b04a51126a09523513579756fe3383bf2796c490b7a3e62e25f928e16"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\values-night\\themes.xml",
+    "sha256": "470ffc19fd4c94ec382c18182b0a4840765db72458797efdc650ba63a8439174"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\xml\\accessibility_service_config.xml",
+    "sha256": "df95ff4e1742b3a18555628c0b58fcdd03a67974238f7acd121a8f0af333812f"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\xml\\backup_rules.xml",
+    "sha256": "e751b41fb2cd2b62ca7fd4340a78ed4b820919ca2906c6d2665d7ef50ba31992"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\xml\\data_extraction_rules.xml",
+    "sha256": "a3859533db43cbfc4f07e4bf0321f2628e34597165dd50b7b17a85ff12bbaf1a"
+  },
+  {
+    "path": "android\\app\\src\\main\\res\\xml\\history_share_paths.xml",
+    "sha256": "25a889b42ac26cd6dd5ab35924550d7e737df5f1ad5ba161b7fb1438a05ba5c7"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\ExampleUnitTest.kt",
+    "sha256": "bfef60918a88077437234829eff8214431b5e8bd36fc57201f1d9995e8a84c5e"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\appindex\\AppIndexContractTest.kt",
+    "sha256": "4e762787d81268832a19a75cd208cc727e2696d44ccb7f51b3cb2171ec7f4536"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\device\\AccessibilityGuidanceTest.kt",
+    "sha256": "56c3d1a4cb08b3956a386d69c1a5f9bb26b049bf1acb1a28b7798b1c167f29b9"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\device\\ScreenSafetyTest.kt",
+    "sha256": "487bf58f7868890b242018081d5b952b880b5d2c4933fdf771ef28fa00d016ef"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\device\\SensitiveScreenDetectorTest.kt",
+    "sha256": "71af37d1311d24606e05b9dc182e986949af6aabea89b1771886e6d13c00647a"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\device\\UiNodeFlagsTest.kt",
+    "sha256": "60d5a5890d4cc3f2af7a505e453b8fc5c713ba14f79c533bdbf6d2842f1c5345"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\history\\HistoryCleanupBootReceiverTest.kt",
+    "sha256": "033c1c082b93b7b459253ad85f8b485f3da8f66c76b2726ee4aab372630ba4ea"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\history\\HistoryDeleteResultTest.kt",
+    "sha256": "874132447a8fbc0dd93f593af119abfbf56152a4d2fe112a550970a953bb1e2d"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\history\\HistoryExportFilesTest.kt",
+    "sha256": "b43fed09f1db34b8458beac7a70404080ac06a5b58e3274480c9eb5e01d93cf8"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\history\\HistoryModelsTest.kt",
+    "sha256": "9218c6bd9dc1c81b7fc193309a34c58079922e239dee2ce412ff1475428568db"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\overlay\\OverlayOperationGateTest.kt",
+    "sha256": "5efd0212f520412a909992be7eb0ac6e13f6c5439e626e090dea4d164d8dde6b"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\overlay\\OverlayVisibilityTest.kt",
+    "sha256": "71771e5cc8a2a64bf9ffecd7e1637173c52f36e2e2b82412022e376babb080ab"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\settings\\AppSettingsTest.kt",
+    "sha256": "7dee9c3a8ba120f870a5c6af024f070b12f5baf646426401b604f5385276d3d0"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\settings\\HostAccountTest.kt",
+    "sha256": "17fb8e4225ea547e3f6f960fee6cb07f2e4dde48849eae1606297f4a46640f1e"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\ConfirmationGateTest.kt",
+    "sha256": "48ab204da66f138ffdfa198bcf35eede7031e6c27d27d0507531adf9a8ac18c9"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\CredentialPrivacyArtifactTest.kt",
+    "sha256": "c44e68696dd2b061749a82751c5a8565c7053e5d11e1f16c81bac39a8ceb1b99"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\MemberCSafetyTest.kt",
+    "sha256": "00afb4dd57f83fde01b704f435893289933e9072ea7ce32434850a8638b739d1"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\NotificationContentTest.kt",
+    "sha256": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\RecoveryCandidateTest.kt",
+    "sha256": "cef06b6a0c012f8bd369d6c07f0c6b07add99fb2ea240388fe16fc9daab4dd83"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\RecoveryPolicyTest.kt",
+    "sha256": "3d36f7c527666cd3e4551e1f8e09e854f2a486a8485448de9f4bf7b1b7fe7b98"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\SettingsLabelPrivacyTest.kt",
+    "sha256": "084bfaebdbacbafd227c630e628142d39170259ff710a2a115d99656bedbdc2f"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\TaskControlTest.kt",
+    "sha256": "2ee77e391c391dac2c9b8f4accf85a16adf3605c3690fb9540b41907d9c09357"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\TaskProgressTest.kt",
+    "sha256": "a5f61fee578ac0572e393ef7410e3d7b8e20d202e277d5c63f6a1bad8d9d4881"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\TaskResultStoreTest.kt",
+    "sha256": "ed7a5033390630d96b8ef207123603de0f95c8828107eabe82809d69f3c13351"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\TaskResultTest.kt",
+    "sha256": "a6d60c9e310e925e8693224d17d74e957df79ff158c5207c2ea1f17784046c74"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\task\\TaskScreenPolicyTest.kt",
+    "sha256": "9a97aca3f25efad31083a696cace87c7db6d746feaf17a5c9320e42efb4a96db"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\ui\\ScreenshotViewportTest.kt",
+    "sha256": "f90d6eec226c92a10cc405fc270df7d503dd183da23ca9ace8785096b6f71304"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\ui\\SystemBarsTest.kt",
+    "sha256": "3f5a2f4f16d88d7f66bfcb0b5ead563892107dfc847e286782b8818f0479c921"
+  },
+  {
+    "path": "android\\app\\src\\test\\java\\com\\seetouch\\app\\ui\\TaskInputValidationTest.kt",
+    "sha256": "983a0b33a03b6a0d0cbe3326c3021f731b7143b4309cbfe873f04f8065be0b2d"
+  },
+  {
+    "path": "android\\app\\src\\test\\python\\test_recovery_entry.py",
+    "sha256": "bac28bbf83adfdc545fc902a7cf28577bf017f38c05a665f4d170aed13505c0b"
+  },
+  {
+    "path": "android\\gradle\\gradle-daemon-jvm.properties",
+    "sha256": "231649d2f8e8dc24310f18c921e3ae33fd2715b7f48a7ddcaf27a85003e0729a"
+  },
+  {
+    "path": "android\\gradle\\libs.versions.toml",
+    "sha256": "de1eb91014477a46745a16e80adfaeb4e40f33fb314e72129351e8e70f3874b7"
+  },
+  {
+    "path": "android\\gradle\\wrapper\\gradle-wrapper.jar",
+    "sha256": "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3"
+  },
+  {
+    "path": "android\\gradle\\wrapper\\gradle-wrapper.properties",
+    "sha256": "d2c6e6224c397802b437e1bec5bde6959ddd15684d870a37d9a8508debbb990c"
+  },
+  {
+    "path": "release\\README.md",
+    "sha256": "eb61bd89527876d44ae0282693720ba1eaa950933487f0ca09b70296c2e15500"
+  },
+  {
+    "path": "release\\version.properties",
+    "sha256": "c8ab9cece5a577c52a36e9555bdb1a5112c2c079577db5f6f0215ff51e54b229"
+  },
+  {
+    "path": "seetouch\\__init__.py",
+    "sha256": "f43e06c042634adc75ef1736e129af0ffb36e5904bd0299e2164a6218e3a0579"
+  },
+  {
+    "path": "seetouch\\__main__.py",
+    "sha256": "b31492c9a607824667e7d96142fa836fd7f81f9a9d3b1959f7de763327875e28"
+  },
+  {
+    "path": "seetouch\\config_unified.py",
+    "sha256": "c8adfd93d2e2e293d70368df368081ec39e7abb27547cf09cbfa84b15d5e8cdd"
+  },
+  {
+    "path": "seetouch\\config.py",
+    "sha256": "10c5afd72a35dbaca82481f99d41759e95db0fa0f5152e200c4640785cbacbd7"
+  },
+  {
+    "path": "seetouch\\logging_config.py",
+    "sha256": "27c63c59b5f3688b73b7a558d37632c810b6bbe682c9587021082d1e82ad381b"
+  },
+  {
+    "path": "seetouch\\cli\\__init__.py",
+    "sha256": "d25252c457dafa6f1f11bf664d7ba2ee159ae237987faeb0a2ac9d3291e8193f"
+  },
+  {
+    "path": "seetouch\\cli\\interaction.py",
+    "sha256": "558bfe0a88f52c6978e9e71221d7e83674081b197a6d7d975976ecb11336c92e"
+  },
+  {
+    "path": "seetouch\\cli\\main.py",
+    "sha256": "7be0b0e39ea155f37dad3e24bb2ffec93b46d155fe8cc7df640b32cc81c5ec2d"
+  },
+  {
+    "path": "seetouch\\core\\__init__.py",
+    "sha256": "d38edfeffcd4276fdb82c70eedd7e746e87fc99376282f48ba782e53b240cd8f"
+  },
+  {
+    "path": "seetouch\\core\\action.py",
+    "sha256": "389ceae470518de562e278237e3f785c1d8766f6b14d22c21e6283b99ea30587"
+  },
+  {
+    "path": "seetouch\\core\\app_context.py",
+    "sha256": "60ff95ea77acc5cf22fcc822e6e2773e71dd1d706796a95080678fcb5d93db1d"
+  },
+  {
+    "path": "seetouch\\core\\control.py",
+    "sha256": "a7441d902d1b38f9715ea3b788b0ed295d5b9566fd4b28eb65aa8f899d984549"
+  },
+  {
+    "path": "seetouch\\core\\event_bus.py",
+    "sha256": "953f552758d43af9a699b1c207628b47ce5a9cf0ea9846521f3e7999cdd1a232"
+  },
+  {
+    "path": "seetouch\\core\\exceptions.py",
+    "sha256": "c9769abaae659cc5efde4329569b610d248ea73f55f06b33af5cfd359c9520fc"
+  },
+  {
+    "path": "seetouch\\core\\execution.py",
+    "sha256": "f4bb8fd3a4beeb36ed56ed8705ba07f43be6f3534e5dea1d7a9188aea81f4b5a"
+  },
+  {
+    "path": "seetouch\\core\\interaction.py",
+    "sha256": "2466242fe56d2f47d64ca24a87261d5ea33afcbcdc619a2eff9b4bdce3275e5e"
+  },
+  {
+    "path": "seetouch\\core\\log_bridge.py",
+    "sha256": "9d6cbe3a61e14a67531db38999898c4815817d8ed2c5d259ab224a2032f559c7"
+  },
+  {
+    "path": "seetouch\\core\\outcome.py",
+    "sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a"
+  },
+  {
+    "path": "seetouch\\core\\popups.py",
+    "sha256": "c8f82e40c6b27a8a5678154feb4610e09cfcd71fad60cb58c5559daa8b1d96de"
+  },
+  {
+    "path": "seetouch\\core\\recovery.py",
+    "sha256": "6ab06445c998b30c5cde22e3b11d0fd017d91624177906f7675c500fbbc59e7d"
+  },
+  {
+    "path": "seetouch\\core\\runner.py",
+    "sha256": "56c906185897de09f8a4b21f8c1f23c9c3b706a44097fd4c0c05ebc375c65700"
+  },
+  {
+    "path": "seetouch\\core\\session.py",
+    "sha256": "e632b90a0044ba98068e2fda8c9c23c530b1d72f3cc4980e402f8ecfbc497149"
+  },
+  {
+    "path": "seetouch\\core\\task.py",
+    "sha256": "9752d8580c1e04e2348e8105395714f9562e1bc2edba18c57dd7ecf37a8e6fbb"
+  },
+  {
+    "path": "seetouch\\debugger\\__init__.py",
+    "sha256": "8b422e72589d15a184283505960ed7458bccf6e32c6838d8ca154356d905f307"
+  },
+  {
+    "path": "seetouch\\debugger\\access.py",
+    "sha256": "ec8e054210b4bf5a434ef4047b27a12513ec6a1fcd9c276c7528fc37ad05b1f2"
+  },
+  {
+    "path": "seetouch\\debugger\\app.py",
+    "sha256": "04447944fb335a5d603cdb4bf0c0f6677c8f1c27bbb6b03c05c8ea72b7e4b090"
+  },
+  {
+    "path": "seetouch\\debugger\\debug_session.py",
+    "sha256": "de2f19ba4cf0517636b49d77613080627fd6df927c1392b1feb2b063d9f0c7e2"
+  },
+  {
+    "path": "seetouch\\debugger\\interaction.py",
+    "sha256": "320c06f9065288ffd30d160e1f5d7db67ffd860ae58b4a6ab8d4fb730b243ae0"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\app.js",
+    "sha256": "40615544419def7b1126fa960ce052d3322d2c5d788d66e6264bdf37305c7c15"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\auth.html",
+    "sha256": "149c2d5fdf9312b9565bf70f675daa325aa9bc17ef26863668b16cffc5a10041"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\auth.js",
+    "sha256": "89375e91b1f969724580f88bd9b0268c12a615784a917a7ace99db8018d0475a"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\index.html",
+    "sha256": "58fd2efc47dd5585632d317e1f47d8b303b1b14cecdb4b572dc34fe650c7dc57"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\interaction.css",
+    "sha256": "0f3148280e2ca5fb5ff84ea383ac7ee6931e690b2845197b7f142084b1856d2a"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\interaction.js",
+    "sha256": "73fa1458d3e956595f21480ab25e4851fd7b651abc4a2ba30efb1ca80bc6b2bc"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\style.css",
+    "sha256": "4d28d103c2d30d23ae14360369943f690fbcc41ec4e6da37b603d1a60cade055"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\vendor\\socket.io.LICENSE",
+    "sha256": "62e2032a1e1458b1d92a62f5fc51be48e08b95062295c91a9f3bd3686809d37e"
+  },
+  {
+    "path": "seetouch\\debugger\\static\\vendor\\socket.io.min.js",
+    "sha256": "73eba16bc895fdfa454e27ecb80def31ede8d861f99e175ff93b110eabec044f"
+  },
+  {
+    "path": "seetouch\\device\\__init__.py",
+    "sha256": "43c5328738aecf1ec08422972281f987538b120611f57af2ea88078d5f437be9"
+  },
+  {
+    "path": "seetouch\\device\\base.py",
+    "sha256": "a1106ddfc5b36d50bc8c44b71bb0815613a1e6027c7460b378f76f9e6c0a164c"
+  },
+  {
+    "path": "seetouch\\device\\android\\__init__.py",
+    "sha256": "3dccd77fe205dd4e79e7ae191b2f991f03d1515d5892384a464e0a76c0b59715"
+  },
+  {
+    "path": "seetouch\\device\\android\\app_index.py",
+    "sha256": "38ed9d7b95f5a845c28563672f9586beac86b72944fdbf3028067c075c72a0e0"
+  },
+  {
+    "path": "seetouch\\device\\android\\app_launcher.py",
+    "sha256": "31d82deff8fe433634be35f7de7b5671a5221b2612d142fc7fd4fd3714babecd"
+  },
+  {
+    "path": "seetouch\\device\\android\\app_table.py",
+    "sha256": "5b024c1a261c3e8354697870962ea592cb9938a0dc1f1f60007ff19803d0e231"
+  },
+  {
+    "path": "seetouch\\device\\android\\controller.py",
+    "sha256": "7c025ce14c060425ad6c854a4d879266193177f32761a560d661b00c85da73fa"
+  },
+  {
+    "path": "seetouch\\device\\android_native\\__init__.py",
+    "sha256": "9c7e70985e31c9316fb7a630dde7632a115c074f46347773f427034d7017e067"
+  },
+  {
+    "path": "seetouch\\device\\android_native\\controller.py",
+    "sha256": "9cbe2e4061355d909d9d8deb2d92a89aa040231397db9846d806d07438ddafb5"
+  },
+  {
+    "path": "seetouch\\evaluation\\__init__.py",
+    "sha256": "3b21a26758ffcf2dd988e7a50a67a6c6ac07dd4e89c7bbe08e289edf7d4379a3"
+  },
+  {
+    "path": "seetouch\\evaluation\\catalog.py",
+    "sha256": "c3c4196f96f7bac7d47451f5cdb7130f757bb39372058add916dfc7021b61df4"
+  },
+  {
+    "path": "seetouch\\evaluation\\checker.py",
+    "sha256": "c5b9ae1176db71cba06e7ab70bba2ff06039296074c4a75387ee542f5f0c9882"
+  },
+  {
+    "path": "seetouch\\evaluation\\mocks.py",
+    "sha256": "767f3df8147560187e0f64399967f39008fc93de5f91a342b93f0069c18df164"
+  },
+  {
+    "path": "seetouch\\evaluation\\protocol.py",
+    "sha256": "858caafdfa34661b72c821a92dfec8dea647bd9885fe4fc7f0d27e707481054b"
+  },
+  {
+    "path": "seetouch\\evaluation\\reports.py",
+    "sha256": "c3a7255f638804d3617342b1179ce301d2356542fa89c72a40865612607e92b7"
+  },
+  {
+    "path": "seetouch\\evaluation\\runner.py",
+    "sha256": "f33ace02824c66bde92a3f4766673a355d974ffe74576d8eff6569fdc745886e"
+  },
+  {
+    "path": "seetouch\\evaluation\\protocols\\protocol.schema.json",
+    "sha256": "11238db54e985bc0e79608c2153121b1973c332d38bc20d7a4c256d470002fdc"
+  },
+  {
+    "path": "seetouch\\evaluation\\protocols\\srs-v1.json",
+    "sha256": "f99d644a0d8d4de47be9a62e33628cb49cd09f05df2334fdce226076e6b3ba65"
+  },
+  {
+    "path": "seetouch\\harness\\__init__.py",
+    "sha256": "621c7653ede93032f0b86fd25ace7cfd7e7c9c9facca5f1d3edbc9e7f555b13b"
+  },
+  {
+    "path": "seetouch\\harness\\budget.py",
+    "sha256": "133cbf8c6469fede4f1e2c3b49876c3ea56519086a0ab43baaa40e77b594f289"
+  },
+  {
+    "path": "seetouch\\harness\\context.py",
+    "sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4"
+  },
+  {
+    "path": "seetouch\\harness\\ledger.py",
+    "sha256": "597241deba2bfa5b0f45d22f28158ca8f401d3ed9ac9293ec5b202c4767da476"
+  },
+  {
+    "path": "seetouch\\harness\\nodes.py",
+    "sha256": "dc369d28a1c2bbca81fe55ae9f5bd7f1bc558a38a191be6a4ee92e1b59a865da"
+  },
+  {
+    "path": "seetouch\\harness\\observation.py",
+    "sha256": "cb70a11f464aaf8acc8e76342e3e6b5bc0a17096d90384b3e2fe2a8a6564deb0"
+  },
+  {
+    "path": "seetouch\\harness\\policy.py",
+    "sha256": "f828ec694cce0eea1fad17d6136b2c83e2cde88bcc78565e43df2d39ba5fcf8e"
+  },
+  {
+    "path": "seetouch\\harness\\protocol.py",
+    "sha256": "ec6eefbd528d89f3bebbbe04afe8ee9265d73eb520d629b206762bb17b4505dc"
+  },
+  {
+    "path": "seetouch\\harness\\settle.py",
+    "sha256": "1c48ab810b6d2384e7ca4906acf74270940ed9667ab199d327eb1afc0e1d5167"
+  },
+  {
+    "path": "seetouch\\harness\\stopwatch.py",
+    "sha256": "16a25dd582c36daec422dd1533b33c115995d9bfcdd7c5a79befd4bf3d708d6e"
+  },
+  {
+    "path": "seetouch\\history\\__init__.py",
+    "sha256": "e8350eb02ad8a8bfb41b32bd82b18c67de2cbacaf68ed17d3ee2eee426fe860b"
+  },
+  {
+    "path": "seetouch\\history\\replay.py",
+    "sha256": "c949aa52708003170a06e4b4d33d03acfdb991d14a0359bd91fa5e69282bd171"
+  },
+  {
+    "path": "seetouch\\history\\store.py",
+    "sha256": "d056ec503d91fa680dc5e98f5598f3e262d48fb35cf78930ad7e6b6953c7e1a7"
+  },
+  {
+    "path": "seetouch\\memory\\__init__.py",
+    "sha256": "45c0afa61f55be4373e86f4485e708d940d164caafde8bbba0f857b605e73c23"
+  },
+  {
+    "path": "seetouch\\memory\\learning.py",
+    "sha256": "b91779026dbe5660fce62837892f7582646c13964685653423bcb372abf13c72"
+  },
+  {
+    "path": "seetouch\\memory\\store.py",
+    "sha256": "b817d5d41b338875a334f1165238a15a6440d31bfddca4ba9b8e266044c64350"
+  },
+  {
+    "path": "seetouch\\perception\\__init__.py",
+    "sha256": "da42aeb8562d1fbf4cfbf13065a955f0ae01fc432ca24e77988ee2dff1065be7"
+  },
+  {
+    "path": "seetouch\\perception\\screen.py",
+    "sha256": "c71fe0efe63a3ef5e3186c80cea865c57877632fd8f4271be72af41c7f840ce8"
+  },
+  {
+    "path": "seetouch\\reasoning\\__init__.py",
+    "sha256": "d35fc8607a0f9b7e9aa01c9796b2c9b1aa17ddda55325bcf31143b931a1e10e0"
+  },
+  {
+    "path": "seetouch\\reasoning\\base.py",
+    "sha256": "d916db4cc79c354ed5f1c99ca0144aec904f4bc71ffc5fcc0001d7ab9006e579"
+  },
+  {
+    "path": "seetouch\\reasoning\\doubao.py",
+    "sha256": "ce5ebf03e28b803b88c2ade6650cfaec660a5e514f3c215c79952aa94f5f5129"
+  },
+  {
+    "path": "seetouch\\reasoning\\factory.py",
+    "sha256": "3523a172bf384cf76d44a23f82bfb6226e2d4933fa5e34643682b48f9c6a2cd8"
+  },
+  {
+    "path": "seetouch\\reasoning\\gemini.py",
+    "sha256": "757a3407d1db484eb9942f8f088078e8e58cc40f1b316caef77115c24af8b337"
+  },
+  {
+    "path": "seetouch\\reasoning\\openai.py",
+    "sha256": "5bf941f8c4f6914a68c2706b4be8f28585caaa7b32265843b7ed2c88571847e0"
+  },
+  {
+    "path": "seetouch\\reasoning\\parser.py",
+    "sha256": "88f4d9dbdb2e0c8c89558524b6871d1efcde1e3de64b99a10e2f3a3ba231ada0"
+  },
+  {
+    "path": "seetouch\\reasoning\\prompts.py",
+    "sha256": "d219d287a782a55b2365d1ae195a50c5a7533cbb2f501f52c13aa4eab72006bf"
+  },
+  {
+    "path": "seetouch\\reasoning\\responses_transport.py",
+    "sha256": "63cb90c8249d488be46414d93300498649c7ddd33b424ce437d891c596a160b5"
+  },
+  {
+    "path": "seetouch\\safety\\__init__.py",
+    "sha256": "cf0d50eb535896fe6edfa740a8f09de807a01172f9d976b2f23bc56995c2d3f6"
+  },
+  {
+    "path": "seetouch\\safety\\action_context.py",
+    "sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc"
+  },
+  {
+    "path": "seetouch\\safety\\guard.py",
+    "sha256": "5631c0b834373cc6246190490114da35566cc34bbd24e4359378a44f3696afd0"
+  },
+  {
+    "path": "seetouch\\safety\\policy.py",
+    "sha256": "efc11824b219fc731fb497f16226225e15ffc50a4f496b9556ed65dd4bdb41c5"
+  },
+  {
+    "path": "seetouch\\safety\\privacy.py",
+    "sha256": "911b89f138f379c5f011284cfc41deea7e4a0cd6298e1417bdbe2e6637f1dfb3"
+  },
+  {
+    "path": "seetouch\\safety\\screen.py",
+    "sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f"
+  },
+  {
+    "path": "seetouch\\tests\\unit\\test_app_launcher.py",
+    "sha256": "b6178be26e311968e0aec205a6e42c93fea7092614a5a13a1b249786f5c107ba"
+  }
+]

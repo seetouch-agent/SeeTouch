@@ -1,0 +1,9 @@
+{
+  "status": "awaiting_actual_execution_receipt",
+  "build_successful": true,
+  "test_only_build": "qa-notification-r17",
+  "expected_results": "build-output/dispatch-r17/notification-test-only",
+  "runtime_pass_claimed": false,
+  "original_r16_failure_cause": "unknown",
+  "bounds_hypothesis": "unconfirmed; test now reacquires its live approval button after the blocked automation attempt"
+}

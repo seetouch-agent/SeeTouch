@@ -1,0 +1,21 @@
+{
+  "api": "34",
+  "avd": "seetouch_bili_wechat_r8",
+  "serial": "emulator-5580",
+  "adb_port": 5080,
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "instrumentation_source": "qa-notification-r17",
+  "suite": "native_notification",
+  "instrumentation_sha256": "b554efe5b4450a464445a60beb787e903cc4e1a70ae1a86b87e16989d50e35cb",
+  "tests": [
+    {
+      "method": "approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest",
+      "passed": false,
+      "fixture": {
+        "qa_control_before_cleanup": "active=true worker=true status=RUNNING generation=1 pending=2 reason=none",
+        "qa_first_frame_changed_fraction": "0.0",
+        "qa_stage_before_cleanup": "second_requested"
+      }
+    }
+  ]
+}
