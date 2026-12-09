@@ -177,7 +177,9 @@ class AndroidController:
 
     def takeover_reason(self) -> str | None:
         check = self.screen_safety()
-        return check.reason or None
+        # Only a non-clear screen needs takeover. A clear screen may carry a
+        # diagnostic reason; returning it here would loop takeovers forever.
+        return check.reason or None if check.status != "clear" else None
 
     def screen_size(self) -> Tuple[int, int]:
         width, height, _ = self.screen_geometry()

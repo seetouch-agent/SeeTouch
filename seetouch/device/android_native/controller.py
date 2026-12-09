@@ -86,7 +86,9 @@ class NativeAndroidController:
 
     def takeover_reason(self) -> str | None:
         check = self.screen_safety()
-        return check.reason or None
+        # Only a non-clear screen needs takeover. A clear screen may carry a
+        # diagnostic reason; returning it here would loop takeovers forever.
+        return check.reason or None if check.status != "clear" else None
 
     def screenshot(self) -> Image.Image:
         try:
