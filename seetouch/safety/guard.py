@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass
 from typing import Callable
@@ -60,7 +61,6 @@ def _target_label(out: ActionOutput, ui_context: str) -> str:
     point = out.action.parameters.get("point")
     if not isinstance(point, (list, tuple)) or len(point) != 2:
         return ""
-    import re
     for row in ui_context.splitlines():
         center = re.search(r'center=\[(\d+),\s*(\d+)\]', row)
         if not center or "click" not in row.split("flags=")[-1]:
@@ -96,11 +96,14 @@ def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
     return ""
 
 
+def _risk_level(out: ActionOutput) -> str:
+    risk = str(getattr(out, "risk", "medium") or "medium").strip().lower()
+    return risk if risk in _RISK_LEVELS else "medium"
+
+
 def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
     """由模型自报的风险等级驱动；模型未给或非法时按 medium（不拦）。"""
-    risk = str(getattr(out, "risk", "medium") or "medium").strip().lower()
-    if risk not in _RISK_LEVELS:
-        risk = "medium"
+    risk = _risk_level(out)
     reason = getattr(out, "risk_reason", "") or f"risk={risk}"
     if risk == "high":
         return RiskAssessment(True, "model", reason)
@@ -121,6 +124,40 @@ def _default_cli_prompt(message: str) -> bool:
     except (EOFError, KeyboardInterrupt):
         return False
     return answer.lower().startswith("y")
+
+
+# Only a complete reference to an operation label on the current item is
+# interchangeable with that label. Free-form descriptions remain opaque.
+_LABEL_PHRASING = re.compile(
+    r"(?:现在|接下来)?\s*(?:点击|点按|轻触|按下)?\s*(?P<label>.+?)"
+    r"\s*(?:按钮|(?:此|该|这|当前(?:选中(?:的)?)?)(?:一)?(?:项|条记录|记录|条目))?\s*[。！!]?"
+)
+
+
+def approval_description_key(guard: Guard, out: ActionOutput, ui_context: str):
+    """Keep authorization-relevant details alongside the runner's physical target and UI."""
+    summary = out.action_summary or ""
+    if type(guard) is not Guard:
+        return summary
+    risk = guard.last_assessment
+    level = _risk_level(out)
+    category = guard.confirmation_context.get("category")
+    if category == "cross_app" and out.action.type == "OPEN":
+        return risk.source, risk.reason, level
+    if category == "bulk_send":
+        return risk.source, risk.reason, level, guard.confirmation_context
+    if out.action.type != "CLICK" or category:
+        return risk.source, risk.reason, level, summary
+
+    target = _target_label(out, ui_context).strip()
+    # Keep the exact operation label: clearing all data, removing one item and
+    # signing out can share a risk category but need different authorization.
+    match = _LABEL_PHRASING.fullmatch(summary.strip())
+    if match:
+        label = match["label"].strip()
+        if (target and label == target) or any(label in labels for labels in _IRREVERSIBLE_LABELS.values()):
+            summary = label
+    return risk.source, risk.reason, level, target, summary
 
 
 class Guard:

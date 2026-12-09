@@ -146,3 +146,84 @@ def test_device_recovery_clears_unused_approval_even_on_unchanged_screen(tmp_pat
     assert runner.run(Task("删除一条记录")).aborted_reason == "user_denied"
     assert request.call_count == 2
     device.click.assert_not_called()
+
+
+@pytest.mark.parametrize(("action_type", "first_summary", "next_summary", "change", "expected_asks"), [
+    ("OPEN", "打开哔哩哔哩", "现在打开哔哩哔哩", "", 1),
+    ("CLICK", "确认删除", "确认删除此项", "", 1),
+    ("CLICK", "确认删除", "现在点按确认删除按钮。", "", 1),
+    ("CLICK", "归档", "现在点按归档按钮。", "node", 1),
+    ("CLICK", "确认删除", "确认删除此项", "risk_up", 2),
+    ("OPEN", "打开哔哩哔哩", "现在打开哔哩哔哩", "risk_up", 2),
+    ("CLICK", "向多个联系人转发", "转发给已选联系人", "bulk_risk_up", 2),
+    ("CLICK", "确认删除", "确认发送", "", 2),
+    ("CLICK", "确认删除 A", "确认删除 B", "", 2),
+    ("CLICK", "确认删除", "确认删除所有记录", "", 2),
+    ("CLICK", "确认删除", "确认删除后发送", "", 2),
+    ("CLICK", "确认支付20元", "确认支付30元", "", 2),
+    ("CLICK", "确认删除", "确认删除此项", "point", 2),
+    ("CLICK", "向多个联系人转发", "转发给已选联系人", "bulk_same", 1),
+    ("CLICK", "向多个联系人转发", "转发给已选联系人", "bulk_changed", 2),
+    ("OPEN", "打开哔哩哔哩", "现在打开哔哩哔哩", "source", 2),
+    ("OPEN", "打开哔哩哔哩", "现在打开哔哩哔哩", "target", 2),
+    ("OPEN", "打开哔哩哔哩", "现在打开哔哩哔哩", "pixels", 2),
+])
+def test_pending_approval_after_takeover(
+    tmp_path, action_type, first_summary, next_summary, change, expected_asks,
+):
+    device = _device()
+    device.current_app.return_value = "com.hihonor.hiboard"
+    device.resolve_app.return_value = "tv.danmaku.bili"
+    if change.startswith("bulk_"):
+        device.ui_context.return_value = "已选择 3 个联系人 发送(3) A B C"
+    elif change == "node":
+        device.ui_context.return_value = '- text="归档" desc="" center=[500,500] flags=click'
+    needs_takeover = False
+    confirmations = []
+    takeovers = []
+
+    def confirm(data):
+        nonlocal needs_takeover
+        confirmations.append(data)
+        needs_takeover = len(confirmations) == 1
+        return {"approved": needs_takeover}
+
+    device.takeover_reason.side_effect = lambda: "需要人工处理" if needs_takeover else None
+
+    def resume(data):
+        nonlocal needs_takeover
+        takeovers.append(data)
+        needs_takeover = False
+        if change == "source":
+            device.current_app.return_value = "org.other"
+        elif change == "target":
+            device.resolve_app.return_value = "org.other"
+        elif change == "pixels":
+            device.screenshot.return_value = Image.new("RGB", (100, 200), "black")
+        elif change == "bulk_changed":
+            device.ui_context.return_value = "已选择 3 个联系人 发送(3) A B D"
+        return {"status": "resumed"}
+
+    params = {"app_name": "哔哩哔哩"} if action_type == "OPEN" else {"point": [500, 500]}
+    next_params = {"point": [200, 200]} if change == "point" else params
+    risk = {"risk": "high", "risk_reason": "可能改变此记录的状态"} if change == "node" else {}
+    next_risk = {"risk": "high", "risk_reason": "模型提高风险评级"} if change.endswith("risk_up") else risk
+    model = Mock()
+    model.predict.side_effect = [
+        ActionOutput(Action(action_type, params), action_summary=first_summary, **risk),
+        ActionOutput(Action(action_type, next_params), action_summary=next_summary, **next_risk),
+        ActionOutput(Action("COMPLETE")),
+    ]
+    runner = Runner(device, model, guard=Guard(request_fn=confirm), interaction=resume,
+                    control=ExecutionControl(), runs_dir=tmp_path, action_settle_seconds=0)
+    result = runner.run(Task(first_summary))
+
+    assert len(takeovers) == 1
+    assert len(confirmations) == expected_asks
+    dispatch = device.open_resolved_app if action_type == "OPEN" else device.click
+    if expected_asks == 1:
+        assert result.completed
+        dispatch.assert_called_once()
+    else:
+        assert result.aborted_reason == "user_denied"
+        dispatch.assert_not_called()

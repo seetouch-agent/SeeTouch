@@ -77,7 +77,7 @@ from ..harness.settle import (
 )
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
-from ..safety.guard import Guard
+from ..safety.guard import Guard, approval_description_key
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
 from ..safety.screen import inspect_screen, ScreenCheckRequired, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
 from ..safety.privacy import CREDENTIAL_INPUT
@@ -965,7 +965,7 @@ class Runner:
                 visible_ui = ui_context or hashlib.sha256(screenshot.tobytes()).hexdigest()
                 scope = json.dumps(
                     (step, approval_source, self._observation_geometry(), visible_ui,
-                     safety_context, out.action_summary), sort_keys=True, ensure_ascii=False,
+                     safety_context, approval_description_key(self.guard, out, ui_context)), sort_keys=True, ensure_ascii=False,
                 )
                 approval_scope = hashlib.sha256(scope.encode("utf-8")).hexdigest()
             reused = approval_scope is not None and session.approved_pending.get(fingerprint) == approval_scope
