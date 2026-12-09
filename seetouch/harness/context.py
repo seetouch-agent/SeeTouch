@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any, Sequence
@@ -22,6 +23,7 @@ DEFAULT_RESERVE_OUTPUT = 2_048
 DEFAULT_COMPRESS_AT = 0.6
 DEFAULT_KEEP_RECENT = 12
 MIN_KEEP_RECENT = 4
+SOURCE_TEXT_PREFIX = "待发原文："
 
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]")
 
@@ -122,13 +124,19 @@ class PinnedInputs:
         return f"用户明确要求（必须遵守，优先于历史推断）：\n{body}"
 
 
+def render_screen_summary(summary: str) -> str:
+    if summary.startswith(SOURCE_TEXT_PREFIX):
+        return SOURCE_TEXT_PREFIX + json.dumps(summary[len(SOURCE_TEXT_PREFIX):], ensure_ascii=False)
+    return summary
+
+
 def _render_step(record: Any) -> str:
     """单步渲染，尽量与 prompts.build_history_summary 保持一致。"""
     lines = [f"Step {record.step}:"]
     if getattr(record, "app", ""):
         lines.append(f"- 应用: {record.app}")
     if getattr(record, "screen_summary", ""):
-        lines.append(f"- 界面描述: {record.screen_summary}")
+        lines.append(f"- 界面描述: {render_screen_summary(record.screen_summary)}")
     if getattr(record, "action_summary", ""):
         lines.append(f"- 操作描述: {record.action_summary}")
     action = getattr(record, "action", None)
@@ -153,11 +161,14 @@ def _digest_older(records: Sequence[Any], limit_notes: int = 6) -> str:
     screens: list[str] = []
     actions: list[str] = []
     failures: list[str] = []
+    source_texts: list[str] = []
     for record in records:
         kind = str(getattr(getattr(record, "action", None), "type", "") or "UNKNOWN")
         counts[kind] = counts.get(kind, 0) + 1
-        screen = (getattr(record, "screen_summary", "") or "").strip()
-        if screen and screen not in screens:
+        screen = getattr(record, "screen_summary", "") or ""
+        if screen.startswith(SOURCE_TEXT_PREFIX):
+            source_texts.append(f"- Step {record.step} {render_screen_summary(screen)}")
+        elif screen and screen not in screens:
             screens.append(screen)
         summary = (getattr(record, "action_summary", "") or "").strip()
         if summary:
@@ -175,6 +186,7 @@ def _digest_older(records: Sequence[Any], limit_notes: int = 6) -> str:
         parts.append("- 最近做过：" + "；".join(actions[-4:]))
     if failures:
         parts.append("- 失败记录：" + "；".join(failures[:limit_notes]))
+    parts.extend(source_texts)
     return "\n".join(parts)
 
 

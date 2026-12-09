@@ -1,6 +1,7 @@
 """Evidence from device/UI, never a model-provided recipient count or permission."""
 import hashlib
 import re
+from dataclasses import replace
 
 from ..core.action import ActionOutput
 from ..core.app_context import is_desktop_package
@@ -64,6 +65,28 @@ def resolve_target(device, name: str) -> str | None:
         return None
     value = resolver(name)
     return value if isinstance(value, str) and value else None
+
+
+def only_audience_count_changed(before: Observation, after: Observation) -> bool:
+    """Allow a passive viewer badge to tick while confirming a resolved app launch."""
+    if (before.screen_geometry != after.screen_geometry or before.source != after.source
+            or len(before.nodes) != len(after.nodes) or not before.nodes):
+        return False
+    changed = False
+    stable_control = False
+    for old, new in zip(before.nodes, after.nodes):
+        if old == new:
+            stable_control |= old.actionable and bool(old.text or old.desc)
+            continue
+        if (old.actionable or old.focused or old.password
+                or old.cls.rsplit(".", 1)[-1] != "TextView"
+                or old.resource.rsplit("/", 1)[-1] not in {"online", "viewer_count", "online_count"}
+                or not re.fullmatch(r"\d+\s*人正在看", old.text)
+                or not re.fullmatch(r"\d+\s*人正在看", new.text)
+                or replace(old, text=new.text) != new):
+            return False
+        changed = True
+    return changed and stable_control
 
 
 def blocked_target_label(out, ui: str) -> bool:

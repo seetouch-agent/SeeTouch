@@ -32,7 +32,7 @@ class ScreenCheckRequired(DeviceError):
         super().__init__(check.reason, code="screen_check_required")
 
 
-def inspect_screen(device, *, check_nodes: bool = True) -> ScreenSafety:
+def inspect_screen(device, *, check_nodes: bool = True, require_complete: bool = False) -> ScreenSafety:
     # Static discovery avoids inventing optional methods on legacy Mock devices.
     if getattr_static(device, "screen_safety", None) is not None:
         try:
@@ -40,6 +40,9 @@ def inspect_screen(device, *, check_nodes: bool = True) -> ScreenSafety:
             return result if isinstance(result, ScreenSafety) else ScreenSafety("unknown")
         except Exception:
             return ScreenSafety("unknown")
+    if require_complete:
+        # Only a full device inspection can release a previously blocked read.
+        return ScreenSafety("unknown")
     try:
         detect = getattr(device, "takeover_reason", None)
         reason = detect() if callable(detect) else None

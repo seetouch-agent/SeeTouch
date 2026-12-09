@@ -20,7 +20,7 @@ from .app_context import AppTracker, is_desktop_package
 from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS, opens_financial_app
 from ..safety.action_context import (
     blocked_target_label, bulk_context, has_payment_method_heading, payment_method_context, resolve_target,
-    unverified_payment_option,
+    only_audience_count_changed, unverified_payment_option,
 )
 from .control import ExecutionControl, ReobserveRequired, RunStopped, TakeoverUnresolved
 from .exceptions import NoFocusedInput
@@ -48,6 +48,7 @@ from ..core.action import (
     ACTION_TAKE_OVER,
     ACTION_ANSWER,
     Action,
+    ActionOutput,
 )
 from ..device.base import (
     DeviceController,
@@ -96,7 +97,7 @@ from .execution import (
     open_result,
     unchanged_note,
 )
-from .popups import detect_popup, popup_hint, should_auto_dismiss
+from .popups import detect_popup, popup_hint, should_auto_dismiss, splash_countdown_seconds, task_targets_popup
 from .session import CheckpointWriteError, RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
@@ -273,6 +274,7 @@ class Runner:
         self._unexpected_anchor: str | None = None
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
+        self._pending_screen_was_handled = False
         self._unverified_screen_streak = 0
         self._takeover_signature = None
         self._takeover_streak = 0
@@ -489,7 +491,14 @@ class Runner:
         if app_error:
             raise RecoveryRequired(classify_device_failure(DeviceError("Target application state", code=app_error)))
         popup_note = ""
-        if self.handle_popups and self._no_change_streak < min(
+        handle_countdown = self.handle_popups and not task_targets_popup(task.instruction)
+        def countdown(context: str) -> int | None:
+            if handle_countdown and 'id="count_down"' in context:
+                return splash_countdown_seconds(context, self._safe_current_app())
+            return None
+
+        timer = countdown(ui_context)
+        if timer is None and self.handle_popups and self._no_change_streak < min(
             self.max_idle_steps, self.max_consecutive_identical_actions
         ):
             popup_note, ui_context = self._handle_popup(
@@ -545,6 +554,8 @@ class Runner:
         node_assist_used = False
         self._step_trace_flags["ui_nodes_read"] = ui_nodes_read
         ui_context = session.privacy.text(self._observation.render() or ui_context)
+        if timer is None:
+            timer = countdown(ui_context)
         lap_reset = stopped_laps_reset(self._target_app, self._observation)
         unchanged = self._observe_screen_change(screenshot, ui_context)
         session.phase_timings["observation"] = (
@@ -617,6 +628,15 @@ class Runner:
                 instruction += "\n\n" + hint_text
             previous_output = None
             for parse_attempt in range(3):
+                if timer is not None:
+                    # A coordinate on the overlay can become a home-tab tap before inference returns.
+                    # WAIT dispatches no gesture and starts a fresh, safety-checked observation.
+                    seconds = max(0.5, min(5.0, timer + 0.3))
+                    session.record_interaction({"type": "splash_countdown_wait", "step": step,
+                                                "seconds": seconds, "click_dispatched": False})
+                    out = ActionOutput(Action(ACTION_WAIT, {"seconds": seconds}),
+                                       action_summary="等待开屏倒计时结束，再观察当前页面。")
+                    break
                 retry_instruction = instruction
                 if parse_attempt:
                     previous = session.privacy.text((previous_output or "")[:800])
@@ -654,8 +674,6 @@ class Runner:
             self._checkpoint(revision)
             if self._can_recover:
                 self._pause_recovery(model_failure(api_failure_code(exc)), self._prediction_attempts)
-            from .action import ActionOutput
-
             reason = session.privacy.text(f"reasoning_failed: {api_failure_code(exc)}: {exc}")
             logger.error("%s", reason)
             reasoning_time = time.perf_counter() - t0
@@ -742,11 +760,12 @@ class Runner:
         for problem in validate_action(out.action, self._observation):
             pre_notes.append(f"action_diagnostic: {problem}")
 
-        session.account_prediction(out.usage)
-        self._budget.consume_tokens(_usage_tokens(out.usage))
-        session.record_interaction({"type": "model_decision", "step": step,
-                                    "action": out.action.type, "parameters": out.action.parameters,
-                                    "raw_output": out.raw_output, "screenshot": str(screenshot_path)})
+        if timer is None:
+            session.account_prediction(out.usage)
+            self._budget.consume_tokens(_usage_tokens(out.usage))
+            session.record_interaction({"type": "model_decision", "step": step,
+                                        "action": out.action.type, "parameters": out.action.parameters,
+                                        "raw_output": out.raw_output, "screenshot": str(screenshot_path)})
         if self.control and self.control.snapshot() != ("running", revision):
             session.record_interaction({
                 "type": "held_decision", "step": step, "action": out.action.type,
@@ -1070,24 +1089,37 @@ class Runner:
             current_observation = self._build_observation(screenshot, raw_size)
             confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
             if cross_app and ui_context and confirmed_ui != ui_context:
-                # A departing overlay or a blinking stopwatch can expose a
-                # different tree for one frame. Only accept an exact match.
+                # Let a departing overlay settle. A passive live viewer count
+                # may tick continuously while the rest of the tree stays fixed.
                 for wait in (0.12, 0.24, 0.36, 0.48):
                     time.sleep(wait)
                     self._checkpoint(revision)
                     self._check_takeover(check_nodes=True)
                     if (self._safe_current_app() != approval_source or
                             resolve_target(self.device, safety_context["target_name"]) != safety_context["target_package"]):
-                        break
+                        session.approved_pending.pop(fingerprint, None)
+                        session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                    "reason": "app_target_changed", "executed": False})
+                        raise ReobserveRequired()
                     current_observation = self._build_observation(screenshot, raw_size)
                     confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
                     if confirmed_ui == ui_context:
                         session.record_interaction({"type": "confirmation_ui_settled", "step": step})
                         break
-            if confirmed_ui != ui_context:
+                    if only_audience_count_changed(self._observation, current_observation):
+                        session.record_interaction({"type": "confirmation_viewer_count_changed", "step": step})
+                        break
+            if confirmed_ui != ui_context and not (
+                    cross_app and only_audience_count_changed(self._observation, current_observation)):
                 session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "target_ui_changed", "executed": False})
+                if cross_app:
+                    destination = session.privacy.text(safety_context["target_name"])
+                    self._recovery_context.append(
+                        f"第 {step} 步界面在确认期间变化，本次打开「{destination}」未执行。"
+                        "如果仍需切换，先记录任务要求的原文。遇到持续变化的播放页，可先 HOME 回到桌面，"
+                        "再 OPEN 目标应用并重新确认。保持用户要求的发送形式。")
                 raise ReobserveRequired()
 
         # 5. 执行与效果校验，保留落点校准诊断
@@ -1372,6 +1404,9 @@ class Runner:
     def _record_control_event(self, event: dict) -> None:
         assert self._session is not None
         self._session.record_interaction({"step": self._current_step, **event})
+        if event.get("type") == "takeover_end" and self._pending_screen_check is not None:
+            # The native scanner can hand control to the user before the next step.
+            self._pending_screen_was_handled = True
         if event.get("type") == "paused":
             self._recovery_context.append(self._session.privacy.text(
                 "系统暂停原因：" + str(event.get("reason") or "用户或系统中断")
@@ -1689,15 +1724,18 @@ class Runner:
             if reply.get("status") == "stopped":
                 raise RunStopped()
             raise ReobserveRequired()
-        if self._pending_screen_check is not None:
-            pending, self._pending_screen_check = self._pending_screen_check, None
+        pending = self._pending_screen_check
+        if pending is not None and not self._pending_screen_was_handled:
+            self._pending_screen_was_handled = True
             self._request_screen_takeover(pending.reason, pending.status)
         started = time.perf_counter()
-        check = inspect_screen(self.device, check_nodes=check_nodes)
+        check = inspect_screen(self.device, check_nodes=check_nodes, require_complete=pending is not None)
         self._session.record_interaction({"type": "screen_safety_check", "status": check.status,
                                           "latency_ms": round((time.perf_counter() - started) * 1000, 3)})
         if check.status != "clear":
             self._request_screen_takeover(check.reason, check.status)
+        self._pending_screen_check = None
+        self._pending_screen_was_handled = False
 
     def _request_screen_takeover(self, reason: str, status: str = "sensitive") -> None:
         if status == "unknown":

@@ -105,6 +105,35 @@ def test_android_openai_requires_explicit_model_and_uses_chat(android_entry):
     assert reasoner._config.reasoning_effort == "low"
 
 
+@pytest.mark.parametrize("instruction", [
+    "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+    "打开哔哩哔哩，把第一个视频作为视频卡片分享给微信文件传输助手",
+])
+def test_android_deepseek_request_specifies_text_and_share_delivery(android_entry, instruction):
+    from types import SimpleNamespace
+
+    client = Mock()
+    client.chat.completions.create.return_value = SimpleNamespace(usage=None, choices=[
+        SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content='{"action":"WAIT","parameters":{}}')),
+    ])
+    with patch("openai.OpenAI", return_value=client):
+        reasoner = android_entry._create_reasoner({
+            "reasoner": "openai", "api_key": "test", "model_id": "deepseek-flash",
+            "base_url": "https://api.deepseek.com", "api_mode": "chat_completions",
+        })
+    reasoner.predict(instruction, Image.new("RGB", (64, 64)), [])
+    request = client.chat.completions.create.call_args.kwargs
+    system, user = request["messages"]
+    assert request["model"] == "deepseek-flash" and system["role"] == "system"
+    assert instruction in user["content"][0]["text"]
+    rules = system["content"]
+    assert "标题、名称或编号发给某人”要求发送纯文字" in rules
+    assert "大小写、空格和全角／半角标点" in rules and "待发原文：" in rules
+    assert "核对收件人，再用 TYPE 在消息输入框填入完整原文" in rules
+    assert "本次新发出的相符消息" in rules and "发送成功回执，才能 COMPLETE" in rules
+    assert "用户明确要求分享视频、卡片或链接时，按用户指定的内容形式分享" in rules
+
+
 @pytest.mark.parametrize("mode", ["chat_completions", "responses"])
 def test_android_passes_protocol_timeout_and_effort(android_entry, mode):
     with patch("openai.OpenAI", return_value=Mock()) as constructor:

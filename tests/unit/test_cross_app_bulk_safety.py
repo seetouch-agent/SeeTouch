@@ -98,6 +98,34 @@ def test_resolved_financial_package_cannot_be_approved(tmp_path):
     device.open_resolved_app.assert_not_called()
 
 
+@pytest.mark.parametrize("changed,launches", [
+    ("audience", True), ("recipient", False), ("send_button", False), ("viewer_clickable", False),
+])
+def test_confirmed_open_on_live_page(tmp_path, changed, launches):
+    original = [
+        {"text": "标题 A", "clickable": True, "class": "android.widget.Button", "bounds": [0, 0, 50, 20]},
+        {"text": "42人正在看", "resource": "online", "class": "android.widget.TextView", "bounds": [0, 20, 65, 44]},
+    ]
+    def reply(_):
+        revised = [item.copy() for item in original]
+        revised[1]["text"] = "43人正在看"
+        if changed == "recipient":
+            revised[0]["text"] = "联系人 B"
+        if changed == "send_button":
+            revised[1]["text"] = "发送(43)"
+        if changed == "viewer_clickable":
+            revised[1]["clickable"] = True
+        device.ui_elements.return_value = revised
+        return {"approved": True}
+    runner, device, model, _ = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], reply)
+    device.ui_elements.return_value = original
+    runner.run(Task("打开目标应用"))
+    assert device.open_resolved_app.call_count == int(launches)
+    if not launches:
+        assert "本次打开「目标」未执行" in model.predict.call_args.args[0]
+
+
 def test_target_changes_after_approval_invalidate_without_launch(tmp_path):
     def reply(data):
         if data["target_package"] == "org.target":
