@@ -1,0 +1,31 @@
+{
+  "task": "task_1796817022_92ab15",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "source_index": 76,
+  "source_observation": "rechecked_against_task_trace",
+  "raw_source_read_at": 1796817297.919329,
+  "source_checkpoint_status": "COMPLETED",
+  "source_trace_step": 7,
+  "source_trace_screenshot_sha256": "64eee1410ba58efc262eabd6bbe4ac5e20d8f1a361061854f1653210012c9b13",
+  "source_bounds": "[505,941][1048,1041]",
+  "source_title": "为什么黄仁勋必须回来？27 分钟讲透这 11 天的博弈！",
+  "note_index": 15,
+  "note_bounds": "[0,210][1080,402]",
+  "notes_package": "com.omgodse.notally",
+  "cold_launch": true,
+  "exact_equal": true,
+  "text_sha256": "e052278028dcaa2b5f6598a3af43846b3743be5722a96ddc1c8df48e3d245d2a",
+  "characters": 28,
+  "first_video_visually_verified": true,
+  "opened_note_field_visually_verified": true,
+  "note_field": "title",
+  "note_resource_id": "com.omgodse.notally:id/EnterTitle",
+  "note_counts": {
+    "before": 4,
+    "after": 5,
+    "added": 1
+  },
+  "body_empty": true,
+  "body_showing_hint": true
+}

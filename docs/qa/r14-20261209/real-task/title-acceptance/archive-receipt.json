@@ -1,0 +1,10 @@
+{
+  "task": "task_1796817022_92ab15",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "note_title_sha256": "e052278028dcaa2b5f6598a3af43846b3743be5722a96ddc1c8df48e3d245d2a",
+  "action": "存档",
+  "before": 5,
+  "after": 4,
+  "foreground": "com.omgodse.notally/.activities.MainActivity",
+  "timestamp": 1796817656.7023168
+}

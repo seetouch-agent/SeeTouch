@@ -1,0 +1,37 @@
+{
+  "task_id": "task_1796817022_92ab15",
+  "scope": "exact title saved into one new Notally note after cold launch",
+  "status": "passed_with_separate_observation_open",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "source_index": 76,
+  "source_trace_step": 7,
+  "characters": 28,
+  "title": "为什么黄仁勋必须回来？27 分钟讲透这 11 天的博弈！",
+  "title_sha256": "e052278028dcaa2b5f6598a3af43846b3743be5722a96ddc1c8df48e3d245d2a",
+  "field": "com.omgodse.notally:id/EnterTitle",
+  "body_empty": true,
+  "cold_launch": true,
+  "exact_equal": true,
+  "notes_before": 4,
+  "notes_after": 5,
+  "added": 1,
+  "after_acceptance_cleanup": {
+    "action": "存档",
+    "before": 5,
+    "after": 4,
+    "artifact": "archive-receipt.json"
+  },
+  "task_steps": 15,
+  "model_http_200": 14,
+  "summary_status": "COMPLETED",
+  "checkpoint_status": "COMPLETED",
+  "history_status": "saved",
+  "unresolved_observation": {
+    "issue": 111,
+    "step": 8,
+    "description": "Old confirmation heads-up remained in the model frame and was selected by the model.",
+    "evidence": "../heads-up-observation/README.md"
+  },
+  "whole_apk_acceptance": "not established by this substage",
+  "frozen_from_existing_files": true
+}
