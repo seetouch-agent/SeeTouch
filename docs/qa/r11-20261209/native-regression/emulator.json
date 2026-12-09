@@ -1,0 +1,84 @@
+{
+  "api": "34",
+  "apk_sha256": "0dc646863afe1f16e8488c6596520088d9ffe389331912c27231582c4228b4be",
+  "tests": [
+    {
+      "method": "missingFieldReplansWithoutPause",
+      "passed": true,
+      "task_id": "task_1796813127_fe19fe",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 0,
+      "first_execution": {
+        "action_type": "TYPE",
+        "error_code": "no_focused_input",
+        "dispatched": false
+      }
+    },
+    {
+      "method": "lostAcknowledgementDoesNotRepeatClickOrPause",
+      "passed": true,
+      "task_id": "task_1796813134_825c7d",
+      "pauses": 1,
+      "blocked_repeats": 1,
+      "confirms": 0
+    },
+    {
+      "method": "visibleApprovalDispatchesOpenExactlyOnce",
+      "passed": true,
+      "task_id": "task_1796813140_15c959",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "rewordedOpenAfterActualTakeoverUsesTheSingleApproval",
+      "passed": true,
+      "task_id": "task_1796813149_7e0323",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "notificationShadeStillProtected",
+      "passed": true
+    },
+    {
+      "method": "ordinarySearchRemainsUsableAndMeasuresInspectionLatency",
+      "passed": true
+    },
+    {
+      "method": "genuineTextPasswordMetadataIsMasked",
+      "passed": true
+    },
+    {
+      "method": "visibleSearchHintIsNotInputAndTypeReplacesValue",
+      "passed": true
+    },
+    {
+      "method": "localizedSettingsUsesOneApproval",
+      "passed": true,
+      "task_id": "task_1796813169_7ef4a1",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "changedWidgetOnDefaultHomeDispatchesOnlyTheBoundLauncher",
+      "passed": true,
+      "task_id": "task_1796813178_4faadf",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1,
+      "home_open_evidence": [
+        {
+          "action": "OPEN",
+          "approved": true,
+          "category": "cross_app",
+          "source_app": "com.google.android.apps.nexuslauncher",
+          "target_package": "com.android.settings"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"timestamp": 1796813093.574784, "event": "ready"}
+{"timestamp": 1796813163.4675913, "event": "bound", "task": "task_1796813160_4f926e", "apk_sha256": "0dc646863afe1f16e8488c6596520088d9ffe389331912c27231582c4228b4be"}
+{"timestamp": 1796813167.4376159, "event": "checking_card", "task": "task_1796813160_4f926e", "step": 1, "target": "tv.danmaku.bili", "model_event": "de1cb04c010d4e6d99feb5db801e4a90"}
+{"timestamp": 1796813168.3085184, "event": "button_result", "task": "task_1796813160_4f926e", "step": 1, "target": "tv.danmaku.bili", "result": "button_acknowledged", "seconds": 180, "window_id": 461}
+{"timestamp": 1796813168.821532, "event": "product_confirmation", "task": "task_1796813160_4f926e", "step": 1, "target": "tv.danmaku.bili"}
+{"timestamp": 1796813326.1217966, "event": "finished", "task": "task_1796813160_4f926e", "status": "STOPPED", "product_confirmed": ["tv.danmaku.bili"]}
