@@ -1,0 +1,20 @@
+{
+  "recorded_at_utc": "2026-12-09T14:07:31.690547+00:00",
+  "application_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "version_name": "1.8.0-qa.90.99.r19",
+  "version_code": "29",
+  "source_provenance_member": "assets/build-provenance.json",
+  "embedded_provenance_sha256": "112f739b56b158575ea7a97312760f73e053c1823e82836de4ef22977991b2d9",
+  "matching_offline_tested_source_hashes": {
+    "seetouch/core/runner.py": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+    "seetouch/harness/video_results.py": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+    "seetouch/harness/nodes.py": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c"
+  },
+  "parent_verification": "../verification.json",
+  "parent_build_provenance": "../build-provenance.json",
+  "parent_verification_sha256": "3a6a0f32a890a54cc557c02d59f4e977c4c036c6b67d9b8cd6371c875ce132e1",
+  "parent_build_provenance_sha256": "112f739b56b158575ea7a97312760f73e053c1823e82836de4ef22977991b2d9",
+  "apk_bytes_and_embedded_provenance_checked": true,
+  "device_or_apk_runtime_reproduction_claimed": false,
+  "boundary": "Offline counterexample used these Python source bytes. Source provenance correspondence is not a test run on this APK or a Native encoder test."
+}

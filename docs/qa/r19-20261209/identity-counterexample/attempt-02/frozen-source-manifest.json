@@ -1,0 +1,30 @@
+{
+  "captured_at_utc": "2026-12-09T13:58:55.340657+00:00",
+  "source_root": "${CANDIDATE_ROOT}",
+  "sources": [
+    {
+      "path": "seetouch/core/runner.py",
+      "source": "${CANDIDATE_ROOT}\\seetouch\\core\\runner.py",
+      "sha256": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+      "bytes": 142444
+    },
+    {
+      "path": "seetouch/harness/video_results.py",
+      "source": "${CANDIDATE_ROOT}\\seetouch\\harness\\video_results.py",
+      "sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "bytes": 3673
+    },
+    {
+      "path": "seetouch/harness/nodes.py",
+      "source": "${CANDIDATE_ROOT}\\seetouch\\harness\\nodes.py",
+      "sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "bytes": 15357
+    },
+    {
+      "path": "tests/unit/test_app_context_runner.py",
+      "source": "${CANDIDATE_ROOT}\\tests\\unit\\test_app_context_runner.py",
+      "sha256": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902",
+      "bytes": 9255
+    }
+  ]
+}

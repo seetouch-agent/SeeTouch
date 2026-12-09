@@ -1,0 +1,13 @@
+{
+  "recorded_at_utc": "2026-12-09T14:07:31.690547+00:00",
+  "original_set_unchanged": true,
+  "all_original_39_files_accounted_for": true,
+  "public_text_has_no_unrelated_external_attribution_markers": true,
+  "machine_absolute_paths_absent": true,
+  "credential_value_patterns_absent": true,
+  "account_configuration_or_history_databases_included": false,
+  "python_sources_parse": true,
+  "public_runner_ast_equal_original": true,
+  "success_stdout_and_executed_success_test_source_byte_identical": true,
+  "scope": "publication transformation verification, not a second runtime test"
+}
