@@ -1,0 +1,52 @@
+{
+  "task": "task_1796822553_0f62e1",
+  "apk_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "result": "failed_wrong_rank",
+  "note_counts": {
+    "before": 5,
+    "after": 6,
+    "added": 1
+  },
+  "cold_launch": true,
+  "actual_first_video": {
+    "index": 88,
+    "text": "喷嘴航母H3C，拓竹三代机，多头打印完全体",
+    "bounds": "[505,1259][1048,1361]",
+    "id": "tv.danmaku.bili:id/title",
+    "pixels": [
+      505,
+      1259,
+      1048,
+      1361
+    ]
+  },
+  "cold_saved_text": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+  "cold_saved_sha256": "ae47600d5363dc7e10fabeff44263e1eefe782732605d26fb6138f550705d55e",
+  "saved_source_index": 103,
+  "source_step": 7,
+  "original_image_sha256": "75ea21023abb6cd47573680223112fb5b1116a935efa8b9e67767ba163895b50",
+  "raw_source_matches_trace": true,
+  "trace_title_bounds_available": true,
+  "video_result_events": [],
+  "mismatch_events": [],
+  "takeover_count": 0,
+  "pause_count": 0,
+  "note_field": "com.omgodse.notally:id/EnterTitle",
+  "model": "deepseek-flash",
+  "http_codes": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ]
+}

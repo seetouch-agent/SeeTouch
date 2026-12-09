@@ -1,0 +1,128 @@
+{
+  "captured_at_utc": "2026-12-09T13:32:18.474778+00:00",
+  "task_id": "task_1796822553_0f62e1",
+  "application_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "mode": "stable disk copies and read-only receipt/structure checks",
+  "initial_capture": "initial-capture.json",
+  "additional_files": [
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/step_007.png",
+      "path": "step_007.png",
+      "bytes": 661865,
+      "sha256": "75ea21023abb6cd47573680223112fb5b1116a935efa8b9e67767ba163895b50",
+      "source_modified_at_utc": "2026-12-09T13:24:20.201501+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/step_008.png",
+      "path": "step_008.png",
+      "bytes": 402771,
+      "sha256": "f7b8b239e99a78b746c308956cccdae658b5944f660e5b500ae4853e215e113e",
+      "source_modified_at_utc": "2026-12-09T13:26:18.831238+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/cold-wrong-title.png",
+      "path": "cold-wrong-title.png",
+      "bytes": 41762,
+      "sha256": "95c3ff26ce92ff41da552c4332b2c6ece8d74e98576650aeb5a3f5281c3e1c5f",
+      "source_modified_at_utc": "2026-12-09T13:27:01.882885+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/operator.jsonl",
+      "path": "operator.jsonl",
+      "bytes": 96,
+      "sha256": "d124dae7787589d4e0ddf13c618196892d3717e92c1fbb1b1261fbb8223939c8",
+      "source_modified_at_utc": "2026-12-09T13:26:58.409959+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/receipt.json",
+      "path": "receipt.json",
+      "bytes": 17887,
+      "sha256": "b19344148f597b1a57deed143422e913e2cee1516cc425f6ec3d9976993bbfa4",
+      "source_modified_at_utc": "2026-12-09T13:24:47.455270+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/task.json",
+      "path": "task.json",
+      "bytes": 407,
+      "sha256": "48cb5def239d3226c885c853dc4ced53b67c1af9339a1367965713dd99667359",
+      "source_modified_at_utc": "2026-12-09T13:22:36.536084+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/open-operator.jsonl",
+      "path": "open-operator.jsonl",
+      "bytes": 1687,
+      "sha256": "a1e1fcecbbc7265ce8811879c1d25ee8a450e94e2c666e37332a9f8ee54e7836",
+      "source_modified_at_utc": "2026-12-09T13:24:14.470981+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/source-titles.json",
+      "path": "source-titles.json",
+      "bytes": 993,
+      "sha256": "5ac3ea34fe234c9bef9d1935c8ec92c9026e47cbed7a46d961ae4d5033342ed0",
+      "source_modified_at_utc": "2026-12-09T13:26:16.042376+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/source-structure.json",
+      "path": "source-structure.json",
+      "bytes": 24683,
+      "sha256": "90e2afad601f8e63bb885aa727c34785470b1ebb00ba59b99e1cda1a87b5b31c",
+      "source_modified_at_utc": "2026-12-09T13:26:16.043374+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/semantic-mismatch.json",
+      "path": "semantic-mismatch.json",
+      "bytes": 1454,
+      "sha256": "d3d700eeff8a03400732c53902d8eb0d3fb1010429dc8d91a508a33694eb1774",
+      "source_modified_at_utc": "2026-12-09T13:27:01.241149+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/cold-note.json",
+      "path": "cold-note.json",
+      "bytes": 374,
+      "sha256": "f98c0bdf235b533ec73d572d2ff68a5181aa7b6d6bf2c6554d57e9b2c4336acf",
+      "source_modified_at_utc": "2026-12-09T13:26:21.973506+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/note-count-after.json",
+      "path": "note-count-after.json",
+      "bytes": 370,
+      "sha256": "e56d5f32b43a7f05e37227dd41aec7b6ec735975cc4f92a9bcf3863ca509b0d8",
+      "source_modified_at_utc": "2026-12-09T13:26:25.166243+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/notes-after-cold.png",
+      "path": "notes-after-cold.png",
+      "bytes": 55474,
+      "sha256": "677ae674d3fc98080dddfb798f5ddcb2629e469a22e3025916b0ff6264bb6508",
+      "source_modified_at_utc": "2026-12-09T13:26:26.515544+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/retained-detail.png",
+      "path": "retained-detail.png",
+      "bytes": 143243,
+      "sha256": "19e4684a83d9ec30c45f7d53a1f8d1abfcac9b24dd4405eb399175d4417de74b",
+      "source_modified_at_utc": "2026-12-09T13:25:30.506788+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/final-or-interruption.png",
+      "path": "final-or-interruption.png",
+      "bytes": 33123,
+      "sha256": "90547bd2b430e30380210c4cc898b021eacfcfd8bb2edf0e4502de6f549bc6bd",
+      "source_modified_at_utc": "2026-12-09T13:24:48.092153+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-search-frame-completed-20261209T132646698659Z/capture-manifest.json",
+      "path": "search-observer-capture-manifest.json",
+      "bytes": 2020,
+      "sha256": "1c456c220fb1ae70f05b3ea0273a3c37b7451d5e76b64f19fb087a2aea4f9e61",
+      "source_modified_at_utc": "2026-12-09T13:26:46.704902+00:00"
+    },
+    {
+      "source_path": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796822553_0f62e1-wrong-rank-detail-cold-20261209T132946009206Z/capture-manifest.json",
+      "path": "detail-observer-capture-manifest.json",
+      "bytes": 3372,
+      "sha256": "9fed977c836cea5ba50bf73aaaf277e82220d36227f6afee48d2b2d9f8347152",
+      "source_modified_at_utc": "2026-12-09T13:29:46.019381+00:00"
+    }
+  ]
+}
