@@ -1,0 +1,38 @@
+{
+  "task_id": "task_1796817906_71d760",
+  "initial_takeover": {
+    "observation": "unknown takeover after an accepted HOME OPEN at step 1",
+    "initial_card_original_image_stably_saved": false,
+    "later_observer_frame": "observer-after-notally-open/screen.png",
+    "later_frame_context": "Notally progress overlay, not the initial Bili takeover or a model input",
+    "generic_reason_does_not_establish": "specific missing node, launch deadline expiry or exact window-race cause"
+  },
+  "manual_intervention": {
+    "time_utc": "2026-12-09T12:07:37Z",
+    "artifact": "operator.jsonl",
+    "full_automatic_pass": false
+  },
+  "cold_detail_image": {
+    "artifact": "cold-detail.png",
+    "observation": "task-completed overlay covers part of the title",
+    "full_title_visually_legible_in_this_image": false,
+    "exact_comparison_evidence": "note-acceptance.json records exact native field comparison after cold launch"
+  },
+  "notification_scope": {
+    "issue": 111,
+    "frame": "step_007.png",
+    "absent_in_this_observed_model_frame": true,
+    "global_fix_verified": false
+  },
+  "body_scope": {
+    "issue": 110,
+    "empty_body": true,
+    "title_field_path_verified": true,
+    "body_typing_pass": false
+  },
+  "native_test_scope": {
+    "rebuilt_sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "execution_requires_separate_receipt": true
+  },
+  "capturing_scope": "Source runtime, observation directories, parent publication files and ledgers were read only."
+}
