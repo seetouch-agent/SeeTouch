@@ -1,0 +1,140 @@
+{
+  "recorded_date": "2026-12-09",
+  "record_type": "incomplete_stage_snapshot",
+  "task_id": "task_1796809474_5d2ae0",
+  "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+  "apk_sha256": "2630e82b8db18e64a3f86e7bf33d88f3314367716f9eea8c8c430b9bf49b77e7",
+  "source_receipt_sha256_at_capture": "3465e2403786f92ddd947f78e54ad0212292a37f524cec9c99d98eda9af7b040",
+  "captured_checkpoint": {
+    "task_id": "task_1796809474_5d2ae0",
+    "status": "RUNNING",
+    "reason": "",
+    "current_step": 14
+  },
+  "captured_steps": [
+    {
+      "step": 1,
+      "action_type": "OPEN",
+      "action_summary": "启动哔哩哔哩应用。",
+      "execution_success": true
+    },
+    {
+      "step": 2,
+      "action_type": "CLICK",
+      "action_summary": "点击“跳过4”按钮跳过开屏广告。",
+      "execution_success": true
+    },
+    {
+      "step": 3,
+      "action_type": "CLICK",
+      "action_summary": "点击顶部搜索栏，准备搜索“英伟达”。",
+      "execution_success": true
+    },
+    {
+      "step": 4,
+      "action_type": "TYPE",
+      "action_summary": "在搜索框中输入“英伟达”。",
+      "execution_success": true
+    },
+    {
+      "step": 5,
+      "action_type": "CLICK",
+      "action_summary": "点击右上角“搜索”按钮执行搜索。",
+      "execution_success": true
+    },
+    {
+      "step": 6,
+      "action_type": "WAIT",
+      "action_summary": "等待搜索结果加载完成。",
+      "execution_success": true
+    },
+    {
+      "step": 7,
+      "action_type": "CLICK",
+      "action_summary": "再次点击右上角“搜索”按钮，重试加载搜索结果。",
+      "execution_success": true
+    },
+    {
+      "step": 8,
+      "action_type": "WAIT",
+      "action_summary": "再等待一段时间，让搜索结果完成加载。",
+      "execution_success": true
+    },
+    {
+      "step": 9,
+      "action_type": "BACK",
+      "action_summary": "按返回键回到上一层的搜索建议页，再改用点击搜索建议的方式重新发起搜索。",
+      "execution_success": true
+    },
+    {
+      "step": 10,
+      "action_type": "TYPE",
+      "action_summary": "在搜索框中输入“英伟达”。",
+      "execution_success": true
+    },
+    {
+      "step": 11,
+      "action_type": "CLICK",
+      "action_summary": "点击键盘右下角的搜索键重新发起搜索。",
+      "execution_success": true
+    },
+    {
+      "step": 12,
+      "action_type": "CLICK",
+      "action_summary": "点击建议列表首条“英伟达”，用该建议词发起搜索。",
+      "execution_success": true
+    },
+    {
+      "step": 13,
+      "action_type": "WAIT",
+      "action_summary": "等待搜索结果加载完成。",
+      "execution_success": true
+    },
+    {
+      "step": 14,
+      "action_type": "CLICK",
+      "action_summary": "点击第一个视频，进入详情页确认完整标题。",
+      "execution_success": true
+    }
+  ],
+  "captured_events": [
+    {
+      "type": "confirmation",
+      "step": 1,
+      "category": "cross_app",
+      "action": "OPEN"
+    },
+    {
+      "type": "takeover_start",
+      "step": 3,
+      "reason": "需要用户在目标应用完成登录"
+    },
+    {
+      "type": "takeover_end",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "sensitive_screen",
+      "status": "sensitive",
+      "reason": "需要用户在目标应用完成登录"
+    },
+    {
+      "type": "takeover_start",
+      "step": 3,
+      "reason": "需要用户在目标应用完成登录"
+    },
+    {
+      "type": "takeover_end",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "parse_retry",
+      "step": 12
+    }
+  ],
+  "first_open_success": true,
+  "takeover_events": 2,
+  "result": "Incomplete. The first app launch succeeded. Login-related takeovers were observed later. The Bilibili to WeChat task has no end-to-end acceptance conclusion."
+}
