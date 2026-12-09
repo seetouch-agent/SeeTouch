@@ -1,0 +1,108 @@
+{
+  "scope": "all notification-failure files except this self-referential integrity manifest",
+  "source_files": 12,
+  "raw_json_members": 6,
+  "independent_first_failure_capture_verified": true,
+  "instrument_log_original_bytes_preserved": true,
+  "current_source_bytes_equal_capture": true,
+  "json_parse": true,
+  "zip_members_equal_sources": true,
+  "readme_links_resolve": true,
+  "files": [
+    {
+      "path": "1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "bytes": 2605,
+      "sha256": "5add02a0d300b6fb2131509b7e2eb15ae8511b171be383a4f170fa957afbe77a"
+    },
+    {
+      "path": "binding.json",
+      "bytes": 1058,
+      "sha256": "9dbeb636639fce109ce6684189ad3c639fd7f54951b18d0efcf09030f450ca17"
+    },
+    {
+      "path": "build/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "f6083939d2528167043cf274d1f31301bc770127f4cf9131b40f50ae3090e701"
+    },
+    {
+      "path": "build/verification.json",
+      "bytes": 892,
+      "sha256": "2c87ac1ac52c971904ad283f1711996eb278f74e44c3940ec0b99f863f374c32"
+    },
+    {
+      "path": "capture-manifest.json",
+      "bytes": 4513,
+      "sha256": "47bb1f69c65aa30671f672ff5616f4a06b397d5d59e925df23a3293b89f12025"
+    },
+    {
+      "path": "diagnosis-boundary.json",
+      "bytes": 1794,
+      "sha256": "b4ce3a44b3cb5f493ef3b24367f06c08a7fc3fdda36a18a183b42877f266a5eb"
+    },
+    {
+      "path": "emulator.json",
+      "bytes": 469,
+      "sha256": "341f418a77612f5b24f6db352bbb2153298d08a68c32c98f6d2bbc9a503de2b0"
+    },
+    {
+      "path": "harness/goal_file.py",
+      "bytes": 3355,
+      "sha256": "639ebc4c541194120cd37a6a3f5e6c67aa5d55dcf6c94ce5ce06b7419b16d5b1"
+    },
+    {
+      "path": "harness/regress.py",
+      "bytes": 11891,
+      "sha256": "12018a9b6511260aa3802980047fa6c2a83f69ab9305e803c33df56b0c67902e"
+    },
+    {
+      "path": "independent-freeze/capture-manifest.json",
+      "bytes": 1721,
+      "sha256": "fadd98a9fa42a1469da79b176426eddf246d3320176178e6357f956ddbcbfa5e"
+    },
+    {
+      "path": "notification-failure-json-bytes.zip",
+      "bytes": 15134,
+      "sha256": "107c6da1aa6b9f65f77b9955e92111618b84646cf6daa580f8c75fb4eea22369"
+    },
+    {
+      "path": "package-source-binding.json",
+      "bytes": 1145,
+      "sha256": "5494e120ec86e38b0dcc27a42ad8392ccd87a24985944fab9920c3be755e17b3"
+    },
+    {
+      "path": "phase-result.json",
+      "bytes": 1507,
+      "sha256": "154ebf79773471081f71b40813a4513e83722566c00df8bb94d90b0ea85d9605"
+    },
+    {
+      "path": "raw-json-members.json",
+      "bytes": 1331,
+      "sha256": "ba9911b6c526c0f91cd1c836f9cc2e117b8ffadeb3ac57bd4a6ca4beb8ed329a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3250,
+      "sha256": "560c308ce54d776e2da323c411445a52c0f431b8bff504c17166628a1bbdf76b"
+    },
+    {
+      "path": "restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a"
+    },
+    {
+      "path": "source/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 19250,
+      "sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff"
+    },
+    {
+      "path": "source/PendingConfirmationFixtureActivity.java",
+      "bytes": 1256,
+      "sha256": "acce6e5d196671f9c0a8e51330e35088bf6070e7ad9004ae764d6b4a9a2d324a"
+    },
+    {
+      "path": "source/TaskController.kt",
+      "bytes": 21385,
+      "sha256": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b"
+    }
+  ]
+}

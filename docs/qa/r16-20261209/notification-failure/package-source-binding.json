@@ -1,0 +1,16 @@
+{
+  "app_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "test_apk_sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+  "native_pending_source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+  "actual_local_apk_bytes_hashed": true,
+  "verification_record_matches_actual_apks": true,
+  "source_hashes": {
+    "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+    "android/app/src/androidTest/java/com/seetouch/fixture/PendingConfirmationFixtureActivity.java": "acce6e5d196671f9c0a8e51330e35088bf6070e7ad9004ae764d6b4a9a2d324a",
+    "android/app/src/main/java/com/seetouch/app/task/TaskController.kt": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b"
+  },
+  "sources_match_build_inputs": true,
+  "execution_record_matches_app_and_test_apks": true,
+  "execution_record": "emulator.json",
+  "relationship": "This is the actual r16 notification attempt with test APK 6af; no r15 execution conclusion is reused."
+}
