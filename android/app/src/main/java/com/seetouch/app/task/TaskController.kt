@@ -204,6 +204,10 @@ object TaskController {
 
     internal fun scanRevision(): Long = synchronized(control) { control.revision }
 
+    internal fun stopFromNotification(generation: Long, confirmationId: Long) = synchronized(control) {
+        if (notificationActionIsCurrent(_state.value, generation, confirmationId)) stop()
+    }
+
     internal fun takeoverFromScan(reason: String, generation: Long, revision: Long) = synchronized(control) {
         val state = _state.value
         if (state.taskGeneration == generation && control.revision == revision &&
