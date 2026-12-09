@@ -1,0 +1,41 @@
+INSTRUMENTATION_STATUS: class=com.seetouch.app.ConfirmationOverlayOpenTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.seetouch.app.ConfirmationOverlayOpenTest:
+INSTRUMENTATION_STATUS: test=localizedSettingsUsesOneApproval
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.seetouch.app.ConfirmationOverlayOpenTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: fixture must be foreground: status=STOPPED reason= root=null steps=[]
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.ConfirmationOverlayOpenTest.await(ConfirmationOverlayOpenTest.kt:51)
+	at com.seetouch.app.ConfirmationOverlayOpenTest.prepare(ConfirmationOverlayOpenTest.kt:68)
+
+INSTRUMENTATION_STATUS: stream=
+Error in localizedSettingsUsesOneApproval(com.seetouch.app.ConfirmationOverlayOpenTest):
+java.lang.AssertionError: fixture must be foreground: status=STOPPED reason= root=null steps=[]
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.ConfirmationOverlayOpenTest.await(ConfirmationOverlayOpenTest.kt:51)
+	at com.seetouch.app.ConfirmationOverlayOpenTest.prepare(ConfirmationOverlayOpenTest.kt:68)
+
+INSTRUMENTATION_STATUS: test=localizedSettingsUsesOneApproval
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 18.152
+There was 1 failure:
+1) localizedSettingsUsesOneApproval(com.seetouch.app.ConfirmationOverlayOpenTest)
+java.lang.AssertionError: fixture must be foreground: status=STOPPED reason= root=null steps=[]
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.ConfirmationOverlayOpenTest.await(ConfirmationOverlayOpenTest.kt:51)
+	at com.seetouch.app.ConfirmationOverlayOpenTest.prepare(ConfirmationOverlayOpenTest.kt:68)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

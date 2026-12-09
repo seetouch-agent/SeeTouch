@@ -1,0 +1,187 @@
+{
+  "recorded_date": "2026-12-09",
+  "baseline_snapshot": "dispatch-r9",
+  "published_r9_code_commit": "4573a8aa678551181417b9557927d0331e30ea0c",
+  "source_snapshot": "dispatch-r10",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r10",
+    "version_code": "20",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "9f0d097aabad5481a5a264a621e0933d285f9cc812069b171cd07d3370c3a33f",
+    "bytes": 118174834,
+    "zip_entries": 983
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 245,
+    "apk_provenance_inputs": 192,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 163,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "packaged_controlled_cases": 16,
+    "native_prompt_cases": 2,
+    "controlled_tests_use_device_or_network": false,
+    "native_regression_status": "failed_in_fixture_preparation",
+    "native_regression_count": 9,
+    "native_regression_passed": 0,
+    "native_regression_failed": 9
+  },
+  "changes": [
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r9_sha256": "2ce548c6bd6c24168a07e8ecce8a77adf210135367e047344776a74bde4e4d50",
+      "r10_sha256": "dc6bcb47fc74b13788b3cac9cb44effec570e5f64b309144b847bc5bc1d1d173",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/popups.py",
+      "change": "modify",
+      "r9_sha256": "022fc8ad233a17f745637d195c99a26969e76a21bb8128a7e3aad4deedf14690",
+      "r10_sha256": "c8f82e40c6b27a8a5678154feb4610e09cfcd71fad60cb58c5559daa8b1d96de",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "r9_sha256": "8689846f202950cf6549efb3bc843888fac01cbdd7e399a2834809b09efe929d",
+      "r10_sha256": "d4069925072fc733990a23f817cf7b9476b9a898a96f6559289036740aa70a85",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/harness/context.py",
+      "change": "modify",
+      "r9_sha256": "6d689603c387fe580b3929ee09326c006ffef336a4be9772f90239382633d9cc",
+      "r10_sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/reasoning/prompts.py",
+      "change": "modify",
+      "r9_sha256": "1e3f77263d60a2bfdbd2656ccedc52b2941ea30d910ee637d6c45458980f3d56",
+      "r10_sha256": "5dde61d08ef65ce33a745ea4e0581cd8fe8f98a92c777623ee33b99e052e7ba4",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/safety/action_context.py",
+      "change": "modify",
+      "r9_sha256": "1519a11f4bc775f59bef434066a0d9ad41ed0057a7c8ce9bbd5c0c55d36deb94",
+      "r10_sha256": "ac823c70aa33acce67e716e1628db370f6aec64abc42cd16e929154a25e157ae",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/safety/screen.py",
+      "change": "modify",
+      "r9_sha256": "dfad07f806afe2ce878cf4cd23a9532c96523abb1bda42c64a3144ee8bd94e09",
+      "r10_sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "tests/unit/test_context_compression.py",
+      "change": "modify",
+      "r9_sha256": "8c6f503742ff88737fe007446152b9a403f83a6824870c852de05ef45816b275",
+      "r10_sha256": "24662d9072a58e75a4ec905efd392c95d52882251b875f4bc46825ed444e4882",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "change": "modify",
+      "r9_sha256": "696f7f81ce64ab4d56d24c887e71b8e2a1a6940df1278d9d5ea5962359241a37",
+      "r10_sha256": "606d4c8e0639c15bb5aa0c55966c5f5acb0204b583bfa559f3035f0654cb647e",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_password_hard_protection.py",
+      "change": "modify",
+      "r9_sha256": "1306bb09fe10cdd643ee602660920a66a56bfa8bf29049dd95ba07bd22f40f6d",
+      "r10_sha256": "1af7bc9625d95b78a56f92143d5ab9bba61dd760249b6af70910c6c11fe950df",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_reasoner_entrypoints.py",
+      "change": "modify",
+      "r9_sha256": "19b05200c9a195390f50dc42c3a3ebaec89386c2ad00e894d5c0fb78713cf444",
+      "r10_sha256": "433b4c0257e218f3e56ce02a26bedf09221957289704120318fa37d985744a0e",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_startup_countdown.py",
+      "change": "add",
+      "r9_sha256": null,
+      "r10_sha256": "08a64aa47e77b532daf7e564568469574c93a18a8d7a19bc56c9df65c072fe36",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    }
+  ],
+  "groups": [
+    {
+      "issue": 99,
+      "subject": "确认期间仅被动观众数变化的窄例外及未执行动作回注",
+      "paths": [
+        "seetouch/core/runner.py",
+        "seetouch/safety/action_context.py",
+        "tests/unit/test_cross_app_bulk_safety.py"
+      ]
+    },
+    {
+      "issue": 107,
+      "subject": "人工接管恢复后重查当前页面并消费旧检查缓存",
+      "paths": [
+        "seetouch/core/runner.py",
+        "seetouch/safety/screen.py",
+        "tests/unit/test_password_hard_protection.py"
+      ]
+    },
+    {
+      "issue": 108,
+      "subject": "完整待发原文保留、纯文字传递和发送完成判定",
+      "paths": [
+        "seetouch/harness/context.py",
+        "seetouch/reasoning/prompts.py",
+        "tests/unit/test_context_compression.py",
+        "tests/unit/test_reasoner_entrypoints.py"
+      ]
+    },
+    {
+      "issue": 100,
+      "subject": "开屏倒计时等待的辅助实施",
+      "paths": [
+        "seetouch/core/popups.py",
+        "seetouch/core/runner.py",
+        "tests/unit/test_startup_countdown.py"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "候选版本标识",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [
+    "seetouch/core/runner.py"
+  ],
+  "recommended_commit": "fix(recovery): recheck resumed screens, bound live approval changes and preserve source text (#99, #107, #108)",
+  "real_task_acceptance": "No Bilibili-to-WeChat end-to-end delivery acceptance is claimed by this build record."
+}

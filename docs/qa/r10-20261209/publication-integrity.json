@@ -1,0 +1,112 @@
+{
+  "recorded_date": "2026-12-09",
+  "files": [
+    {
+      "path": "approval-replay.jsonl",
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4",
+      "bytes": 847
+    },
+    {
+      "path": "build-inputs.json",
+      "sha256": "b698681c33f802a62a523f5c42c3250c08aee400d18ccf2300eb610c323da7ec",
+      "bytes": 40611
+    },
+    {
+      "path": "build-provenance.json",
+      "sha256": "d526c3ebf50f43837d45c5715849628d356611ad6ece0139481e57673437dd9d",
+      "bytes": 22425
+    },
+    {
+      "path": "checkpoint-label.json",
+      "sha256": "7a2d5ee6fea998b93e00bacca63011970a54581f85dc45acfa8d376fe5045aac",
+      "bytes": 224
+    },
+    {
+      "path": "native-initial-failures/1-missingFieldReplansWithoutPause.txt",
+      "sha256": "2c01f8473581866f0884e4ad0fc39dcb02a18982b09c860bbd84ac0bd14ae225",
+      "bytes": 2100
+    },
+    {
+      "path": "native-initial-failures/2-lostAcknowledgementDoesNotRepeatClickOrPause.txt",
+      "sha256": "c88648d844dbac4daeba968c0a70a318c0c37e20cab9f52e87dd8bcb56ea8350",
+      "bytes": 2152
+    },
+    {
+      "path": "native-initial-failures/3-visibleApprovalDispatchesOpenExactlyOnce.txt",
+      "sha256": "fdbcd9e41fa31dc52054058e1ede5595ddf56a54f4c755a889eddddc5ba3e506",
+      "bytes": 2085
+    },
+    {
+      "path": "native-initial-failures/4-rewordedOpenAfterActualTakeoverUsesTheSingleApproval.txt",
+      "sha256": "552631baad065f34795735289d0efdbda1b2c7050368bf8151e1090f806b12f0",
+      "bytes": 2184
+    },
+    {
+      "path": "native-initial-failures/5-notificationShadeStillProtected.txt",
+      "sha256": "2df8f0fbc2176e9a6832acb81eb936afd05cba01407da1d39f615ece9144f2ed",
+      "bytes": 2049
+    },
+    {
+      "path": "native-initial-failures/6-ordinarySearchRemainsUsableAndMeasuresInspectionLatency.txt",
+      "sha256": "f2b9ff574580086e31fe2f7a86ab751954d2e4291746fb60f29b16fa4bb08c5a",
+      "bytes": 2477
+    },
+    {
+      "path": "native-initial-failures/7-genuineTextPasswordMetadataIsMasked.txt",
+      "sha256": "296d03832cad5e63bd86bfacf080cb0a9a9abc8cfe6cba0d0542f36e9f55ce04",
+      "bytes": 2397
+    },
+    {
+      "path": "native-initial-failures/8-visibleSearchHintIsNotInputAndTypeReplacesValue.txt",
+      "sha256": "41a1d33a6b17fa93e66a1358463dfbf39363ac2fad3cff5efbc9abdd73d15ecc",
+      "bytes": 2445
+    },
+    {
+      "path": "native-initial-failures/9-localizedSettingsUsesOneApproval.txt",
+      "sha256": "f87af1592a114371336db8475da59829e80c264d39b1f6a75d3e3eb0eddae6ac",
+      "bytes": 2053
+    },
+    {
+      "path": "native-initial-failures/emulator.json",
+      "sha256": "c2198a15e8d9361bcfc54fc1c41d14c74c8123af8f7b56a01d48e27fab3655ed",
+      "bytes": 1021
+    },
+    {
+      "path": "packaged-fixes.json",
+      "sha256": "d1714e8dbed786feb5b0321c31b6eb775047c54a2ee03053f8291bd8d26c490b",
+      "bytes": 4355
+    },
+    {
+      "path": "r10-build-inputs.zip",
+      "sha256": "efe47c336dda7ac3bcdfcd05363b6df506b19633816c9e37939e63fea87b7d20",
+      "bytes": 1514832
+    },
+    {
+      "path": "README.md",
+      "sha256": "0f8f16f2c1cc83abaef6d84387ff37740160a21b1d8c354eca6a03065b93c023",
+      "bytes": 2397
+    },
+    {
+      "path": "source-change-manifest.json",
+      "sha256": "866723e441ac8ba365babe9d5a78fd6443a6dc4d64d9d137db3ea60ec1b96d81",
+      "bytes": 6768
+    },
+    {
+      "path": "source-inputs.json",
+      "sha256": "670bf857eb0de54c27331b9254daf73997e78e6470a45acb1b3277f8527c9920",
+      "bytes": 46919
+    },
+    {
+      "path": "source-note.md",
+      "sha256": "c025eb56759f0a363d1722758fae62644b58319797f2b7858a040e156746111f",
+      "bytes": 4068
+    },
+    {
+      "path": "verification.json",
+      "sha256": "80625d9b6fdcbd88d7cff6831125ec9638d4cd09e9cc2a689e58dc2aaa8d116d",
+      "bytes": 892
+    }
+  ],
+  "checked_new_text_for_local_paths_and_tool_references": true,
+  "scope": "prepared evidence files; original archived source bytes preserved"
+}
