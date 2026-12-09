@@ -20,5 +20,10 @@ with ZipFile(args.apk) as apk, ZipFile(here / "verified-build-inputs.zip") as in
     for row in records:
         path = row["path"].replace("\\", "/")
         assert hashlib.sha256(inputs.read(path)).hexdigest() == row["sha256"], path
+manifest = json.loads((here / "evidence-manifest.json").read_text(encoding="utf-8-sig"))
+with ZipFile(here / "original-evidence.zip") as originals:
+    for row in manifest["files"]:
+        assert hashlib.sha256(originals.read(row["path"])).hexdigest() == row["sha256"], row["path"]
 print(json.dumps({"apk_sha256": actual, "verified_build_inputs": len(records),
-                  "verified_apk_provenance_inputs": len(provenance["inputs"])}))
+                  "verified_apk_provenance_inputs": len(provenance["inputs"]),
+                  "verified_original_evidence_files": len(manifest["files"])}))

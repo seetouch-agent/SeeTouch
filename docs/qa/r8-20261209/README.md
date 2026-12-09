@@ -26,6 +26,8 @@
 | 源码基线 | v1.8.0 `6d85864d6c5d28c2004a63ac96d25995b3eb5b34` |
 | 分支起点 | main `404d0439c32ee504b9ecaf4b3a78d07e0b66de18`，保留 README 后续更新 |
 
+[下载实测 r8 APK](https://git.tongji.edu.cn/api/v4/projects/1650/packages/generic/seetouch-qa-r8/1.8.0-qa.90.99.r8/SeeTouch-1.8.0-qa.90.99.r8-debug.apk) · [GitLab 软件包与校验值](https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/packages/104) · [软件包回读记录](apk-package.json)
+
 相对 v1.8.0 的 33 项源码和测试文件已经回读。24 项字节一致，9 项仅由 GitLab 规范了 CRLF/LF，文本内容一致。详细结果见 [仓库源码核对](repository-source-verification.json)。[原始构建输入](verified-build-inputs.zip) 保留实测时 245 项输入的原始字节，[包内来源记录](evidence/dispatch-r8/build-provenance.json) 对应其中 192 项。原始输入校验与仓库源码核对分别保留。
 
 下载实测 APK 后，可在 Python 3 中执行下列命令复核安装包、245 项构建输入和192项包内来源。预期输出三个字段的成功计数，校验不符时断言失败。
@@ -74,5 +76,7 @@ r8 首次专项第二轮保留一项[连续截图失败](evidence/dispatch-r8/in
 ## 后续真实应用场景
 
 新增 B 站到微信任务要求搜索“英伟达”并把第一条视频完整标题发给微信文件传输助手。r8 在 B 站冷启动出现 unknown 接管，在普通搜索编辑退格动作处生成确认，9 步中止。该场景尚未通过，后续 r9 修改和复测继续补到 #100、#102、#67、#96。原始现场保存在 `evidence/bili-wechat-r8/`。
+
+仓库中的 JSON、日志和源码采用 GitLab 文本换行。34 项原始回执与日志、截图另存于[原始证据压缩包](original-evidence.zip)，可用同一校验程序逐项核验原始字节。
 
 [证据文件校验清单](evidence-manifest.json) · [分项源码提交](source-commits.json) · [实测源码输入校验值](source-file-checksums.json)

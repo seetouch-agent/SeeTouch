@@ -176,5 +176,10 @@
     "path": "verified-build-inputs.zip",
     "files": 245,
     "sha256": "68da18f002b596abb97e41e1a5d270f124d31a213818d594955f1d7de46138aa"
+  },
+  "original_evidence_archive": {
+    "path": "original-evidence.zip",
+    "files": 34,
+    "sha256": "c1875c1879b2dccd534c6640ccd59755cdca4a189d76a8553f2aca7d0df03a54"
   }
 }
