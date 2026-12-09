@@ -137,7 +137,7 @@ object DeviceBridge {
         val intent = ctx.packageManager.getLaunchIntentForPackage(packageName)
             ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        service().controlled { ctx.startActivity(intent) }
+        service().launchApprovedApp(packageName) { ctx.startActivity(intent) }
         return true
     }
 

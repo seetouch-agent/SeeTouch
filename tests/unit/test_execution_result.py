@@ -199,6 +199,20 @@ def test_changed_click_has_no_unchanged_note(tmp_path):
     assert not any("界面无变化" in note for note in reasoner.histories[1][-1].notes)
 
 
+def test_no_effect_long_press_on_focused_field_guides_replacement(tmp_path):
+    device = FakeDevice(click_changes=False)
+    device.ui_elements = lambda: [dict(bounds=(0, 0, 1000, 2000), editable=True, focused=True, text="旧词")]
+    reasoner = _reasoner([
+        Action(ACTION_LONG_PRESS, {"point": [500, 500]}),
+        Action(ACTION_TYPE, {"text": "英伟达"}),
+        Action(ACTION_COMPLETE, {}),
+    ])
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0).run(
+        Task("搜索英伟达", task_id="replace-search"))
+    assert result.completed and device.focused == "英伟达"
+    assert any("直接 TYPE" in note for note in reasoner.histories[1][-1].notes)
+
+
 def test_type_readback_verifies_input(tmp_path):
     device = FakeDevice(focused="hello world")
     reasoner = _reasoner([

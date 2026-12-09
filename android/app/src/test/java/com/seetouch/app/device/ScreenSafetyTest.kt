@@ -15,13 +15,65 @@ class ScreenSafetyTest {
         fun run(vararg statuses: String): Pair<String, Int> {
             var reads = 0
             val check = ScreenSafetyScanner.settled(
-                { ScreenSafety(statuses[minOf(reads++, statuses.lastIndex)]) }, {})
-            return check.status to reads
+                { WindowScan(null, ScreenSafety(statuses[minOf(reads++, statuses.lastIndex)])) },
+                {}, { 0L }, { null })
+            return check.safety.status to reads
         }
         assertEquals("clear" to 2, run("unknown", "clear"))
         assertEquals("unknown" to 5, run("unknown"))
         assertEquals("sensitive" to 2, run("unknown", "sensitive", "clear"))
         assertEquals("sensitive" to 1, run("sensitive", "clear"))
+    }
+    private val splash = SafetyWindow("app.example", 12)
+    private val home = SafetyWindow("app.example", 13)
+    private val source = SafetyWindow("launcher.example", 2)
+    private val launch = LaunchSafetyWait(home.owner, source, generation = 1, revision = 2, deadlineMs = 6000)
+
+    private fun duringLaunch(lease: (Long) -> LaunchSafetyWait? = { launch },
+                             inspect: (Long) -> WindowScan): Pair<WindowScan, Long> {
+        var time = 0L
+        val result = ScreenSafetyScanner.settled({ inspect(time) }, { time += it }, { time }, { lease(time) })
+        return result to time
+    }
+
+    @Test fun slowColdLaunchRequiresCompleteCurrentTargetTree() {
+        val (result, time) = duringLaunch { t ->
+            when {
+                t < 100L -> WindowScan(null, ScreenSafety.unknown("no_root"))
+                t < 350L -> WindowScan(source, ScreenSafety("clear"))
+                t < 1800L -> WindowScan(splash, ScreenSafety.unknown("missing_child")).verified(home)
+                else -> WindowScan(home, ScreenSafety("clear"))
+            }
+        }
+        assertEquals(home, result.window)
+        assertEquals("clear", result.safety.status)
+        assertTrue(time in 1800..6000)
+        assertEquals("window_changed", WindowScan(splash, ScreenSafety("clear")).verified(home).safety.unknownCause)
+    }
+
+    @Test fun approvedLaunchDoesNotReleaseOtherWindowsOrExpiredControl() {
+        val permission = SafetyWindow("com.android.permissioncontroller", 14)
+        val result = duringLaunch { t ->
+            if (t == 0L) WindowScan(null, ScreenSafety.unknown("no_root"))
+            else WindowScan(permission, ScreenSafety("clear"))
+        }.first
+        assertEquals("launch_target_changed", result.safety.unknownCause)
+        val interrupted = duringLaunch({ if (it == 0L) launch else null }) { t ->
+            WindowScan(home, if (t == 0L) ScreenSafety.unknown("missing_child") else ScreenSafety("clear"))
+        }.first
+        assertEquals("launch_scope_changed", interrupted.safety.unknownCause)
+    }
+
+    @Test fun coldLaunchDoesNotExtendDeadlineOrWaitPastSensitiveResult() {
+        val persistent = duringLaunch { WindowScan(home, ScreenSafety.unknown("node_limit")) }
+        assertEquals(6000L, persistent.second)
+        assertEquals("node_limit", persistent.first.safety.unknownCause)
+        val sensitive = duringLaunch { t ->
+            WindowScan(home, if (t < 100L) ScreenSafety.unknown("no_root")
+                else ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON))
+        }
+        assertEquals(100L, sensitive.second)
+        assertEquals(ScreenSafety.PASSWORD_REASON, sensitive.first.safety.reason)
     }
     @Test fun missingChildIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(null))).status) }
     @Test fun limitIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxNodes = 1).status) }

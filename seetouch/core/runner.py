@@ -1228,7 +1228,11 @@ class Runner:
             dispatch_unknown=dispatch_unknown,
         )
         if action_result.effect == EFFECT_UNCHANGED:
-            notes.append(unchanged_note(out.action))
+            target_node = grounding.node if grounding else None
+            if out.action.type == ACTION_LONG_PRESS and target_node and target_node.editable and target_node.focused:
+                notes.append("长按前目标输入框已有焦点，界面未变化。若需更换整段文字，直接 TYPE 完整目标文本。")
+            else:
+                notes.append(unchanged_note(out.action))
         if dispatch_unknown:
             notes.append("dispatch_result_unknown")
 

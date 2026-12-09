@@ -256,6 +256,7 @@ class NativeAndroidController:
                 "editable": node.editable,
                 "focused": node.focused,
                 "password": node.password,
+                "shown_hint": node.shown_hint,
             }
             for node in nodes[:limit]
         ]

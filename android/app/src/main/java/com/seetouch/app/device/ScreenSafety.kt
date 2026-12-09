@@ -1,11 +1,11 @@
 package com.seetouch.app.device
 
 /** Fixed labels only: neither the bridge nor audit contains field values. */
-data class ScreenSafety(val status: String, val reason: String = "") {
+data class ScreenSafety(val status: String, val reason: String = "", val unknownCause: String = "") {
     companion object {
         const val PASSWORD_REASON = "检测到密码输入，请在目标应用中手动完成验证。进入普通页面后，点击“继续”。"
         const val UNKNOWN_REASON = "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
-        fun unknown() = ScreenSafety("unknown", UNKNOWN_REASON)
+        fun unknown(cause: String = "unavailable") = ScreenSafety("unknown", UNKNOWN_REASON, cause)
     }
 }
 
@@ -19,41 +19,73 @@ internal object PasswordFields {
     }
 }
 
+internal data class SafetyWindow(val owner: String, val id: Int)
+internal data class WindowScan(val window: SafetyWindow?, val safety: ScreenSafety) {
+    fun verified(current: SafetyWindow?): WindowScan =
+        if (safety.status == "sensitive" || window == current) this
+        else WindowScan(current, ScreenSafety.unknown("window_changed"))
+}
+
+internal data class LaunchSafetyWait(val target: String, val source: SafetyWindow?, val generation: Long, val revision: Long,
+                                     val deadlineMs: Long)
+
 /** A bounded traversal must report unknown when any subtree was not inspected. */
 internal object ScreenSafetyScanner {
     /** Transitions can temporarily detach a root or a child. Each retry must
      * fetch a fresh tree; only a complete inspection can return clear. */
-    fun settled(inspect: () -> ScreenSafety, wait: (Long) -> Unit): ScreenSafety {
-        var result = inspect()
-        for (delayMs in longArrayOf(100, 200, 350, 500)) {
-            if (result.status != "unknown") break
-            wait(delayMs)
-            result = inspect()
+    fun settled(inspect: () -> WindowScan, wait: (Long) -> Unit, now: () -> Long,
+                launch: () -> LaunchSafetyWait?): WindowScan {
+        val delays = longArrayOf(100, 200, 350, 500)
+        var retries = 0
+        var awaiting: LaunchSafetyWait? = null
+        while (true) {
+            var result = inspect()
+            if (result.safety.status == "sensitive") return result
+            val currentLaunch = launch()
+            val owner = result.window?.owner
+            val expected = awaiting
+            if (expected != null && expected != currentLaunch)
+                return WindowScan(result.window, ScreenSafety.unknown("launch_scope_changed"))
+            if (expected != null && owner != null && owner != expected.target) {
+                if (result.window != expected.source)
+                    return WindowScan(result.window, ScreenSafety.unknown("launch_target_changed"))
+                // The source may briefly regain focus before Android attaches the target.
+                result = WindowScan(result.window, ScreenSafety.unknown("launch_source_visible"))
+            }
+            if (result.safety.status != "unknown") return result
+            val time = now()
+            if (currentLaunch != null && time < currentLaunch.deadlineMs &&
+                (owner == null || owner == currentLaunch.target)) awaiting = currentLaunch
+            val baseline = delays.getOrNull(retries++)
+            val budget = awaiting?.let { it.deadlineMs - time }
+            val delay = if (budget == null) baseline ?: 0L else minOf(baseline ?: 400L, budget)
+            if (delay <= 0) return result
+            wait(delay)
         }
-        return result
     }
 
     fun <T : Any> inspect(root: T?, read: (T) -> SensitiveScreenDetector.Node,
                          children: (T) -> List<T?>, maxNodes: Int = 400, maxDepth: Int = 30): ScreenSafety {
-        if (root == null) return ScreenSafety.unknown()
+        if (root == null) return ScreenSafety.unknown("no_root")
         return try {
             val stack = ArrayDeque<Pair<T, Int>>()
             stack.add(root to 0)
             val nodes = mutableListOf<SensitiveScreenDetector.Node>()
             while (stack.isNotEmpty()) {
                 val (node, depth) = stack.removeLast()
-                if (nodes.size >= maxNodes || depth > maxDepth) return ScreenSafety.unknown()
+                if (nodes.size >= maxNodes) return ScreenSafety.unknown("node_limit")
+                if (depth > maxDepth) return ScreenSafety.unknown("depth_limit")
                 val data = read(node)
                 if (data.password) return ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON)
                 nodes.add(data)
                 for (child in children(node)) {
-                    if (child == null) return ScreenSafety.unknown()
+                    if (child == null) return ScreenSafety.unknown("missing_child")
                     stack.add(child to depth + 1)
-                    if (stack.size + nodes.size > maxNodes) return ScreenSafety.unknown()
+                    if (stack.size + nodes.size > maxNodes) return ScreenSafety.unknown("node_limit")
                 }
             }
             val reason = SensitiveScreenDetector.reason(nodes)
             if (reason == null) ScreenSafety("clear") else ScreenSafety("sensitive", reason)
-        } catch (_: Exception) { ScreenSafety.unknown() }
+        } catch (_: Exception) { ScreenSafety.unknown("node_read_failed") }
     }
 }

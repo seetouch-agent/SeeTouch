@@ -51,11 +51,13 @@ class UiNode:
     focused: bool = False
     package: str = ""
     password: bool = False
+    shown_hint: str = ""
 
     def __post_init__(self) -> None:
         if self.password:
             object.__setattr__(self, "text", "")
             object.__setattr__(self, "desc", "")
+            object.__setattr__(self, "shown_hint", "")
 
     # ------------------------------------------------ 派生属性
 
@@ -70,7 +72,7 @@ class UiNode:
     @property
     def label(self) -> str:
         """最像"用户看到的文字"的那个字段。"""
-        return self.text or self.desc or self.resource or self.cls
+        return self.text or self.desc or self.shown_hint or self.resource or self.cls
 
     @property
     def actionable(self) -> bool:
@@ -117,10 +119,11 @@ class UiNode:
         resource = self.resource.rsplit("/", 1)[-1]
         klass = self.cls.rsplit(".", 1)[-1]
         x1, y1, x2, y2 = self.bounds
+        hint = f'hint="{self.shown_hint}" ' if self.shown_hint else ""
         return (
             f'- text="{self.text}" desc="{self.desc}" id="{resource}" '
             f'class="{klass}" center=[{cx},{cy}] bounds=[{x1},{y1},{x2},{y2}] '
-            f'flags={",".join(flags) or "-"}'
+            f'{hint}flags={",".join(flags) or "-"}'
         )
 
     def stable_key(self) -> str:
@@ -187,6 +190,13 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
     password = is_password_element(element)
     cls = str(element.get("class") or element.get("cls") or "")
     editable = _as_bool(element.get("editable")) or "edit" in flags or cls.endswith("EditText")
+    text = "" if password else _clean_text(element.get("text"))
+    shown_hint = ""
+    if editable and not password:
+        # Android exposes the visible hint in the text column on an empty field.
+        shown_hint = text if "hint" in flags else _clean_text(element.get("shown_hint"))
+        if shown_hint:
+            text = ""
     bounds = _as_bounds(element.get("bounds"))
     if bounds == (0, 0, 0, 0):
         center = element.get("center")
@@ -194,7 +204,8 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
             # 只有归一化中心时，构造一个 1×1 的退化矩形（仍可用于签名与去重）
             bounds = (int(center[0]), int(center[1]), int(center[0]) + 1, int(center[1]) + 1)
     return UiNode(
-        text="" if password else _clean_text(element.get("text")),
+        text=text,
+        shown_hint=shown_hint,
         desc="" if password else _clean_text(element.get("desc") or element.get("content-desc")),
         resource=_clean_text(element.get("resource") or element.get("resource-id")),
         cls=_clean_text(cls),

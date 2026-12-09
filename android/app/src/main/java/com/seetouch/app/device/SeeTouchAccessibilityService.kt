@@ -10,6 +10,7 @@ import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Display
@@ -55,6 +56,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     @Volatile
     private var foregroundPackage: String? = null
     @Volatile private var foregroundClass: String = ""
+    @Volatile private var launchWait: LaunchSafetyWait? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -123,9 +125,14 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 // overlay. Our own UI is not a target-screen safety finding.
                 // Native dispatch still performs its mandatory safety check.
                 if (rootInActiveWindow?.packageName?.toString() == packageName) return@launch
-                val reason = screenSafety().reason.takeIf { it.isNotEmpty() }
-                if (reason != null && rootInActiveWindow?.packageName?.toString() != packageName)
-                    TaskController.takeoverFromScan(reason, generation, revision)
+                var result = screenInspection()
+                val current = activeSafetyWindow()
+                // An event from a disappearing window can finish after the destination is ready.
+                if (result.safety.status == "unknown" && result.window != current) result = screenInspection()
+                val live = activeSafetyWindow()
+                if (live?.owner != packageName && result.safety.reason.isNotEmpty() &&
+                    (result.safety.status != "unknown" || result.window == live))
+                    TaskController.takeoverFromScan(result.safety.reason, generation, revision)
             }
         }
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -167,18 +174,24 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             visited++
             val pkg = node.packageName?.toString() ?: ""
             if (pkg != "com.android.systemui" && pkg != packageName && node.isVisibleToUser) {
-                val text = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.text)
-                val desc = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.contentDescription)
+                val password = PasswordFields.matches(node.isPassword, node.inputType)
+                val showingHint = !password && node.isEditable && node.isShowingHintText
+                val text = when {
+                    password -> ""
+                    showingHint -> clean(node.hintText ?: node.text)
+                    else -> clean(node.text)
+                }
+                val desc = if (password) "" else clean(node.contentDescription)
                 val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
-                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || PasswordFields.matches(node.isPassword, node.inputType)) {
+                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || password) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
                         val flags = UiNodeFlags.encode(clickable, scrollable, editable,
-                            node.isFocused, PasswordFields.matches(node.isPassword, node.inputType))
+                            node.isFocused, password, showingHint)
                         val line = listOf(
                             text, desc, id, node.className?.toString()?.substringAfterLast('.') ?: "",
                             rect.left, rect.top, rect.right, rect.bottom, flags,
@@ -196,20 +209,53 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         return out.toTypedArray()
     }
 
-    fun screenSafety(): ScreenSafety {
-        if (Looper.myLooper() == Looper.getMainLooper()) return inspectActiveWindow()
-        return ScreenSafetyScanner.settled(::inspectActiveWindow, Thread::sleep)
+    internal fun launchApprovedApp(target: String, start: () -> Unit) = controlled {
+        // Install the deadline under the final dispatch lock, before Android emits launch events.
+        launchWait = LaunchSafetyWait(target, activeSafetyWindow(), TaskController.state.value.taskGeneration,
+            TaskController.scanRevision(), SystemClock.elapsedRealtime() + 6000L)
+        try {
+            start()
+        } catch (failure: Exception) {
+            launchWait = null
+            throw failure
+        }
     }
 
-    private fun inspectActiveWindow(): ScreenSafety {
-        return try {
-            val root = rootInActiveWindow ?: return ScreenSafety.unknown()
-            val pkg = root.packageName?.toString()
-            SystemWindowPolicy.issue(pkg.orEmpty(), foregroundClass)?.let {
-                return ScreenSafety("sensitive", it.reason)
+    fun screenSafety(): ScreenSafety = screenInspection().safety
+
+    private fun activeSafetyWindow(): SafetyWindow? = try {
+        rootInActiveWindow?.let { root -> root.packageName?.let { SafetyWindow(it.toString(), root.windowId) } }
+    } catch (_: Exception) { null }
+
+    private fun screenInspection(): WindowScan {
+        val began = SystemClock.elapsedRealtime()
+        var firstUnknown: String? = null
+        fun observe(): WindowScan {
+            val scan = inspectActiveWindow().verified(activeSafetyWindow())
+            if (firstUnknown == null && scan.safety.status == "unknown") firstUnknown = scan.safety.unknownCause
+            return scan
+        }
+        val result = if (Looper.myLooper() == Looper.getMainLooper()) observe() else
+            ScreenSafetyScanner.settled(::observe, Thread::sleep, SystemClock::elapsedRealtime) {
+                launchWait?.takeIf { it.generation == TaskController.state.value.taskGeneration &&
+                    it.revision == TaskController.scanRevision() }
+            }
+        if (firstUnknown != null) Log.i(TAG, "screen scan first=$firstUnknown final=${result.safety.status}" +
+            " cause=${result.safety.unknownCause} window=${result.window?.id} ms=${SystemClock.elapsedRealtime() - began}")
+        return result
+    }
+
+    private fun inspectActiveWindow(): WindowScan {
+        var window: SafetyWindow? = null
+        val check = try {
+            val root = rootInActiveWindow ?: return WindowScan(null, ScreenSafety.unknown("no_root"))
+            val pkg = root.packageName?.toString() ?: return WindowScan(null, ScreenSafety.unknown("no_owner"))
+            window = SafetyWindow(pkg, root.windowId)
+            SystemWindowPolicy.issue(pkg, foregroundClass)?.let {
+                return WindowScan(window, ScreenSafety("sensitive", it.reason))
             }
             if (pkg == packageName || pkg == "com.android.systemui")
-                return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
+                return WindowScan(window, ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续"))
             ScreenSafetyScanner.inspect(root, read = { node ->
                 val visible = node.isVisibleToUser
                 val password = visible && PasswordFields.matches(node.isPassword, node.inputType)
@@ -222,7 +268,8 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                     hint = if (visible && !password) label(node.hintText) else null,
                 )
             }, children = { node -> (0 until node.childCount).map { node.getChild(it) } })
-        } catch (_: Exception) { ScreenSafety.unknown() }
+        } catch (_: Exception) { ScreenSafety.unknown("window_read_failed") }
+        return WindowScan(window, check)
     }
 
     fun takeoverReason(): String? = screenSafety().reason.takeIf { it.isNotEmpty() }
@@ -431,7 +478,11 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     fun focusedText(): String? = controlled(blockOwnUi = true) {
         val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled null
         if (!node.refresh() || !node.isFocused) return@controlled null
-        if (PasswordFields.matches(node.isPassword, node.inputType)) null else node.text?.toString()
+        when {
+            PasswordFields.matches(node.isPassword, node.inputType) -> null
+            node.isEditable && node.isShowingHintText -> ""
+            else -> node.text?.toString()
+        }
     }
 
     private fun setUnobstructedText(text: String): String {

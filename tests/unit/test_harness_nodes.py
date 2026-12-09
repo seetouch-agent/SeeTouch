@@ -9,6 +9,7 @@ from seetouch.harness.nodes import (
     nodes_signature,
     render_nodes,
 )
+from seetouch.core.popups import parse_ui_nodes
 
 XML = """<?xml version="1.0"?>
 <hierarchy rotation="0">
@@ -73,6 +74,21 @@ def test_render_nodes_respects_limits():
 
     truncated = render_nodes(nodes, (1000, 1000), limit=20, max_chars=40)
     assert len(truncated) == 40
+
+
+def test_visible_hint_is_separate_from_identical_entered_text_and_passwords():
+    row = "ai外网\t\tquery\tEditText\t0\t0\t600\t90\tclick,edit,focus"
+    empty, = nodes_from_rows([row + ",hint"])
+    filled, = nodes_from_rows([row])
+    assert (empty.text, empty.shown_hint, empty.label) == ("", "ai外网", "ai外网")
+    assert (filled.text, filled.shown_hint) == ("ai外网", "")
+    assert nodes_signature([empty]) != nodes_signature([filled])
+    line = render_nodes([empty], (1080, 1920))
+    assert 'text=""' in line and 'hint="ai外网"' in line
+    assert parse_ui_nodes(line)[0].flags == ("click", "edit", "focus")
+    secret, = nodes_from_rows([row + ",hint,password"])
+    assert secret.password and not secret.text and not secret.shown_hint
+    assert "ai外网" not in secret.to_line((1080, 1920))
 
 
 def test_render_nodes_keeps_legacy_line_format():
