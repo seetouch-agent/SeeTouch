@@ -23,6 +23,7 @@ from ..safety.action_context import (
     unverified_payment_option,
 )
 from .control import ExecutionControl, ReobserveRequired, RunStopped, TakeoverUnresolved
+from .exceptions import NoFocusedInput
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
 from .event_bus import (
@@ -245,6 +246,9 @@ class Runner:
         self._target_reopens: set[str] = set()
         self._start_policy_denial = None
         self._recovery_context: list[str] = []
+        self._uncertain_action: str | None = None
+        self._unknown_pause_pending = False
+        self._repeat_blocked = False
         self._prediction_attempts = 0
 
     # ======================== 公开 API ========================
@@ -290,6 +294,9 @@ class Runner:
         self._task = task
         self._interaction_context = []
         self._recovery_context = []
+        self._uncertain_action = None
+        self._unknown_pause_pending = False
+        self._repeat_blocked = False
         self._pinned_inputs.clear()
         if self.control:
             self.control.event_sink = self._record_control_event
@@ -770,6 +777,16 @@ class Runner:
             step, out.action.type, out.action.parameters, reasoning_time,
         )
 
+        if self._uncertain_action is not None and self._uncertain_action == self._action_fingerprint(out.action):
+            session.record_interaction({"type": "uncertain_repeat_blocked", "step": step,
+                                        "action": out.action.type, "executed": False})
+            if self._repeat_blocked:
+                return self._failure_result(step, "dispatch_unresolved",
+                                            "仍无法核实上次操作，已停止任务以避免重复执行。")
+            self._repeat_blocked = True
+            self._recovery_context.append("刚提出的动作与结果不明的操作相同，已拦截。请核对界面，改用其他步骤或报告结果。")
+            raise ReobserveRequired()
+
         if out.action.type in (ACTION_ASK_USER, ACTION_TAKE_OVER):
             if self.interaction is None:
                 raise InteractionUnavailable()
@@ -1087,6 +1104,10 @@ class Runner:
                     session.approved_pending.pop(fingerprint, None)
             self._execute(out.action)
             success = True
+            if out.action.type != ACTION_WAIT:
+                self._uncertain_action = None
+                self._unknown_pause_pending = False
+                self._repeat_blocked = False
             self.recovery_policy.reset("gesture_failed")
         except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired, CheckpointWriteError):
             raise
@@ -1112,6 +1133,11 @@ class Runner:
             error_detail = "已确认的目标不可用，未切换候选或执行视觉兜底"
             notes.append(error_detail)
             success = False
+        except NoFocusedInput as exc:
+            success = False
+            error_code, error_detail = exc.code, exc.message
+            notes.append(error_detail)
+            self._recovery_context.append(error_detail)
         except DeviceError as exc:
             # Record the attempted action before a control/storage boundary can
             # interrupt us; an adapter error does not prove it was not sent.
@@ -1391,6 +1417,8 @@ class Runner:
         return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
     def _record_failed_dispatch(self, step, out, failure, **record) -> None:
+        if failure.dispatch_unknown:
+            self._uncertain_action = self._action_fingerprint(out.action)
         self._session.record_step(
             step, out, execution_success=False, usage_already_counted=True,
             notes=["device_recovery_required", "dispatch_result_unknown" if failure.dispatch_unknown else "dispatch_rejected"],
@@ -1417,6 +1445,11 @@ class Runner:
     def _pause_recovery(self, failure: DeviceFailure, count: int) -> None:
         if not self._can_recover:
             raise TargetAppRecoveryFailed(failure.reason, code=failure.category)
+        if failure.dispatch_unknown:
+            if self._unknown_pause_pending:
+                raise TargetAppRecoveryFailed("设备连续两次没有确认操作结果，已停止，请检查目标界面。",
+                                              code="dispatch_unresolved")
+            self._unknown_pause_pending = True
         request = self.recovery_policy.request(failure, count)
         self._recovery_context.append(self._session.privacy.text(
             f"中断原因：{failure.category}。{request['reason']}"
@@ -1852,7 +1885,7 @@ class Runner:
         if popup is None:
             return "", ui_context
 
-        if should_auto_dismiss(popup, task.instruction):
+        if not self._unknown_pause_pending and should_auto_dismiss(popup, task.instruction):
             attempts = self._popup_attempts.get(popup.signature, 0)
             if attempts < self.max_popup_dismissals:
                 self._popup_attempts[popup.signature] = attempts + 1
@@ -1958,6 +1991,7 @@ class Runner:
             if isinstance(interrupted, RecoveryRequired) and dispatched:
                 # An uncertain dismissal must not be automatically repeated.
                 self._popup_attempts[popup.signature] = self.max_popup_dismissals
+                self._uncertain_action = self._action_fingerprint(action)
             raise interrupted
         if effect == EFFECT_CHANGED:
             return "", after_ctx

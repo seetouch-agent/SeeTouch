@@ -18,6 +18,7 @@ from typing import Tuple
 from PIL import Image
 
 from ..base import DeviceError
+from ...core.exceptions import NoFocusedInput
 from ...safety.screen import ScreenSafety, ScreenCheckRequired
 from ...harness import nodes_from_rows, render_nodes
 from ...perception.screen import norm_to_pixel
@@ -164,8 +165,22 @@ class NativeAndroidController:
     def type_text(self, text: str) -> None:
         if not text:
             return
-        if not self._action("typeText", text):
-            raise DeviceError("type_text failed: no focused editable field")
+        report = getattr(self._b, "textDispatchStatus", None)
+        if callable(report):
+            try:
+                status = str(report(text))
+            except Exception:
+                status = "unknown"
+            if status == "completed":
+                return
+            check = self.screen_safety()
+            if check.status != "clear":
+                raise ScreenCheckRequired(check)
+            if status == "no_focused_input":
+                raise NoFocusedInput()
+        elif self._action("typeText", text):
+            return
+        raise DeviceError("type_text dispatch result unavailable")
 
     def focused_text(self) -> str | None:
         try:

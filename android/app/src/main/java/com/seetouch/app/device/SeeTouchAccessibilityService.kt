@@ -145,8 +145,14 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     // ------------------------- 查询 -------------------------
 
-    fun currentPackage(): String? =
-        foregroundPackage ?: rootInActiveWindow?.packageName?.toString()
+    fun currentPackage(): String? {
+        // Overlay window-state events can arrive after their window was removed.
+        // Bind approval to the live active window, keeping the IME out of app identity.
+        val root = rootInActiveWindow ?: return foregroundPackage
+        val pkg = root.packageName?.toString() ?: return foregroundPackage
+        if (pkg.contains("inputmethod") || pkg.contains(".ime")) return foregroundPackage
+        return pkg
+    }
 
     /** Compact active-window tree for model grounding (text/desc/id/bounds/flags). */
     fun uiNodes(limit: Int = 120): Array<String> {
@@ -373,7 +379,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     // ------------------------- 文本输入 -------------------------
 
     /** 向当前焦点输入框写入文本(替换原内容),支持中文。 */
-    fun setTextOnFocused(text: String): Boolean = withoutProgressOverlay { setUnobstructedText(text) }
+    fun setTextOnFocused(text: String): Boolean = textDispatchStatus(text) == "completed"
+
+    fun textDispatchStatus(text: String): String = withoutProgressOverlay { setUnobstructedText(text) }
 
     /** 读取当前焦点输入框的文本,供 Python 端校验 TYPE 是否生效。 */
     fun focusedText(): String? = controlled(blockOwnUi = true) {
@@ -382,12 +390,12 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         if (PasswordFields.matches(node.isPassword, node.inputType)) null else node.text?.toString()
     }
 
-    private fun setUnobstructedText(text: String): Boolean {
+    private fun setUnobstructedText(text: String): String {
         return controlled(blockOwnUi = true) {
             // Resolve focus at dispatch time. Never reuse a node captured before
             // the safety scan or fall back to a different editable field.
-            val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled false
-            if (!node.refresh() || !node.isEditable || !node.isFocused) return@controlled false
+            val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled "no_focused_input"
+            if (!node.refresh() || !node.isEditable || !node.isFocused) return@controlled "no_focused_input"
             if (PasswordFields.matches(node.isPassword, node.inputType)) {
                 if (TaskController.isRunning) TaskController.requestTakeover(ScreenSafety.PASSWORD_REASON)
                 error("Sensitive focused field requires human takeover")
@@ -395,7 +403,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             val args = Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
             }
-            node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) "completed" else "unknown"
         }
     }
 

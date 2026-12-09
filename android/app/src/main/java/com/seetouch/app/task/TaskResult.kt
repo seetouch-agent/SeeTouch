@@ -19,6 +19,7 @@ enum class FailureReason(val title: String, val suggestion: String) {
     USER_DENIED("未允许敏感操作", "任务已停止；超时未确认也会拒绝执行"),
     USER_STOPPED("你已终止任务", "需要继续时请重新发起任务"),
     DEVICE_ERROR("设备操作异常", "请检查无障碍服务和当前页面后重试"),
+    DISPATCH_UNRESOLVED("操作结果仍无法确认，任务已停止", "请先核对目标界面，避免重复操作"),
     SCREEN_SAFETY_UNAVAILABLE("连续三次无法核实界面安全", "请回到普通页面后重新发起任务"),
     SCREEN_SAFETY_UNRESOLVED("多次接管后界面仍未恢复", "请手动完成当前页面的操作，回到可操作页面后重新发起任务"),
     PROCESS_INTERRUPTED("执行已中断", "历史和恢复点已保留；请从中断任务恢复入口使用当前设置继续"),
@@ -47,6 +48,7 @@ enum class FailureReason(val title: String, val suggestion: String) {
                 "target_app_load_failed" in text -> TARGET_APP_LOAD_FAILED
                 "screen_safety_unavailable" in text -> SCREEN_SAFETY_UNAVAILABLE
                 "screen_safety_unresolved" in text -> SCREEN_SAFETY_UNRESOLVED
+                "dispatch_unresolved" in text -> DISPATCH_UNRESOLVED
                 "policy_prohibited_task" in text -> TASK_PROHIBITED
                 "blacklist" in text || "blocked_app" in text -> BLACKLISTED_APP
                 "model_unable" in text || "interaction_unavailable" in text -> MODEL_UNABLE

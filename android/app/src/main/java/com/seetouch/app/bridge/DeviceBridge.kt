@@ -86,6 +86,9 @@ object DeviceBridge {
     fun typeText(text: String): Boolean = service().setTextOnFocused(text)
 
     @JvmStatic
+    fun textDispatchStatus(text: String): String = service().textDispatchStatus(text)
+
+    @JvmStatic
     fun focusedText(): String? = service().focusedText()
 
     @JvmStatic
