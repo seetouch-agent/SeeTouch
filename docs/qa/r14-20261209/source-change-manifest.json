@@ -1,0 +1,189 @@
+{
+  "recorded_date": "2026-12-09",
+  "baseline_snapshot": "dispatch-r13",
+  "published_r13_code_commit": "480e921821336844c776613d8e02de61b98b4005",
+  "source_snapshot": "dispatch-r14",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r14",
+    "version_code": "24",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+    "bytes": 118207458,
+    "zip_entries": 983
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 246,
+    "apk_provenance_inputs": 192,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 168,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "additional_regression_status": "bounded controlled checks passed; first compilation failure retained; real-task acceptance separate",
+    "successful_build_attempt": 2,
+    "first_failed_attempt_preserved": "attempt-1-failed/",
+    "packaged_controlled_cases": 94,
+    "native_title": {
+      "api": 34,
+      "total": 1,
+      "passed": 1,
+      "same_apk_sha256": true
+    },
+    "targeted_jvm": 17,
+    "targeted_python": 70,
+    "source_python_stage": {
+      "passed": 1307,
+      "skipped": 1,
+      "warnings": 1,
+      "pytest_seconds": 307.39,
+      "overlapped_kotlin_helper_restoration": true,
+      "receipt": "source-python-regression.json"
+    }
+  },
+  "changes": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+      "change": "modify",
+      "r13_sha256": "f96cfffbb4f275a53732f613d3f5693d0a6bff96da64b9c2b3a44d0bcad5b556",
+      "r14_sha256": "4f50ceb619f318a151d2730f585910204410f782a203db7c78a54c40e7678250",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "change": "modify",
+      "r13_sha256": "4a91df875257151065c2b2bd595fcf12f272691db9ad242ceb2753c99e9d5de1",
+      "r14_sha256": "ab939765bf99f85c3e2a5cbb4be7051166c632e0a17dcaa5b2ef795afbd6dd3e",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "change": "modify",
+      "r13_sha256": "223817865e228c8c557fc9caca684964961ef3c692c62300a22e6b6bb44edf50",
+      "r14_sha256": "55dfb91e826931ba35c2f334c4ecbc69f679d5c0bb37fec8f88f736eda2d5bb0",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r13_sha256": "e797c4d7a728e4099f0f34c889dba80aee50f4ca35ea528708a6945383cf29e6",
+      "r14_sha256": "990ab11cb4b62d7be46e44c34b9070d97ab220426798b8c8cb525f1b90832f27",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "change": "modify",
+      "r13_sha256": "0316e9125ee738a3c27242ffcdea45959f43ab5c4e71839611ae562a4e7cf867",
+      "r14_sha256": "dae61a7b8f6c81cb1a4e6b39f73675c1a4ff013d192db24325cd1003f84313af",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r13_sha256": "da3683bed0864180e249e0ef16f97586b2b71d09b5a8c2a88ac151b0a49f5d1e",
+      "r14_sha256": "acdd4dac4c24a4417da48f608828e73534cd79d0ba1a67cd22da679df283160b",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "r13_sha256": "fc120c3ba33bbbe656e914af831c0f6837a225c4d4dc7a0e8679ae0f14d4191b",
+      "r14_sha256": "56c906185897de09f8a4b21f8c1f23c9c3b706a44097fd4c0c05ebc375c65700",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "change": "modify",
+      "r13_sha256": "8f8ebe581982a521682784fe8ee18bd9d7d835fdaa24494a4d4f613dbe9fbffe",
+      "r14_sha256": "9cbe2e4061355d909d9d8deb2d92a89aa040231397db9846d806d07438ddafb5",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "change": "modify",
+      "r13_sha256": "56a7d7dbdf2c02b35ed5437da6920d40f120e5720b784511fc57974249790be9",
+      "r14_sha256": "e936cc4f6e8642a59f6275c7507aeb2d2a685633d7cc2219010b41175d1f2b86",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_password_hard_protection.py",
+      "change": "modify",
+      "r13_sha256": "1af7bc9625d95b78a56f92143d5ab9bba61dd760249b6af70910c6c11fe950df",
+      "r14_sha256": "c9f43039cf631b12cdc9e513e96673844e03b44b03a8bcb19c9470d453d050e2",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    }
+  ],
+  "groups": [
+    {
+      "issue": 102,
+      "subject": "Fresh complete inspection of a pending unknown and bounded first-owner observation after a verified HOME tap",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+        "seetouch/core/runner.py",
+        "tests/unit/test_password_hard_protection.py"
+      ]
+    },
+    {
+      "issue": 99,
+      "subject": "Recheck only transient unavailable/overlay HOME bindings, preserving true invalidation",
+      "paths": [
+        "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+        "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "seetouch/core/runner.py",
+        "seetouch/device/android_native/controller.py",
+        "tests/unit/test_cross_app_bulk_safety.py"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+    "seetouch/core/runner.py"
+  ],
+  "recommended_commit": "fix(android): reinspect pending unknown screens and wait for transient home bindings (#99, #102)",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "existing upstream implementation preserved; r14 does not reattribute that original fix"
+  },
+  "real_task_acceptance": "Build and controlled receipts do not establish a real cross-application task pass. Issue 110 body input remains unsupported; real-task evidence is recorded separately.",
+  "published_code_commit": "b65177be3fb6dd7744a4334ea1b53b3b32a1cfb9",
+  "reviewed_source_delta_archive": {
+    "path": "r14-reviewed-source-delta.zip",
+    "members": 10,
+    "sha256": "adced5997e9108974faf5d6cc87e609b3719064c2df2b4d6fc298d060831ded9"
+  },
+  "publication_bytes": {
+    "exact_equal_files": 9,
+    "crlf_to_lf_only": [
+      "seetouch/core/runner.py"
+    ]
+  }
+}

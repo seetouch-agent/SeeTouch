@@ -1,0 +1,23 @@
+{
+  "record_type": "existing successful-build JVM XML receipts inspected without rerun",
+  "cases": [
+    {
+      "name": "ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "84d8736704e329e901b8dfd7ddebd9ea74355d642df0d5fbbdf3ea27787e4f86"
+    },
+    {
+      "name": "ordinaryHomeTapPreservesSensitivePersistentAndChangedDestinations",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "84d8736704e329e901b8dfd7ddebd9ea74355d642df0d5fbbdf3ea27787e4f86"
+    },
+    {
+      "name": "approvalHandoffWaitsForAnExternalActiveWindow",
+      "class": "com.seetouch.app.task.MemberCSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "c4676d17f3a05e858ebd04a4afe9dafafed894f2742fabf35f2f6505287a5527"
+    }
+  ]
+}
