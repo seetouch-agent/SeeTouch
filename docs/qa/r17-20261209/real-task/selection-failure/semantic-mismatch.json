@@ -1,0 +1,75 @@
+{
+  "status": "failed_wrong_source_item",
+  "task": "task_1796821124_4360bf",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "supplemental_task": "task_1796820743_1a332c",
+  "source_trace_step": 7,
+  "source_trace_sha": "31c7b433e53888f811993ed9d4199efe6690f58db33f53da8fa8971497fa4999",
+  "expected_video": {
+    "index": 88,
+    "text": "这台 H3C，接近理想的3D打印机了",
+    "bounds": "[505,1259][1048,1361]",
+    "id": "tv.danmaku.bili:id/title",
+    "pixels": [
+      505,
+      1259,
+      1048,
+      1361
+    ]
+  },
+  "official_account_child": {
+    "raw_index": 58,
+    "title": "《无限大》游戏内容介绍",
+    "bounds": [
+      32,
+      708,
+      357,
+      807
+    ]
+  },
+  "intervening_live_result": {
+    "raw_index": 79,
+    "live_badge_raw_index": 78
+  },
+  "recorded_note_title": "《无限大》游戏内容介绍",
+  "note_field": "com.omgodse.notally:id/EnterTitle",
+  "note_index": 15,
+  "body_empty": true,
+  "exact_equal": false,
+  "cold_launch": "COLD",
+  "counts": {
+    "before": 4,
+    "after": 5,
+    "added": 1
+  },
+  "app_status": "COMPLETED",
+  "history_status": "saved",
+  "steps": 13,
+  "http": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "confirmations": [
+    [
+      1,
+      "tv.danmaku.bili"
+    ],
+    [
+      7,
+      "com.omgodse.notally"
+    ]
+  ],
+  "takeovers": 0,
+  "note_image_sha": "95f5a98c2cad19bb23f461d1129cb5553d1a8eb029dce16d39bd05fad1482796"
+}

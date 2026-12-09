@@ -1,0 +1,42 @@
+{
+  "captured_at_utc": "2026-12-09T13:01:26.862300+00:00",
+  "phase": "Copied receipt itself is already 13-step COMPLETED; task content selection failed. No final success acceptance is implied.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/step_007.png",
+      "path": "step_007.png",
+      "sha256": "31c7b433e53888f811993ed9d4199efe6690f58db33f53da8fa8971497fa4999",
+      "bytes": 542444,
+      "source_modified_at_utc": "2026-12-09T13:00:16.102815+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/receipt.json",
+      "path": "receipt.json",
+      "sha256": "a174322f464d1db30174996cca3248eb932d4a33948ef7416dcb65df915053a7",
+      "bytes": 16041,
+      "source_modified_at_utc": "2026-12-09T13:00:30.465081+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/task.json",
+      "path": "task.json",
+      "sha256": "228e6ff626b02c94d4f6d475a847c3231ff6294c708b11f0a46150b1a4a4be29",
+      "bytes": 407,
+      "source_modified_at_utc": "2026-12-09T12:58:46.915739+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/open-operator.jsonl",
+      "path": "open-operator.jsonl",
+      "sha256": "cc82cb6bde517b1bb08bd1086aa4517bf2f1e5b9cb4f3aa767dacd40ef06a995",
+      "bytes": 1683,
+      "source_modified_at_utc": "2026-12-09T12:59:53.199933+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/operator.jsonl",
+      "path": "operator.jsonl",
+      "sha256": "80b483cf09b997f14f837de219ad9a021260538cc44e6bb640c53971d30ec2e8",
+      "bytes": 103,
+      "source_modified_at_utc": "2026-12-09T12:56:43.920690+00:00"
+    }
+  ],
+  "receipt_status_checked_at_utc": "2026-12-09T13:07:03.142475+00:00"
+}
