@@ -75,6 +75,21 @@ def test_unknown_open_does_not_launch_or_fallback(tmp_path):
     device.go_home.assert_not_called()
 
 
+@pytest.mark.parametrize("settles", [True, False])
+def test_resolved_open_rechecks_transient_source_tree(tmp_path, settles):
+    def reply(_):
+        from itertools import chain, repeat
+        device.ui_context.side_effect = chain(["blink"], repeat("visible" if settles else "different"))
+        return {"approved": True}
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], reply, ui="visible")
+    runner.run(Task("查看普通页面"))
+    assert len(requests) == 1
+    assert device.open_resolved_app.call_count == int(settles)
+    events = (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8")
+    assert ("confirmation_ui_settled" if settles else "target_ui_changed") in events
+
+
 def test_resolved_financial_package_cannot_be_approved(tmp_path):
     runner, device, _, requests = build(tmp_path, [ActionOutput(Action("OPEN", {"app_name": "别名"}))], {"approved": True})
     device.resolve_app.return_value = "com.eg.android.AlipayGphone"

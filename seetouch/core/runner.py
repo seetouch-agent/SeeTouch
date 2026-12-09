@@ -1045,7 +1045,8 @@ class Runner:
                     terminal=True, terminal_reason="user_denied",
                 )
             self._check_takeover()
-            if safety_context.get("category") == "cross_app":
+            cross_app = safety_context.get("category") == "cross_app"
+            if cross_app:
                 target_now = resolve_target(self.device, safety_context["target_name"])
                 if target_now != safety_context["target_package"] or self._safe_current_app() != safety_context["source_app"]:
                     session.approved_pending.pop(fingerprint, None)
@@ -1053,6 +1054,21 @@ class Runner:
                     raise ReobserveRequired()
             current_observation = self._build_observation(screenshot, raw_size)
             confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
+            if cross_app and ui_context and confirmed_ui != ui_context:
+                # A departing overlay or a blinking stopwatch can expose a
+                # different tree for one frame. Only accept an exact match.
+                for wait in (0.12, 0.24, 0.36, 0.48):
+                    time.sleep(wait)
+                    self._checkpoint(revision)
+                    self._check_takeover(check_nodes=True)
+                    if (self._safe_current_app() != approval_source or
+                            resolve_target(self.device, safety_context["target_name"]) != safety_context["target_package"]):
+                        break
+                    current_observation = self._build_observation(screenshot, raw_size)
+                    confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
+                    if confirmed_ui == ui_context:
+                        session.record_interaction({"type": "confirmation_ui_settled", "step": step})
+                        break
             if confirmed_ui != ui_context:
                 session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
