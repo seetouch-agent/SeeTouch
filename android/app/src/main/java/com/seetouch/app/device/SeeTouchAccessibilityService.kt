@@ -324,13 +324,53 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     // ------------------------- 手势 -------------------------
 
-    fun tap(x: Float, y: Float): Boolean {
+    fun tap(x: Float, y: Float): Boolean = withoutProgressOverlay {
+        val pkg = rootInActiveWindow?.packageName?.toString()
+        val item = if (pkg == "com.android.documentsui" || pkg == "com.google.android.documentsui")
+            controlled(blockOwnUi = true) { documentItemAt(x.toInt(), y.toInt()) } else null
+        if (item != null) {
+            // DocumentsUI exposes row activation directly. A completed touch
+            // gesture is not proof that its selection handler opened the row.
+            return@withoutProgressOverlay controlled(blockOwnUi = true) {
+                val root = rootInActiveWindow
+                check(root != null && root.windowId == item.windowId && root.packageName == item.packageName &&
+                    item.refresh() && item.isEnabled && item.isVisibleToUser && item.isClickable &&
+                    covers(item, x.toInt(), y.toInt())) { "Document item changed before dispatch" }
+                item.performAction(AccessibilityNodeInfo.ACTION_CLICK).also {
+                    Log.d(TAG, "DocumentsUI item activation acknowledged=$it")
+                }
+            }
+        }
         val path = Path().apply { moveTo(x, y) }
-        return dispatchGestureBlocking(
+        dispatchUnobstructedGesture(
             GestureDescription.Builder()
                 .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_DURATION_MS))
                 .build()
         )
+    }
+
+    private fun covers(node: AccessibilityNodeInfo, x: Int, y: Int): Boolean =
+        android.graphics.Rect().also { node.getBoundsInScreen(it) }.contains(x, y)
+
+    private fun documentItemAt(x: Int, y: Int): AccessibilityNodeInfo? {
+        val root = rootInActiveWindow ?: return null
+        val pkg = root.packageName?.toString()
+        if (pkg != "com.android.documentsui" && pkg != "com.google.android.documentsui") return null
+        val row = root.findAccessibilityNodeInfosByViewId("com.android.documentsui:id/item_root")
+            .singleOrNull { it.isEnabled && it.isVisibleToUser && it.isClickable && covers(it, x, y) }
+            ?: return null
+        // A nested control (e.g. a checkbox) owns its own hit area. Leave its
+        // coordinate tap intact instead of activating the entire item.
+        fun hasControlAt(parent: AccessibilityNodeInfo, depth: Int): Boolean {
+            if (depth > 16) return true
+            for (i in 0 until parent.childCount) {
+                val child = parent.getChild(i) ?: return true
+                if (child.isVisibleToUser && covers(child, x, y) &&
+                    (child.isClickable || child.isEditable || child.isCheckable || hasControlAt(child, depth + 1))) return true
+            }
+            return false
+        }
+        return row.takeUnless { hasControlAt(it, 0) }
     }
 
     /** 长按:在原地保持按压 LONG_PRESS_DURATION_MS,触发系统长按。 */
