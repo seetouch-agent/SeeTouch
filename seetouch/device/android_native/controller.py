@@ -296,7 +296,7 @@ class NativeAndroidController:
 class _BridgeAppIndexSource:
     """AppIndexSource 实现:经 DeviceBridge 枚举桌面可启动应用。
 
-    Bridge 返回 "package\tlabel" 行数组;控制器生命周期内缓存一次
+    Bridge 返回包名、当前显示名和可选本地化显示名;控制器生命周期内缓存一次
     (每个任务新建控制器,天然按任务刷新)。
     """
 
@@ -310,9 +310,9 @@ class _BridgeAppIndexSource:
         result: list[AppIndexEntry] = []
         try:
             for line in self._bridge.launchableApps():
-                package, _, label = str(line).partition("\t")
-                if package and label:
-                    result.append(AppIndexEntry(label=label, package=package))
+                fields = str(line).split("\t")
+                if len(fields) >= 2 and fields[0] and fields[1]:
+                    result.append(AppIndexEntry(label=fields[1], package=fields[0], localized_labels=tuple(fields[2:])))
         except Exception as exc:
             logger.warning("launchableApps failed: %s", exc)
             return []

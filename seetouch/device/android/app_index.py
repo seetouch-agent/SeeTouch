@@ -47,6 +47,7 @@ class AppIndexEntry:
 
     label: str
     package: str
+    localized_labels: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -171,9 +172,14 @@ class AppIndex:
         高置信 = 归一化精确匹配,或唯一的子串命中。
         其余情况返回 (None, candidates),由上层把候选反馈给模型。
         """
-        entry = self.exact(query)
-        if entry is not None:
-            return entry, []
+        wanted = normalize_label(query)
+        matches = {entry.package: entry for entry in self._entries() if wanted and any(
+            normalize_label(label) == wanted for label in (entry.label, *entry.localized_labels)
+        )}
+        if len(matches) == 1:
+            return next(iter(matches.values())), []
+        if matches:
+            return None, [ScoredEntry(entry, 1.0, True) for entry in matches.values()]
         candidates = self.search(query)
         substrings = [c for c in candidates if c.substring]
         if len(substrings) == 1:

@@ -119,12 +119,15 @@ object DeviceBridge {
 
     /** 桌面可启动应用的完整索引(复用 helper 的 AppIndexProvider),
      *  供 Python 侧 AppIndex 做应用名精确/模糊匹配。
-     *  每行格式 "package\tlabel";返回数组:Chaquopy 对 java 数组有原生迭代支持。 */
+     *  每行含包名、当前显示名和可选的本地化显示名，以制表符分隔。 */
     @JvmStatic
     fun launchableApps(): Array<String> =
         PackageManagerAppIndexProvider(context())
             .queryLaunchableApps()
-            .map { "${it.packageName}\t${it.label}" }
+            .map { entry ->
+                (listOf(entry.packageName, entry.label) + entry.localizedLabels)
+                    .joinToString("\t") { it.replace('\t', ' ') }
+            }
             .toTypedArray()
 
     /** 通过 launcher intent 启动指定 package。 */

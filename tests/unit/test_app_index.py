@@ -32,6 +32,18 @@ def test_normalize_label():
     assert normalize_label("") == ""
 
 
+def test_localized_label_resolves_only_exact_unique_installed_entry():
+    settings = AppIndexEntry("Settings", "com.android.settings", ("设置",))
+    index = make_index([settings])
+    assert index.resolve("设置")[0] == settings
+    assert index.label_for(settings.package) == "Settings"
+    assert index.resolve("设")[0] is None
+    for duplicate in (AppIndexEntry("设置", "other.app"), AppIndexEntry("Other", "other.app", ("设置",))):
+        match, choices = make_index([settings, duplicate]).resolve("设置")
+        assert match is None
+        assert {choice.entry.package for choice in choices} == {settings.package, duplicate.package}
+
+
 def test_exact_match_normalized():
     index = make_index()
     entry = index.exact("qq音乐")
