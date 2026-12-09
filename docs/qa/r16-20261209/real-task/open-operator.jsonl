@@ -1,0 +1,6 @@
+{"timestamp": 1796818687.342086, "event": "ready", "release": "r16", "avd": "seetouch_bili_wechat_r8", "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5", "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e"}
+{"timestamp": 1796818715.764111, "event": "bound", "task": "task_1796818712_0c0fcd", "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e"}
+{"timestamp": 1796818774.8422806, "event": "checking_card", "task": "task_1796818712_0c0fcd", "step": 6, "target": "com.omgodse.notally", "model_event": "1de4614e91a34e18b9dd29b205914d4a"}
+{"timestamp": 1796818775.9970205, "event": "button_result", "task": "task_1796818712_0c0fcd", "step": 6, "target": "com.omgodse.notally", "result": "button_acknowledged", "seconds": 179, "window_id": 446}
+{"timestamp": 1796818776.514666, "event": "product_confirmation", "task": "task_1796818712_0c0fcd", "step": 6, "target": "com.omgodse.notally"}
+{"timestamp": 1796818801.1749816, "event": "finished", "task": "task_1796818712_0c0fcd", "status": "COMPLETED", "product_confirmed": ["com.omgodse.notally"]}
