@@ -1,0 +1,27 @@
+{
+  "recorded_date": "2026-12-09",
+  "task_id": "task_1796813582_2d6a51",
+  "copied_observed_records": {
+    "observed-trace.json": "342aed567657804b0984d78f33eb220022762f49dda13b4643a6a7ae71be9a38",
+    "classifier-replay.json": "861e879a318bc1b66326af92bb46ca0df746410f4ef8c4eb85c4ea2a917763be"
+  },
+  "classifier_matches_frozen_source_and_build_inputs": true,
+  "screenshot": {
+    "file": "captured-note-page.png",
+    "sha256": "e5fdca60e9c714b118ebed3b941ade1cb275c6baf68b289a8565864803d5a841",
+    "source_last_modified_utc": "2026-12-09T10:55:14.183360+00:00",
+    "bytes": 81538,
+    "processing": "unchanged screenshot frozen from the saved task page"
+  },
+  "complete_step8_ui_saved": false,
+  "independent_input_probe": {
+    "file": "qa-notally-input.json",
+    "sha256": "afb0cb0aebbea80fcf78f7e76d8f4d2a31755aef9d34d8ca924f11e334886989",
+    "bytes": 610,
+    "source_last_modified_utc": "2026-12-09T11:00:31.651361+00:00",
+    "evidence_type": "existing independent single-input observation; not a rerun of the saved task",
+    "issue": 110,
+    "source_record_has_apk_sha256": false,
+    "scope": "The input call acknowledged once, but the exact marker was absent at all three checks and from the note list after leaving the editor. No root cause or r12 package acceptance is inferred."
+  }
+}
