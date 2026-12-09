@@ -130,6 +130,7 @@ def test_package_only_open_from_bound_home(tmp_path, change):
     device.home_launch_component = Mock(return_value=None if change == "no_component" else component)
     status = {"final_window": "changed", "final_unknown": "unknown", "final_sensitive": "sensitive"}.get(change, "started")
     device.open_from_home = Mock(return_value=status)
+    device.approved_launch_foreground = Mock(return_value=target)
     if change == "final_target":
         runner._event_bus = EventBus()
         runner._event_bus.subscribe(STEP_EXECUTING, lambda **_: setattr(device.resolve_app, "return_value", "org.other"))
@@ -170,6 +171,92 @@ def test_home_window_change_while_observing_discards_prediction_before_asking(tm
     device.open_from_home.assert_not_called()
     device.open_resolved_app.assert_not_called()
     assert "home_window_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
+
+
+@pytest.mark.parametrize("from_home", [True, False])
+@pytest.mark.parametrize("outcome", ["slow", "timeout", "detached", "unavailable", "stop", "manual_pause"])
+def test_accepted_open_tracks_delivery_and_foreground(tmp_path, monkeypatch, from_home, outcome):
+    import json
+    import time
+    import seetouch.core.runner as runner_module
+    from seetouch.device.android_native.controller import NativeAndroidController
+
+    source, target = "org.source", "org.target"
+    runner, device, model, _ = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], {"approved": True})
+    bridge = Mock()
+    native = NativeAndroidController.__new__(NativeAndroidController)
+    native._b = bridge
+    elapsed = 0.0
+    arrived = False
+    pauses = []
+    class ManualResumeControl(ExecutionControl):
+        def checkpoint(self, revision=None):
+            if self.snapshot()[0] == "paused":
+                pauses.append(elapsed)
+                self.set_mode("running")
+            return super().checkpoint(revision)
+
+    runner.control = ManualResumeControl()
+    clock = Mock(wraps=time)
+    clock.monotonic.side_effect = lambda: elapsed
+    def sleep(seconds):
+        nonlocal elapsed
+        elapsed += seconds
+    clock.sleep.side_effect = sleep
+    monkeypatch.setattr(runner_module, "time", clock)
+
+    def active_package():
+        nonlocal arrived
+        assert runner.control.snapshot()[0] == "running"
+        if outcome == "stop":
+            runner.control.set_mode("stopped")
+        if outcome == "manual_pause" and not pauses:
+            runner.control.set_mode("paused")
+        if outcome == "detached":
+            raise RuntimeError("no active window")
+        if outcome in {"slow", "manual_pause"} and elapsed >= 5:
+            arrived = True
+        return target if arrived else source
+    bridge.activeApplicationPackage.side_effect = active_package
+    bridge.homeWindowToken.return_value = "window 1" if from_home else None
+    bridge.homeLaunchComponent.return_value = target + "/.Main"
+    bridge.startHomeApp.return_value = "unavailable" if outcome == "unavailable" else "started"
+    bridge.startApp.return_value = outcome != "unavailable"
+    device.home_window_token = native.home_window_token
+    device.home_launch_component = native.home_launch_component
+    device.open_from_home = native.open_from_home
+    device.open_resolved_app = native.open_resolved_app
+    device.approved_launch_foreground = native.approved_launch_foreground
+    device.current_app.side_effect = lambda: target if arrived else source
+    # Fabricate stale event-derived evidence; only the fresh live application window may confirm an OPEN.
+    bridge.currentPackage.return_value = target
+    result = runner.run(Task("查看普通页面"))
+    trace = [json.loads(line) for line in (runner.session.dir / "trace.jsonl").read_text("utf-8").splitlines()]
+    opens = [row["execution"] for row in trace if row["action_type"] == "OPEN"]
+    events = [json.loads(line)["type"] for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
+    assert events.count("open_dispatch_accepted") == int(outcome != "unavailable")
+    assert bridge.startHomeApp.call_count == int(from_home)
+    assert bridge.startApp.call_count == int(not from_home)
+    bridge.currentPackage.assert_not_called()
+    device.go_home.assert_not_called()
+    device.click.assert_not_called()
+    if outcome in {"slow", "manual_pause"}:
+        assert result.completed and len(opens) == 1 and opens[0]["dispatched"]
+        assert model.predict.call_count == 2 and elapsed >= 5
+        assert bool(pauses) == (outcome == "manual_pause")
+    elif outcome == "unavailable":
+        assert not result.completed
+        bridge.activeApplicationPackage.assert_not_called()
+        assert opens[0]["dispatched"] is False and opens[0]["error_code"] == "target_app_unavailable"
+        assert not runner.session.dispatched_fingerprints
+    else:
+        assert not result.completed and model.predict.call_count == 1
+        assert result.aborted_reason == ("user_stopped" if outcome == "stop" else "target_app_launch_unconfirmed")
+        assert len(opens) == 1 and opens[0]["dispatched"] and opens[0]["effect"] == "unknown"
+        assert opens[0]["error_code"] == "target_app_launch_unconfirmed"
+        if outcome != "stop":
+            assert elapsed >= runner_module.APP_LAUNCH_WAIT_SECONDS
 
 
 @pytest.mark.parametrize("changed,launches", [

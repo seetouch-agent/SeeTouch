@@ -1,5 +1,19 @@
 from seetouch.harness.observation import build_observation
 from seetouch.safety.action_context import bulk_context
+import pytest
+
+
+@pytest.mark.parametrize("caption", ["更多选项", "更多选择", "安全选项", "More options"])
+@pytest.mark.parametrize("action,summary", [("CLICK", "点击正文输入框"), ("TYPE", "输入标题"), ("CLICK", "发送")])
+def test_menu_is_not_a_recipient_selection(caption, action, summary):
+    screen = f'- text="" desc="{caption}" id="" class="ImageView" center=[951,71] flags=click'
+    assert bulk_context("记录视频标题", summary, screen, action) == {}
+
+
+@pytest.mark.parametrize("caption", ["多选", "全选", "选择联系人，按钮", "多选模式", "Select all"])
+def test_actual_recipient_controls_still_require_count(caption):
+    screen = f'- text="" desc="{caption}" id="" class="Button" center=[951,71] flags=click'
+    assert bulk_context("发送给多个联系人", "点击发送", screen, "CLICK")["recipient_count"] is None
 
 
 def test_setting_note_text_does_not_send_to_a_selection():

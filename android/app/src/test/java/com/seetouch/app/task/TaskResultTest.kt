@@ -5,6 +5,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TaskResultTest {
+    @Test fun launchAcknowledgementAndUnavailableEntryHaveDistinctFailureLabels() {
+        for (reason in listOf(FailureReason.TARGET_APP_UNAVAILABLE, FailureReason.TARGET_APP_LAUNCH_UNCONFIRMED)) {
+            assertEquals(reason, FailureReason.from(reason.name.lowercase()))
+            assertEquals(reason, FailureReason.classify(reason.name.lowercase()))
+        }
+        assertEquals(FailureReason.APP_NOT_INSTALLED, FailureReason.classify("app_not_installed"))
+    }
     @Test fun unresolvedTakeoverHasItsOwnResultAndSurvivesSerialization() {
         val result = TaskResult.fromRunner("""{
             "completed":false,"reason_code":"screen_safety_unresolved",

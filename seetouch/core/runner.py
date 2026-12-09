@@ -90,9 +90,12 @@ from .execution import (
     EFFECT_NOT_CHECKED,
     EFFECT_OBSERVED_ACTIONS,
     EFFECT_UNCHANGED,
+    EFFECT_UNKNOWN,
+    EFFECT_VERIFIED,
     STATUS_FAILED,
     STATUS_OK,
     STATUS_REJECTED,
+    STATUS_SKIPPED,
     ActionResult,
     evaluate_effect,
     open_result,
@@ -111,6 +114,9 @@ from ..memory.learning import finish_learning, memory_prompt
 
 
 logger = logging.getLogger(__name__)
+
+APP_LAUNCH_WAIT_SECONDS = 18.0
+APP_LAUNCH_POLL_SECONDS = 0.25
 
 
 def _takeover_unresolved_reason(unresolved: TakeoverUnresolved) -> str:
@@ -1182,6 +1188,8 @@ class Runner:
             before_fg = self._safe_current_app()
         self._emit(STEP_EXECUTING, step=step, action=out.action)
         t1 = time.perf_counter()
+        prior_dispatch = fingerprint in session.dispatched_fingerprints
+        status = None
         try:
             self._check_takeover(check_nodes=True)
             if payment_context:
@@ -1201,7 +1209,6 @@ class Runner:
                                             "reason": "app_target_changed", "executed": False})
                 raise ReobserveRequired()
             self._checkpoint(revision)
-            prior_dispatch = fingerprint in session.dispatched_fingerprints
             if out.action.type != ACTION_WAIT:
                 session.dispatch_started(out.action, fingerprint)
                 if fingerprint is not None:
@@ -1221,11 +1228,21 @@ class Runner:
                     raise ReobserveRequired()
                 if status != "started":
                     raise DeviceError("Home launch dispatch outcome unavailable")
-                self._expected_open_target = self._approved_open_target
             else:
-                self._execute(out.action)
+                status = self._execute(out.action)
             success = True
-            if out.action.type != ACTION_WAIT:
+            if out.action.type == ACTION_OPEN:
+                if status == "started":
+                    session.record_interaction({"type": "open_dispatch_accepted", "step": step,
+                                                "target_package": self._approved_open_target})
+                if status == "started" and not self._await_approved_foreground(self._approved_open_target):
+                    success = False
+                    error_code = "target_app_launch_unconfirmed"
+                    error_detail = "系统已接收启动请求，但未确认目标应用进入前台。"
+                    notes.append(error_detail)
+                else:
+                    self._expected_open_target = self._approved_open_target
+            if success and out.action.type != ACTION_WAIT:
                 self._uncertain_action = None
                 self._unknown_pause_pending = False
                 self._repeat_blocked = False
@@ -1236,6 +1253,8 @@ class Runner:
             # 已确认的目标包未安装:明确告诉模型原因,不做候选/视觉兜底。
             # Approval binds a package, not a fallback search.
             reject_code = "approved_target_unavailable"
+            if not prior_dispatch:
+                session.dispatched_fingerprints.discard(fingerprint)
             error_code = "app_not_installed"
             error_detail = (
                 f"应用 '{exc.request}' 未安装(包名 {exc.package} 不在本机已安装列表)"
@@ -1250,8 +1269,10 @@ class Runner:
             # Approval binds a package, not a fallback search. Uninstall/launch
             # failure must never trigger HOME, another candidate or visual retry.
             reject_code = "approved_target_unavailable"
-            error_code = "app_not_installed"
-            error_detail = "已确认的目标不可用，未切换候选或执行视觉兜底"
+            if not prior_dispatch:
+                session.dispatched_fingerprints.discard(fingerprint)
+            error_code = "target_app_unavailable"
+            error_detail = "无法从已确认的启动入口打开目标应用，未切换候选或执行视觉兜底"
             notes.append(error_detail)
             success = False
         except NoFocusedInput as exc:
@@ -1317,6 +1338,10 @@ class Runner:
             revision=revision,
             dispatch_unknown=dispatch_unknown,
         )
+        if success and out.action.type == ACTION_TYPE and status == "already_equal":
+            action_result = ActionResult(action_type=ACTION_TYPE, status=STATUS_SKIPPED, dispatched=False,
+                                         effect=EFFECT_VERIFIED, latency_ms=action_result.latency_ms,
+                                         detail="已核实目标输入框原文逐字相同，未重复写入。")
         if action_result.effect == EFFECT_UNCHANGED:
             target_node = grounding.node if grounding else None
             if out.action.type == ACTION_LONG_PRESS and target_node and target_node.editable and target_node.focused:
@@ -1374,6 +1399,10 @@ class Runner:
             session.mark_aborted("user_stopped")
             terminal = True
             terminal_reason = "user_stopped"
+        elif error_code in {"target_app_launch_unconfirmed", "target_app_unavailable"}:
+            session.mark_aborted(error_code)
+            terminal = True
+            terminal_reason = error_code
         elif session.consecutive_failures() >= self.max_consecutive_failures:
             logger.warning("too many consecutive failures, abort")
             session.mark_aborted("consecutive_failures")
@@ -1754,6 +1783,30 @@ class Runner:
             self.control.sleep(seconds)
         else:
             time.sleep(seconds)
+
+    def _await_approved_foreground(self, target: str) -> bool:
+        """Observe an already dispatched OPEN. Pausing or resuming cannot dispatch it a second time."""
+        probe = getattr(self.device, "approved_launch_foreground", None)
+        if not callable(probe):
+            return False
+        deadline = time.monotonic() + APP_LAUNCH_WAIT_SECONDS
+        while True:
+            if self.control and self.control.snapshot()[0] != "running":
+                paused_at = time.monotonic()
+                try:
+                    self.control.checkpoint()  # Resume observation only; never resume an old model action.
+                except RunStopped:
+                    return False
+                deadline += time.monotonic() - paused_at
+            try:
+                if probe() == target:
+                    return True
+            except Exception:
+                pass  # A detached root or a failed read cannot confirm the launch.
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or (self._deadline is not None and time.monotonic() >= self._deadline):
+                return False
+            time.sleep(min(APP_LAUNCH_POLL_SECONDS, remaining))
 
     def _device_recovery_failure(self) -> DeviceFailure | None:
         probe = getattr(type(self.device), "recovery_status", None)
@@ -2254,7 +2307,8 @@ class Runner:
             return ActionResult(
                 action_type=action.type,
                 status=STATUS_FAILED,
-                dispatched=dispatch_unknown,
+                dispatched=dispatch_unknown or error_code == "target_app_launch_unconfirmed",
+                effect=EFFECT_UNKNOWN if error_code == "target_app_launch_unconfirmed" else EFFECT_NOT_CHECKED,
                 latency_ms=latency_ms,
                 error_code=error_code or "execution_failed",
                 detail=error_detail,
@@ -2403,7 +2457,7 @@ class Runner:
             )
         raise ReobserveRequired()
 
-    def _execute(self, action: Action) -> None:
+    def _execute(self, action: Action) -> str | None:
         self._ensure_screen_geometry(action)
         if action.type == ACTION_CLICK:
             x, y = action.parameters["point"]
@@ -2412,7 +2466,7 @@ class Runner:
             x, y = action.parameters["point"]
             self.device.long_press(int(x), int(y))
         elif action.type == ACTION_TYPE:
-            self.device.type_text(action.parameters["text"])
+            return self.device.type_text(action.parameters["text"])
         elif action.type == ACTION_SCROLL:
             start = tuple(action.parameters["start_point"])
             end = tuple(action.parameters["end_point"])
@@ -2420,8 +2474,7 @@ class Runner:
         elif action.type == ACTION_OPEN:
             if not self._approved_open_target:
                 raise RuntimeError("OPEN has no approved target")
-            self.device.open_resolved_app(self._approved_open_target)
-            self._expected_open_target = self._approved_open_target
+            return self.device.open_resolved_app(self._approved_open_target)
         elif action.type == ACTION_BACK:
             self.device.back()
         elif action.type == ACTION_HOME:

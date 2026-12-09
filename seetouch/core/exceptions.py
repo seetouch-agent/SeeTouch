@@ -76,8 +76,8 @@ class DeviceError(SeeTouchError):
 class NoFocusedInput(DeviceError):
     """Android rejected TYPE before invoking ACTION_SET_TEXT."""
 
-    def __init__(self):
-        super().__init__("尚未写入文字，请先点击目标输入框使其获得焦点。",
+    def __init__(self, message: str = "尚未写入文字，请先点击目标输入框使其获得焦点。"):
+        super().__init__(message,
                          code="no_focused_input", context={"dispatched": False})
 
 

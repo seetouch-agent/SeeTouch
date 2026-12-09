@@ -102,6 +102,8 @@ object DeviceBridge {
     @JvmStatic
     fun currentPackage(): String? = service().currentPackage()
 
+    @JvmStatic fun activeApplicationPackage(): String? = service().activeApplicationPackage()
+
     @JvmStatic fun homeWindowToken(source: String): String? = service().homeWindowToken(source)
     @JvmStatic fun homeLaunchComponent(target: String): String? = service().homeLaunchComponent(target)
     @JvmStatic fun startHomeApp(source: String, token: String, target: String, component: String): String =
@@ -142,8 +144,7 @@ object DeviceBridge {
         val intent = ctx.packageManager.getLaunchIntentForPackage(packageName)
             ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        service().launchApprovedApp(packageName) { ctx.startActivity(intent) }
-        return true
+        return service().launchApprovedApp(packageName) { ctx.startActivity(intent) }
     }
 
     /** App 私有文件目录,Python 侧用作 runs/ 与 learned cache 的根目录。 */

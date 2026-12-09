@@ -121,7 +121,9 @@ def test_generic_open_failure_does_not_fall_back(tmp_path):
 
     step = _trace(tmp_path, "unavailable")[0]
     assert step["execution"]["status"] == "failed"
-    assert step["execution"]["error_code"] == "app_not_installed"
+    assert step["execution"]["error_code"] == "target_app_unavailable"
+    assert step["execution"]["dispatched"] is False
+    assert len(reasoner.histories) == 1
     assert any("未切换候选" in note for note in step["notes"])
     assert device.home_calls == 0
     assert device.clicks == []

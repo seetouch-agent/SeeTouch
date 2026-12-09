@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Path
 import android.content.res.Configuration
 import android.content.Intent
+import android.content.ActivityNotFoundException
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
@@ -60,6 +61,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private var foregroundPackage: String? = null
     @Volatile private var foregroundClass: String = ""
     @Volatile private var launchWait: LaunchSafetyWait? = null
+    private val noteBodyInput = NoteBodyInput(this)
 
     override fun onCreate() {
         super.onCreate()
@@ -163,6 +165,15 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         return pkg
     }
 
+    /** Launch verification uses only the live application window, never an earlier foreground event. */
+    internal fun activeApplicationPackage(): String? {
+        val root = rootInActiveWindow ?: return null
+        val window = root.window ?: return null
+        if (window.id != root.windowId || !window.isActive || window.type != AccessibilityWindowInfo.TYPE_APPLICATION ||
+            window.displayId != Display.DEFAULT_DISPLAY) return null
+        return root.packageName?.toString()
+    }
+
     /** Compact active-window tree for model grounding (text/desc/id/bounds/flags). */
     fun uiNodes(limit: Int = 120): Array<String> {
         val root = rootInActiveWindow ?: return emptyArray()
@@ -216,13 +227,15 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         startTracked(target, activeSafetyWindow(), start)
     }
 
-    private fun startTracked(target: String, source: SafetyWindow?, start: () -> Unit) {
+    private fun startTracked(target: String, source: SafetyWindow?, start: () -> Unit): Boolean {
         // Install the deadline under the final dispatch lock, before Android emits launch events.
         observeLaunch(target, source)
         try {
             start()
+            return true
         } catch (failure: Exception) {
             launchWait = null
+            if (failure is ActivityNotFoundException || failure is SecurityException) return false
             throw failure
         }
     }
@@ -275,8 +288,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             if (intent == null || intent.component?.flattenToString() != component ||
                 liveHomeToken(source, scan.window) != token) return@withDeviceAction "changed"
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-            startTracked(target, scan.window) { startActivity(intent) }
-            "started"
+            if (startTracked(target, scan.window) { startActivity(intent) }) "started" else "unavailable"
         }
     }
 
@@ -557,7 +569,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     // ------------------------- 文本输入 -------------------------
 
     /** 向当前焦点输入框写入文本(替换原内容),支持中文。 */
-    fun setTextOnFocused(text: String): Boolean = textDispatchStatus(text) == "completed"
+    fun setTextOnFocused(text: String): Boolean = textDispatchStatus(text) in setOf("completed", "already_equal")
 
     fun textDispatchStatus(text: String): String = withoutProgressOverlay { setUnobstructedText(text) }
 
@@ -573,20 +585,29 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     }
 
     private fun setUnobstructedText(text: String): String {
-        return controlled(blockOwnUi = true) {
+        var noteWindow = -1
+        val outcome = controlled(blockOwnUi = true) {
             // Resolve focus at dispatch time. Never reuse a node captured before
             // the safety scan or fall back to a different editable field.
-            val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled "no_focused_input"
-            if (!node.refresh() || !node.isEditable || !node.isFocused) return@controlled "no_focused_input"
+            val root = rootInActiveWindow ?: return@controlled "no_focused_input"
+            val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled "no_focused_input"
+            if (!node.refresh() || !node.isEditable || !node.isFocused || !node.isVisibleToUser ||
+                node.windowId != root.windowId || node.packageName?.toString() != root.packageName?.toString())
+                return@controlled "no_focused_input"
             if (PasswordFields.matches(node.isPassword, node.inputType)) {
                 if (TaskController.isRunning) TaskController.requestTakeover(ScreenSafety.PASSWORD_REASON)
                 error("Sensitive focused field requires human takeover")
+            }
+            if (node.packageName?.toString() == NoteBodyInput.PACKAGE && node.viewIdResourceName == NoteBodyInput.BODY) {
+                noteWindow = node.windowId
+                return@controlled "note_body"
             }
             val args = Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
             }
             if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) "completed" else "unknown"
         }
+        return if (outcome == "note_body") noteBodyInput.write(noteWindow, text) else outcome
     }
 
     // ------------------------- 全局导航 -------------------------

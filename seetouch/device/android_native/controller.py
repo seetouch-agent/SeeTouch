@@ -162,7 +162,7 @@ class NativeAndroidController:
         if not self._action("longClick", x, y):
             raise DeviceError(f"long_press({x},{y}) gesture dispatch failed", code="gesture_failed")
 
-    def type_text(self, text: str) -> None:
+    def type_text(self, text: str) -> str | None:
         if not text:
             return
         report = getattr(self._b, "textDispatchStatus", None)
@@ -173,11 +173,26 @@ class NativeAndroidController:
                 status = "unknown"
             if status == "completed":
                 return
+            if status == "already_equal":
+                return status
+            if status in {"note_write_unverified", "note_ime_unbound", "note_field_id_mismatch",
+                          "note_focus_changed", "note_body_not_empty", "note_editor_unavailable"}:
+                logger.warning("Native note TYPE status=%s", status)
             check = self.screen_safety()
             if check.status != "clear":
                 raise ScreenCheckRequired(check)
             if status == "no_focused_input":
                 raise NoFocusedInput()
+            note_errors = {"note_editor_unavailable": "当前系统不支持此笔记输入通道",
+                           "note_ime_unbound": "系统尚未绑定笔记输入连接",
+                           "note_field_id_mismatch": "输入连接的包或字段与可见正文不符",
+                           "note_focus_changed": "笔记焦点或任务控制状态已变化",
+                           "note_body_not_empty": "笔记正文已有不同内容"}
+            if status in note_errors:
+                raise NoFocusedInput(f"未写入：{note_errors[status]}（{status}）。")
+            if status == "note_write_unverified":
+                raise DeviceError("笔记正文写入结果未能核实，不会重放输入。", code="text_write_unverified",
+                                  context={"dispatched": True})
         elif self._action("typeText", text):
             return
         raise DeviceError("type_text dispatch result unavailable")
@@ -204,8 +219,18 @@ class NativeAndroidController:
     def resolve_app(self, name: str) -> str | None:
         return self._launcher.resolve(name)
 
-    def open_resolved_app(self, package: str) -> None:
-        self._launcher.open_resolved(package)
+    def open_resolved_app(self, package: str) -> str:
+        # installedPackages() enumerates LAUNCHER entries. Missing from that list does not prove uninstall.
+        try:
+            started = self._b.startApp(package)
+        except Exception:
+            check = self.screen_safety()
+            if check.status != "clear":
+                raise ScreenCheckRequired(check) from None
+            raise DeviceError("无法确认打开目标应用的请求是否已派发") from None
+        if not started:
+            raise OpenAppNotFound(package, [])
+        return "started"
 
     def home_window_token(self, source: str) -> str | None:
         try:
@@ -223,9 +248,13 @@ class NativeAndroidController:
 
     def open_from_home(self, source: str, token: str, package: str, component: str) -> str:
         status = str(self._b.startHomeApp(source, token, package, component))
-        if status == "started" and not self._verify_launch(package):
+        if status == "unavailable":
             raise OpenAppNotFound(package, [])
         return status
+
+    def approved_launch_foreground(self) -> str | None:
+        value = self._b.activeApplicationPackage()
+        return str(value) if value else None
 
     def open_app(self, name_or_package: str) -> None:
         self._launcher.open(name_or_package)

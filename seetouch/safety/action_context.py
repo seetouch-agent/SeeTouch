@@ -17,10 +17,23 @@ _PAYMENT_METHOD_LABELS = {
 }
 _PAYMENT_METHOD_WIDGETS = {"RadioButton", "CheckedTextView"}
 _PAYMENT_SUBMISSION = re.compile(r"立即支付|确认支付|直接支付|完成支付|立即付款|确认付款|提交订单|下单")
+_SELECTION_LABEL = re.compile(
+    r"(?:进入|开启|启用|退出|取消)?(?:多选|全选)(?:模式|联系人|收件人|群聊|成员|对象)?"
+    r"(?:[,，]\s*按钮)?|select all|multi[- ]select", re.I)
+
+
+def _selection_controls(ui: str) -> bool:
+    # Compare control labels, so 更多选项 (More options) and 安全选项
+    # (Security options) cannot turn the entire screen into a recipient picker.
+    labels = (re.findall(r'(?:text|desc)="([^"]+)"', ui) if 'flags=' in ui
+              else re.split(r"[\n,，;；]", ui))
+    return any(_SELECTION_LABEL.fullmatch(label.strip()) or
+               re.match(r"^(?:已选择?|已勾选|selected)(?:\s|[:：(（\d]|$)", label.strip(), re.I)
+               for label in labels)
 
 
 def bulk_intent(text: str) -> bool:
-    return bool(re.search(r"群发|批量|多选|全选|通讯录|多个(?:联系人|群)|群组|群聊|[2-9]\d*\s*(?:个联系人|个人)|\b(broadcast(?:ing)?|forward(?:ing)?|multi|recipients?)\b", text, re.I))
+    return bool(re.search(r"群发|批量|(?:多选|全选)(?:模式|联系人|收件人|群聊|成员|对象)|通讯录|多个(?:联系人|群)|群组|群聊|[2-9]\d*\s*(?:个联系人|个人)|\b(broadcast(?:ing)?|forward(?:ing)?|multi|recipients?)\b", text, re.I))
 
 
 def _recipient_count(ui: str) -> int | None:
@@ -52,13 +65,13 @@ def bulk_context(task: str, summary: str, ui: str, action: str, *, observation: 
         recipient_ui = re.search(r"收件人|接收人|选择联系人|选择群聊|发送给|群发|recipients?", ui, re.I)
         if field and field.editable and not field.password and not recipient_ui:
             return {}
-    bulk = bulk_intent(task + " " + summary + " " + ui) or (count is not None and count > 1)
+    multiselect = _selection_controls(ui)
+    bulk = bulk_intent(task + " " + summary + " " + ui) or multiselect or (count is not None and count > 1)
     if not bulk:
         return {}
     # 只有“发送/转发类动作”或明确的“多选/全选”界面才算群发；
     # 普通页面（如时钟加号）即使文案里出现“闹钟/群”也不应转人工（#91）。
     send_like = re.search(r"发送|转发|群发|\b(send|forward)\b", summary, re.I)
-    multiselect = re.search(r"全选|多选|已选|已勾选|\bselected\b", ui, re.I)
     if count is None and not (send_like or multiselect):
         return {}
     return {"category": "bulk_send", "recipient_count": count,
