@@ -155,6 +155,31 @@ class OpenAppNeedsVisual(AppLaunchError):
         )
 
 
+class OpenAppLaunchUnverified(OpenAppNotFound):
+    """应用已安装且启动指令已下发,但超时仍未确认前台。
+
+    与 [OpenAppNotInstalled] 的区别是本机确实有这个包,只是还没切到前台
+    (冷启动慢、系统权限弹窗、OEM 启动器动画)。这里绝不能告诉模型"未安装",
+    否则它会改关键词或直接放弃;正确做法是提示先 WAIT 再重新观察。
+
+    Attributes:
+        request: 用户请求的应用名或包名
+        package: 已确认安装、但未验证到前台的包名
+        timeout: 本次等待前台的秒数
+    """
+
+    def __init__(self, request: str, package: str, timeout: float):
+        self.package = package
+        self.timeout = timeout
+        super().__init__(request, [])
+        self.message = (
+            f"App launch unverified: {request!r} ({package}) "
+            f"not in foreground after {timeout:.1f}s"
+        )
+        self.context["package"] = package
+        self.context["timeout"] = timeout
+
+
 # ==================== 推理错误 ====================
 
 

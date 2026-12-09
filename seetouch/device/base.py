@@ -14,6 +14,7 @@ from PIL import Image
 from ..core.exceptions import (
     AppLaunchError as OpenAppFailed,
     DeviceError,
+    OpenAppLaunchUnverified,
     OpenAppNeedsVisual,
     OpenAppNotFound,
     OpenAppNotInstalled,
@@ -123,6 +124,7 @@ __all__ = [
     "DeviceController",
     "DeviceError",
     "OpenAppFailed",
+    "OpenAppLaunchUnverified",
     "OpenAppNeedsVisual",
     "OpenAppNotFound",
     "OpenAppNotInstalled",
