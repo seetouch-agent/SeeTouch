@@ -1,0 +1,6 @@
+{"time": "2026-12-09T09:45:25Z", "button": "allow_bilibili", "point": [316, 503]}
+{"time": "2026-12-09T09:46:27Z", "button": "back_from_optional_bili_login", "point": [20, 46]}
+{"time": "2026-12-09T09:46:48Z", "button": "return_guest_home", "point": [39, 688]}
+{"time": "2026-12-09T09:47:15Z", "button": "resume_on_bili_guest_home", "point": [178, 304]}
+{"time": "2026-12-09T09:48:50Z", "button": "resume_same_home_recheck", "point": [180, 304]}
+{"time": "2026-12-09T09:50:35Z", "button": "allow_wechat", "point": [316, 503]}
