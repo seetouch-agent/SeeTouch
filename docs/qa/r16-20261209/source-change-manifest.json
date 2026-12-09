@@ -1,0 +1,113 @@
+{
+  "recorded_date": "2026-12-09",
+  "baseline_snapshot": "dispatch-r15",
+  "published_r15_code_commit": "6515b958125b4be5caa4cf4b0fb7e5a1fe553aad",
+  "source_snapshot": "dispatch-r16",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r16",
+    "version_code": "26",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+    "bytes": 118224014,
+    "zip_entries": 983
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 246,
+    "apk_provenance_inputs": 192,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 171,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "additional_regression_status": "frozen build and controlled checks recorded; native/real-task outcomes separate",
+    "source_python_suite": {
+      "passed": 1307,
+      "skipped": 1,
+      "warnings": 1,
+      "pytest_seconds": 338.46
+    },
+    "packaged_controlled_cases": 94,
+    "native_execution_receipt_included": false,
+    "selected_jvm_cases": 6
+  },
+  "changes": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "change": "modify",
+      "r15_sha256": "55dfb91e826931ba35c2f334c4ecbc69f679d5c0bb37fec8f88f736eda2d5bb0",
+      "r16_sha256": "62a5591ffcbf602ba349209b2c7a8f72227af96b5477ad9c45604f7c5fd762da",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r15_sha256": "990ab11cb4b62d7be46e44c34b9070d97ab220426798b8c8cb525f1b90832f27",
+      "r16_sha256": "301863a0ac29649efb9e3ef7b405bcf703448acd19dcbf439a8b329f7706993a",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "change": "modify",
+      "r15_sha256": "dae61a7b8f6c81cb1a4e6b39f73675c1a4ff013d192db24325cd1003f84313af",
+      "r16_sha256": "63771e29755299aa8802f660b2338e8dcbb6ec68950aa5af68ae2b658a997754",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r15_sha256": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1",
+      "r16_sha256": "02003f8190a43052da1cf19e91ce1b05a7d8573a84ad92f7520f4bb70cb8f9db",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    }
+  ],
+  "groups": [
+    {
+      "issue": 102,
+      "subject": "Preserve the inspected window and make one exact-destination recheck after a late launch read",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [],
+  "recommended_commit": "fix(android): inspect the exact late launch destination once before takeover (#102)",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "existing upstream implementation preserved; r16 does not reattribute that original fix"
+  },
+  "real_task_acceptance": "Build and controlled receipts do not establish a real cross-application task pass. Issue 110 body input remains unsupported; real-task evidence is recorded separately.",
+  "published_code_commit": "99af222b2adb9cd1f617ecf280eefdba3d682611",
+  "test_source_archive": {
+    "path": "r16-test-sources.zip",
+    "members": 129,
+    "sha256": "c95e2c9b00b3213a9d253404e5c4b5c1682cfbf1f8834b2640e06280cc153a0b"
+  },
+  "reviewed_source_delta_archive": {
+    "path": "r16-reviewed-source-delta.zip",
+    "members": 4,
+    "sha256": "6ed998dc89ac028775c0eab28fea688b5a24908b1dc3c446eb0a5c22a07e03da"
+  }
+}

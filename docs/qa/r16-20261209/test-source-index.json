@@ -1,0 +1,919 @@
+{
+  "captured_at_utc": "2026-12-09T12:35:28.557778+00:00",
+  "archive": "r16-test-sources.zip",
+  "archive_sha256": "c95e2c9b00b3213a9d253404e5c4b5c1682cfbf1f8834b2640e06280cc153a0b",
+  "included_scopes": [
+    "tests",
+    "seetouch/tests",
+    "android/app/src/test",
+    "android/app/src/androidTest"
+  ],
+  "members": 129,
+  "excluded_sensitive_configuration_filenames": [],
+  "scope": "Current test source snapshot. All archived paths present in build-inputs match their actual build hashes. Root Python test source snapshot is not, by itself, an execution receipt.",
+  "files": [
+    {
+      "path": "android/app/src/androidTest/AndroidManifest.xml",
+      "sha256": "e865ff56e0eaf5e400f8b4c82aaf42935db2cebe1506eaecee0ce17cd532f42a",
+      "bytes": 645,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/assets/password_native_gate_probe.py",
+      "sha256": "aad48540fa0e3c004617715e47a9318845138dabb5f380c61735f0fe078838f1",
+      "bytes": 1135,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/assets/password_safety_probe.py",
+      "sha256": "02cad18833854a34f5ecc94f68a6cfe826564797b9866c53972c73f07c4830a3",
+      "bytes": 1573,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/assets/process_recovery_probe.py",
+      "sha256": "187a1c75a042f7b4a62d25da6e61789ad2c2285407b8a0a2d824e6fea002e07c",
+      "bytes": 6922,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/assets/recovery_control_probe.py",
+      "sha256": "4965dba79ab466dd63c82c48e61b9c8edef1ba813128c82989da814a0accb52f",
+      "bytes": 1001,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ApprovalReuseAfterTakeoverTest.kt",
+      "sha256": "2fc4f6b277b8156614cb65ea6b318424d76d56dc94a542dd67d1a8cd8aa5b056",
+      "bytes": 13806,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+      "sha256": "4f50ceb619f318a151d2730f585910204410f782a203db7c78a54c40e7678250",
+      "bytes": 10795,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ExampleInstrumentedTest.kt",
+      "sha256": "8cbf01efbe80019c902da829fe686167c72cbe9ddb8f280116733e66b075eb7c",
+      "bytes": 659,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+      "bytes": 19250,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NotallyTitleInputTest.kt",
+      "sha256": "6ba8be61036f4d399ba5189076ac3f2c1606ebb9f1532460a18bc7d116f99e72",
+      "bytes": 4949,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/PasswordProtectionInstrumentedTest.kt",
+      "sha256": "8bafb225d36bfe92738723a41db891629169d1fed2246626f77afb8c972ea9fc",
+      "bytes": 11202,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ProcessDeathRecoveryInstrumentedTest.kt",
+      "sha256": "70f55dfc3d38465f04edad0cc95493a727c65bbb9fb94b45efbe92a6aff8d34d",
+      "bytes": 7460,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/SystemRecoveryInstrumentedTest.kt",
+      "sha256": "98d84ad3d72615d4a09d1f6d52e1d3bc31ced4ece01836e786b716fc47df870c",
+      "bytes": 12823,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/fixture/PasswordFixtureActivity.java",
+      "sha256": "4520dd49d5c338205a5505afd359d35cb6e3b318b37c05116853e83113963e67",
+      "bytes": 2346,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/fixture/PendingConfirmationFixtureActivity.java",
+      "sha256": "acce6e5d196671f9c0a8e51330e35088bf6070e7ad9004ae764d6b4a9a2d324a",
+      "bytes": 1256,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/ExampleUnitTest.kt",
+      "sha256": "bfef60918a88077437234829eff8214431b5e8bd36fc57201f1d9995e8a84c5e",
+      "bytes": 340,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/appindex/AppIndexContractTest.kt",
+      "sha256": "4e762787d81268832a19a75cd208cc727e2696d44ccb7f51b3cb2171ec7f4536",
+      "bytes": 2455,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/AccessibilityGuidanceTest.kt",
+      "sha256": "56c3d1a4cb08b3956a386d69c1a5f9bb26b049bf1acb1a28b7798b1c167f29b9",
+      "bytes": 4512,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "sha256": "63771e29755299aa8802f660b2338e8dcbb6ec68950aa5af68ae2b658a997754",
+      "bytes": 11616,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/SensitiveScreenDetectorTest.kt",
+      "sha256": "71af37d1311d24606e05b9dc182e986949af6aabea89b1771886e6d13c00647a",
+      "bytes": 3274,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/UiNodeFlagsTest.kt",
+      "sha256": "60d5a5890d4cc3f2af7a505e453b8fc5c713ba14f79c533bdbf6d2842f1c5345",
+      "bytes": 928,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/history/HistoryCleanupBootReceiverTest.kt",
+      "sha256": "033c1c082b93b7b459253ad85f8b485f3da8f66c76b2726ee4aab372630ba4ea",
+      "bytes": 683,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/history/HistoryDeleteResultTest.kt",
+      "sha256": "874132447a8fbc0dd93f593af119abfbf56152a4d2fe112a550970a953bb1e2d",
+      "bytes": 1739,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/history/HistoryExportFilesTest.kt",
+      "sha256": "b43fed09f1db34b8458beac7a70404080ac06a5b58e3274480c9eb5e01d93cf8",
+      "bytes": 2932,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/history/HistoryModelsTest.kt",
+      "sha256": "9218c6bd9dc1c81b7fc193309a34c58079922e239dee2ce412ff1475428568db",
+      "bytes": 13536,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/overlay/OverlayOperationGateTest.kt",
+      "sha256": "5efd0212f520412a909992be7eb0ac6e13f6c5439e626e090dea4d164d8dde6b",
+      "bytes": 2713,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/overlay/OverlayVisibilityTest.kt",
+      "sha256": "71771e5cc8a2a64bf9ffecd7e1637173c52f36e2e2b82412022e376babb080ab",
+      "bytes": 1238,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/settings/AppSettingsTest.kt",
+      "sha256": "7dee9c3a8ba120f870a5c6af024f070b12f5baf646426401b604f5385276d3d0",
+      "bytes": 9998,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/settings/HostAccountTest.kt",
+      "sha256": "17fb8e4225ea547e3f6f960fee6cb07f2e4dde48849eae1606297f4a46640f1e",
+      "bytes": 6695,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/ConfirmationGateTest.kt",
+      "sha256": "48ab204da66f138ffdfa198bcf35eede7031e6c27d27d0507531adf9a8ac18c9",
+      "bytes": 1043,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/CredentialPrivacyArtifactTest.kt",
+      "sha256": "c44e68696dd2b061749a82751c5a8565c7053e5d11e1f16c81bac39a8ceb1b99",
+      "bytes": 2360,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/MemberCSafetyTest.kt",
+      "sha256": "00afb4dd57f83fde01b704f435893289933e9072ea7ce32434850a8638b739d1",
+      "bytes": 4519,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/NotificationContentTest.kt",
+      "sha256": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056",
+      "bytes": 4332,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/RecoveryCandidateTest.kt",
+      "sha256": "cef06b6a0c012f8bd369d6c07f0c6b07add99fb2ea240388fe16fc9daab4dd83",
+      "bytes": 3511,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/RecoveryPolicyTest.kt",
+      "sha256": "3d36f7c527666cd3e4551e1f8e09e854f2a486a8485448de9f4bf7b1b7fe7b98",
+      "bytes": 2840,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/SettingsLabelPrivacyTest.kt",
+      "sha256": "084bfaebdbacbafd227c630e628142d39170259ff710a2a115d99656bedbdc2f",
+      "bytes": 505,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/TaskControlTest.kt",
+      "sha256": "2ee77e391c391dac2c9b8f4accf85a16adf3605c3690fb9540b41907d9c09357",
+      "bytes": 4264,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/TaskProgressTest.kt",
+      "sha256": "a5f61fee578ac0572e393ef7410e3d7b8e20d202e277d5c63f6a1bad8d9d4881",
+      "bytes": 4100,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/TaskResultStoreTest.kt",
+      "sha256": "ed7a5033390630d96b8ef207123603de0f95c8828107eabe82809d69f3c13351",
+      "bytes": 4211,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/TaskResultTest.kt",
+      "sha256": "a6d60c9e310e925e8693224d17d74e957df79ff158c5207c2ea1f17784046c74",
+      "bytes": 9767,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/TaskScreenPolicyTest.kt",
+      "sha256": "9a97aca3f25efad31083a696cace87c7db6d746feaf17a5c9320e42efb4a96db",
+      "bytes": 5714,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/ui/ScreenshotViewportTest.kt",
+      "sha256": "f90d6eec226c92a10cc405fc270df7d503dd183da23ca9ace8785096b6f71304",
+      "bytes": 1684,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/ui/SystemBarsTest.kt",
+      "sha256": "3f5a2f4f16d88d7f66bfcb0b5ead563892107dfc847e286782b8818f0479c921",
+      "bytes": 820,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/ui/TaskInputValidationTest.kt",
+      "sha256": "983a0b33a03b6a0d0cbe3326c3021f731b7143b4309cbfe873f04f8065be0b2d",
+      "bytes": 556,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "android/app/src/test/python/test_recovery_entry.py",
+      "sha256": "bac28bbf83adfdc545fc902a7cf28577bf017f38c05a665f4d170aed13505c0b",
+      "bytes": 5557,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "seetouch/tests/unit/test_app_launcher.py",
+      "sha256": "b6178be26e311968e0aec205a6e42c93fea7092614a5a13a1b249786f5c107ba",
+      "bytes": 204,
+      "in_build_inputs": true,
+      "matches_build_input": true
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/evaluation/test_cli.py",
+      "sha256": "921673e2a73d2afd6cef8323aa150778672339b498a12fc139eff7d3378b2a79",
+      "bytes": 2002,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/evaluation/test_environment_metadata.py",
+      "sha256": "e545384c53d8f94ba0c1ea25eb4240ee080256c9b770f10f2e10267337cc0365",
+      "bytes": 20099,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/evaluation/test_foreground_takeover.py",
+      "sha256": "4b2cd52f0cb0811bd6b2460d4d00e16ee5a67ab8c0e5aa14eb04076224f45e4c",
+      "bytes": 1868,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/evaluation/test_legacy_fixed.py",
+      "sha256": "ed0a90b1a12c8eb964f3160d7ee8c8235b956dc648446e0f89f41a38cefaca7e",
+      "bytes": 3447,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/evaluation/test_protocol.py",
+      "sha256": "3d07b3dbfe04c833982e444762647d215e87e61e668ada4e1de4ea1f3333f913",
+      "bytes": 11582,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/integration/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/integration/test_runner_with_mock_device.py",
+      "sha256": "e7ef6eb36089bff1ab8005dec054748b7c50bd39f72b98f17db5a18db1422b05",
+      "bytes": 6948,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/js/debugger-auth.test.cjs",
+      "sha256": "21df2a97137b09738b1e709f71d105370b6d183afb875a18e97d6db7db7ae31a",
+      "bytes": 2550,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/test_gemini_reasoner.py",
+      "sha256": "6e829fce59452ebfbf8db3ba86d928895815d75dedcfd57324ae940be917458a",
+      "bytes": 2996,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_adaptive_settle_runner.py",
+      "sha256": "c07a49bf66e0a95033de659b7e45d678cd695e9076f455403ea40cb17d877e06",
+      "bytes": 6321,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_agent_memory.py",
+      "sha256": "f05a54ede69eb7c2e2ba6f0bd5ce93f9cc2e91022f549b88951b48258afb2840",
+      "bytes": 6252,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_android_progress.py",
+      "sha256": "e5963a7fcefc091f9791c58306c9d36586479817564aa796579f36dfe1d1e1e9",
+      "bytes": 9204,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_app_context.py",
+      "sha256": "642ec36678dff829d78b303ff50b5392c627995e419800860b9224b503db4ba0",
+      "bytes": 7091,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_app_context_runner.py",
+      "sha256": "27d3bb2ee90f7aa560645a3f42fb4871caaf7b51157d449c3e369bd07e903aeb",
+      "bytes": 5481,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_app_index.py",
+      "sha256": "e32fe1fe4de00a095d9aa423be259774c2b2d494d8e066c50b8803abaae95e06",
+      "bytes": 3300,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_app_launcher.py",
+      "sha256": "406bfa28a20f90fc3113df01095a2bb808028d031762d46f01835cbe44159dbc",
+      "bytes": 8577,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_bootstrap_android_ci.py",
+      "sha256": "77fd41ac0ece76fb393120432fe798256f7a2d5e041a244b694d379f1d36ab0d",
+      "bytes": 1078,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_c_safety_regression.py",
+      "sha256": "224cb05a2985776729eca4dc14b006c02c100a6ed3ce43e9b5d52c32736c24e9",
+      "bytes": 14248,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_checkpoint_durability.py",
+      "sha256": "ebee00eb8d669e10bbfdbd3d00619cc5f5e24a7ebce27d5d482eefc775dab63e",
+      "bytes": 24980,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_cli_human_flow.py",
+      "sha256": "43d43dcda8ff532ea2eea40699ec8da9f7b3e2879f7eb9820a0d899159ea1978",
+      "bytes": 8594,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_confirmation_reuse.py",
+      "sha256": "c2093c5f92a5b6eaf220984410d8cd309b38557c199f6d79f9ee08962f135569",
+      "bytes": 10308,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_connection_probe.py",
+      "sha256": "e8551f710050018a3a59c0ec113bbc919f2f5c28bb2c754fe52062df12dd7a0d",
+      "bytes": 5763,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_context_compression.py",
+      "sha256": "24662d9072a58e75a4ec905efd392c95d52882251b875f4bc46825ed444e4882",
+      "bytes": 5897,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "sha256": "e936cc4f6e8642a59f6275c7507aeb2d2a685633d7cc2219010b41175d1f2b86",
+      "bytes": 31971,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_debugger_access.py",
+      "sha256": "bf1a2613f07e627d6806b374c1f59fa0ff753d93091cbdfad955a84cc99f9bcc",
+      "bytes": 5948,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_debugger_human_flow.py",
+      "sha256": "fc850dbeab019263dd52b33f88fd4efe907750a90e4c0b2d37d02f3b1f573a70",
+      "bytes": 10353,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_dispatch_pause.py",
+      "sha256": "005df98db07d9604929b5dc438e5b7463cd852094748216191f3494486d745af",
+      "bytes": 2388,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_e2e_checks.py",
+      "sha256": "6f7039a68e305d73506b095ffd1aed17bf2ce152b33eca5c8f24cae757e5395d",
+      "bytes": 2353,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_event_bus.py",
+      "sha256": "69a63c8fde903b636c133138ccb2884fe1065dafa33f8a6b3e0aa5871d7c76a0",
+      "bytes": 2448,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_execution_control.py",
+      "sha256": "63da10e412161c24cb7e4dcb56a7e1e9ff3a9485f6f873976c492ede81a54ea9",
+      "bytes": 8032,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_execution_result.py",
+      "sha256": "80af07849e936d2b9840fc835688b7d60eb1dbd27f3d650b21483ef94ffdb550",
+      "bytes": 15693,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_fail_action.py",
+      "sha256": "4b3f12055a27cfdf83be508fb06cab9eca6f5e62dc22f6a4f416b6a5c50eafd9",
+      "bytes": 3644,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_guard.py",
+      "sha256": "6fe859ba29e36091c8632f32c38f8b87f11ff79e442cebd13ce3d4caa9c31bd3",
+      "bytes": 8098,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_harness_budget.py",
+      "sha256": "3ffa1ccdd5c8d27addbc827c9f3d85d77e295bcb2af0aa9566d9e41f71b1db90",
+      "bytes": 1846,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_harness_ledger.py",
+      "sha256": "64ad89bf3c5a3a953725062f4592be3a0d54e6fcc191f11da2d062e1efc5cb8f",
+      "bytes": 4472,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_harness_nodes.py",
+      "sha256": "625b13645c378140ebc82f73d2464d25496c10dee3837bbb808b66df84ea5c4d",
+      "bytes": 4646,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_harness_observation.py",
+      "sha256": "b091da0c864a5d689b7d82675a5bb86e4eb42833aea0a292dbfec3a5e59e118a",
+      "bytes": 2834,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_harness_policy.py",
+      "sha256": "7da9076d141dd54f4dc1f86cb7453ade8fbc86d7ce1e56eddf2cb734a6c66a42",
+      "bytes": 2346,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_harness_protocol.py",
+      "sha256": "fcaabf43cf4b47d6a87f1de4f7c1e6169932205ab4fd11e35287ded3833de0d8",
+      "bytes": 2767,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_bulk_delete.py",
+      "sha256": "50acbcedbc6224bd24326be8c006c15e02c87ab5699f97f1d757c6f9c6d4ba4a",
+      "bytes": 9169,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_mainline_integration.py",
+      "sha256": "dd7c2145982586849fe88cc6544c1e7d6600cb0dc72f8bb724ded2fba2b99c56",
+      "bytes": 8750,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_pii_redaction.py",
+      "sha256": "39164b3bdb3783ec991c92f3abaf1b3e137a6417506dc2a85c84682c0e459cc6",
+      "bytes": 4481,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_prototype.py",
+      "sha256": "189216da91469747634e791bd05399e1b5ad83e7b8b46e5f154e15e491a0fd66",
+      "bytes": 10406,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_replay_html.py",
+      "sha256": "15532925d55df72012d3c7addbbd59402e1290a15e4c3e561a802cdcb39073e7",
+      "bytes": 10462,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_runtime_failures.py",
+      "sha256": "692015a00219083b33f401b8b1e697f86711bdbb296395a81ebbd21c5669ab96",
+      "bytes": 1666,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_session.py",
+      "sha256": "7bde6808efd9384b6720b25a4598d76d886b08cb1aa74c3520ba0cc4bb6e4552",
+      "bytes": 12132,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_history_store.py",
+      "sha256": "f50deba521d0c23cd1d90d3b15a14d4a3adca5796a4add352bb8853d94a37d27",
+      "bytes": 32484,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_home_action.py",
+      "sha256": "93d79b74d45e80c1e305b40df608d3b940c648c2050389a6dbeda23b962897c4",
+      "bytes": 2347,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_interaction_replay.py",
+      "sha256": "f21005d83229bb1f9aab79346fbf09b4dd5038a23d03a23f0ee57b917dd06152",
+      "bytes": 1148,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_key_storage_hardening.py",
+      "sha256": "af7756666d791ad86f642db4a040084bffb75b3bcb01fcdf206f56ceff68f707",
+      "bytes": 4433,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_log_bridge.py",
+      "sha256": "85868abfa60750ef5d3779c2ff6b1846199a369aded344688fdd30e4d28914d6",
+      "bytes": 5301,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_long_press.py",
+      "sha256": "a4702639cc20b5c3c7a8faab7f7d7ee64c5acc071f08ffa4ad85ad6e364877f6",
+      "bytes": 3268,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_member_c_harness_integration.py",
+      "sha256": "e420936d6ca889dff8b544af3b489b4bf3ed1798cac3e3352427810048c8f6ce",
+      "bytes": 8935,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_member_e_engineering_gates.py",
+      "sha256": "466efc45b021a2bc79b7fda1b5b7eda92c9a9ce064bf61eb4dc04980e0a4432a",
+      "bytes": 7138,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_node_assist_trace.py",
+      "sha256": "193fdbf4372100bdd99b3b6d2bcfea4ee21ddb9294eb6170822f93f5a4001b04",
+      "bytes": 3637,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_note_editor_bulk.py",
+      "sha256": "0af988e69ce1a4e31f8cdcf02f54a27ea6a0f838e54169277cce4a563494e543",
+      "bytes": 1892,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_open_not_installed.py",
+      "sha256": "f7e4162acee491dd2935cc63b991d2cfe8dfc18afae94d91f959da2779db31df",
+      "bytes": 4598,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_openai_reasoner.py",
+      "sha256": "f6a10316c9a26d532c8370eb2d4ee12045d97910fb18c49079dbbbe1a48a73fd",
+      "bytes": 7511,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_parser.py",
+      "sha256": "a7555524796e99e6329e760d9ddc6610edfdf7b1b9d14e26cf072aac334b6e7d",
+      "bytes": 4405,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_password_hard_protection.py",
+      "sha256": "c9f43039cf631b12cdc9e513e96673844e03b44b03a8bcb19c9470d453d050e2",
+      "bytes": 25089,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_popup_runner.py",
+      "sha256": "cff9afba7afae97a42d51de4686a557a1f7345b9f5cf4b48f1fc8fe12dc9c4fd",
+      "bytes": 7191,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_popups.py",
+      "sha256": "ff604cde5c1e8576f9d4e85fe9986c858050ac6312fbb4bbc6c334da4131a593",
+      "bytes": 5038,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_prefix_cache.py",
+      "sha256": "ed781c49d1a1e6c207ce22bac89fee03ceb2f0b9a1e521cf38c221234e713e00",
+      "bytes": 6022,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_reasoner_entrypoints.py",
+      "sha256": "62e479acede1e329c191af011725bf356f7f9e0a4e83330da35cc312b1a4e01e",
+      "bytes": 10262,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_recovery.py",
+      "sha256": "6876960355c5f858ddf93d3fae2acca28ebf655559a8a74491412f8a228489a5",
+      "bytes": 37936,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_recovery_contracts_current.py",
+      "sha256": "5d469e244ff094c697be25848403bafccbdeb8294c3640f9243f8de0dfed5fac",
+      "bytes": 16028,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_release_artifacts.py",
+      "sha256": "69b31c5a2526e51e93227d79b1e8f0b466be5cf2c796e58234d6041906effaf3",
+      "bytes": 19710,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_responses_transport.py",
+      "sha256": "e59377c140d82968faf70e3c465b18ae86d708ed67cf091ddb267430425f5765",
+      "bytes": 6589,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_results_and_confirmation.py",
+      "sha256": "7f5554396ed2cfbb65e3875cfdd310d39e77c8360d8be087bd63d453b3d915b0",
+      "bytes": 9792,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_runner_events.py",
+      "sha256": "e07ef93a5c63b9e64fce68b21942ec99630f427cad38f7b0a744ac074f111faa",
+      "bytes": 7688,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_runner_grounding.py",
+      "sha256": "d700330985121fc158eafb5aa6a2b9ac666ec7f1d8d0ae1d1cff6bf58dcabd74",
+      "bytes": 6280,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_runner_pinned_inputs.py",
+      "sha256": "50e1637e99fdd7d18dae7165df12f8e5faaeb4ad53e491e5b102bd92b0c7e01f",
+      "bytes": 2870,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_runner_resilience.py",
+      "sha256": "ade87646028ba84f7d7f16fe2f0920cc44e082b31003eb02f869e8d7cc77ebbe",
+      "bytes": 4744,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_screen.py",
+      "sha256": "91e0a7b056630276416399e06e32c7cdbc140b52dc03eef0394988ee10479e5f",
+      "bytes": 1129,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_screen_encoding.py",
+      "sha256": "34b5e7c657554ab587745b5df3ce0b9106ef40840ecdabcee9e5d8725458a962",
+      "bytes": 1424,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_screen_geometry.py",
+      "sha256": "6664c7fbb4a8e9a0d3f1858c77f8611cd6a8aa6e34ca899033f28c0087841c89",
+      "bytes": 7401,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_settle.py",
+      "sha256": "7e1017062afe350e1be65fbd544e04f85d4c45276240de3cf70235a85728627d",
+      "bytes": 5104,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_startup_countdown.py",
+      "sha256": "08a64aa47e77b532daf7e564568469574c93a18a8d7a19bc56c9df65c072fe36",
+      "bytes": 4079,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_stopwatch_retention.py",
+      "sha256": "d8b3b6cac0e7a9992c792f7f602190be5770ef48aac4ab5d92641a40d89b40ba",
+      "bytes": 2053,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_ui_context.py",
+      "sha256": "84d15a1f07da9daa06f793731cfe5a504dabbfd40c2609c484a07261565215a7",
+      "bytes": 6715,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    },
+    {
+      "path": "tests/unit/test_upload_pgyer.py",
+      "sha256": "0aa74f3a422870cc9dab5c9e83129ea8c926c32cfd2a4a5e4786894b82d5a3de",
+      "bytes": 2406,
+      "in_build_inputs": false,
+      "matches_build_input": null
+    }
+  ]
+}
