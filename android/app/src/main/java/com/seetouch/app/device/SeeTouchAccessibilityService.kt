@@ -61,7 +61,6 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private var foregroundPackage: String? = null
     @Volatile private var foregroundClass: String = ""
     @Volatile private var launchWait: LaunchSafetyWait? = null
-    private val noteBodyInput = NoteBodyInput(this)
 
     override fun onCreate() {
         super.onCreate()
@@ -585,29 +584,50 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     }
 
     private fun setUnobstructedText(text: String): String {
-        var noteWindow = -1
+        var title: AccessibilityNodeInfo? = null
         val outcome = controlled(blockOwnUi = true) {
             // Resolve focus at dispatch time. Never reuse a node captured before
             // the safety scan or fall back to a different editable field.
             val root = rootInActiveWindow ?: return@controlled "no_focused_input"
             val node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled "no_focused_input"
-            if (!node.refresh() || !node.isEditable || !node.isFocused || !node.isVisibleToUser ||
+            if (!node.refresh() || !node.isEnabled || !node.isEditable || !node.isFocused || !node.isVisibleToUser ||
                 node.windowId != root.windowId || node.packageName?.toString() != root.packageName?.toString())
                 return@controlled "no_focused_input"
             if (PasswordFields.matches(node.isPassword, node.inputType)) {
                 if (TaskController.isRunning) TaskController.requestTakeover(ScreenSafety.PASSWORD_REASON)
                 error("Sensitive focused field requires human takeover")
             }
-            if (node.packageName?.toString() == NoteBodyInput.PACKAGE && node.viewIdResourceName == NoteBodyInput.BODY) {
-                noteWindow = node.windowId
-                return@controlled "note_body"
+            if (node.packageName?.toString() == NOTE_PACKAGE && node.viewIdResourceName in setOf(NOTE_BODY, NOTE_TITLE)) {
+                if (activeApplicationPackage() != NOTE_PACKAGE) return@controlled "no_focused_input"
+                if (!node.isShowingHintText && node.text?.toString() == text) return@controlled "already_equal"
+                // Notally 6.2's body discards ACTION_SET_TEXT replacements. Leave
+                // the field untouched so the caller can select an appropriate next step.
+                if (node.viewIdResourceName == NOTE_BODY) return@controlled "note_body_unsupported"
+                if (!node.isShowingHintText && !node.text.isNullOrEmpty()) return@controlled "note_title_not_empty"
+                title = node
             }
             val args = Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
             }
-            if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) "completed" else "unknown"
+            if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) "completed"
+            else if (title != null) "note_write_unverified" else "unknown"
         }
-        return if (outcome == "note_body") noteBodyInput.write(noteWindow, text) else outcome
+        val target = title ?: return outcome
+        if (outcome != "completed") return outcome
+        val deadline = SystemClock.elapsedRealtime() + 1200
+        while (SystemClock.elapsedRealtime() < deadline) {
+            val verified = controlled(blockOwnUi = true) {
+                if (activeApplicationPackage() != NOTE_PACKAGE) return@controlled null
+                val field = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled null
+                if (field != target || !field.refresh() || field.viewIdResourceName != NOTE_TITLE ||
+                    field.packageName?.toString() != NOTE_PACKAGE || !field.isFocused || !field.isVisibleToUser ||
+                    !field.isEditable || PasswordFields.matches(field.isPassword, field.inputType)) return@controlled null
+                !field.isShowingHintText && field.text?.toString() == text
+            } ?: break
+            if (verified) return "completed"
+            Thread.sleep(60)
+        }
+        return "note_write_unverified"
     }
 
     // ------------------------- 全局导航 -------------------------
@@ -644,6 +664,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     fun setEntryVoiceDraft(id: Long, text: String?) { floatingEntry?.voiceDraft(id, text) }
 
     companion object {
+        private const val NOTE_PACKAGE = "com.omgodse.notally"
+        private const val NOTE_BODY = "$NOTE_PACKAGE:id/EnterBody"
+        private const val NOTE_TITLE = "$NOTE_PACKAGE:id/EnterTitle"
         private const val TAG = "SeeTouchA11y"
         private const val TAP_DURATION_MS = 80L
         private const val LONG_PRESS_DURATION_MS = 800L

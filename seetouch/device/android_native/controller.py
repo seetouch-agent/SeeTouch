@@ -175,23 +175,20 @@ class NativeAndroidController:
                 return
             if status == "already_equal":
                 return status
-            if status in {"note_write_unverified", "note_ime_unbound", "note_field_id_mismatch",
-                          "note_focus_changed", "note_body_not_empty", "note_editor_unavailable"}:
-                logger.warning("Native note TYPE status=%s", status)
             check = self.screen_safety()
             if check.status != "clear":
                 raise ScreenCheckRequired(check)
             if status == "no_focused_input":
                 raise NoFocusedInput()
-            note_errors = {"note_editor_unavailable": "当前系统不支持此笔记输入通道",
-                           "note_ime_unbound": "系统尚未绑定笔记输入连接",
-                           "note_field_id_mismatch": "输入连接的包或字段与可见正文不符",
-                           "note_focus_changed": "笔记焦点或任务控制状态已变化",
-                           "note_body_not_empty": "笔记正文已有不同内容"}
+            note_errors = {
+                "note_body_unsupported": "此正文框不支持自动输入。只需记录标题时可点击这条新笔记的空标题栏。用户指定正文时需人工填写。",
+                "note_title_not_empty": "当前笔记已有其他标题，请核对所选笔记，保留已有内容。",
+                "note_focus_changed": "笔记焦点或任务控制状态已变化，请重新查看界面。",
+            }
             if status in note_errors:
-                raise NoFocusedInput(f"未写入：{note_errors[status]}（{status}）。")
+                raise NoFocusedInput(f"尚未写入。{note_errors[status]}", code=status)
             if status == "note_write_unverified":
-                raise DeviceError("笔记正文写入结果未能核实，不会重放输入。", code="text_write_unverified",
+                raise DeviceError("笔记写入结果未能核实，请先检查当前内容。", code="text_write_unverified",
                                   context={"dispatched": True})
         elif self._action("typeText", text):
             return
