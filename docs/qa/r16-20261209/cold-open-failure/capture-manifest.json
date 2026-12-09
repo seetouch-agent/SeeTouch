@@ -1,0 +1,176 @@
+{
+  "captured_at_utc": "2026-12-09T12:45:12.098920+00:00",
+  "task_id": "task_1796819805_0291a9",
+  "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "record_type": "unchanged byte copies of stable files; no device calls, new screenshot or rerun",
+  "sources": [
+    {
+      "path": "task.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a",
+      "source_modified_at_utc": "2026-12-09T12:36:47.773473+00:00"
+    },
+    {
+      "path": "goal.txt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/goal.txt",
+      "bytes": 121,
+      "sha256": "5f67b63e85879e5ec4dba2b18d045d99a15b77edb402a1830818cc3711e8e427",
+      "source_modified_at_utc": "2026-12-09T12:14:47.750773+00:00"
+    },
+    {
+      "path": "input/verified-draft.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/input/verified-draft.json",
+      "bytes": 390,
+      "sha256": "b0ac501aefab0523efb49f817f97b99ad64d0663e857e13b0d0ed86cad97cba5",
+      "source_modified_at_utc": "2026-12-09T12:36:28.695457+00:00"
+    },
+    {
+      "path": "cold-before.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/cold-before.json",
+      "bytes": 315,
+      "sha256": "a70ac783c044e43abda9c956684e4786310f42ee8d910518d9a6eb703a65b749",
+      "source_modified_at_utc": "2026-12-09T12:35:42.404584+00:00"
+    },
+    {
+      "path": "receipt.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/receipt.json",
+      "bytes": 3677,
+      "sha256": "32b14e9b9e044434e11dd639b325727c793132328a1f5bd2e50b50d03bacd527",
+      "source_modified_at_utc": "2026-12-09T12:39:28.681269+00:00"
+    },
+    {
+      "path": "reproduced-receipt.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/reproduced-receipt.json",
+      "bytes": 3085,
+      "sha256": "4d791da0224bbc67a6d9482aa16f69267526af2a5fce5094fe2e6a2094b13581",
+      "source_modified_at_utc": "2026-12-09T12:37:59.649738+00:00"
+    },
+    {
+      "path": "takeover-log.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/takeover-log.json",
+      "bytes": 1560,
+      "sha256": "022b14de4fc43f11319b08ec75d5fecfde6394e49bebea45ad43aff6f294946b",
+      "source_modified_at_utc": "2026-12-09T12:38:57.559772+00:00"
+    },
+    {
+      "path": "operator.jsonl",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/operator.jsonl",
+      "bytes": 173,
+      "sha256": "5aed3cb5c41faa7f37cf3c98e257e414334d70c5741881c42f2647a109d55567",
+      "source_modified_at_utc": "2026-12-09T12:39:25.064825+00:00"
+    },
+    {
+      "path": "takeover.png",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/takeover.png",
+      "bytes": 357445,
+      "sha256": "38b67637cb9a009a32d5d5928a8eeb92065c4fda96337dab2f3bfe5b4e2db297",
+      "source_modified_at_utc": "2026-12-09T12:38:59.358599+00:00"
+    },
+    {
+      "path": "cold_probe.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/cold_probe.py",
+      "bytes": 6968,
+      "sha256": "9e7898ba4120529fd75edb5af71c899558caac382f82e8414188c4d751663974",
+      "source_modified_at_utc": "2026-12-09T12:15:22.042547+00:00"
+    },
+    {
+      "path": "run_task.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/run_task.py",
+      "bytes": 5961,
+      "sha256": "de6b4bdbdce7ed8044637f7035320e841087bffc7ba7a32b89cf0b211ffa96f0",
+      "source_modified_at_utc": "2026-12-09T12:14:47.938776+00:00"
+    },
+    {
+      "path": "goal_file.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/goal_file.py",
+      "bytes": 3355,
+      "sha256": "639ebc4c541194120cd37a6a3f5e6c67aa5d55dcf6c94ce5ce06b7419b16d5b1",
+      "source_modified_at_utc": "2026-12-09T12:08:06.129910+00:00"
+    },
+    {
+      "path": "使用说明.md",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/使用说明.md",
+      "bytes": 1899,
+      "sha256": "011fd20766fd9f08e7a8fe3e30e873b00383a66ab6f25d8baa1e0544c1fc5600",
+      "source_modified_at_utc": "2026-12-09T12:15:22.260908+00:00"
+    },
+    {
+      "path": "pre-approval/pending-open.png",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/pending-open.png",
+      "bytes": 216632,
+      "sha256": "8a9ecf680c1cbefc19e9ecc502c8c58916c1526e54cffca490edfc5a60de460e",
+      "source_modified_at_utc": "2026-12-09T12:36:57.050059+00:00"
+    },
+    {
+      "path": "observer-takeover/capture-manifest.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-cold-open-takeover-20261209T123837729876Z/capture-manifest.json",
+      "bytes": 1792,
+      "sha256": "505cb856d7ef1b1051d7a8e17f3d3e70d6e13346b96ccfc4ee4f65579d262fec",
+      "source_modified_at_utc": "2026-12-09T12:38:37.738093+00:00"
+    },
+    {
+      "path": "observer-takeover/operator.jsonl",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-cold-open-takeover-20261209T123837729876Z/operator.jsonl",
+      "bytes": 84,
+      "sha256": "060ffd5cccbb31d60cfc505ec728bfeee0fbeade001ce413cf07bf2076a12c9a",
+      "source_modified_at_utc": "2026-12-09T12:37:18.685410+00:00"
+    },
+    {
+      "path": "observer-takeover/receipt.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-cold-open-takeover-20261209T123837729876Z/receipt.json",
+      "bytes": 3085,
+      "sha256": "4d791da0224bbc67a6d9482aa16f69267526af2a5fce5094fe2e6a2094b13581",
+      "source_modified_at_utc": "2026-12-09T12:37:59.649738+00:00"
+    },
+    {
+      "path": "observer-takeover/task.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-cold-open-takeover-20261209T123837729876Z/task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a",
+      "source_modified_at_utc": "2026-12-09T12:36:47.773473+00:00"
+    },
+    {
+      "path": "observer-frame-and-stopped/capture-manifest.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-takeover-frame-and-stopped-20261209T124139472399Z/capture-manifest.json",
+      "bytes": 2029,
+      "sha256": "76bf3e0b23f55bbe516c7f7b905d8508096cf06a695604b6071d1c7d728468c2",
+      "source_modified_at_utc": "2026-12-09T12:41:39.477228+00:00"
+    },
+    {
+      "path": "observer-frame-and-stopped/operator.jsonl",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-takeover-frame-and-stopped-20261209T124139472399Z/operator.jsonl",
+      "bytes": 173,
+      "sha256": "5aed3cb5c41faa7f37cf3c98e257e414334d70c5741881c42f2647a109d55567",
+      "source_modified_at_utc": "2026-12-09T12:39:25.064825+00:00"
+    },
+    {
+      "path": "observer-frame-and-stopped/receipt.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-takeover-frame-and-stopped-20261209T124139472399Z/receipt.json",
+      "bytes": 3677,
+      "sha256": "32b14e9b9e044434e11dd639b325727c793132328a1f5bd2e50b50d03bacd527",
+      "source_modified_at_utc": "2026-12-09T12:39:28.681269+00:00"
+    },
+    {
+      "path": "observer-frame-and-stopped/takeover.png",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-takeover-frame-and-stopped-20261209T124139472399Z/takeover.png",
+      "bytes": 357445,
+      "sha256": "38b67637cb9a009a32d5d5928a8eeb92065c4fda96337dab2f3bfe5b4e2db297",
+      "source_modified_at_utc": "2026-12-09T12:38:59.358599+00:00"
+    },
+    {
+      "path": "observer-frame-and-stopped/task.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/monitor/task_1796819805_0291a9-takeover-frame-and-stopped-20261209T124139472399Z/task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a",
+      "source_modified_at_utc": "2026-12-09T12:36:47.773473+00:00"
+    },
+    {
+      "path": "context/primary-click-task-receipt.json",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34/receipt.json",
+      "bytes": 15133,
+      "sha256": "3f85dad94cfd9dca2576d8dba9f8da9a870597f8a3cf7325eca377970b616ade",
+      "source_modified_at_utc": "2026-12-09T12:30:17.810580+00:00"
+    }
+  ]
+}
