@@ -105,6 +105,7 @@ object DeviceBridge {
     @JvmStatic fun activeApplicationPackage(): String? = service().activeApplicationPackage()
 
     @JvmStatic fun homeWindowToken(source: String): String? = service().homeWindowToken(source)
+    @JvmStatic fun checkHomeWindow(source: String, expected: String): String = service().checkHomeWindow(source, expected)
     @JvmStatic fun homeLaunchComponent(target: String): String? = service().homeLaunchComponent(target)
     @JvmStatic fun startHomeApp(source: String, token: String, target: String, component: String): String =
         service().startHomeApp(source, token, target, component)

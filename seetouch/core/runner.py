@@ -1119,10 +1119,34 @@ class Runner:
             current_observation = self._build_observation(screenshot, raw_size)
             confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
             if home_component:
-                same_window = home_probe(home_source) == home_token
+                window_check = (getattr(self.device, "check_home_window")
+                                if getattr_static(self.device, "check_home_window", None) is not None else None)
+                if callable(window_check):
+                    first_state = window_check(home_source, home_token)
+                else:
+                    first_state = "same" if home_probe(home_source) == home_token else "changed"
+                window_state = first_state
+                rechecks = 0
                 same_component = self.device.home_launch_component(self._approved_open_target) == home_component
+                if same_component and window_state in {"unavailable", "overlay"}:
+                    session.record_interaction({"type": "home_open_wait", "step": step, "window_state": window_state})
+                # The confirmation overlay can detach before the launcher becomes the active
+                # accessibility window. Never wait past an observed change of window or target.
+                for delay in (0.08, 0.16, 0.24, 0.32):
+                    if window_state not in {"unavailable", "overlay"} or not same_component:
+                        break
+                    time.sleep(delay)
+                    self._checkpoint(revision)
+                    self._check_takeover(check_nodes=True)
+                    same_component = (resolve_target(self.device, safety_context["target_name"]) == self._approved_open_target and
+                                      self.device.home_launch_component(self._approved_open_target) == home_component)
+                    rechecks += 1
+                    window_state = window_check(home_source, home_token)
+                same_window = window_state == "same"
                 session.record_interaction({"type": "home_open_check", "step": step,
                                             "same_window": same_window, "same_component": same_component,
+                                            "first_window_state": first_state, "window_state": window_state,
+                                            "window_rechecks": rechecks,
                                             "ui_changed": confirmed_ui != ui_context})
                 if not same_window or not same_component:
                     session.approved_pending.pop(fingerprint, None)
@@ -1838,7 +1862,11 @@ class Runner:
         pending = self._pending_screen_check
         if pending is not None and not self._pending_screen_was_handled:
             self._pending_screen_was_handled = True
-            self._request_screen_takeover(pending.reason, pending.status)
+            # A transitional window can detach immediately after a dispatched
+            # action. Require a fresh complete safety inspection before the
+            # next read. Preserve an actual sensitive finding until takeover.
+            if pending.status != "unknown":
+                self._request_screen_takeover(pending.reason, pending.status)
         started = time.perf_counter()
         check = inspect_screen(self.device, check_nodes=check_nodes, require_complete=pending is not None)
         self._session.record_interaction({"type": "screen_safety_check", "status": check.status,

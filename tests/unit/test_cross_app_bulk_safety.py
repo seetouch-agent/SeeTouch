@@ -173,6 +173,65 @@ def test_home_window_change_while_observing_discards_prediction_before_asking(tm
     assert "home_window_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
 
 
+@pytest.mark.parametrize("observations,interruption,dispatch", [
+    (["unavailable", "same"], None, True),
+    (["overlay", "unavailable", "same"], None, True),
+    (["changed", "same"], None, False),
+    (["overlay", "changed", "same"], None, False),
+    (["unavailable"] * 5, None, False),
+    (["overlay", "same"], "component", False),
+    (["unavailable", "same"], "sensitive", False),
+    (["unavailable", "same"], "unknown", False),
+])
+def test_bound_home_open_waits_only_for_unavailable_original_window(tmp_path, observations, interruption, dispatch):
+    import json
+
+    action = ActionOutput(Action("OPEN", {"app_name": "目标"}))
+    runner, device, _, requests = build(tmp_path, [action, ActionOutput(Action("COMPLETE"))],
+        lambda data: {"status": "stopped"} if data.get("type") == "TAKE_OVER" else {"approved": True})
+    source, target, token, component = "org.source", "org.target", "original", "org.target/.Main"
+    device.home_window_token = Mock(return_value=token)
+    device.home_launch_component = Mock(return_value=component)
+    device.screen_safety = Mock(return_value=ScreenSafety("clear"))
+    device.approved_launch_foreground = Mock(return_value=target)
+    device.open_from_home = Mock(return_value="started")
+    observed = []
+
+    def read_window(check_source, expected):
+        assert (check_source, expected) == (source, token)
+        status = observations[len(observed)]
+        observed.append(status)
+        if len(observed) == 1:
+            if interruption in {"sensitive", "unknown"}:
+                device.screen_safety.return_value = ScreenSafety(interruption)
+            elif interruption == "component":
+                device.home_launch_component.return_value = "org.target/.Changed"
+        return status
+
+    device.check_home_window = read_window
+    runner.run(Task("查看普通页面"))
+    events = [json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
+    assert sum(event["type"] == "confirmation" for event in events) == 1
+    device.open_resolved_app.assert_not_called()
+    if dispatch:
+        device.open_from_home.assert_called_once_with(source, token, target, component)
+    else:
+        device.open_from_home.assert_not_called()
+    if interruption in {"sensitive", "unknown"}:
+        assert requests[-1]["type"] == "TAKE_OVER" and observed == [observations[0]]
+        assert any(event["type"] == "home_open_wait" and event["window_state"] == observations[0] for event in events)
+    else:
+        audit = next(event for event in events if event["type"] == "home_open_check")
+        assert audit["first_window_state"] == observed[0] and audit["window_state"] == observed[-1]
+        assert audit["window_rechecks"] == len(observed) - 1
+        expected_probes = observations
+        if interruption == "component":
+            expected_probes = observations[:1]
+        elif "changed" in observations:
+            expected_probes = observations[:observations.index("changed") + 1]
+        assert observed == expected_probes
+
+
 @pytest.mark.parametrize("from_home", [True, False])
 @pytest.mark.parametrize("outcome", ["slow", "timeout", "detached", "unavailable", "stop", "manual_pause"])
 def test_accepted_open_tracks_delivery_and_foreground(tmp_path, monkeypatch, from_home, outcome):

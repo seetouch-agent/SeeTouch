@@ -96,6 +96,44 @@ class ScreenSafetyTest {
         assertEquals(100L, sensitive.second)
         assertEquals(ScreenSafety.PASSWORD_REASON, sensitive.first.safety.reason)
     }
+
+    @Test fun ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon() {
+        val tap = launch.copy(target = null)
+        val clear = duringLaunch({ tap }) { t ->
+            when {
+                t == 0L -> WindowScan(null, ScreenSafety.unknown("no_root"))
+                t < 300L -> WindowScan(source, ScreenSafety("clear"))
+                t < 2400L -> WindowScan(splash, ScreenSafety.unknown("missing_child"))
+                else -> WindowScan(home, ScreenSafety("clear"))
+            }
+        }
+        assertEquals(home, clear.first.window)
+        assertEquals("clear", clear.first.safety.status)
+        assertTrue(clear.second in 2400L..6000L)
+    }
+
+    @Test fun ordinaryHomeTapPreservesSensitivePersistentAndChangedDestinations() {
+        val tap = launch.copy(target = null)
+        val sensitive = duringLaunch({ tap }) { t ->
+            WindowScan(home, if (t < 100L) ScreenSafety.unknown("no_root")
+                       else ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON))
+        }
+        assertEquals(100L, sensitive.second)
+        assertEquals(ScreenSafety.PASSWORD_REASON, sensitive.first.safety.reason)
+        val other = SafetyWindow("different.app", 23)
+        val changed = duringLaunch({ tap }) { t ->
+            if (t == 0L) WindowScan(home, ScreenSafety.unknown("missing_child"))
+            else WindowScan(other, ScreenSafety("clear"))
+        }
+        assertEquals("launch_target_changed", changed.first.safety.unknownCause)
+        val expired = duringLaunch({ tap }) { WindowScan(home, ScreenSafety.unknown("node_limit")) }
+        assertEquals(6000L, expired.second)
+        assertEquals("unknown", expired.first.safety.status)
+        val interrupted = duringLaunch({ if (it < 100L) tap else null }) { t ->
+            WindowScan(home, if (t < 100L) ScreenSafety.unknown("missing_child") else ScreenSafety("clear"))
+        }
+        assertEquals("launch_scope_changed", interrupted.first.safety.unknownCause)
+    }
     @Test fun missingChildIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(null))).status) }
     @Test fun limitIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxNodes = 1).status) }
     @Test fun depthIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxDepth = 0).status) }

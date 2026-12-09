@@ -243,6 +243,16 @@ class NativeAndroidController:
         except Exception:
             return None
 
+    def check_home_window(self, source: str, expected: str) -> str:
+        check = getattr(self._b, "checkHomeWindow", None)
+        if not callable(check):
+            return "same" if self.home_window_token(source) == expected else "changed"
+        try:
+            state = str(check(source, expected))
+        except Exception:
+            return "unavailable"
+        return state if state in {"same", "changed", "unavailable", "overlay"} else "changed"
+
     def open_from_home(self, source: str, token: str, package: str, component: str) -> str:
         status = str(self._b.startHomeApp(source, token, package, component))
         if status == "unavailable":

@@ -26,10 +26,10 @@ internal data class WindowScan(val window: SafetyWindow?, val safety: ScreenSafe
         else WindowScan(current, ScreenSafety.unknown("window_changed"))
 }
 
-internal data class LaunchSafetyWait(val target: String, val source: SafetyWindow?, val generation: Long, val revision: Long,
+internal data class LaunchSafetyWait(val target: String?, val source: SafetyWindow?, val generation: Long, val revision: Long,
                                      val deadlineMs: Long)
 
-/** Unknown or ambiguous labels must not change the ordinary tap's scan deadline. */
+/** Only an unambiguous launcher label can identify an expected destination. */
 internal fun launchComponentForIcon(text: String, description: String?, matches: () -> Sequence<String>): String? =
     if (text.isBlank() || text != description) null else matches().distinct().singleOrNull()
 
@@ -42,6 +42,7 @@ internal object ScreenSafetyScanner {
         val delays = longArrayOf(100, 200, 350, 500)
         var retries = 0
         var awaiting: LaunchSafetyWait? = null
+        var observedOwner: String? = null
         while (true) {
             var result = inspect()
             if (result.safety.status == "sensitive") return result
@@ -50,7 +51,11 @@ internal object ScreenSafetyScanner {
             val expected = awaiting
             if (expected != null && expected != currentLaunch)
                 return WindowScan(result.window, ScreenSafety.unknown("launch_scope_changed"))
-            if (expected != null && owner != null && owner != expected.target) {
+            // A tap on the verified default HOME may have no labeled icon. After an
+            // incomplete scan, bind reinspection to the first observed new owner.
+            if (expected != null && expected.target == null && observedOwner == null &&
+                owner != null && owner != expected.source?.owner) observedOwner = owner
+            if (expected != null && owner != null && owner != (expected.target ?: observedOwner)) {
                 if (result.window != expected.source)
                     return WindowScan(result.window, ScreenSafety.unknown("launch_target_changed"))
                 // The source may briefly regain focus before Android attaches the target.
@@ -59,7 +64,11 @@ internal object ScreenSafetyScanner {
             if (result.safety.status != "unknown") return result
             val time = now()
             if (currentLaunch != null && time < currentLaunch.deadlineMs &&
-                (owner == null || owner == currentLaunch.target)) awaiting = currentLaunch
+                (owner == null || owner == currentLaunch.target ||
+                    (currentLaunch.target == null && owner != currentLaunch.source?.owner))) {
+                awaiting = currentLaunch
+                if (currentLaunch.target == null && owner != null) observedOwner = owner
+            }
             val baseline = delays.getOrNull(retries++)
             val budget = awaiting?.let { it.deadlineMs - time }
             val delay = if (budget == null) baseline ?: 0L else minOf(baseline ?: 400L, budget)

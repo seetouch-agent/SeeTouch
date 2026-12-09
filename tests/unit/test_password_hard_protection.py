@@ -425,6 +425,33 @@ def test_final_post_action_read_refusal_preserves_dispatch_and_requests_takeover
     assert device.type_text.call_count == 1
 
 
+@pytest.mark.parametrize("live", ["clear", "unknown", "sensitive", "missing"])
+def test_post_click_unknown_requires_one_current_complete_inspection(tmp_path, live):
+    interaction = Mock(return_value={"status": "stopped"})
+    runner, device, model = make_runner(tmp_path, interaction=interaction)
+    runner.adaptive_settle = False
+    model.predict.side_effect = [ActionOutput(Action("CLICK", {"point": [500, 782]})),
+                                 ActionOutput(Action("COMPLETE"))]
+    device.screen_safety = Mock(return_value=ScreenSafety("clear"))
+    device.click.side_effect = lambda *_: setattr(device.screen_safety, "return_value", ScreenSafety("unknown"))
+    runner.start(Task("打开应用"))
+    assert runner.step().execution_success
+    assert runner._pending_screen_check.status == "unknown"
+    if live == "missing":
+        del device.screen_safety
+    else:
+        device.screen_safety.return_value = ScreenSafety(live)
+    result = runner.step()
+    device.click.assert_called_once()
+    if live == "clear":
+        assert result.action.type == "COMPLETE"
+        interaction.assert_not_called()
+    else:
+        assert result.terminal_reason == "user_stopped"
+        interaction.assert_called_once()
+        assert device.screenshot.call_count == model.predict.call_count == 1
+
+
 @pytest.mark.parametrize("blocked_at", ["inspection", "focused_read"])
 @pytest.mark.parametrize("live", ["clear", "sensitive", "unknown", "error", "missing"])
 def test_native_takeover_rechecks_current_screen_before_next_step(tmp_path, blocked_at, live):
