@@ -197,7 +197,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             val qualified = if (groupingValid) runCatching { node.viewIdResourceName.orEmpty() }
                 .getOrElse { groupingValid = false; "" } else ""
             val biliId = qualified.takeIf { it.startsWith(BiliResultCards.PACKAGE + ":id/") }?.substringAfter('/') ?: ""
-            val inResultTree = inResults || biliId == "result_container"
+            val inResultTree = inResults || biliId == "result_container" || biliId == "search_nested_container"
             val childCount = node.childCount
             val resultNode = if (groupingValid) runCatching {
                 val protected = PasswordFields.matches(node.isPassword, node.inputType) ||
@@ -215,9 +215,13 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 val scroll = if (biliId in setOf("recycler_view", "search_nested_container", "search_result_layout"))
                     node.actionList.map { it.id } else emptyList()
                 val collectionRow = if (parent?.id == "recycler_view") node.collectionItemInfo?.rowIndex else null
+                val spokenTitle = if (!inResultTree && visible && trusted && !node.isEditable && !node.isShowingHintText &&
+                    node.isClickable && qualified.isEmpty() && node.className?.toString() == "android.view.ViewGroup") {
+                    BiliResultCards.spokenTitle(node.contentDescription)
+                } else ""
                 BiliResultNode(biliId, childCount, index, visible, node.isClickable, trusted, label,
                     AccessibilityNodeInfo.ACTION_SCROLL_FORWARD in scroll,
-                    AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD in scroll, collectionRow).also {
+                    AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD in scroll, collectionRow, spokenTitle).also {
                     if (parent == null) biliRoot = it else parent.children.add(it)
                 }
             }.getOrElse { groupingValid = false; null } else null

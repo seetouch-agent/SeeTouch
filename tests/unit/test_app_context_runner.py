@@ -129,12 +129,19 @@ def test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_t
     from seetouch.harness.video_results import VideoResults
 
     nested, live, first = "《游戏》介绍", "直播间标题", '【测评】A  与 "B"'
+    canonical = '【完整测评】A  与 "B"'
     class Device(CrossAppDevice):
         written = ""
+        detail = False
 
         def ui_elements(self):
             if self.app == "tv.danmaku.bili":
-                return [{"resource": "title", "class": "TextView", "package": self.app, "text": text,
+                if self.detail:
+                    return [{"resource": "title", "class": "TextView", "text": canonical, "package": self.app,
+                             "result_role": "detail", "result_title": canonical, "result_list_start": False,
+                             "bounds": (20, 120, 500, 200)}]
+                return [{"resource": "search_edit", "text": "关键词", "bounds": (30, 20, 400, 60)}] + [
+                        {"resource": "title", "class": "TextView", "package": self.app, "text": text,
                          "result_role": role, "result_title": text, "result_list_start": role == "video",
                          "bounds": (20, y, 400, y+40)}
                         for y, role, text in [(110, "nested", nested), (240, "live", live), (350, "video", first)]]
@@ -143,6 +150,9 @@ def test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_t
 
         def resolve_app(self, name):
             return "com.omgodse.notally"
+
+        def click(self, x, y):
+            self.detail = True
 
         def open_resolved_app(self, package):
             self.app = package
@@ -154,21 +164,24 @@ def test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_t
             return self.written
 
     device = Device("tv.danmaku.bili")
-    outputs = [open_app("Notally", summary="第一个是嵌在卡内的游戏视频"),
+    outputs = [ActionOutput(action=Action("CLICK", {"point": [500, 200]})),
+               open_app("Notally", summary="第一个是嵌在卡内的游戏视频"),
                ActionOutput(action=Action("TYPE", {"text": nested})),
-               ActionOutput(action=Action("TYPE", {"text": first})), complete()]
+               ActionOutput(action=Action("TYPE", {"text": canonical})), complete()]
     reasoner = ScriptedReasoner(outputs)
     runner = Runner(device, reasoner, guard=Guard(request_fn=lambda _: {"approved": True}),
                     runs_dir=tmp_path, action_settle_seconds=0)
-    goal = "搜索关键词，把搜索结果里第一条独立视频的完整标题保存到笔记"
+    goal = "搜索‘关键词’，把搜索结果里第一条独立视频的完整标题保存到笔记"
     runner.run(Task(goal, task_id="video-source"))
-    assert device.written == first
+    assert device.written == canonical
     rows = trace(tmp_path, "video-source")
-    assert rows[1]["action_type"] == "WAIT" and rows[2]["action_type"] == "TYPE"
+    assert device.detail and rows[2]["action_type"] == "WAIT" and rows[3]["action_type"] == "TYPE"
     events = [e for row in rows for e in row["interactions"]]
     assert [e["dispatched"] for e in events if e["type"] == "source_title_mismatch"] == [False]
     evidence = VideoResults.restore(next(e for e in events if e["type"] == "video_result_observation"))
     assert evidence.first == first
+    assert [e["list_title"] for e in events if e["type"] == "ranked_video_open"] == [first]
+    assert [e["title"] for e in events if e["type"] == "ranked_video_detail"] == [canonical]
     assert evidence.describe() in reasoner.instructions[2]
     assert not evidence.conflicts_with_copy("把账号卡里的第一个视频的完整标题保存到笔记", nested)
     assert not evidence.conflicts_with_copy(goal, first)

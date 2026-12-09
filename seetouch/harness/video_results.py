@@ -14,6 +14,25 @@ _SAVE_SINGLE_NOTE = re.compile(
     r"\s*(?:保存|记录|写入|记)(?:到|在|入)?\s*(?:Notally\s*(?:的|里|中)?\s*)?"
     r"(?:一[条篇个]|一个)?(?:新的?|新建的)?笔记(?:软件)?[里中内]?\s*[。.!！]?\s*$", re.IGNORECASE)
 _ROLES = {"video": "独立视频", "nested": "账号卡内嵌视频", "live": "直播"}
+_QUOTED_QUERY = re.compile(r"搜索\s*[‘“「『\"']([^’”」』\"']+)[’”」』\"']")
+
+def requests_video_note(instruction: str) -> bool:
+    match = _FIRST_VIDEO.search(instruction)
+    return match is not None and bool(_SAVE_SINGLE_NOTE.match(instruction, match.end()))
+
+def matches_search(observation: Observation, instruction: str) -> bool:
+    query = _QUOTED_QUERY.search(instruction)
+    if not query:
+        return False
+    return any(n.text == query[1] and not n.password
+               and (n.editable or "search" in n.resource.lower() or "keyword" in n.resource.lower())
+               for n in observation.nodes)
+
+
+def verified_detail(observation: Observation) -> str:
+    titles = {n.result_title for n in observation.nodes if n.result_role == "detail"
+              and n.result_title and not n.password}
+    return titles.pop() if len(titles) == 1 else ""
 
 
 @dataclass(frozen=True)
@@ -52,8 +71,6 @@ class VideoResults:
             facts[label] = first
         return "按搜索结果所属卡片读取的界面数据（标题均为原文）：\n" + json.dumps(facts, ensure_ascii=False)
 
-    def conflicts_with_copy(self, instruction: str, text: str) -> bool:
-        match = _FIRST_VIDEO.search(instruction)
-        if not self.first or text == self.first or match is None:
-            return False
-        return bool(_SAVE_SINGLE_NOTE.match(instruction, match.end()))
+    def conflicts_with_copy(self, instruction: str, text: str, *, verified_title: str | None = None) -> bool:
+        expected = self.first if verified_title is None else verified_title
+        return bool(self.first and text != expected and requests_video_note(instruction))

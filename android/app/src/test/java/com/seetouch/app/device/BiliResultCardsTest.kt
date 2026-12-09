@@ -60,4 +60,43 @@ class BiliResultCardsTest {
         assertTrue(BiliResultCards.labels(page(card(node("external_link")))).isEmpty())
         assertTrue(BiliResultCards.labels(page(node("", title(88), node("download_button"), click = true))).isEmpty())
     }
+
+    @Test fun defaultServicePrunesLayoutWrappersButRetainsActualOuterRowsAndMembership() {
+        val tile = node("", node("play_num"), node("duration"), title(58), click = true)
+        val account = node("", node("user_info", node("up_title")), node("recycler_view", tile), row = 0)
+        val live = node("", node("live_badge_title"), title(79), node("play_num"), click = true, index = 1, row = 1)
+        fun promoted(index: Int) = node("ad_tint_frame", title(88), node("upper"), node("play_num"), node("danmakus_num"),
+            node("search_sub_card", node("download_button")), click = true, index = index, row = index)
+        fun search(vararg cards: BiliResultNode) = node("search_nested_container", node("recycler_view", *cards, forward = true))
+        val result = BiliResultCards.labels(search(account, live, promoted(2)))
+        assertEquals(mapOf(58 to "nested", 79 to "live", 88 to "video"), result.mapValues { it.value.role })
+        assertEquals(listOf(88), result.filterValues { it.listStart }.keys.toList())
+        val regular = node("", title(31), node("upuser"), node("duration"), node("play_num"), click = true, row = 0)
+        assertTrue(BiliResultCards.labels(search(regular, promoted(1))).getValue(31).listStart)
+        assertFalse(BiliResultCards.labels(search(regular, promoted(1))).getValue(88).listStart)
+        assertTrue(BiliResultCards.labels(node("recycler_view", regular)).isEmpty())
+        val incomplete = node("", title(1), node("upuser"), node("play_num"), click = true, row = 0)
+        assertFalse(BiliResultCards.labels(search(incomplete, promoted(1))).getValue(88).listStart)
+        assertTrue(BiliResultCards.labels(node("", search(regular), search(promoted(0)))).isEmpty())
+    }
+
+    @Test fun spokenMainTitlePreservesFullPunctuationAndExcludesOtherDetailTitles() {
+        val text = "带，分隔、引号“GPU”与句号。"
+        val header = BiliResultNode("",0,0,true,true,true, spokenTitle = BiliResultCards.spokenTitle("互动视频，${text}，展开"))
+        header.outputRow = 16
+        val author = node("", node("author_layout", click = true))
+        val stats = node("", node("time"), node("danmakus"), node("online"))
+        fun page(vararg extras: BiliResultNode) = node("", node("tab_title"), node("recycler", author, *extras, stats))
+        val result = BiliResultCards.labels(page(header, node("ad_tint_frame", title(2)), node("recommand", title(9))))
+        assertEquals(mapOf(16 to BiliResultLabel("detail", text, false)), result)
+        assertEquals(text, BiliResultCards.spokenTitle("互动视频，${text}，收起"))
+        assertEquals("", BiliResultCards.spokenTitle("推荐，${text}，展开"))
+        assertEquals("", BiliResultCards.spokenTitle("互动视频，展开"))
+        assertTrue(BiliResultCards.labels(page(header, header)).isEmpty())
+        assertTrue(BiliResultCards.labels(page(node("recommand", header))).isEmpty())
+        assertTrue(BiliResultCards.labels(node("", node("tab_title"), node("recycler", header, author, stats))).isEmpty())
+        assertTrue(BiliResultCards.labels(page(header, node("search_nested_container"))).isEmpty())
+        assertTrue(BiliResultCards.labels(node("", header, title(1))).isEmpty())
+        assertTrue(BiliResultCards.labels(page(header, node("", trusted=false))).isEmpty())
+    }
 }

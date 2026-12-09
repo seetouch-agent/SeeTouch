@@ -145,3 +145,17 @@ def test_invalid_or_protected_bili_title_metadata_keeps_legacy_observation():
     n = node_from_element(dict(text="普通标题", resource="title", **{"class": "TextView"}, package="other",
                                result_role="video", result_title="普通标题", result_list_start=True))
     assert not n.result_role
+
+
+def test_bili_expanded_description_preserves_only_bound_detail_title():
+    full = '原生视频，带 "逗号" 与标点！' + '长' * 87
+    desc = ('互动视频，' + full + '，展开').replace('"', "'")[:80]
+    base = ['', desc, '', 'ViewGroup', '0', '8', '60', '42', 'click']
+    marked = ['detail', json.dumps(full, ensure_ascii=False), 'false']
+    row = lambda values: nodes_from_rows(['\t'.join(values)])[0]
+    detail = row(base + marked)
+    assert (detail.result_role, detail.result_title, detail.result_list_start) == ('detail', full, False)
+    assert not row(base[:-1] + ['-'] + marked).result_role
+    assert not row(base + ['video'] + marked[1:]).result_role
+    assert not row(base + marked[:2] + ['true']).result_role
+    assert not row(base + ['detail', '"other"', 'false']).result_role

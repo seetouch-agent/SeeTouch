@@ -181,15 +181,24 @@ def _clean_text(value: Any, limit: int = 80) -> str:
 def _valid_result(node: UiNode) -> bool:
     title = node.result_title
     if (node.password or node.editable or node.shown_hint or node.package != "tv.danmaku.bili"
-            or node.resource.rsplit("/", 1)[-1] != "title" or node.cls.rsplit(".", 1)[-1] != "TextView"
-            or node.result_role not in ("video", "nested", "live") or type(node.result_list_start) is not bool
+            or node.result_role not in ("video", "nested", "live", "detail") or type(node.result_list_start) is not bool
             or (node.result_list_start and node.result_role != "video")
             or not isinstance(title, str) or not title.strip() or len(title) > 4096
             or "[已隐藏" in title or any(unicodedata.category(c) in ("Cc", "Cs") or c in "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069" for c in title)):
         return False
     # The Android preview is cut at 80 UTF-16 units, before Python collapses whitespace.
-    preview = title.strip().replace('"', "'").encode("utf-16-le")[:160].decode("utf-16-le", "ignore")
-    return node.text == _clean_text(preview)
+    def preview(value: str) -> str:
+        shortened = value.strip().replace('"', "'").encode("utf-16-le")[:160].decode("utf-16-le", "ignore")
+        return _clean_text(shortened)
+
+    if node.resource.rsplit("/", 1)[-1] == "title" and node.cls.rsplit(".", 1)[-1] == "TextView":
+        return node.text == preview(title)
+    # Collapsed Bilibili detail headers expose a complete spoken title in a clickable
+    # group even when their TextView ends in an ellipsis. Match that same public row.
+    if node.result_role != "detail" or node.resource or not node.clickable or node.text or node.cls.rsplit(".", 1)[-1] != "ViewGroup":
+        return False
+    return any(node.desc == preview(prefix + title + suffix) for prefix in ("互动视频，", "视频，")
+               for suffix in ("，展开", "，收起"))
 
 
 def _as_flags(value: Any) -> set[str]:
@@ -294,8 +303,8 @@ def nodes_from_rows(rows: Iterable[str], *, screen: tuple[int, int] = (0, 0)) ->
             "text": text, "desc": desc, "resource": resource, "class": klass,
             "bounds": bounds, "flags": flags,
         }
-        if (len(parts) == 12 and parts[9] in ("video", "nested", "live") and parts[11] in ("true", "false")
-                and resource == "title" and klass == "TextView" and not is_password_element(element)
+        if (len(parts) == 12 and parts[9] in ("video", "nested", "live", "detail") and parts[11] in ("true", "false")
+                and not is_password_element(element)
                 and not {"edit", "hint"} & _as_flags(flags) and len(parts[10]) <= 6 * 4096 + 2):
             try:
                 raw_title = json.loads(parts[10])

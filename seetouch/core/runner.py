@@ -79,7 +79,7 @@ from ..harness.settle import (
     wait_until_stable,
 )
 from ..harness.stopwatch import STOPPED_LAPS, keep_laps, stopped_laps_reset
-from ..harness.video_results import VideoResults
+from ..harness.video_results import VideoResults, matches_search, requests_video_note, verified_detail
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard, approval_description_key
@@ -310,6 +310,8 @@ class Runner:
         self._repeat_blocked = False
         self._pinned_inputs.clear()
         self._video_results: VideoResults | None = None
+        self._video_opened = ""
+        self._video_full_title = ""
         if self.control:
             self.control.event_sink = self._record_control_event
         self._current_step = 0
@@ -319,6 +321,13 @@ class Runner:
             for event in checkpoint.events:
                 if event.get("type") == "video_result_observation":
                     self._video_results = VideoResults.restore(event)
+                    self._video_opened = self._video_full_title = ""
+                if event.get("type") == "ranked_video_open" and isinstance(event.get("list_title"), str):
+                    self._video_opened = event["list_title"]
+                    self._video_full_title = ""
+                if (event.get("type") == "ranked_video_detail" and self._video_opened
+                        and self._video_opened == event.get("list_title") and isinstance(event.get("title"), str)):
+                    self._video_full_title = event["title"]
                 if event.get("type") == "user_answer" and isinstance(event.get("answer"), str):
                     self._pinned_inputs.add(self._session.privacy.text(
                         f"问题：{event.get('question', '')}\n回答：{event['answer']}"))
@@ -565,14 +574,33 @@ class Runner:
         # 弹窗已在截图前处理；设备提供结构化节点时用它覆盖文本树，没有时复用
         # 本步已读到的 ui_context，避免同一步重复读取界面。
         self._observation = self._build_observation(screenshot, raw_size)
-        source_page = self._target_app == "tv.danmaku.bili"
-        if source_page:
-            results = VideoResults.observe(self._observation)
-            if results != self._video_results:
-                self._video_results = results
+        source_app = self._target_app == "tv.danmaku.bili"
+        results = VideoResults.observe(self._observation) if source_app else None
+        copy_title = requests_video_note(task.instruction)
+        if source_app:
+            # A detail screen can verify the complete title. It does not replace
+            # the evidence that established which row ranked first on the list.
+            focused = self._observation.focused_node
+            editing_query = focused is not None and focused.editable and "search" in focused.resource.lower()
+            if editing_query or results is not None:
+                next_results = results
+                if (not editing_query and results and not results.first
+                        and self._video_results and self._video_results.first):
+                    next_results = self._video_results
+            else:
+                next_results = self._video_results
+            if next_results != self._video_results:
+                self._video_results = next_results
+                self._video_opened = self._video_full_title = ""
                 session.record_interaction({"type": "video_result_observation", "step": step,
-                                            "cards": list(results.cards) if results else [],
-                                            "first": results.first if results else ""})
+                                            "cards": list(next_results.cards) if next_results else [],
+                                            "first": next_results.first if next_results else ""})
+            if self._video_opened and not self._video_full_title:
+                detail = verified_detail(self._observation)
+                if detail:
+                    self._video_full_title = detail
+                    session.record_interaction({"type": "ranked_video_detail", "step": step,
+                                                "list_title": self._video_opened, "title": detail})
         # FR-EXE-09：记录本步是否读到结构化节点；node_assist_used 在落点校准后确定。
         ui_nodes_read = self._observation.has_nodes
         node_assist_used = False
@@ -634,8 +662,12 @@ class Runner:
             if lap_reset is not None:
                 instruction += "\n\n" + STOPPED_LAPS
             if self._video_results:
-                source = "当前 B 站结果页" if source_page else "之前观察到的 B 站结果页"
+                source = "当前 B 站结果页" if results == self._video_results else "之前观察到的 B 站结果页"
                 instruction += "\n\n" + source + "。按用户要找的结果类型选择标题。\n" + self._video_results.describe()
+            if self._video_full_title:
+                instruction += "\n\n已打开选中视频。详情页上的完整标题原文是 " + json.dumps(self._video_full_title, ensure_ascii=False)
+            elif copy_title and self._video_results and self._video_results.first:
+                instruction += "\n\n先从排在首位的独立视频标题进入详情，读取完整标题。可切换到“简介”查看，搜索列表的文案可能与完整标题不同。"
             if ui_context:
                 instruction += (
                     "\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；"
@@ -697,7 +729,7 @@ class Runner:
                     terminal=True, terminal_reason="unparsable_response",
                 )
             # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
-            if source_page and self._video_results and out.action.type == ACTION_OPEN:
+            if source_app and self._video_results and out.action.type == ACTION_OPEN:
                 # The destination must inherit observed card membership even when the
                 # model has called a recommendation inside an account card a search hit.
                 out.screen_summary = self._video_results.describe() + "\n" + out.screen_summary
@@ -752,12 +784,32 @@ class Runner:
             out.action = Action(ACTION_TAKE_OVER, {"reason": PASSWORD_REASON})
             out.raw_output = "[凭据动作已拦截]"
 
+        ranked_click = None
+        if (copy_title and source_app and not self._unexpected_foreground and results and results.first
+                and matches_search(self._observation, task.instruction)):
+            if not self._video_opened and out.action.type in (ACTION_OPEN, ACTION_CLICK, ACTION_COMPLETE):
+                node = next((n for n in self._observation.nodes if n.result_role == "video"
+                             and n.result_list_start and n.result_title == results.first), None)
+                if node is not None:
+                    ranked_click = list(node.center(self._observation.screen_size))
+                    session.record_interaction({"type": "ranked_video_target", "step": step,
+                                                "proposed_action": out.action.type,
+                                                "proposed_point": out.action.parameters.get("point"),
+                                                "title_point": ranked_click})
+                    out.action = Action(ACTION_CLICK, {"point": ranked_click})
+                    out.action_summary = "打开搜索结果中首个独立视频，核对详情页的完整标题。"
+        if (copy_title and source_app and self._video_opened and not self._video_full_title
+                and (out.action.type in (ACTION_OPEN, ACTION_COMPLETE)
+                     or (results is not None and out.action.type == ACTION_CLICK))):
+            out.action = Action(ACTION_WAIT, {"seconds": 0.5})
+            out.action_summary = "正在核对已选视频的详情标题，可在简介页查看。"
         focused = self._observation.focused_node
         if (out.action.type == ACTION_TYPE and self._video_results and not self._unexpected_foreground
                 and self._target_app == "com.omgodse.notally"
                 and focused is not None and focused.editable and not focused.password and not focused.text
                 and focused.resource.rsplit("/", 1)[-1] == "EnterTitle"
-                and self._video_results.conflicts_with_copy(task.instruction, out.action.parameters["text"])):
+                and self._video_opened and self._video_results.conflicts_with_copy(
+                    task.instruction, out.action.parameters["text"], verified_title=self._video_full_title)):
             session.record_interaction({"type": "source_title_mismatch", "step": step,
                                         "proposed_action": ACTION_TYPE, "dispatched": False})
             out.action = Action(ACTION_WAIT, {"seconds": 0.5})
@@ -1392,6 +1444,11 @@ class Runner:
             revision=revision,
             dispatch_unknown=dispatch_unknown,
         )
+        if (ranked_click and results and success and action_result.dispatched is True
+                and list(out.action.parameters.get("point", ())) == ranked_click):
+            self._video_opened, self._video_full_title = results.first, ""
+            session.record_interaction({"type": "ranked_video_open", "step": step,
+                                        "list_title": results.first, "point": ranked_click})
         if success and out.action.type == ACTION_TYPE and status == "already_equal":
             action_result = ActionResult(action_type=ACTION_TYPE, status=STATUS_SKIPPED, dispatched=False,
                                          effect=EFFECT_VERIFIED, latency_ms=action_result.latency_ms,
