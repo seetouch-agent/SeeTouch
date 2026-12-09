@@ -1,0 +1,29 @@
+{
+  "recorded_date": "2026-12-09",
+  "phase": "same_apk_native_retest_before_api36_real_task",
+  "apk_sha256": "9f0d097aabad5481a5a264a621e0933d285f9cc812069b171cd07d3370c3a33f",
+  "native_first_run": {
+    "status": "failed_in_fixture_preparation",
+    "total": 9,
+    "passed": 0,
+    "failed": 9,
+    "receipt": "native-initial-failures/emulator.json",
+    "original_files_unchanged": true
+  },
+  "native_rebound": {
+    "status": "passed",
+    "android_api": "34",
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "receipt": "native-rebound/emulator.json",
+    "same_package_verified": true
+  },
+  "api36_real_task": {
+    "status_at_snapshot": "not_started",
+    "task_record_present": false,
+    "receipt_present": false,
+    "delivery_verified": false
+  },
+  "acceptance_scope": "Native retest passed on the same APK. No end-to-end Bilibili-to-WeChat delivery acceptance is claimed."
+}

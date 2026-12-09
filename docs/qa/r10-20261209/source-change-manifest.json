@@ -30,10 +30,18 @@
     "packaged_controlled_cases": 16,
     "native_prompt_cases": 2,
     "controlled_tests_use_device_or_network": false,
-    "native_regression_status": "failed_in_fixture_preparation",
+    "native_regression_status": "passed_after_environment_rebound",
     "native_regression_count": 9,
-    "native_regression_passed": 0,
-    "native_regression_failed": 9
+    "native_regression_passed": 9,
+    "native_regression_failed": 0,
+    "native_regression_initial": {
+      "status": "failed_in_fixture_preparation",
+      "total": 9,
+      "passed": 0,
+      "failed": 9
+    },
+    "native_regression_android_api": "34",
+    "native_rebound_receipt": "native-rebound/emulator.json"
   },
   "changes": [
     {

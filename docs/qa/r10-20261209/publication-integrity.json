@@ -2,6 +2,11 @@
   "recorded_date": "2026-12-09",
   "files": [
     {
+      "path": "apk-package.json",
+      "sha256": "5991043576dc523fd7458f89b53fc8abc1d7dcc758f892af06d02bd72e73d6f8",
+      "bytes": 555
+    },
+    {
       "path": "approval-replay.jsonl",
       "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4",
       "bytes": 847
@@ -72,9 +77,74 @@
       "bytes": 1021
     },
     {
+      "path": "native-initial-originals.json",
+      "sha256": "8b4719d4ed810c02673cb839bba6f4e5e1fb85469b4193f302858e725cdbb979",
+      "bytes": 2003
+    },
+    {
+      "path": "native-initial-originals.zip",
+      "sha256": "ac5f9bdb98b76b68b9d01198f783f56dc77167cf0e3e149fccf60f2269d74cf1",
+      "bytes": 6294
+    },
+    {
+      "path": "native-rebound/1-missingFieldReplansWithoutPause.txt",
+      "sha256": "03216830c603d1362b769241d25209a20e86870573c36aa31abb07e11cd73849",
+      "bytes": 812
+    },
+    {
+      "path": "native-rebound/2-lostAcknowledgementDoesNotRepeatClickOrPause.txt",
+      "sha256": "542f23f61868d6493de9c211297be6faf575a5028f80c1dba370ea191087f6b2",
+      "bytes": 838
+    },
+    {
+      "path": "native-rebound/3-visibleApprovalDispatchesOpenExactlyOnce.txt",
+      "sha256": "e5b2477d11b584fb1f8f949bdf62443a3f3de2388731fe31d1a249d3936aec36",
+      "bytes": 821
+    },
+    {
+      "path": "native-rebound/4-rewordedOpenAfterActualTakeoverUsesTheSingleApproval.txt",
+      "sha256": "14aef77ec074baef01e5704792e513e7a0fd8d4942339cd55625a64f94c6df28",
+      "bytes": 854
+    },
+    {
+      "path": "native-rebound/5-notificationShadeStillProtected.txt",
+      "sha256": "e0bdd3b97585f416a74b646267e1af718202f84f268b2dd7d8c0d9349d33e342",
+      "bytes": 803
+    },
+    {
+      "path": "native-rebound/6-ordinarySearchRemainsUsableAndMeasuresInspectionLatency.txt",
+      "sha256": "fa61c6b8cdd3d7cf9b50a616f276b5c8f19252d81b1af6e96f9e22de2c2c03b8",
+      "bytes": 872
+    },
+    {
+      "path": "native-rebound/7-genuineTextPasswordMetadataIsMasked.txt",
+      "sha256": "4ee5a0fb165c14d67799382ee02be00fa6a586b97552ca44fd61732a26b1aad6",
+      "bytes": 832
+    },
+    {
+      "path": "native-rebound/8-visibleSearchHintIsNotInputAndTypeReplacesValue.txt",
+      "sha256": "f382d8fb01b8dd2f99c3b0f24554a698a964cba3330a5bce757b326611f29caa",
+      "bytes": 856
+    },
+    {
+      "path": "native-rebound/9-localizedSettingsUsesOneApproval.txt",
+      "sha256": "484514df65c18dfaf74d09b913def2eb89c1eb5155db2c3533891c7302caedbc",
+      "bytes": 805
+    },
+    {
+      "path": "native-rebound/emulator.json",
+      "sha256": "ca86b0466fca5d9de73db4c054b709066722ef3fc39e86544e2b783c8dca0592",
+      "bytes": 1729
+    },
+    {
       "path": "packaged-fixes.json",
       "sha256": "d1714e8dbed786feb5b0321c31b6eb775047c54a2ee03053f8291bd8d26c490b",
       "bytes": 4355
+    },
+    {
+      "path": "phase-result.json",
+      "sha256": "e52b1b803803c2fc82e2eb9bb7ba6fc72c94aec42d083d052e833c2f55e165e1",
+      "bytes": 927
     },
     {
       "path": "r10-build-inputs.zip",
@@ -83,13 +153,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "0f8f16f2c1cc83abaef6d84387ff37740160a21b1d8c354eca6a03065b93c023",
-      "bytes": 2397
+      "sha256": "e0cc39790cd3b1be46c9e386e8c9f8d69d2cd339258519e2770dd91348b10608",
+      "bytes": 3176
     },
     {
       "path": "source-change-manifest.json",
-      "sha256": "866723e441ac8ba365babe9d5a78fd6443a6dc4d64d9d137db3ea60ec1b96d81",
-      "bytes": 6768
+      "sha256": "0d4714e57df15b82a049075fa5c60070ed0ef71d5f1aef5d37fc3cd13b4419a2",
+      "bytes": 7030
     },
     {
       "path": "source-inputs.json",
@@ -98,8 +168,8 @@
     },
     {
       "path": "source-note.md",
-      "sha256": "c025eb56759f0a363d1722758fae62644b58319797f2b7858a040e156746111f",
-      "bytes": 4068
+      "sha256": "32b812d31064c365e401823617f00f991e6d176c8d2b936d65e08da53d598040",
+      "bytes": 4440
     },
     {
       "path": "verification.json",
