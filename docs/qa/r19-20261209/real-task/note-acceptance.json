@@ -1,0 +1,49 @@
+{
+  "task": "task_1796824972_89c348",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "source_index": 41,
+  "source_observation": "live_native_list_bound_to_original_click_frame",
+  "raw_source_read_at": 1796825050.3320744,
+  "source_checkpoint_status": "RUNNING",
+  "source_trace_step": 7,
+  "source_trace_screenshot_sha256": "bc57eb64a4a7e21f06f5239ff91985a14a97e1bd3a6ec9d8e1a2bae1b1c4f23b",
+  "source_bounds": "[505,342][1048,442]",
+  "source_title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+  "list_title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+  "video_detail_path": "video-detail-path.json",
+  "source_click_step": 7,
+  "source_detail_step": 8,
+  "source_detail_sha256": "c31d50abdd12569bb77df7366043c91a9a0a5a933f839e8fb653a066e0314943",
+  "note_index": 15,
+  "note_bounds": "[0,210][1080,477]",
+  "notes_package": "com.omgodse.notally",
+  "cold_launch": true,
+  "exact_equal": true,
+  "text_sha256": "ae47600d5363dc7e10fabeff44263e1eefe782732605d26fb6138f550705d55e",
+  "characters": 46,
+  "first_video_visually_verified": true,
+  "opened_note_field_visually_verified": true,
+  "note_field": "title",
+  "note_resource_id": "com.omgodse.notally:id/EnterTitle",
+  "note_counts": {
+    "before": 6,
+    "after": 7,
+    "added": 1
+  },
+  "new_note_identity": {
+    "before_existing_age": "40 分钟 前",
+    "saved_ages": [
+      "片刻之前",
+      "40 分钟 前"
+    ],
+    "cold_ages": [
+      "10 分钟 前",
+      "50 分钟 前"
+    ],
+    "original_new_button_step": 9,
+    "verified_type_step": 11
+  },
+  "body_empty": true,
+  "body_showing_hint": true
+}

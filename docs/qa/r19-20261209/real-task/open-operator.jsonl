@@ -1,0 +1,10 @@
+{"timestamp": 1796824884.2858896, "event": "ready", "release": "r19", "avd": "seetouch_bili_wechat_r8", "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5", "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1"}
+{"timestamp": 1796824976.7015166, "event": "bound", "task": "task_1796824972_89c348", "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1"}
+{"timestamp": 1796825023.073381, "event": "resumed", "task": "task_1796824972_89c348", "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1"}
+{"timestamp": 1796825023.1471205, "event": "checking_card", "task": "task_1796824972_89c348", "step": 1, "target": "tv.danmaku.bili", "model_event": "51ef93a88c0c482282e818bdc7de9c1d"}
+{"timestamp": 1796825023.5240235, "event": "button_result", "task": "task_1796824972_89c348", "step": 1, "target": "tv.danmaku.bili", "result": "button_acknowledged", "seconds": 137, "window_id": 55}
+{"timestamp": 1796825024.026467, "event": "product_confirmation", "task": "task_1796824972_89c348", "step": 1, "target": "tv.danmaku.bili"}
+{"timestamp": 1796825065.236094, "event": "checking_card", "task": "task_1796824972_89c348", "step": 8, "target": "com.omgodse.notally", "model_event": "886842e12d4544488cca4da87b7baee6"}
+{"timestamp": 1796825065.8697152, "event": "button_result", "task": "task_1796824972_89c348", "step": 8, "target": "com.omgodse.notally", "result": "button_acknowledged", "seconds": 180, "window_id": 73}
+{"timestamp": 1796825066.418917, "event": "product_confirmation", "task": "task_1796824972_89c348", "step": 8, "target": "com.omgodse.notally"}
+{"timestamp": 1796825066.4213123, "event": "finished", "task": "task_1796824972_89c348", "status": "RUNNING", "product_confirmed": ["com.omgodse.notally", "tv.danmaku.bili"]}

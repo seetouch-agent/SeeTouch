@@ -1,0 +1,107 @@
+{
+  "task_id": "task_1796824972_89c348",
+  "capture_started_utc": "2026-12-09T14:10:12.181919+00:00",
+  "capture_finished_utc": "2026-12-09T14:10:12.212690+00:00",
+  "scope": "Disk-only raw model frames 9-14, independent native detail and cold note list. Step9 shows unobstructed Notally list after approval. Cold exact title and 6-to-7 count acceptance still pending capture; duplicates correspond to an older same-title note and newly saved note according to task timeline. No device/UI operations by observer.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_009.png",
+      "name": "step_009.png",
+      "bytes": 130946,
+      "sha256": "5e123098d89de30ba23949fc46af14aa183a16f61f0d98b0e5ec8ed832dfada2",
+      "source_mtime_ns": 1796825210298013700,
+      "source_mtime_utc": "2026-12-09T14:06:50.298014+00:00",
+      "copied_utc": "2026-12-09T14:10:12.183071+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_010.png",
+      "name": "step_010.png",
+      "bytes": 101839,
+      "sha256": "188f12aeff2f7bbe4e31047ca362a16723a96b0ab62926e692dafa5cceb0dd8a",
+      "source_mtime_ns": 1796825210778761900,
+      "source_mtime_utc": "2026-12-09T14:06:50.778762+00:00",
+      "copied_utc": "2026-12-09T14:10:12.188207+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_011.png",
+      "name": "step_011.png",
+      "bytes": 101905,
+      "sha256": "5c1fdcc1d2c69626659d17458e81faa0ccf71201b7d82c8def18cc04f1f84ddc",
+      "source_mtime_ns": 1796825211257952800,
+      "source_mtime_utc": "2026-12-09T14:06:51.257953+00:00",
+      "copied_utc": "2026-12-09T14:10:12.191822+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_012.png",
+      "name": "step_012.png",
+      "bytes": 154762,
+      "sha256": "0670c2ff29e1349c370838a91e509035c9c5615c01960f49f06dee61420172ff",
+      "source_mtime_ns": 1796825211923633100,
+      "source_mtime_utc": "2026-12-09T14:06:51.923633+00:00",
+      "copied_utc": "2026-12-09T14:10:12.196919+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_013.png",
+      "name": "step_013.png",
+      "bytes": 155131,
+      "sha256": "4dc2faee407b67a8a6367271da3d78e645c031f1fc9ee99e6f4bb5e756f644e6",
+      "source_mtime_ns": 1796825212514414900,
+      "source_mtime_utc": "2026-12-09T14:06:52.514415+00:00",
+      "copied_utc": "2026-12-09T14:10:12.201085+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_014.png",
+      "name": "step_014.png",
+      "bytes": 81861,
+      "sha256": "8b265ae62f25aa08256fd906e8cb3db7439d8d0b2de634fcee42c419678fb31c",
+      "source_mtime_ns": 1796825213038876000,
+      "source_mtime_utc": "2026-12-09T14:06:53.038876+00:00",
+      "copied_utc": "2026-12-09T14:10:12.204754+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/native-detail-header.png",
+      "name": "native-detail-header.png",
+      "bytes": 761715,
+      "sha256": "2fb0d69cc6e85d54b31610908284e9b287e9443ac452f74dc2233d3c568f36ee",
+      "source_mtime_ns": 1796825187437909300,
+      "source_mtime_utc": "2026-12-09T14:06:27.437909+00:00",
+      "copied_utc": "2026-12-09T14:10:12.206375+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/notes-after-cold.png",
+      "name": "notes-after-cold.png",
+      "bytes": 73612,
+      "sha256": "44c0364ccdb8114bf48593768f9469ecaea71e734a838262658c543b5942cf18",
+      "source_mtime_ns": 1796825288876495400,
+      "source_mtime_utc": "2026-12-09T14:08:08.876495+00:00",
+      "copied_utc": "2026-12-09T14:10:12.210696+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/task.json",
+      "name": "task.json",
+      "bytes": 407,
+      "sha256": "c6b8ec1cc041afd59602a218b383d0ada2b6a9cc7d1f64a84e67fb824e245e4e",
+      "source_mtime_ns": 1796824976236169600,
+      "source_mtime_utc": "2026-12-09T14:02:56.236170+00:00",
+      "copied_utc": "2026-12-09T14:10:12.211286+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/receipt.json",
+      "name": "receipt.json",
+      "bytes": 19970,
+      "sha256": "ba34f8bebf93b8ffe7b48897d8c44e2c5ca53256a210e6e9074f3cec6200b24d",
+      "source_mtime_ns": 1796825099739086800,
+      "source_mtime_utc": "2026-12-09T14:04:59.739087+00:00",
+      "copied_utc": "2026-12-09T14:10:12.211940+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/open-operator.jsonl",
+      "name": "open-operator.jsonl",
+      "bytes": 1852,
+      "sha256": "91da3ba4b5d99d3fe25c3fefb905f45104f1345d5480ea5965799c682582f333",
+      "source_mtime_ns": 1796825066421117400,
+      "source_mtime_utc": "2026-12-09T14:04:26.421117+00:00",
+      "copied_utc": "2026-12-09T14:10:12.212686+00:00"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "task_1796824972_89c348",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "source_title_sha256": "ae47600d5363dc7e10fabeff44263e1eefe782732605d26fb6138f550705d55e",
+  "original_new_button_step": 9,
+  "verified_type_step": 11,
+  "saved_home_step": 13,
+  "original_reopened_step": 14,
+  "before_existing_age": "40 分钟 前",
+  "saved_ages": [
+    "片刻之前",
+    "40 分钟 前"
+  ],
+  "cold_ages": [
+    "10 分钟 前",
+    "50 分钟 前"
+  ],
+  "cold_bounds": [
+    [
+      22,
+      231,
+      1058,
+      471
+    ],
+    [
+      22,
+      492,
+      1058,
+      732
+    ]
+  ],
+  "cold_observed_at": 1796825741.0,
+  "saved_observed_at": 1796825088.2921703,
+  "images": {
+    "step_009.png": "5e123098d89de30ba23949fc46af14aa183a16f61f0d98b0e5ec8ed832dfada2",
+    "step_011.png": "5c1fdcc1d2c69626659d17458e81faa0ccf71201b7d82c8def18cc04f1f84ddc",
+    "step_013.png": "4dc2faee407b67a8a6367271da3d78e645c031f1fc9ee99e6f4bb5e756f644e6",
+    "step_014.png": "8b265ae62f25aa08256fd906e8cb3db7439d8d0b2de634fcee42c419678fb31c"
+  },
+  "editor_activity": "topResumedActivity=ActivityRecord{9d17bfa u0 com.omgodse.notally/.activities.TakeNote t70}"
+}

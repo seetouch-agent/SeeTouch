@@ -1,0 +1,176 @@
+{
+  "task_id": "task_1796824972_89c348",
+  "application_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "record_type": "Frozen actual ordinary device route and independent source/cold-note checks; no rerun",
+  "status": "ordinary_route_verified_with_known_issue113_still_open",
+  "ordinary_route_passed": true,
+  "whole_package_deliverable": false,
+  "known_product_failure_issue": 113,
+  "negative_case_stage": "../identity-counterexample/",
+  "steps": 14,
+  "http_200": 13,
+  "summary_status": "COMPLETED",
+  "checkpoint_status": "COMPLETED",
+  "history_saved": true,
+  "first_open": {
+    "action": "OPEN",
+    "execution_latency_ms": 7344,
+    "effect": "verified",
+    "timing_scope": "Execution latency field only, not the safety scan duration, environment-recovery time or end-to-end duration.",
+    "separate_independent_cold_open_supplement": false
+  },
+  "normal_confirmations": [
+    {
+      "step": 1,
+      "target_package": "tv.danmaku.bili",
+      "approved": true
+    },
+    {
+      "step": 8,
+      "target_package": "com.omgodse.notally",
+      "approved": true
+    }
+  ],
+  "takeover_events": 0,
+  "pause_events": 0,
+  "confirmation_invalidated_events": 0,
+  "environment_recovery": {
+    "test_environment_resumption_observed": true,
+    "operator_resume_timestamp": 1796825023.073381,
+    "operator_resume_utc": "2026-12-09T14:03:43.073381+00:00",
+    "standalone_recovery_command_receipt_included": false,
+    "old_six_notes_preserved": true,
+    "evidence": [
+      "note-count-before.json",
+      "step_009.png",
+      "duplicate-timeline-raw.json",
+      "open-operator.jsonl"
+    ],
+    "scope": "A test-environment recovery/resumption was observed outside normal approvals. The record does not establish an uninterrupted unattended run or reconstruct absent recovery commands. It is not a product takeover/pause event."
+  },
+  "source_and_identity": {
+    "source_index": 41,
+    "source_card_index": 39,
+    "title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+    "characters": 46,
+    "utf8_sha256": "ae47600d5363dc7e10fabeff44263e1eefe782732605d26fb6138f550705d55e",
+    "source_frame": "step_007.png",
+    "source_frame_sha256": "bc57eb64a4a7e21f06f5239ff91985a14a97e1bd3a6ec9d8e1a2bae1b1c4f23b",
+    "first_card_structure": "Clickable direct list card39 with cover40/title41, above the account carousel. First video role and list-start event agree with the actual model input frame and independent native list snapshot.",
+    "runtime_roles": {
+      "type": "video_result_observation",
+      "step": 6,
+      "cards": [
+        [
+          "video",
+          "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+        ],
+        [
+          "nested",
+          "《无限大》游戏内容介绍"
+        ],
+        [
+          "nested",
+          "《战争机器：事变日》实机游戏演示"
+        ],
+        [
+          "nested",
+          "ZywOo 向中国玩家问好"
+        ],
+        [
+          "video",
+          "18kW 三相电源参考设计板｜AI电源参考设计系列研讨会"
+        ]
+      ],
+      "first": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+    },
+    "ranked_target": {
+      "type": "ranked_video_target",
+      "step": 7,
+      "proposed_action": "CLICK",
+      "proposed_point": [
+        500,
+        285
+      ],
+      "title_point": [
+        719,
+        204
+      ]
+    },
+    "ranked_open": {
+      "type": "ranked_video_open",
+      "step": 7,
+      "list_title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+      "point": [
+        719,
+        204
+      ]
+    },
+    "ranked_detail": {
+      "type": "ranked_video_detail",
+      "step": 8,
+      "list_title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+      "title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+    },
+    "actual_type_step": 11,
+    "actual_type_effect": "verified",
+    "native_detail": "native-detail.json",
+    "path_proof": "video-detail-path.json",
+    "no_intervening_other_video_click_in_this_route": true,
+    "rendering_scope": "Step8 and native-detail-header images render a truncated title; full text comes from actual native field/header metadata and the runtime event. Only verified-new-note.png visibly shows the complete cold note text."
+  },
+  "new_same_title_note": {
+    "old_same_title_already_existed": true,
+    "before_count": 6,
+    "after_count": 7,
+    "native_collection_positions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "stable_samples_each": 2,
+    "original_new_button_step": 9,
+    "type_step": 11,
+    "saved_list_step": 13,
+    "reopened_new_note_step": 14,
+    "before_old_age": "40 分钟 前",
+    "after_save_ages": [
+      "片刻之前",
+      "40 分钟 前"
+    ],
+    "initial_cold_ages": [
+      "2 分钟 前",
+      "42 分钟 前"
+    ],
+    "final_cold_ages": [
+      "10 分钟 前",
+      "50 分钟 前"
+    ],
+    "old_note_not_substituted": true,
+    "final_cold_exact_equal": true,
+    "body_empty": true,
+    "cold_final": "cold-note.json",
+    "cold_initial": "cold-note-before-scroll-proof.json",
+    "identity_receipt": "new-same-title-note.json",
+    "acceptance_receipt": "note-acceptance.json",
+    "counts_are_acceptance_window_history": true,
+    "current_count_claim": false
+  },
+  "notification_scope": {
+    "first_notally_frame": "step_009.png",
+    "visually_no_old_confirmation_heads_up": true,
+    "issue111_single_positive_example": true,
+    "complete_notification_suite_passed": false,
+    "later_completion_overlay_is_not_old_confirmation": true
+  },
+  "cleanup": {
+    "status_and_time_independently_verified": false,
+    "performed_claim": null,
+    "not_performed_claim": null
+  },
+  "acceptance_boundary": "This directly observed ordinary route passed. The same code has the separately reproduced issue113 navigation-identity failure; the package remains not deliverable. No universal identity, notification-suite or device-matrix acceptance is inferred."
+}
