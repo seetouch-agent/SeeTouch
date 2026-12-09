@@ -76,6 +76,7 @@ from ..harness.settle import (
     settle_note,
     wait_until_stable,
 )
+from ..harness.stopwatch import STOPPED_LAPS, keep_laps, stopped_laps_reset
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
 from ..safety.guard import Guard, approval_description_key
@@ -544,6 +545,7 @@ class Runner:
         node_assist_used = False
         self._step_trace_flags["ui_nodes_read"] = ui_nodes_read
         ui_context = session.privacy.text(self._observation.render() or ui_context)
+        lap_reset = stopped_laps_reset(self._target_app, self._observation)
         unchanged = self._observe_screen_change(screenshot, ui_context)
         session.phase_timings["observation"] = (
             time.perf_counter() - observation_started - session.phase_timings["screenshot"]
@@ -593,6 +595,8 @@ class Runner:
             instruction += f"\n\n任务进度：已完成 {step - 1} 步，剩余最多 {remaining} 步。"
             if app_note:
                 instruction += "\n\n" + app_note
+            if lap_reset is not None:
+                instruction += "\n\n" + STOPPED_LAPS
             if ui_context:
                 instruction += (
                     "\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；"
@@ -724,6 +728,17 @@ class Runner:
                 pre_notes.append(grounding.note)
             node_assist_used = grounding.node is not None
         self._step_trace_flags["node_assist_used"] = node_assist_used
+        point = out.action.parameters.get("point")
+        if (lap_reset is not None and out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS}
+                and isinstance(point, (list, tuple)) and len(point) == 2
+                and all(isinstance(v, (int, float)) for v in point)
+                and lap_reset.contains(point, self._observation.screen_size)
+                and keep_laps(task.instruction + "\n" + self._pinned_inputs.render())):
+            note = "用户要求保留的圈速已经记录。已拦下清零操作，继续下一项任务。"
+            session.record_interaction({"type": "retained_lap_reset_blocked", "step": step, "executed": False})
+            pre_notes.append(note)
+            out.action = Action(ACTION_WAIT, {"seconds": 0.5})
+            out.action_summary = note
         for problem in validate_action(out.action, self._observation):
             pre_notes.append(f"action_diagnostic: {problem}")
 
