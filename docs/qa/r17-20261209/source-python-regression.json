@@ -1,0 +1,17 @@
+{
+  "record_type": "existing completed stdout file captured after execution; not a rerun",
+  "passed": 1307,
+  "skipped": 1,
+  "warnings": 1,
+  "pytest_seconds": 317.61,
+  "shell_exit_code": "not recorded in this stdout file",
+  "original_stdout_sha256": "a4acd716006d112c6a9a71c8a9e17de2355ca8209e518498fc9e149458c6d462",
+  "original_stdout_bytes": 2506,
+  "source_modified_at_utc": "2026-12-09T12:52:10.496964+00:00",
+  "captured_at_utc": "2026-12-09T12:53:51.545984+00:00",
+  "redactions": [
+    "Local Python installation path omitted"
+  ],
+  "scope": "Complete Python suite output. It does not establish an actual Android task, an OPEN cold probe, or a notification/native-device pass.",
+  "output": "........................................................................ [  5%]\r\n........................................................................ [ 11%]\r\n........................................................................ [ 16%]\r\n........................................................................ [ 22%]\r\n........................................................................ [ 27%]\r\n........................................................................ [ 33%]\r\n........................................................................ [ 38%]\r\n........................................................................ [ 44%]\r\n........................................................................ [ 49%]\r\n........................................................................ [ 55%]\r\n.....................................................................s.. [ 60%]\r\n........................................................................ [ 66%]\r\n........................................................................ [ 71%]\r\n........................................................................ [ 77%]\r\n........................................................................ [ 82%]\r\n........................................................................ [ 88%]\r\n........................................................................ [ 93%]\r\n........................................................................ [ 99%]\r\n............                                                             [100%]\r\n============================== warnings summary ===============================\r\ntests/test_gemini_reasoner.py::test_api_failure_raises_instead_of_reporting_complete\r\n  [本机路径已省略]:90: FutureWarning: \r\n  \r\n  All support for the `google.generativeai` package has ended. It will no longer be receiving \r\n  updates or bug fixes. Please switch to the `google.genai` package as soon as possible.\r\n  See README for more details:\r\n  \r\n  https://github.com/google-gemini/deprecated-generative-ai-python/blob/main/README.md\r\n  \r\n    return _bootstrap._gcd_import(name[level:], package, level)\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n=========================== short test summary info ===========================\r\nSKIPPED [1] tests\\unit\\test_history_store.py:597: This Windows account cannot create symbolic links\r\n1307 passed, 1 skipped, 1 warning in 317.61s (0:05:17)\r\n"
+}

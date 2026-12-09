@@ -1,0 +1,42 @@
+{
+  "code_commit": "0f5d0ae967665780f133389f7af9eaf467260b3a",
+  "publication_receipt_available_at_capture": true,
+  "record_type": "existing recorded readback inspected if available; no network request",
+  "scope": "Later already-recorded four-file readback was inspected without a network call. Initial unavailability remains recorded separately.",
+  "files": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "source_sha256": "2b84d9f70e5a1bc72ec94f0f0d1ce0c54bda2eb6765a968d40a12d9960bcae95",
+      "recorded_gitlab_readback_sha256": "2b84d9f70e5a1bc72ec94f0f0d1ce0c54bda2eb6765a968d40a12d9960bcae95",
+      "bytes_equal": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "source_sha256": "671868d15c8d62ce12ef2487ffea54bcbf0d2ce7b007bf58112266f6cabbb57f",
+      "recorded_gitlab_readback_sha256": "671868d15c8d62ce12ef2487ffea54bcbf0d2ce7b007bf58112266f6cabbb57f",
+      "bytes_equal": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "source_sha256": "487bf58f7868890b242018081d5b952b880b5d2c4933fdf771ef28fa00d016ef",
+      "recorded_gitlab_readback_sha256": "487bf58f7868890b242018081d5b952b880b5d2c4933fdf771ef28fa00d016ef",
+      "bytes_equal": true
+    },
+    {
+      "path": "release/version.properties",
+      "source_sha256": "c8ab9cece5a577c52a36e9555bdb1a5112c2c079577db5f6f0215ff51e54b229",
+      "recorded_gitlab_readback_sha256": "c8ab9cece5a577c52a36e9555bdb1a5112c2c079577db5f6f0215ff51e54b229",
+      "bytes_equal": true
+    }
+  ],
+  "initial_freeze": {
+    "captured_at_utc": "2026-12-09T12:53:51.545984+00:00",
+    "code_commit": null,
+    "publication_receipt_available": false,
+    "integrity_sha256": "a6708c659fb6331be4db7ae3c77ac8a6920429f9db4e2e8a0a9121829cc4d3a9",
+    "evidence_zip_sha256": "24ebaed0d05072b1c9316ec094b85ec3e2135259873f1aa8123a7f12fee46075",
+    "scope": "Initial source freeze had no publication receipt. Later readback metadata is added without claiming it existed at that time."
+  },
+  "source_publication_added_at_utc": "2026-12-09T13:02:52.543569+00:00",
+  "recorded_publication_receipt_sha256": "31f4c51a4a88c83ad62fb0b4cd6ed5d13515a181deb748c7fb6f0b4849265815"
+}
