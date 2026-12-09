@@ -1,0 +1,30 @@
+{
+  "task": "task_1796815998_fd49a9",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+  "package": "tv.danmaku.bili",
+  "search": "英伟达",
+  "timestamp": 1796816213.017767,
+  "titles": [
+    {
+      "index": 41,
+      "text": "一口气了解英伟达，芯片新王凭什么是他？",
+      "bounds": "[505,342][1048,442]",
+      "id": "tv.danmaku.bili:id/title",
+      "pixels": [
+        505,
+        342,
+        1048,
+        442
+      ]
+    }
+  ],
+  "observation": "rechecked_against_task_trace",
+  "checkpoint_status_at_read": "COMPLETED",
+  "trace_step": 7,
+  "trace_screenshot": "step_007.png",
+  "trace_screenshot_sha256": "71642e71760b89784e72d6ebf2faa0e739b0767450579877943dcbfcf1cac887",
+  "trace_timestamp": 1796816152.993706,
+  "raw_equals_trace": true,
+  "same_pixels": true
+}

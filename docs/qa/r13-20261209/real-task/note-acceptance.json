@@ -1,0 +1,31 @@
+{
+  "task": "task_1796815998_fd49a9",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+  "source_index": 41,
+  "source_observation": "rechecked_against_task_trace",
+  "raw_source_read_at": 1796816213.017767,
+  "source_checkpoint_status": "COMPLETED",
+  "source_trace_step": 7,
+  "source_trace_screenshot_sha256": "71642e71760b89784e72d6ebf2faa0e739b0767450579877943dcbfcf1cac887",
+  "source_bounds": "[505,342][1048,442]",
+  "source_title": "一口气了解英伟达，芯片新王凭什么是他？",
+  "note_index": 15,
+  "note_bounds": "[0,210][1080,402]",
+  "notes_package": "com.omgodse.notally",
+  "cold_launch": true,
+  "exact_equal": true,
+  "text_sha256": "874ea7c22987427d582726c182b40c819dd61eb13b51349ce5c44ea74cbff21c",
+  "characters": 19,
+  "first_video_visually_verified": true,
+  "opened_note_field_visually_verified": true,
+  "note_field": "title",
+  "note_resource_id": "com.omgodse.notally:id/EnterTitle",
+  "note_counts": {
+    "before": 3,
+    "after": 4,
+    "added": 1
+  },
+  "body_empty": true,
+  "body_showing_hint": true
+}
