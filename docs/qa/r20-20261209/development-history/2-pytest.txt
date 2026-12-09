@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=========================== short test summary info ===========================
+FAILED tests/unit/test_app_context_runner.py::test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title
+1 failed, 6 deselected in 1.26s
+
+type                      reason                      step action
+----                      ------                      ---- ------
+video_result_observation                                 1 
+ranked_video_target                                      1 
+ranked_video_open                                        1 
+ranked_video_invalidated  click_left_source_unchanged    1 
+ranked_video_verification                                2 FAIL

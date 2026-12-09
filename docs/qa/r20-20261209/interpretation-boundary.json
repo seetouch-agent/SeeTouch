@@ -1,0 +1,29 @@
+{
+  "record_type": "Actual candidate source/build relationship and preserved prior evidence; no new test execution",
+  "prior_issue113_counterexample": {
+    "relative_stage": "../r19-20261209/identity-counterexample/",
+    "original_result_sha256": "244c24ac29efd062f57eb08341920fb2ef897b94f10446fdf87011c67a916427",
+    "source_hashes": {
+      "seetouch/core/runner.py": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+      "seetouch/harness/video_results.py": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "seetouch/harness/nodes.py": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "tests/unit/test_app_context_runner.py": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902"
+    },
+    "actual_offline_runner_reproduction": true,
+    "scope": "This establishes the r19 failure. It is not silently attributed to later changed r20 bytes or converted to an r20 pass."
+  },
+  "r20_candidate_scope": [
+    "Native BiliWindowTrail tracks a connection scope, task/control revision, boundary/change counters and current window/declared activity; DeviceBridge/controller transmit checked markers and an explicitly checked intro-tab target.",
+    "Runner records source selection/verification/invalidation and rejects an unverifiable ranked-source path rather than treating any later unique detail title as the selected video. These are implemented checks, not a universal content/video-ID proof.",
+    "The independent execution-directory video_path verifier is an acceptance helper, not production code. Its behavior or tests do not establish native runtime identity correctness.",
+    "The initial r20 targeted test failed; observed invalidation click_left_source_unchanged and written-empty assertion are retained without prematurely assigning product-regression or fixture root cause. Later 10-pass and 8-pass records are separate intermediate checks without exported exact import fingerprints."
+  ],
+  "user_stop": {
+    "directive": "Finish the current running build/package/archive, then stop. No additional tests or emulator tasks.",
+    "new_tests_started_by_this_archive": false,
+    "r20_device_tested": false,
+    "issue113_final_acceptance": false
+  },
+  "candidate_delivery_status": "unverified_after_build_only_stop",
+  "whole_package_accepted": false
+}

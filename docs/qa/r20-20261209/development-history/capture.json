@@ -1,0 +1,55 @@
+{
+  "captured_at_utc": "2026-12-09T14:30:06.171Z",
+  "source": "Recorded execution outputs; not original stdout disk files",
+  "original_test_start_times_available": false,
+  "source_import_hashes_for_these_executions_exported": false,
+  "text_files_normalized_to_lf": true,
+  "encoding_note": "Replacement characters in the first recorded failure output are preserved without reconstructing expected Chinese text.",
+  "exit_note": "A wrapper shell may exit 0 even when pytest reports failed; use pytest_result and stdout.",
+  "records": [
+    {
+      "record_id": "exec-b0e22789-4485-4e2b-be9e-9fcd178a4504",
+      "shell_status": "failed",
+      "shell_exit_code": 1,
+      "duration_ms": 4878,
+      "truncated": false,
+      "selected_file": "1-pytest.txt",
+      "selection": "Complete recorded output.",
+      "pytest_result": "failed",
+      "original_recorded_output": ".F.....                                                                  [100%]\r\n================================== FAILURES ===================================\r\n_ test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title _\r\ntests\\unit\\test_app_context_runner.py:176: in test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title\r\n    assert device.written == canonical\r\nE   assert '' == '������������A  �� \"B\"'\r\nE     \r\nE     - ������������A  �� \"B\"\r\n=========================== short test summary info ===========================\r\nFAILED tests/unit/test_app_context_runner.py::test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title\r\n1 failed, 6 passed in 3.79s\r\n"
+    },
+    {
+      "record_id": "exec-a27a4c0d-400c-41e3-b879-0f60ef492773",
+      "shell_status": "completed",
+      "shell_exit_code": 0,
+      "duration_ms": 2572,
+      "truncated": false,
+      "selected_file": "2-pytest.txt",
+      "selection": "Complete recorded output.",
+      "pytest_result": "failed",
+      "original_recorded_output": "F                                                                        [100%]\r\n=========================== short test summary info ===========================\r\nFAILED tests/unit/test_app_context_runner.py::test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title\r\n1 failed, 6 deselected in 1.26s\r\n\r\ntype                      reason                      step action\r\n----                      ------                      ---- ------\r\nvideo_result_observation                                 1 \r\nranked_video_target                                      1 \r\nranked_video_open                                        1 \r\nranked_video_invalidated  click_left_source_unchanged    1 \r\nranked_video_verification                                2 FAIL\r\n\r\n"
+    },
+    {
+      "record_id": "exec-51230d97-1c90-461e-abee-42d9587ca030",
+      "shell_status": "completed",
+      "shell_exit_code": 0,
+      "duration_ms": 14374,
+      "truncated": false,
+      "selected_file": "3-pytest.txt",
+      "selection": "Only pytest segment; preceding source readback omitted.",
+      "pytest_result": "passed",
+      "original_recorded_output": "                                            \"reason\": \"approval_foreground_changed\", \"executed\": False})\r\n                raise ReobserveRequired()\r\n            if home_component and resolve_target(self.device, safety_context[\"target_name\"]) != self._approved_open_target:\r\n                session.approved_pending.pop(fingerprint, None)\r\n                session.record_interaction({\"type\": \"confirmation_invalidated\", \"step\": step,\r\n                                            \"reason\": \"app_target_changed\", \"executed\": False})\r\n                raise ReobserveRequired()\r\n            self._checkpoint(revision)\r\n            if out.action.type != ACTION_WAIT:\r\n                session.dispatch_started(out.action, fingerprint)\r\n                if fingerprint is not None:\r\n                    session.approved_pending.pop(fingerprint, None)\r\n            if home_component:\r\n                status = self.device.open_from_home(home_source, home_token, self._approved_open_target, home_component)\r\n                if status in {\"changed\", \"sensitive\", \"unknown\"}:\r\n                    # Native explicitly returned before startActivity. Roll back only this attempt's write-ahead record.\r\n                    if not prior_dispatch:\r\n                        session.dispatched_fingerprints.discard(fingerprint)\r\n                    if not session.dispatch_finished():\r\n                        raise CheckpointWriteError(\"home_dispatch_refused\", action=out.action)\r\n                    session.record_interaction({\"type\": \"confirmation_invalidated\", \"step\": step,\r\n                                                \"reason\": \"home_dispatch_\" + status, \"executed\": False})\r\n                    if status != \"changed\":\r\n                        raise ScreenCheckRequired(ScreenSafety(status, \"当前界面需要人工处理，请回到普通页面后继续。\"))\r\n                    raise ReobserveRequired()\r\n                if status != \"started\":\r\n                    raise DeviceError(\"Home launch dispatch outcome unavailable\")\r\n            else:\r\n                if ranked_click and callable(window_probe):\r\n                    if not frame_stable or self.device.bili_window_path(window_after, window_probe()) != \"same\":\r\n                        raise ReobserveRequired()\r\n                status = self._execute(out.action)\r\n            success = True\r\n            if out.action.type == ACTION_OPEN:\r\n                if status == \"started\":\r\n                    session.record_interaction({\"type\": \"open_dispatch_accepted\", \"step\": step,\r\n                                                \"target_package\": self._approved_open_target})\r\n                if status == \"started\" and not self._await_approved_foreground(self._approved_open_target):\r\n                    success = False\r\n                    error_code = \"target_app_launch_unconfirmed\"\r\n                    error_detail = \"系统已接收启动请求，但未确认目标应用进入前台。\"\r\n                    notes.append(error_detail)\r\n                else:\r\n                    self._expected_open_target = self._approved_open_target\r\n            if success and out.action.type != ACTION_WAIT:\r\n                self._uncertain_action = None\r\n                self._unknown_pause_pending = False\r\n                self._repeat_blocked = False\r\n            self.recovery_policy.reset(\"gesture_failed\")\r\n        except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired, CheckpointWriteError):\r\n            raise\r\n        except OpenAppNotInstalled as exc:\r\n            # 已确认的目标包未安装:明确告诉模型原因,不做候选/视觉兜底。\r\n            # Approval binds a package, not a fallback search.\r\n            reject_code = \"approved_target_unavailable\"\r\n            if not prior_dispatch:\r\n..........                                                               [100%]\r\n10 passed in 13.31s\r\n"
+    },
+    {
+      "record_id": "exec-a91d71a6-14b3-48f3-9c88-8cce43ba83ec",
+      "shell_status": "completed",
+      "shell_exit_code": 0,
+      "duration_ms": 19323,
+      "truncated": false,
+      "selected_file": "4-pytest.txt",
+      "selection": "Complete recorded output.",
+      "pytest_result": "passed",
+      "original_recorded_output": "........                                                                 [100%]\r\n8 passed in 18.31s\r\n"
+    }
+  ]
+}

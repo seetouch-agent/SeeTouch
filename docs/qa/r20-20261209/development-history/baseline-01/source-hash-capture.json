@@ -1,0 +1,75 @@
+{
+  "captured_at_utc": "2026-12-09T14:23:37.965152+00:00",
+  "source_hashes": [
+    {
+      "path": "seetouch/core/runner.py",
+      "sha256": "54ba09300f03e3f477f83051934af424388d9af80ee78f129342b0cd527fcc97",
+      "bytes": 148550,
+      "modified_at_utc": "2026-12-09T14:23:30.194214+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    },
+    {
+      "path": "seetouch/harness/video_results.py",
+      "sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "bytes": 3673,
+      "modified_at_utc": "2026-12-09T13:44:01.499459+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    },
+    {
+      "path": "seetouch/harness/nodes.py",
+      "sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "bytes": 15357,
+      "modified_at_utc": "2026-12-09T13:39:58.062456+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "sha256": "da58ebc12eff444e7f930c18c37007ba4d31db077d5077e6f275dc30046c0414",
+      "bytes": 15539,
+      "modified_at_utc": "2026-12-09T13:10:21.848217+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    },
+    {
+      "path": "tests/unit/test_app_context_runner.py",
+      "sha256": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902",
+      "bytes": 9255,
+      "modified_at_utc": "2026-12-09T13:37:59.682843+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    },
+    {
+      "path": "tests/unit/test_ranked_video_identity.py",
+      "sha256": "f50d81454aef3d6b1a7b6dce07b58ba2fe8049ad50979c753e8b3a084aa9fade",
+      "bytes": 9678,
+      "modified_at_utc": "2026-12-09T14:23:18.431997+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+      "sha256": "05c7e959b22acccc32db7da72641f0ae32f8f55cad5b8f254162f915284aa4c2",
+      "bytes": 7643,
+      "modified_at_utc": "2026-12-09T13:54:10.699207+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "sha256": "3667ab87d73e5fe766fa11f561e9618f0bef6cb95f1e623f83ff7b570705a92b",
+      "bytes": 46586,
+      "modified_at_utc": "2026-12-09T14:22:18.887330+00:00",
+      "scope": "Current readable candidate at capture, not a reconstructed test-time import hash"
+    }
+  ],
+  "historical_test_time_import_hashes_known": false,
+  "preserved_source_bytes_matching_capture_hash": [
+    "seetouch/harness/video_results.py",
+    "seetouch/harness/nodes.py",
+    "tests/unit/test_app_context_runner.py",
+    "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt"
+  ],
+  "changed_before_source_bytes_copy_not_reconstructed": [
+    "seetouch/core/runner.py",
+    "seetouch/device/android_native/controller.py",
+    "tests/unit/test_ranked_video_identity.py",
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt"
+  ],
+  "scope": "Current readable candidate hashes at capture, not the test-time input. No current hash is substituted for an unavailable older imported module."
+}

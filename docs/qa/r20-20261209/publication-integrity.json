@@ -1,0 +1,173 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T14:36:34.802053+00:00",
+  "application_sha256": "25b26775e8b9c1f5eee8aa31896fa62acfbc644ce2eb4f76af46a3fc54859d8f",
+  "evidence_byte_archive": {
+    "path": "r20-evidence-bytes.zip",
+    "members": 24,
+    "sha256": "cdceaf86640082f588b3448bd040c77f1b7916baf040474ccb33e405dcd3c134"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4704,
+      "sha256": "7526ec3ceb0b0b8676890b085c38d832760b30c9d75ea50e1f70a4734f8b2de8"
+    },
+    {
+      "path": "apk-package-receipt.json",
+      "bytes": 555,
+      "sha256": "49f3abbec99f44b7bfbd192a3a8a6fea6711cf5de64abb463e6aa782cfb8f200"
+    },
+    {
+      "path": "build-inputs.json",
+      "bytes": 41704,
+      "sha256": "160c672725b4874fb47eee2a71f5a986bae38e5796559879dcf5b78ec579da4b"
+    },
+    {
+      "path": "build-provenance.json",
+      "bytes": 22804,
+      "sha256": "683def6e0d6e41e2b54765fb935fd2ae2b94832437f9a7d0d97afac70871f845"
+    },
+    {
+      "path": "build-status.json",
+      "bytes": 816,
+      "sha256": "0d4914dc9411f1824aa8de31a6a4eae5788a6b67875ff3ecd52d9810e6d686d7"
+    },
+    {
+      "path": "development-history/1-pytest.txt",
+      "bytes": 780,
+      "sha256": "382e8d763a86d1e44ce40543d809d8beb366f23548f2d7d35585c80ccc81196b"
+    },
+    {
+      "path": "development-history/2-pytest.txt",
+      "bytes": 756,
+      "sha256": "ec0f894b1b4d637fb980f83e760e31ad5c5c86cfd2223428c3d125d7828bf20b"
+    },
+    {
+      "path": "development-history/3-pytest.txt",
+      "bytes": 100,
+      "sha256": "40a45f8e75684b47b9d3b5a59382985f84f8bd7e713f6860524468beb9e6dcc9"
+    },
+    {
+      "path": "development-history/4-pytest.txt",
+      "bytes": 99,
+      "sha256": "923eb6bbdef8a62e80fd756b90e47b578b2cf5f1fbecb69a772bcf960a308da1"
+    },
+    {
+      "path": "development-history/baseline-01/publication-relations.json",
+      "bytes": 2754,
+      "sha256": "a689630fe40a141f93b7c0ca495a3f7e88b2f77168aeaa9edf464e957ff9f00b"
+    },
+    {
+      "path": "development-history/baseline-01/source-hash-capture.json",
+      "bytes": 3620,
+      "sha256": "bcf05142b7d63ffd3c3b71e5b5c1ad41a9e15be46da21419b293a1b964672bf0"
+    },
+    {
+      "path": "development-history/baseline-01/test_first_search_video_carrie0/video-source/checkpoint.json",
+      "bytes": 478,
+      "sha256": "4d679136983500f695c0adb3080bebcc9d0e12cc4e00e4744f0c34591faf1866"
+    },
+    {
+      "path": "development-history/baseline-01/test_first_search_video_carrie0/video-source/interactions.jsonl",
+      "bytes": 3754,
+      "sha256": "cd64efd117d9a323c393a8edd320d84a3164af923b45251b00fb56e8608ea43e"
+    },
+    {
+      "path": "development-history/baseline-01/test_first_search_video_carrie0/video-source/step_001.png",
+      "bytes": 138,
+      "sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665"
+    },
+    {
+      "path": "development-history/baseline-01/test_first_search_video_carrie0/video-source/step_002.png",
+      "bytes": 138,
+      "sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665"
+    },
+    {
+      "path": "development-history/baseline-01/test_first_search_video_carrie0/video-source/summary.json",
+      "bytes": 1015,
+      "sha256": "65219a44efeeccc7aaa4afdaa7e2177a5b07d1d2b24efccd95e04030ba7b981c"
+    },
+    {
+      "path": "development-history/baseline-01/test_first_search_video_carrie0/video-source/trace.jsonl",
+      "bytes": 7546,
+      "sha256": "740800f797f9482b00c0c9fb2e0d9ab6086d9edc743805ae95ea37be209a5525"
+    },
+    {
+      "path": "development-history/capture.json",
+      "bytes": 7776,
+      "sha256": "a2e45b73fb48d6c07829a4ce21bbe35cfdb1c692afa1c665a1574a5fa4ac2662"
+    },
+    {
+      "path": "interpretation-boundary.json",
+      "bytes": 2384,
+      "sha256": "d9064ea750a6316bd690f4bf843428c417dd64ca17d58391f65f5edf0e3b84b7"
+    },
+    {
+      "path": "r20-build-inputs.zip",
+      "bytes": 1544738,
+      "sha256": "3bc4bd2ff0f80a8a91db4e2f13ffb76707bfcabac4e427a08146b9e6e1a5d7f8"
+    },
+    {
+      "path": "r20-evidence-bytes.zip",
+      "bytes": 69847,
+      "sha256": "cdceaf86640082f588b3448bd040c77f1b7916baf040474ccb33e405dcd3c134"
+    },
+    {
+      "path": "r20-reviewed-source-delta.zip",
+      "bytes": 67353,
+      "sha256": "00fc9919cb00b05b43bdfc59d24b7adcf5321085e19f83a3740fa9c88d07bbc8"
+    },
+    {
+      "path": "r20-test-sources.zip",
+      "bytes": 274205,
+      "sha256": "261a5dce667190b727717a9d356b7f06454288aabebca3703a6e553538f80ffe"
+    },
+    {
+      "path": "regression-status.json",
+      "bytes": 1963,
+      "sha256": "fa8273e4e3e6796b3d420edd909953841ef4a6dc02c96dad75f3f029610a1d2a"
+    },
+    {
+      "path": "source-change-manifest.json",
+      "bytes": 7858,
+      "sha256": "7eb322da1f7a351b7c574732b24790c9128fc34ff49efdb858cc77d79e70542e"
+    },
+    {
+      "path": "source-inputs.json",
+      "bytes": 48149,
+      "sha256": "b8ae98a806cedc2294574ed676775b0031282d85ac86c4b3884aeae284d1097b"
+    },
+    {
+      "path": "source-note.md",
+      "bytes": 1877,
+      "sha256": "ec05bd233367df3b491ef4c1cb43fe02e93d421ea890332c5caf672fe40d7c8b"
+    },
+    {
+      "path": "source-publication-status.json",
+      "bytes": 4621,
+      "sha256": "dfc6dd4b176046262878c01cacc6a67899ff8e71f96677a82cbcdc722fc51677"
+    },
+    {
+      "path": "static-payload-inventory.json",
+      "bytes": 13923,
+      "sha256": "f05a18d78f52b533a905ea7f515e0a69168662be0f5a62194dd9386be1620ce8"
+    },
+    {
+      "path": "test-source-index.json",
+      "bytes": 29625,
+      "sha256": "25509ae40b1ddaecb78fa1fee5cb841bc9f4108640023d41fa9c52813428b0d9"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 892,
+      "sha256": "ff6c32589394c38b1c06e4ac592bc78dd4ab0d36e9085fad5597dfc7af581367"
+    },
+    {
+      "path": "window-trail-jvm-cases.json",
+      "bytes": 1014,
+      "sha256": "6da0cee4922e21fdbf89ed398ab92f7c771424111bf3566f485e34014711084e"
+    }
+  ],
+  "publication_metadata_added_at_utc": "2026-12-09T14:37:23.188528+00:00"
+}

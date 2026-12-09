@@ -1,0 +1,197 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T14:33:15.010519+00:00",
+  "baseline_snapshot": "dispatch-r19",
+  "published_r19_code_commit": "c3588c3f79c3d5a2e7621bed872b8cf101e3958a",
+  "source_snapshot": "dispatch-r20",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r20",
+    "version_code": "30",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "25b26775e8b9c1f5eee8aa31896fa62acfbc644ce2eb4f76af46a3fc54859d8f",
+    "bytes": 118305538,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "bytes": 1672353,
+    "zip_entries": 45
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 251,
+    "apk_provenance_inputs": 195,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 182,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "additional_regression_status": "Existing build and intermediate recorded tests only; user stop, no r20 device test, issue113 not finally accepted",
+    "new_tests_started_for_archive": false,
+    "r20_device_tested": false,
+    "issue113_final_acceptance": false
+  },
+  "changes": [
+    {
+      "path": "android/app/build.gradle.kts",
+      "change": "modify",
+      "r19_sha256": "1fc4a933b2f2b53f36d790bdf8a7ebf9ffeea09d3437852755d685685759535e",
+      "r20_sha256": "233bfa1923f668c1d23b34a5401b774907c40e29d08ef0a7fa11b477fedbfd8e",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "change": "modify",
+      "r19_sha256": "ab939765bf99f85c3e2a5cbb4be7051166c632e0a17dcaa5b2ef795afbd6dd3e",
+      "r20_sha256": "3b72c93ead9a9100e87e3e2aea106f4ae61b3c74eb2e1ef072e9c6e62727f6c9",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/BiliWindowTrail.kt",
+      "change": "add",
+      "r19_sha256": null,
+      "r20_sha256": "9c3034f02b174ead8fad96a0f4e8740facaab3379b2982c4538f567f29ae29c5",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r19_sha256": "032ad9a90f8f374615d1eb54e3b51363ceebf12bfe7d0c363212fdf3b30f971b",
+      "r20_sha256": "d66d1af37f07a3b1ea9ca74cfa66a25357782ad9d203d612c25a64c67ab402ff",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/BiliWindowTrailTest.kt",
+      "change": "add",
+      "r19_sha256": null,
+      "r20_sha256": "a986136774374ba10e1c89cf489b955e59adeb8f8f516115cd78a9173ce1071b",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r19_sha256": "226bf1118fe30d4aa067ee177f0022a55b0806af5df55b2be2308dfbb1018bf0",
+      "r20_sha256": "4074abaa7e4bfd7c9514b6d51d3ed077f38f9cc8f3365be24c27f3eb8cb27d45",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "r19_sha256": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+      "r20_sha256": "f1cdc85590b58b2ee3331d70e2df3cb7da53aba3695d85ff89cc4691bf609cf6",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "change": "modify",
+      "r19_sha256": "da58ebc12eff444e7f930c18c37007ba4d31db077d5077e6f275dc30046c0414",
+      "r20_sha256": "085a7531a53e2993fa191500e76bbc39a2267046b59b71e9f3c8aa11e3f13d6b",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "tests/unit/test_ranked_video_identity.py",
+      "change": "add",
+      "r19_sha256": null,
+      "r20_sha256": "05187ceecaa9766f22747dd316f811d799387f8a51ca29de6b8832a5464c5a56",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_ui_context.py",
+      "change": "modify",
+      "r19_sha256": "84d15a1f07da9daa06f793731cfe5a504dabbfd40c2609c484a07261565215a7",
+      "r20_sha256": "714d8e2c11d62acfcf9dee6d375b6335ae907156760c1d97c952f61e1504ac00",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    }
+  ],
+  "groups": [
+    {
+      "issue": 113,
+      "subject": "Value-free native window trail and checked Bilibili marker/intro bridge",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/BiliWindowTrail.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+        "android/app/src/test/java/com/seetouch/app/device/BiliWindowTrailTest.kt"
+      ]
+    },
+    {
+      "issue": 113,
+      "subject": "Native marker propagation and fail-closed ranked-source lifecycle checks",
+      "paths": [
+        "seetouch/device/android_native/controller.py",
+        "seetouch/core/runner.py",
+        "tests/unit/test_ranked_video_identity.py",
+        "tests/unit/test_ui_context.py"
+      ]
+    },
+    {
+      "issue": 113,
+      "subject": "Explicit core coverage inventory for the new window trail",
+      "paths": [
+        "android/app/build.gradle.kts"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [],
+  "recommended_commit": "fix(observation): track checked Bilibili window boundaries for ranked-source verification (#113)",
+  "commit_strategy": "The native producer, Python parser/controller and runner consumer implement one interdependent wire contract. Publish these changes together with their tests and explicit coverage inventory; version belongs to the same candidate release.",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "Existing upstream implementation preserved; the original fix is not reattributed."
+  },
+  "real_task_acceptance": "Build and controlled checks do not establish an explicit OPEN probe, a real cross-application task or whole-package acceptance. Issue 110 body input remains unsupported.",
+  "candidate_acceptance": {
+    "status": "not_accepted_user_stop_before_device_validation",
+    "issue_reference": 113,
+    "delivery_allowed": false,
+    "r20_device_tested": false,
+    "issue113_final_acceptance": false
+  },
+  "published_code_commit": "2bf8ccd8c3a7fc2131bbcf6a0133634a759f6f72",
+  "initial_source_freeze_publication": {
+    "captured_at_utc": "2026-12-09T14:33:15.010519+00:00",
+    "publication_receipt_included": false,
+    "code_commit": null
+  },
+  "test_source_archive": {
+    "path": "r20-test-sources.zip",
+    "members": 132,
+    "sha256": "261a5dce667190b727717a9d356b7f06454288aabebca3703a6e553538f80ffe"
+  },
+  "reviewed_source_delta_archive": {
+    "path": "r20-reviewed-source-delta.zip",
+    "members": 10,
+    "sha256": "00fc9919cb00b05b43bdfc59d24b7adcf5321085e19f83a3740fa9c88d07bbc8"
+  },
+  "publication_metadata_added_at_utc": "2026-12-09T14:37:23.188528+00:00"
+}
