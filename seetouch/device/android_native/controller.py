@@ -21,7 +21,7 @@ from ..base import DeviceError, OpenAppNotFound
 from ...core.exceptions import NoFocusedInput
 from ...safety.screen import ScreenSafety, ScreenCheckRequired
 from ...harness import nodes_from_rows, render_nodes
-from ...perception.screen import norm_to_pixel
+from ...perception.screen import norm_to_pixel, pixel_to_norm
 from ..android.app_index import AppIndexEntry
 from ..android.app_launcher import AppLauncher
 
@@ -262,6 +262,46 @@ class NativeAndroidController:
     def approved_launch_foreground(self) -> str | None:
         value = self._b.activeApplicationPackage()
         return str(value) if value else None
+
+    def bili_window_marker(self) -> tuple[str, int, int, int] | None:
+        """Opaque service/task scope and observed foreground changes, with no user content."""
+        try:
+            scope, boundary, changes, window = self._b.biliWindowMarker()
+            marker = (str(scope), int(boundary), int(changes), int(window))
+            if marker[0] and "|" not in marker[0] and min(marker[1:]) >= 0:
+                return marker
+        except Exception:
+            pass
+        return None
+
+    @staticmethod
+    def bili_window_path(before, now) -> str:
+        def valid(marker):
+            return (isinstance(marker, tuple) and len(marker) == 4 and isinstance(marker[0], str)
+                    and bool(marker[0]) and all(type(n) is int and n >= 0 for n in marker[1:]))
+
+        if not valid(before) or not valid(now):
+            return "unavailable"
+        if before == now:
+            return "same"
+        if before[:2] == now[:2] and now[2] == before[2] + 1:
+            return "next"
+        return "changed"
+
+    def bili_intro_tab(self, marker) -> tuple[int, int] | None:
+        if self.bili_window_path(marker, marker) != "same":
+            return None
+        try:
+            target = self._b.biliIntroTab("|".join(map(str, marker)))
+            if target is None:
+                return None
+            x, y = map(int, target)
+            width, height = self.screen_size()
+            if 0 <= x < width and 0 <= y < height:
+                return pixel_to_norm(x, y, (width, height))
+        except Exception:
+            pass
+        return None
 
     def open_app(self, name_or_package: str) -> None:
         self._launcher.open(name_or_package)

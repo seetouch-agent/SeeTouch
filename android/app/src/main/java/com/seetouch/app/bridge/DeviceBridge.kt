@@ -104,6 +104,9 @@ object DeviceBridge {
 
     @JvmStatic fun activeApplicationPackage(): String? = service().activeApplicationPackage()
 
+    @JvmStatic fun biliWindowMarker(): Array<String>? = service().biliWindowMarker()
+    @JvmStatic fun biliIntroTab(expected: String): IntArray? = service().biliIntroTab(expected)
+
     @JvmStatic fun homeWindowToken(source: String): String? = service().homeWindowToken(source)
     @JvmStatic fun checkHomeWindow(source: String, expected: String): String = service().checkHomeWindow(source, expected)
     @JvmStatic fun homeLaunchComponent(target: String): String? = service().homeLaunchComponent(target)

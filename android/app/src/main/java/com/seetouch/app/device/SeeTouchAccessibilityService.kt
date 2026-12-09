@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.content.res.Configuration
 import android.content.Intent
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
@@ -62,6 +63,8 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     @Volatile private var foregroundClass: String = ""
     @Volatile private var launchWait: LaunchSafetyWait? = null
     private val launchReads = LaunchReadOrder()
+    // Updated and sampled only on the accessibility service main thread.
+    private val biliTrail = BiliWindowTrail()
 
     override fun onCreate() {
         super.onCreate()
@@ -72,6 +75,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        biliTrail.rebind()
         instance = this
         overlayJob?.cancel()
         sensitiveScanJob?.cancel()
@@ -102,6 +106,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        biliTrail.rebind()
         TaskController.pauseForRecovery("accessibility_unavailable",
             "无障碍服务已断开。请重新开启服务，返回目标应用后显式继续。")
         if (instance === this) instance = null
@@ -110,8 +115,12 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
-        if (windows.any { it.id == event.windowId &&
-                it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }) return
+        val eventWindow = windows.firstOrNull { it.id == event.windowId }
+        if (eventWindow?.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            runCatching { observeBiliWindow(event, eventWindow) }.onFailure { biliTrail.leave() }
+        }
         val pkg = event.packageName?.toString() ?: return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             foregroundClass = event.className?.toString().orEmpty()
@@ -150,7 +159,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         foregroundPackage = pkg
     }
 
-    override fun onInterrupt() {}
+    override fun onInterrupt() { biliTrail.leave() }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -176,6 +185,86 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         if (window.id != root.windowId || !window.isActive || window.type != AccessibilityWindowInfo.TYPE_APPLICATION ||
             window.displayId != Display.DEFAULT_DISPLAY) return null
         return root.packageName?.toString()
+    }
+
+    private fun declaredActivity(owner: String, name: String): String? {
+        if (name.isBlank() || name.startsWith("android.") || name.startsWith("androidx.")) return null
+        return runCatching { packageManager.getActivityInfo(ComponentName(owner, name), 0).name }.getOrNull()
+    }
+
+    private fun observeBiliWindow(event: AccessibilityEvent, window: AccessibilityWindowInfo?) {
+        if (window?.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD ||
+            (window != null && window.displayId != Display.DEFAULT_DISPLAY)) return
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            if (event.windowChanges and AccessibilityEvent.WINDOWS_CHANGE_ACTIVE == 0 || window?.isActive != true) return
+            val owner = window.root?.packageName?.toString()
+            if (window.type == AccessibilityWindowInfo.TYPE_APPLICATION && owner == BiliResultCards.PACKAGE)
+                biliTrail.observe(window.id)
+            else biliTrail.leave()
+            return
+        }
+        val owner = event.packageName?.toString() ?: return
+        val className = event.className?.toString().orEmpty()
+        if (window == null) {
+            // A disappearing overlay can report a late state event. A declared Activity is
+            // still evidence of navigation even if it disappeared before this callback.
+            val activity = if (owner == BiliResultCards.PACKAGE || owner == packageName)
+                declaredActivity(owner, className) else null
+            if (owner == BiliResultCards.PACKAGE && activity != null) biliTrail.observe(event.windowId, activity)
+            else if (owner != packageName || activity != null) biliTrail.leave()
+            return
+        }
+        if (window.type == AccessibilityWindowInfo.TYPE_APPLICATION) {
+            if (owner == BiliResultCards.PACKAGE) biliTrail.observe(window.id, declaredActivity(owner, className))
+            else biliTrail.leave()
+        } else if (window.isActive) biliTrail.leave()
+    }
+
+    private fun <T> sampleBili(read: () -> T?): T? {
+        if (Looper.myLooper() == Looper.getMainLooper()) return runCatching(read).getOrNull()
+        val future = java.util.concurrent.FutureTask<T?> { read() }
+        if (!overlayHandler.post(future)) return null
+        return try { future.get(1200, TimeUnit.MILLISECONDS) } catch (_: Exception) { future.cancel(false); null }
+    }
+
+    private fun biliRoot(): AccessibilityNodeInfo? {
+        val root = rootInActiveWindow ?: return null
+        val window = root.window ?: return null
+        if (window.id < 0 || !window.isActive || window.id != root.windowId ||
+            window.displayId != Display.DEFAULT_DISPLAY || window.type != AccessibilityWindowInfo.TYPE_APPLICATION) return null
+        if (root.packageName?.toString() == BiliResultCards.PACKAGE) return root
+        biliTrail.leave()
+        return null
+    }
+
+    private fun biliMarker(window: Int) =
+        biliTrail.marker(window, TaskController.state.value.taskGeneration, TaskController.scanRevision())
+
+    internal fun biliWindowMarker(): Array<String>? = sampleBili { biliRoot()?.let { biliMarker(it.windowId) } }
+
+    internal fun biliIntroTab(expected: String): IntArray? = sampleBili {
+        val root = biliRoot() ?: return@sampleBili null
+        val window = root.windowId
+        val detail = "com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity"
+        if (biliMarker(window).joinToString("|") != expected || !biliTrail.isActivity(window, detail)) return@sampleBili null
+        val tabs = root.findAccessibilityNodeInfosByViewId(BiliResultCards.PACKAGE + ":id/tab_title")
+            .filter { node -> node.windowId == window && node.packageName?.toString() == BiliResultCards.PACKAGE &&
+                node.isVisibleToUser && node.isEnabled && !node.isEditable && !node.isPassword &&
+                (android.os.Build.VERSION.SDK_INT < 34 || !node.isAccessibilityDataSensitive) &&
+                node.className?.toString() == "android.widget.TextView" }
+        val tab = tabs.singleOrNull { it.text?.toString() == "简介" } ?: return@sampleBili null
+        fun tabPath(node: AccessibilityNodeInfo) = generateSequence(node) { it.parent }.take(3)
+            .takeWhile { it.windowId == window && it.packageName?.toString() == BiliResultCards.PACKAGE }.toList()
+        val path = tabPath(tab)
+        if (path.any { it.isSelected } || tabs.none { other -> other != tab && tabPath(other).any { it.isSelected } })
+            return@sampleBili null
+        val clickable = path.firstOrNull { it.isClickable } ?: return@sampleBili null
+        val rect = android.graphics.Rect().also { tab.getBoundsInScreen(it) }
+        val hit = android.graphics.Rect().also { clickable.getBoundsInScreen(it) }
+        if (clickable.windowId != window || clickable.packageName?.toString() != BiliResultCards.PACKAGE ||
+            !clickable.isVisibleToUser || !clickable.isEnabled || rect.isEmpty || !hit.contains(rect) ||
+            biliRoot()?.windowId != window || biliMarker(window).joinToString("|") != expected) return@sampleBili null
+        intArrayOf(rect.centerX(), rect.centerY())
     }
 
     /** Compact active-window tree for model grounding (text/desc/id/bounds/flags). */

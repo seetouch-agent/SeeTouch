@@ -312,6 +312,12 @@ class Runner:
         self._video_results: VideoResults | None = None
         self._video_opened = ""
         self._video_full_title = ""
+        self._video_click_id = ""
+        self._video_invalid = False
+        self._video_waits = 0
+        self._video_intro_used = False
+        self._video_origin = None
+        self._video_click_revision = None
         if self.control:
             self.control.event_sink = self._record_control_event
         self._current_step = 0
@@ -319,18 +325,37 @@ class Runner:
             self._session.restore_context(checkpoint)
             self._current_step = max((record.step for record in self._session.history), default=0)
             for event in checkpoint.events:
+                if event.get("type") == "ranked_video_restored":
+                    self._video_results = VideoResults.restore(event)
+                    self._video_opened = event.get("first", "")
+                    self._video_click_id = event.get("click_id", "")
+                    self._video_full_title = event.get("title", "") if self._video_click_id else ""
+                    self._video_invalid = not bool(self._video_results and self._video_click_id and self._video_full_title)
                 if event.get("type") == "video_result_observation":
                     self._video_results = VideoResults.restore(event)
                     self._video_opened = self._video_full_title = ""
+                    self._video_click_id = ""
                 if event.get("type") == "ranked_video_open" and isinstance(event.get("list_title"), str):
                     self._video_opened = event["list_title"]
                     self._video_full_title = ""
+                    self._video_click_id = event.get("click_id", "")
+                    self._video_invalid = not self._video_click_id
+                if event.get("type") == "ranked_video_invalidated":
+                    self._video_click_id = self._video_full_title = ""
+                    self._video_invalid = True
                 if (event.get("type") == "ranked_video_detail" and self._video_opened
+                        and self._video_click_id and event.get("click_id") == self._video_click_id
                         and self._video_opened == event.get("list_title") and isinstance(event.get("title"), str)):
                     self._video_full_title = event["title"]
                 if event.get("type") == "user_answer" and isinstance(event.get("answer"), str):
                     self._pinned_inputs.add(self._session.privacy.text(
                         f"问题：{event.get('question', '')}\n回答：{event['answer']}"))
+            if self._video_opened and not self._video_full_title:
+                self._invalidate_video("process_restarted", self._current_step)
+            if self._video_results and (self._video_opened or self._video_invalid):
+                self._session.record_interaction({"type": "ranked_video_restored", "step": self._current_step,
+                    "cards": list(self._video_results.cards), "first": self._video_results.first,
+                    "click_id": self._video_click_id, "title": self._video_full_title})
             self._recovery_context.append(self._session.privacy.text(
                 f"进程恢复：原任务中断原因：{checkpoint.reason or checkpoint.status}。"
                 "历史步骤仅作为上下文，旧预测和旧批准均已失效；先观察当前界面再决定。"
@@ -573,10 +598,19 @@ class Runner:
         # 一帧观测：结构节点 + 签名。prompt、trace、点击校准共用这一份数据。
         # 弹窗已在截图前处理；设备提供结构化节点时用它覆盖文本树，没有时复用
         # 本步已读到的 ui_context，避免同一步重复读取界面。
-        self._observation = self._build_observation(screenshot, raw_size)
-        source_app = self._target_app == "tv.danmaku.bili"
-        results = VideoResults.observe(self._observation) if source_app else None
+        pending_video = bool(self._video_opened and not self._video_full_title and not self._video_invalid)
+        real_video_app = self._safe_current_app() if pending_video or self._target_app == "tv.danmaku.bili" else None
+        source_app = real_video_app == "tv.danmaku.bili" and not self._unexpected_foreground
         copy_title = requests_video_note(task.instruction)
+        window_probe = getattr(self.device, "bili_window_marker", None) if source_app and copy_title else None
+        window_before = window_probe() if callable(window_probe) else None
+        if pending_video and (not source_app or revision != self._video_click_revision):
+            self._invalidate_video("foreground_or_control_changed", step)
+        self._observation = self._build_observation(screenshot, raw_size)
+        window_after = window_probe() if callable(window_probe) else None
+        frame_stable = not callable(window_probe) or self.device.bili_window_path(window_before, window_after) == "same"
+        results = VideoResults.observe(self._observation) if source_app else None
+        detail_path = None
         if source_app:
             # A detail screen can verify the complete title. It does not replace
             # the evidence that established which row ranked first on the list.
@@ -589,17 +623,26 @@ class Runner:
                     next_results = self._video_results
             else:
                 next_results = self._video_results
-            if next_results != self._video_results:
+            if pending_video and results is not None:
+                self._invalidate_video("source_list_still_visible", step)
+            if next_results != self._video_results and not self._video_invalid:
                 self._video_results = next_results
                 self._video_opened = self._video_full_title = ""
                 session.record_interaction({"type": "video_result_observation", "step": step,
                                             "cards": list(next_results.cards) if next_results else [],
                                             "first": next_results.first if next_results else ""})
-            if self._video_opened and not self._video_full_title:
+            if self._video_opened and not self._video_full_title and not self._video_invalid:
                 detail = verified_detail(self._observation)
-                if detail:
+                detail_path = self.device.bili_window_path(self._video_origin, window_after) if callable(window_probe) else None
+                if detail_path == "changed":
+                    self._invalidate_video("intervening_window", step)
+                elif (detail and not results and frame_stable and not self._video_invalid and detail_path in (None, "next")
+                      and self._safe_current_app() == "tv.danmaku.bili"):
+                    self._checkpoint(revision)
                     self._video_full_title = detail
                     session.record_interaction({"type": "ranked_video_detail", "step": step,
+                                                "click_id": self._video_click_id,
+                                                "window_path": detail_path or "observed_without_native_marker",
                                                 "list_title": self._video_opened, "title": detail})
         # FR-EXE-09：记录本步是否读到结构化节点；node_assist_used 在落点校准后确定。
         ui_nodes_read = self._observation.has_nodes
@@ -785,7 +828,8 @@ class Runner:
             out.raw_output = "[凭据动作已拦截]"
 
         ranked_click = None
-        if (copy_title and source_app and not self._unexpected_foreground and results and results.first
+        intro_point = None
+        if (copy_title and source_app and not self._video_invalid and results and results.first
                 and matches_search(self._observation, task.instruction)):
             if not self._video_opened and out.action.type in (ACTION_OPEN, ACTION_CLICK, ACTION_COMPLETE):
                 node = next((n for n in self._observation.nodes if n.result_role == "video"
@@ -798,17 +842,32 @@ class Runner:
                                                 "title_point": ranked_click})
                     out.action = Action(ACTION_CLICK, {"point": ranked_click})
                     out.action_summary = "打开搜索结果中首个独立视频，核对详情页的完整标题。"
-        if (copy_title and source_app and self._video_opened and not self._video_full_title
-                and (out.action.type in (ACTION_OPEN, ACTION_COMPLETE)
-                     or (results is not None and out.action.type == ACTION_CLICK))):
-            out.action = Action(ACTION_WAIT, {"seconds": 0.5})
-            out.action_summary = "正在核对已选视频的详情标题，可在简介页查看。"
+        if (copy_title and (self._video_opened or self._video_invalid) and not self._video_full_title
+                and out.action.type not in (ACTION_FAIL, ACTION_TAKE_OVER, ACTION_ASK_USER)):
+            self._video_waits += 1
+            proposed = out.action.type
+            intro_probe = getattr(self.device, "bili_intro_tab", None)
+            if (detail_path == "next" and frame_stable and not self._video_invalid and not self._video_intro_used
+                    and proposed in (ACTION_CLICK, ACTION_WAIT, ACTION_OPEN) and callable(intro_probe)):
+                intro_point = intro_probe(window_after)
+            if intro_point is not None:
+                out.action = Action(ACTION_CLICK, {"point": list(intro_point)})
+                out.action_summary = "查看同一视频的简介，读取详情标题。"
+            elif self._video_invalid or self._video_waits > 3 or proposed in (ACTION_COMPLETE, ACTION_ANSWER):
+                out.action = Action(ACTION_FAIL, {"reason": "未能核实打开的首条视频与详情页的对应关系。"})
+                out.action_summary = "无法核实视频来源，结束此次任务。"
+            else:
+                out.action = Action(ACTION_WAIT, {"seconds": 0.5})
+                out.action_summary = "等待刚打开的视频加载完整标题。"
+            session.record_interaction({"type": "ranked_video_verification", "step": step,
+                                        "click_id": self._video_click_id, "proposed_action": proposed,
+                                        "action": out.action.type, "proposed_dispatched": False})
         focused = self._observation.focused_node
-        if (out.action.type == ACTION_TYPE and self._video_results and not self._unexpected_foreground
-                and self._target_app == "com.omgodse.notally"
+        if (out.action.type == ACTION_TYPE and self._video_results and self._video_opened
+                and self._safe_current_app() == "com.omgodse.notally"
                 and focused is not None and focused.editable and not focused.password and not focused.text
                 and focused.resource.rsplit("/", 1)[-1] == "EnterTitle"
-                and self._video_opened and self._video_results.conflicts_with_copy(
+                and self._video_results.conflicts_with_copy(
                     task.instruction, out.action.parameters["text"], verified_title=self._video_full_title)):
             session.record_interaction({"type": "source_title_mismatch", "step": step,
                                         "proposed_action": ACTION_TYPE, "dispatched": False})
@@ -1315,6 +1374,19 @@ class Runner:
                                             "reason": "app_target_changed", "executed": False})
                 raise ReobserveRequired()
             self._checkpoint(revision)
+            if ranked_click:
+                changed_point = list(out.action.parameters.get("point", ())) != ranked_click
+                if changed_point or (callable(window_probe) and (
+                        not frame_stable or self.device.bili_window_path(window_after, window_probe()) != "same")):
+                    self._invalidate_video("source_window_changed_before_tap", step)
+                    raise ReobserveRequired()
+            if intro_point is not None:
+                if (self.device.bili_window_path(window_after, window_probe()) != "same"
+                        or self.device.bili_intro_tab(window_after) != intro_point
+                        or list(intro_point) != list(out.action.parameters.get("point", ()))):
+                    self._video_intro_used = True
+                    raise ReobserveRequired()
+                self._video_intro_used = True
             if out.action.type != ACTION_WAIT:
                 session.dispatch_started(out.action, fingerprint)
                 if fingerprint is not None:
@@ -1444,11 +1516,26 @@ class Runner:
             revision=revision,
             dispatch_unknown=dispatch_unknown,
         )
+        if intro_point is not None and success and action_result.dispatched is True:
+            if self.device.bili_window_path(window_after, window_probe()) == "same":
+                session.record_interaction({"type": "ranked_video_intro", "step": step,
+                                            "click_id": self._video_click_id, "point": list(intro_point),
+                                            "window_path": "same"})
+            else:
+                self._invalidate_video("intro_left_detail_window", step)
         if (ranked_click and results and success and action_result.dispatched is True
                 and list(out.action.parameters.get("point", ())) == ranked_click):
             self._video_opened, self._video_full_title = results.first, ""
+            self._video_click_id = f"{session.epoch}/{step}/{attempt}"
+            self._video_click_revision = revision
+            self._video_origin = window_after
+            self._video_waits = 0
+            self._video_intro_used = False
             session.record_interaction({"type": "ranked_video_open", "step": step,
+                                        "click_id": self._video_click_id,
                                         "list_title": results.first, "point": ranked_click})
+        elif ranked_click:
+            self._invalidate_video("ranked_tap_not_confirmed", step)
         if success and out.action.type == ACTION_TYPE and status == "already_equal":
             action_result = ActionResult(action_type=ACTION_TYPE, status=STATUS_SKIPPED, dispatched=False,
                                          effect=EFFECT_VERIFIED, latency_ms=action_result.latency_ms,
@@ -1599,9 +1686,18 @@ class Runner:
 
     # ======================== 内部 ========================
 
+    def _invalidate_video(self, reason: str, step: int) -> None:
+        if self._video_invalid or self._video_full_title:
+            return
+        self._video_invalid = True
+        self._session.record_interaction({"type": "ranked_video_invalidated", "step": step,
+                                          "click_id": self._video_click_id, "reason": reason})
+
     def _record_control_event(self, event: dict) -> None:
         assert self._session is not None
         self._session.record_interaction({"step": self._current_step, **event})
+        if event.get("type") in ("takeover_start", "paused") and self._video_opened:
+            self._invalidate_video("control_interrupted", self._current_step)
         if event.get("type") == "takeover_end" and self._pending_screen_check is not None:
             # The native scanner can hand control to the user before the next step.
             self._pending_screen_was_handled = True

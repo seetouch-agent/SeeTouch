@@ -108,7 +108,7 @@ android {
 val coreSources = listOf(
     "appindex/AppEntry.kt", "appindex/AppIndexJson.kt", "appindex/AppIndexProvider.kt",
     "device/AccessibilityGuidance.kt", "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt",
-    "device/UiNodeFlags.kt", "device/BiliResultCards.kt",
+    "device/UiNodeFlags.kt", "device/BiliResultCards.kt", "device/BiliWindowTrail.kt",
     "export/AppIndexExporter.kt", "export/FileAppIndexExporter.kt",
     "history/HistoryExportFiles.kt", "history/HistoryModels.kt", "history/HistoryPresentation.kt",
     "overlay/OverlayOperationGate.kt", "overlay/OverlayVisibility.kt", "settings/AppSettings.kt",

@@ -27,6 +27,26 @@ XML = """<?xml version="1.0"?>
 """
 
 
+def test_bili_window_path_requires_one_continuous_transition_and_fresh_scope():
+    device = NativeAndroidController.__new__(NativeAndroidController)
+    device._b = SimpleNamespace(biliWindowMarker=lambda: ["scope", "2", "7", "21"],
+                                biliIntroTab=lambda expected: [270, 480] if expected == "scope|2|7|21" else None)
+    device._screen_geometry = (1080, 1920, 0)
+    before = device.bili_window_marker()
+    assert device.bili_window_path(before, before) == "same"
+    assert device.bili_window_path(before, ("scope", 2, 8, 22)) == "next"
+    assert device.bili_window_path(before, ("scope", 2, 9, 22)) == "changed"
+    assert device.bili_window_path(before, ("scope", 3, 8, 22)) == "changed"
+    assert device.bili_window_path(before, ("restart", 2, 8, 22)) == "changed"
+    assert device.bili_window_path(before, ("scope", 2, 7, 22)) == "changed"
+    assert device.bili_window_path(before, None) == "unavailable"
+    assert device.bili_intro_tab(before) == (250, 250)
+    assert device.bili_intro_tab(("scope", 3, 8, 22)) is None
+    device._b = object()
+    assert device.bili_window_marker() is None
+    assert device.bili_intro_tab(before) is None
+
+
 def test_android_controller_ui_context_has_centers_and_skips_status_bar():
     controller = AndroidController.__new__(AndroidController)
     controller._d = SimpleNamespace(dump_hierarchy=lambda compressed=True: XML)
