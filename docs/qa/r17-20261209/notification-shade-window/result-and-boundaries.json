@@ -1,0 +1,47 @@
+{
+  "status": "actual_failed",
+  "archive_stage_complete": true,
+  "product_test_passed": false,
+  "independent_run": "notification-shade-window",
+  "test_source_sha256": "d296fff0d9001ea20c8e01f8daaaa9d7fe329fe9c043169d2882ef8e99a6ff27",
+  "application_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "instrumentation_sha256": "b554efe5b4450a464445a60beb787e903cc4e1a70ae1a86b87e16989d50e35cb",
+  "failure_source_line": 255,
+  "failure": "current confirmation not visible in the real shade",
+  "fixture_final_before_cleanup": {
+    "qa_control_before_cleanup": "active=true worker=true status=RUNNING generation=1 pending=2 reason=none",
+    "qa_first_frame_changed_fraction": "0.0",
+    "qa_stage_before_cleanup": "second_requested"
+  },
+  "completed_before_failure": [
+    "real first overlay approval releases original pending",
+    "distinct second pending and fixture clicks=1",
+    "first post-approval measured crop change fraction=0.0",
+    "fresh notification actions published",
+    "old allow and stop sent, second pending unchanged and clicks=1"
+  ],
+  "not_reached": [
+    "current notification denial",
+    "USER_DENIED completion",
+    "final post-denial click and worker-stage assertions"
+  ],
+  "clicks_minus_one": "fallback for unreadable fixture counter after shade expansion, not negative click count",
+  "actual_visual_evidence": "expanded shade plus overlaid waiting-confirmation card in both saved frames; focused SeeTouch progress in both observer rows",
+  "source_observation_conditions": {
+    "test_lines": "183-186,254-256",
+    "condition": "SystemUI-owned root, node visible to user, exact title text"
+  },
+  "source_overlay_conditions": {
+    "source": "source/TaskProgressOverlay.kt",
+    "lines": "107-110,168-169,194-196",
+    "condition": "accessibility overlay becomes focusable while pending and requests reject-button focus"
+  },
+  "unknown": [
+    "whether exact match failed due to grouping or merged title, overlay obscuration, accessibility-window exposure, or another condition",
+    "SystemUI node tree and full notification dump at failure",
+    "whether both saved frames align exactly to second pending id; no per-frame pending id was exported"
+  ],
+  "relationship_to_prior_runs": "third independent run only; never use these images as the scene of earlier two failures",
+  "relationship_to_measured_crop": "saved observer frames are independent scene captures, not proof of the exact first post-approval production image used by the 0.0 crop metric",
+  "root_cause": "unknown"
+}

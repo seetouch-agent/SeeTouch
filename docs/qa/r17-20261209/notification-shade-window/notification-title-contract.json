@@ -1,0 +1,22 @@
+{
+  "test_expected_title": {
+    "source": "source/NativePendingConfirmationInstrumentedTest.kt",
+    "line": 180,
+    "value": "SeeTouch · 待确认敏感操作"
+  },
+  "production_title": {
+    "source": "source/NotificationContent.kt",
+    "line": 13,
+    "value": "SeeTouch · 待确认敏感操作"
+  },
+  "matches_exactly_in_source": true,
+  "notification_builder": {
+    "source": "source/TaskExecutionService.kt",
+    "title_line": 189,
+    "subtext_lines": "202-203",
+    "condition": "setContentTitle(content.title), countdown separately setSubText"
+  },
+  "task_description_is_not_the_expected_title": true,
+  "observation": "test visible() requires node.text exact equality; screenshot shows system presentation with adjacent or merged countdown",
+  "not_proven": "whether SystemUI exposes title and countdown as one accessibility text node, whether overlay hides the expected node, or another presentation condition"
+}
