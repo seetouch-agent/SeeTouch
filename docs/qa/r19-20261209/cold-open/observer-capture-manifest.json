@@ -1,0 +1,62 @@
+{
+  "task_id": "task_1796825548_6fead1",
+  "capture_started_utc": "2026-12-09T14:14:40.659961+00:00",
+  "capture_finished_utc": "2026-12-09T14:14:40.675381+00:00",
+  "scope": "Disk-only cold OPEN/search/scroll branch freeze for same r19 APK. Seven steps completed, one confirmation, zero takeover/pause/invalidation. This is a branch supplement, not another independent cross-app scenario. No device/UI operations by observer.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34-cold-open/approval-candidate.png",
+      "name": "approval-candidate.png",
+      "bytes": 216766,
+      "sha256": "e5113b33d15df82aaff81ea000a35cb38383e60f9cc8968ee2332b3e0f95d12c",
+      "source_mtime_ns": 1796825556656159500,
+      "source_mtime_utc": "2026-12-09T14:12:36.656159+00:00",
+      "copied_utc": "2026-12-09T14:14:40.662801+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34-cold-open/final-or-interruption.png",
+      "name": "final-or-interruption.png",
+      "bytes": 199165,
+      "sha256": "52457555735af2e51f89008285aa12fcbe1c992b683fb0f8835c85698d4e6ad7",
+      "source_mtime_ns": 1796825618298993100,
+      "source_mtime_utc": "2026-12-09T14:13:38.298993+00:00",
+      "copied_utc": "2026-12-09T14:14:40.667960+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34-cold-open/supplemental-entry.png",
+      "name": "supplemental-entry.png",
+      "bytes": 98004,
+      "sha256": "335acace5f6aa22109c242ff68e24e3e6883942611cb8de39b78d60162ca7478",
+      "source_mtime_ns": 1796825500599149400,
+      "source_mtime_utc": "2026-12-09T14:11:40.599149+00:00",
+      "copied_utc": "2026-12-09T14:14:40.668986+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34-cold-open/task.json",
+      "name": "task.json",
+      "bytes": 380,
+      "sha256": "65cd75103efac3cbc54a523180a001600eb6e3bfefe4ebe1bfafc387abbef8e2",
+      "source_mtime_ns": 1796825550274810300,
+      "source_mtime_utc": "2026-12-09T14:12:30.274810+00:00",
+      "copied_utc": "2026-12-09T14:14:40.669612+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34-cold-open/receipt.json",
+      "name": "receipt.json",
+      "bytes": 9155,
+      "sha256": "7d2af6f9a11c46d1181ce63f386b357a382b409103a7e0afa81b569c9106ba69",
+      "source_mtime_ns": 1796825617451798200,
+      "source_mtime_utc": "2026-12-09T14:13:37.451798+00:00",
+      "copied_utc": "2026-12-09T14:14:40.670535+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34-cold-open/operator.jsonl",
+      "name": "operator.jsonl",
+      "bytes": 171,
+      "sha256": "ea5187489dfca2763a59aff422cf725ee397cd70751c09fd5d2a1c951d35a8aa",
+      "source_mtime_ns": 1796825580284777200,
+      "source_mtime_utc": "2026-12-09T14:13:00.284777+00:00",
+      "copied_utc": "2026-12-09T14:14:40.675331+00:00"
+    }
+  ]
+}
