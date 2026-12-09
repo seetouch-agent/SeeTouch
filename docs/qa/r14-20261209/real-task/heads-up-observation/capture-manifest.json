@@ -1,0 +1,46 @@
+{
+  "captured_at_utc": "2026-12-09T11:59:26.550457+00:00",
+  "issue": 111,
+  "task_id": "task_1796817022_92ab15",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "record_type": "read-only copy of already frozen observation files; no new screenshot or task run",
+  "sources": [
+    {
+      "path": "model-step-008.png",
+      "source_filename": "model-step-008.png",
+      "sha256": "540e59f2fe0d7eaa1c93c5b75fc3acbca0ab0f724e3ff2f56e316e2c16885881",
+      "bytes": 130392,
+      "source_modified_at_utc": "2026-12-09T11:53:51.244444+00:00",
+      "dimensions": [
+        720,
+        1280
+      ],
+      "processing": "unchanged original model frame; visually inspected, no edit or reconstruction"
+    },
+    {
+      "path": "capture.json",
+      "source_filename": "capture.json",
+      "sha256": "ec6eb3b25aafcba891810afaf2f63b042781f85866c16e2d1b9a9185db6ccf97",
+      "bytes": 500,
+      "source_modified_at_utc": "2026-12-09T11:53:51.249554+00:00",
+      "processing": "unchanged stable observation bytes"
+    },
+    {
+      "path": "task-at-capture.json",
+      "source_filename": "task-at-capture.json",
+      "sha256": "25b058716a321d14a0626e7e2f968a6c959a99e8bb0910336734bc3e04f9bb84",
+      "bytes": 407,
+      "source_modified_at_utc": "2026-12-09T11:53:51.244962+00:00",
+      "processing": "unchanged stable observation bytes"
+    },
+    {
+      "path": "receipt-at-capture.json",
+      "source_filename": "receipt-at-capture.json",
+      "sha256": "47f494979d6eba59c365e477dcc2a766711a824e7f1a4533cc77e3575e4ce6db",
+      "bytes": 17394,
+      "source_modified_at_utc": "2026-12-09T11:53:51.249554+00:00",
+      "processing": "unchanged stable observation bytes"
+    }
+  ],
+  "parent_main_30_files_changed": false
+}
