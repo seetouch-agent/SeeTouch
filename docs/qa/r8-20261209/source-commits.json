@@ -160,7 +160,9 @@
       "title": "chore(source): preserve verified candidate bytes for APK traceability (#100)",
       "author": "段翱华",
       "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/7f42d0321182dae2795bcc72b8ff988286a075bc",
-      "files": [
+      "files": [],
+      "committed_date": "2026-12-09T09:31:48.000+00:00",
+      "requested_files": [
         "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
         "android/app/src/main/java/com/seetouch/app/overlay/TaskProgressOverlay.kt",
         "android/app/src/main/java/com/seetouch/app/task/CredentialPrivacy.kt",
@@ -171,7 +173,8 @@
         "seetouch/safety/guard.py",
         "tests/unit/test_confirmation_reuse.py"
       ],
-      "committed_date": "2026-12-09T09:31:48.000+00:00"
+      "effective_changed_files": 0,
+      "result": "Repository normalized line endings; this publication attempt made no effective source changes."
     }
   ]
 }
