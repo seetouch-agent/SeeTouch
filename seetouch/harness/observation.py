@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
 from .nodes import (
+    GRID,
     UiNode,
     nodes_from_elements,
     nodes_from_rows,
@@ -31,6 +32,23 @@ from .nodes import (
 # 吸附半径（0-1000 归一化网格）：60 ≈ 屏幕宽度的 6%。
 # 小于这个距离才算"想点这个控件"，再远就说明模型在看另一个目标，不该替它改主意。
 DEFAULT_GROUNDING_RADIUS = 60.0
+
+# 只有在"明显是指向这个控件"时才吸附:
+#   - 点落在控件框外扩 8px 以内(点到了图标/文字边缘);或
+#   - 最近控件的中心距离不到次近控件的一半(空白处也能明确判断目标)。
+# 两个条件都不满足时保留模型原点,并在 trace 里记 click_off_target,
+# 避免空白点击被吸到旁边的按钮上。
+SNAP_OUTSIDE_MARGIN_PX = 8.0
+SNAP_DOMINANCE_RATIO = 0.5
+
+
+def _within_expanded_bounds(
+    node: UiNode, point_px: tuple[float, float], margin: float
+) -> bool:
+    """归一化点换算到像素后,是否落在控件框外扩 margin 像素的范围内。"""
+    x1, y1, x2, y2 = node.bounds
+    px, py = point_px
+    return x1 - margin <= px <= x2 + margin and y1 - margin <= py <= y2 + margin
 
 
 @dataclass(frozen=True)
@@ -86,8 +104,9 @@ class Observation:
         返回 ``(point, node)``：
 
         - 点已经落在某个可点控件内 → 原样返回该点，``node`` 是命中的控件；
-        - 点在半径内偏离某个可点控件中心 → 返回该控件中心，``node`` 是它；
-        - 半径内没有可点控件，或这帧没有节点 → 原样返回，``node`` 为 ``None``。
+        - 点在半径内、且满足吸附条件（框外扩 ≤8px，或明显比次近控件更近）
+          → 返回该控件中心，``node`` 是它；
+        - 否则 → 原样返回，``node`` 为 ``None``（调用方据此记 click_off_target）。
         """
         if len(point) != 2:
             return (float(point[0]), float(point[1])), None  # type: ignore[index]
@@ -100,17 +119,30 @@ class Observation:
             if node.contains((px, py), self.screen_size):
                 return (px, py), node
 
-        # 2) 否则找半径内最近的可点控件中心
-        best: UiNode | None = None
-        best_distance = float("inf")
+        width, height = self.screen_size
+        if width <= 0 or height <= 0:
+            return (px, py), None
+        point_px = (px / GRID * width, py / GRID * height)
+
+        # 2) 半径内按中心距离排序，判断"最近"是否足够可信
+        candidates: list[tuple[float, UiNode]] = []
         for node in self.actionable_nodes:
             distance = node.distance_to((px, py), self.screen_size)
-            if distance <= radius and distance < best_distance:
-                best, best_distance = node, distance
-        if best is None:
+            if distance <= radius:
+                candidates.append((distance, node))
+        if not candidates:
             return (px, py), None
-        cx, cy = best.center(self.screen_size)
-        return (float(cx), float(cy)), best
+        candidates.sort(key=lambda item: item[0])
+        nearest_distance, nearest = candidates[0]
+        second_distance = candidates[1][0] if len(candidates) > 1 else float("inf")
+
+        near_edge = _within_expanded_bounds(nearest, point_px, SNAP_OUTSIDE_MARGIN_PX)
+        dominant = nearest_distance <= second_distance * SNAP_DOMINANCE_RATIO
+        if not (near_edge or dominant):
+            return (px, py), None
+
+        cx, cy = nearest.center(self.screen_size)
+        return (float(cx), float(cy)), nearest
 
 
 def build_observation(
