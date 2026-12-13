@@ -90,3 +90,48 @@ def test_signature_ignores_focus_but_tracks_content():
     assert nodes_signature([base]) == nodes_signature([focused])
     assert nodes_signature([base]) != nodes_signature([other])
     assert nodes_signature([]) == ""
+
+
+def test_nodes_from_rows_accepts_ten_column_rows_with_hint():
+    nodes = nodes_from_rows([
+        "\t\tphone\tEditText\t100\t400\t900\t500\tedit\t请输入手机号",
+        "\t\tsearch\tEditText\t100\t600\t900\t700\tedit,focus",
+    ], screen=(1000, 1000))
+    assert len(nodes) == 2
+    assert nodes[0].hint == "请输入手机号"
+    assert nodes[0].label == "请输入手机号"
+    assert nodes[1].hint == ""
+
+
+def test_node_state_flags_parse_from_rows_and_elements():
+    (switch,) = nodes_from_rows([
+        "WLAN\t\tswitch_widget\tSwitch\t100\t200\t900\t300\tclick,checked",
+    ], screen=(1000, 1000))
+    assert switch.checked and switch.enabled
+
+    node = node_from_element({
+        "text": "深色主题", "bounds": (100, 200, 900, 300),
+        "flags": "click,selected,disabled",
+    })
+    assert node.selected and not node.enabled and not node.actionable
+
+
+def test_hint_renders_only_when_present():
+    empty = UiNode(hint="搜索", bounds=(100, 400, 900, 500), editable=True)
+    line = empty.to_line((1000, 1000))
+    assert 'hint="搜索"' in line
+    assert "edit" in line.split("flags=")[-1]
+
+    node = UiNode(text="设置", bounds=(100, 200, 900, 300))
+    assert "hint=" not in node.to_line((1000, 1000))
+
+
+def test_password_node_hides_hint_and_state():
+    node = UiNode(hint="密码", password=True)
+    assert node.hint == ""
+
+
+def test_signature_tracks_checked_state():
+    off = UiNode(text="WLAN", bounds=(0, 0, 100, 100), clickable=True)
+    on = UiNode(text="WLAN", bounds=(0, 0, 100, 100), clickable=True, checked=True)
+    assert nodes_signature([off]) != nodes_signature([on])

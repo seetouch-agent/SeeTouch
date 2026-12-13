@@ -241,6 +241,10 @@ class NativeAndroidController:
                 "editable": node.editable,
                 "focused": node.focused,
                 "password": node.password,
+                "hint": node.hint,
+                "checked": node.checked,
+                "selected": node.selected,
+                "enabled": node.enabled,
             }
             for node in nodes[:limit]
         ]

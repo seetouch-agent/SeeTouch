@@ -330,6 +330,10 @@ class AndroidController:
                 "focused": node.focused,
                 "password": node.password,
                 "package": node.package,
+                "hint": node.hint,
+                "checked": node.checked,
+                "selected": node.selected,
+                "enabled": node.enabled,
             }
             for node in nodes
         ]

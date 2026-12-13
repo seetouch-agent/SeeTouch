@@ -51,11 +51,18 @@ class UiNode:
     focused: bool = False
     package: str = ""
     password: bool = False
+    # 空输入框的占位提示(设备层 hintText);密码框恒为空。
+    hint: str = ""
+    # 控件状态:开关/复选框是否勾选、列表项是否选中、是否可用。
+    checked: bool = False
+    selected: bool = False
+    enabled: bool = True
 
     def __post_init__(self) -> None:
         if self.password:
             object.__setattr__(self, "text", "")
             object.__setattr__(self, "desc", "")
+            object.__setattr__(self, "hint", "")
 
     # ------------------------------------------------ 派生属性
 
@@ -70,12 +77,16 @@ class UiNode:
     @property
     def label(self) -> str:
         """最像"用户看到的文字"的那个字段。"""
-        return self.text or self.desc or self.resource or self.cls
+        return self.text or self.desc or self.hint or self.resource or self.cls
 
     @property
     def actionable(self) -> bool:
-        """值得让模型瞄准的节点：可点、可滚、可编辑。"""
-        return not self.password and (self.clickable or self.scrollable or self.editable)
+        """值得让模型瞄准的节点：启用且可点、可滚、可编辑。"""
+        return (
+            not self.password
+            and self.enabled
+            and (self.clickable or self.scrollable or self.editable)
+        )
 
     def center(self, screen: tuple[int, int]) -> tuple[int, int]:
         x1, y1, x2, y2 = self.bounds
@@ -114,11 +125,20 @@ class UiNode:
             flags.append("focus")
         if self.password:
             flags.append("password")
+        if self.checked:
+            flags.append("checked")
+        if self.selected:
+            flags.append("selected")
+        if not self.enabled:
+            flags.append("disabled")
         resource = self.resource.rsplit("/", 1)[-1]
         klass = self.cls.rsplit(".", 1)[-1]
         x1, y1, x2, y2 = self.bounds
+        # hint 只在非空时出现,避免给每行都加一个空属性。
+        hint_attr = f'hint="{self.hint}" ' if self.hint else ""
         return (
             f'- text="{self.text}" desc="{self.desc}" id="{resource}" '
+            f'{hint_attr}'
             f'class="{klass}" center=[{cx},{cy}] bounds=[{x1},{y1},{x2},{y2}] '
             f'flags={",".join(flags) or "-"}'
         )
@@ -126,8 +146,16 @@ class UiNode:
     def stable_key(self) -> str:
         """用于界面签名：只保留"用户能看到的差异"，忽略焦点等瞬时抖动。"""
         x1, y1, x2, y2 = self.bounds
-        key = f"{self.text}|{self.desc}|{self.resource}|{x1},{y1},{x2},{y2}"
-        return key + ("|password" if self.password else "")
+        key = f"{self.text}|{self.desc}|{self.hint}|{self.resource}|{x1},{y1},{x2},{y2}"
+        if self.password:
+            key += "|password"
+        if self.checked:
+            key += "|checked"
+        if self.selected:
+            key += "|selected"
+        if not self.enabled:
+            key += "|disabled"
+        return key
 
 
 # ---------------------------------------------------------------- 构造
@@ -205,6 +233,10 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
         focused=_as_bool(element.get("focused")) or "focus" in flags,
         package=str(element.get("package") or "").strip(),
         password=password,
+        hint="" if password else _clean_text(element.get("hint") or element.get("hint_text")),
+        checked=_as_bool(element.get("checked")) or "checked" in flags,
+        selected=_as_bool(element.get("selected")) or "selected" in flags,
+        enabled=_as_bool(element.get("enabled"), True) and "disabled" not in flags,
     )
 
 
@@ -227,7 +259,7 @@ def nodes_from_elements(
             continue
         if node.width <= 0 or node.height <= 0:
             continue
-        if skip_empty and not (node.text or node.desc or node.actionable or node.password):
+        if skip_empty and not (node.text or node.desc or node.hint or node.actionable or node.password):
             continue
         key = node.to_line(screen)
         if key in seen:
@@ -240,20 +272,26 @@ def nodes_from_elements(
 
 
 def nodes_from_rows(rows: Iterable[str], *, screen: tuple[int, int] = (0, 0)) -> list[UiNode]:
-    """端内 ``uiNodes()`` 的 ``text\\tdesc\\tid\\tclass\\tleft\\ttop\\tright\\tbottom\\tflags`` 行。"""
+    """端内 ``uiNodes()`` 的行。
+
+    旧格式 9 列 ``text\\tdesc\\tid\\tclass\\tleft\\ttop\\tright\\tbottom\\tflags``;
+    新格式在第 10 列追加 ``hint``(空输入框的占位提示)。两种都接受,
+    这样新旧 APK 与 PC 端可以混跑。
+    """
     elements: list[dict[str, Any]] = []
     for row in rows:
         parts = str(row).split("\t")
-        if len(parts) != 9:
+        if len(parts) not in (9, 10):
             continue
-        text, desc, resource, klass, left, top, right, bottom, flags = parts
+        text, desc, resource, klass, left, top, right, bottom, flags = parts[:9]
+        hint = parts[9] if len(parts) == 10 else ""
         try:
             bounds = (int(left), int(top), int(right), int(bottom))
         except ValueError:
             continue
         elements.append({
             "text": text, "desc": desc, "resource": resource, "class": klass,
-            "bounds": bounds, "flags": flags,
+            "bounds": bounds, "flags": flags, "hint": hint,
         })
     return nodes_from_elements(elements, screen=screen)
 
@@ -289,6 +327,9 @@ def nodes_from_xml(xml_text: str, *, screen: tuple[int, int] = (0, 0), limit: in
             "flags": ",".join(flags),
             "editable": klass.endswith("EditText") or node.get("editable") == "true",
             "package": node.get("package") or "",
+            "checked": node.get("checked") == "true",
+            "selected": node.get("selected") == "true",
+            "enabled": node.get("enabled") != "false",
         })
         if len(elements) >= limit * 3:
             break
