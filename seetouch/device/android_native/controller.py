@@ -167,6 +167,22 @@ class NativeAndroidController:
         if not self._action("typeText", text):
             raise DeviceError("type_text failed: no focused editable field")
 
+    def press_enter(self) -> None:
+        """在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。"""
+        if not self._action("pressEnter"):
+            raise DeviceError("press_enter failed: no focused editable field")
+
+    def ime_visible(self) -> bool | None:
+        """软键盘是否可见;经 Bridge 读无障碍窗口列表,失败时返回 None。"""
+        try:
+            probe = getattr(self._b, "imeVisible", None)
+            if not callable(probe):
+                return None  # 旧版 Bridge 没有该方法。
+            return bool(probe())
+        except Exception as exc:
+            logger.debug("ime_visible unavailable: %s", exc)
+            return None
+
     def focused_text(self) -> str | None:
         try:
             value = self._b.focusedText()

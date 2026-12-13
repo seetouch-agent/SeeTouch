@@ -17,6 +17,7 @@ from typing import Any
 from .action import (
     ACTION_BACK,
     ACTION_CLICK,
+    ACTION_ENTER,
     ACTION_HOME,
     ACTION_LONG_PRESS,
     ACTION_SCROLL,
@@ -27,7 +28,7 @@ from .action import (
 
 # 需要观察界面前后变化的动作(有明确的即时界面反馈)
 EFFECT_OBSERVED_ACTIONS = frozenset(
-    {ACTION_CLICK, ACTION_LONG_PRESS, ACTION_SCROLL, ACTION_BACK, ACTION_HOME}
+    {ACTION_CLICK, ACTION_LONG_PRESS, ACTION_SCROLL, ACTION_BACK, ACTION_HOME, ACTION_ENTER}
 )
 
 # 执行状态
@@ -143,6 +144,11 @@ def unchanged_note(action: Action) -> str:
         return (
             "输入后未在焦点输入框读到目标文本,可能焦点不在输入框;"
             "下一步先点击输入框再输入。"
+        )
+    if action.type == ACTION_ENTER:
+        return (
+            "回车后界面无变化,可能焦点不在输入框或该输入框不支持回车提交;"
+            "下一步请重新观察,改用界面上的搜索/发送按钮。"
         )
     return "上一步动作后界面无变化。"
 

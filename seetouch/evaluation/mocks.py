@@ -175,6 +175,9 @@ class ScenarioMockDevice:
     def type_text(self, text):
         self._dispatch("TYPE", {"text": text})
 
+    def press_enter(self):
+        self._dispatch("ENTER", {})
+
     def scroll(self, start, end):
         self._dispatch("SCROLL", {"start_point": list(start), "end_point": list(end)})
 

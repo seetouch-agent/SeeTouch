@@ -40,6 +40,7 @@ from ..core.action import (
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
+    ACTION_ENTER,
     ACTION_SCROLL,
     ACTION_TYPE,
     ACTION_WAIT,
@@ -2018,6 +2019,7 @@ class Runner:
         """取这一帧的结构化观测；设备不支持时返回空观测（纯视觉链路照常工作）。"""
         width, height, rotation = self._device_screen_geometry(screenshot, raw_size)
         screen = (width, height)
+        ime_visible = self._read_ime_visible()
         read = getattr(self.device, "ui_elements", None)
         if callable(read):
             try:
@@ -2033,10 +2035,25 @@ class Runner:
                         elements=self._session.privacy.clean(elements),
                         screen_size=screen,
                         screen_rotation=rotation,
+                        ime_visible=ime_visible,
                     )
                 except Exception as exc:
                     logger.warning("observation build failed: %s", exc)
-        return Observation(screen_size=screen, screen_rotation=rotation)
+        return Observation(screen_size=screen, screen_rotation=rotation, ime_visible=ime_visible)
+
+    def _read_ime_visible(self) -> bool | None:
+        """软键盘是否可见;设备不提供时返回 None(模型仍可从截图判断)。"""
+        read = getattr(self.device, "ime_visible", None)
+        if not callable(read):
+            return None
+        try:
+            value = read()
+        except ScreenCheckRequired:
+            raise
+        except Exception as exc:
+            logger.debug("ime_visible unavailable: %s", exc)
+            return None
+        return value if isinstance(value, bool) else None
 
     def _read_focused_text(self) -> str | None:
         read = getattr(self.device, "focused_text", None)
@@ -2248,6 +2265,8 @@ class Runner:
             self.device.long_press(int(x), int(y))
         elif action.type == ACTION_TYPE:
             self.device.type_text(action.parameters["text"])
+        elif action.type == ACTION_ENTER:
+            self.device.press_enter()
         elif action.type == ACTION_SCROLL:
             start = tuple(action.parameters["start_point"])
             end = tuple(action.parameters["end_point"])

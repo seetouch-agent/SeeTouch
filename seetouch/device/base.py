@@ -69,6 +69,23 @@ class DeviceController(Protocol):
         """
         ...
 
+    def press_enter(self) -> None:
+        """在焦点输入框提交:等价于软键盘上的回车/搜索键。
+
+        用于"输入关键词后直接搜索""聊天窗口发送消息"等场景,
+        避免依赖界面上某个可能找不到的搜索按钮。没有焦点输入框时
+        应 raise DeviceError。
+        """
+        ...
+
+    def ime_visible(self) -> bool | None:
+        """软键盘(输入法)当前是否可见。
+
+        用于把"键盘已弹出/未弹出"写进观测,帮助模型决定是直接 TYPE
+        还是先 CLICK 输入框。设备无法判断时返回 None。
+        """
+        ...
+
     def scroll(
         self,
         start_norm: Tuple[int, int],
