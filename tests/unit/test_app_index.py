@@ -44,6 +44,16 @@ def test_localized_label_resolves_only_exact_unique_installed_entry():
         assert {choice.entry.package for choice in choices} == {settings.package, duplicate.package}
 
 
+def test_file_manager_localized_system_target():
+    files = AppIndexEntry("Files", "com.google.android.documentsui", ("文件",))
+    assert make_index([files]).resolve("文件管理器")[0] == files
+    other = AppIndexEntry("文件管理器", "vendor.manager")
+    assert make_index([files, other]).resolve("文件管理器")[0] == other
+    assert make_index([files, AppIndexEntry("Files", "vendor.files")]).resolve("文件管理器")[0] is None
+    assert make_index([AppIndexEntry("Files", "vendor.files")]).resolve("文件管理器")[0] is None
+    assert make_index([AppIndexEntry("Other", files.package)]).resolve("文件管理器")[0] is None
+
+
 def test_exact_match_normalized():
     index = make_index()
     entry = index.exact("qq音乐")

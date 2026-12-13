@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import hashlib
 import os
 import time
@@ -18,8 +19,9 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable
 from .app_context import AppTracker, is_desktop_package
-from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS, opens_financial_app
+from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS, opens_financial_app, unrequested_force_stop
 from ..safety.action_context import (
+    DOCUMENTS_UI_PACKAGES,
     blocked_target_label, bulk_context, has_payment_method_heading, payment_method_context, resolve_target,
     only_audience_count_changed, unverified_payment_option,
 )
@@ -1018,13 +1020,15 @@ class Runner:
                 or out.action.parameters.get("status") == "failed"
             )
             fail_reason = str(out.action.parameters.get("reason") or "").strip()
-            if (
-                out.action.type == ACTION_COMPLETE
-                and not failed
-                and self._premature_completion(task, session)
-            ):
+            missing_creation = (
+                self._target_app in DOCUMENTS_UI_PACKAGES and _requested_folder(task.instruction)
+                and not any(r.execution_success and _FOLDER_SUBMITTED in r.notes for r in session.history)
+            )
+            if not failed and (missing_creation or (
+                    out.action.type == ACTION_COMPLETE and self._premature_completion(task, session))):
                 self._completion_rejections += 1
-                note = (
+                note = ("拒绝过早完成：这次没有确认新建文件夹。打开同名旧目录不等于新建。"
+                        "如果已有同名项目，请说明冲突并停止，不要删除、覆盖或重复新建。") if missing_creation else (
                     "拒绝过早完成：该任务包含多个步骤，但还没有执行任何目标界面的"
                     "点击/输入/滚动/返回操作。请继续完成剩余步骤。"
                 )
@@ -1107,8 +1111,24 @@ class Runner:
 
         # 4. Device-grounded target/count evidence; never trust model-supplied N.
         self._approved_open_target = None
+        if out.action.type in {ACTION_HOME, ACTION_LONG_PRESS, ACTION_OPEN, ACTION_CLICK}:
+            proposed = out.action_summary or ""
+            if (out.action.type == ACTION_CLICK and point and self._observation
+                    and self._target_app == "com.android.settings"):
+                proposed += " " + " ".join(
+                    n.label for n in self._observation.nodes
+                    if n.contains(point, self._observation.screen_size) and n.clickable)
+            if unrequested_force_stop(task.instruction, proposed):
+                return self._failure_result(step, "recovery_out_of_scope",
+                                            "目标页面未能正常操作，已停止任务，未强行停止应用。")
+        documents_app = (
+            self._target_app if out.action.type == ACTION_CLICK and self._target_app in DOCUMENTS_UI_PACKAGES
+            and not self._unexpected_foreground and self._safe_current_app() == self._target_app else None
+        )
+        creating_folder = documents_app and _folder_submit(
+            _requested_folder(task.instruction), self._observation, point)
         safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type,
-                                      observation=self._observation)
+                                      observation=self._observation, source_app=documents_app, point=point)
         payment_context = {}
         payment_page = (
             out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and has_payment_method_heading(self._observation)
@@ -1516,6 +1536,9 @@ class Runner:
             revision=revision,
             dispatch_unknown=dispatch_unknown,
         )
+        if (creating_folder and success and action_result.dispatched is True
+                and action_result.effect in {EFFECT_CHANGED, EFFECT_VERIFIED}):
+            notes.append(_FOLDER_SUBMITTED)
         if intro_point is not None and success and action_result.dispatched is True:
             if self.device.bili_window_path(window_after, window_probe()) == "same":
                 session.record_interaction({"type": "ranked_video_intro", "step": step,
@@ -2713,6 +2736,27 @@ def _usage_tokens(usage: dict[str, Any] | None) -> int:
         return int(usage.get("input_tokens") or 0) + int(usage.get("output_tokens") or 0)
     except (TypeError, ValueError):
         return 0
+
+
+_FOLDER_SUBMITTED = "已在系统文件管理器确认新建指定名称的文件夹"
+
+
+def _requested_folder(instruction: str) -> str:
+    if re.search(r"已有则|已存在则|不存在.{0,4}(?:创建|新建)|若无则", instruction):
+        return ""
+    match = re.search(r"(?:新建|创建)(?:一个)?(?:名为|名称为|叫做?)\s*[‘“\"']?([^‘’“”\"'，。/]+?)[’”\"']?\s*的?文件夹", instruction)
+    return match.group(1).strip() if match else ""
+
+
+def _folder_submit(name, observation, point) -> bool:
+    if not name or not observation or not point:
+        return False
+    nodes = observation.nodes
+    return (any(n.resource.rsplit("/", 1)[-1] == "alertTitle" and
+                n.text.strip().casefold() in {"新建文件夹", "创建文件夹", "new folder"} for n in nodes)
+            and any(n.editable and not n.password and n.text == name for n in nodes)
+            and any(n.clickable and n.resource.rsplit("/", 1)[-1] == "button1"
+                    and n.contains(point, observation.screen_size) for n in nodes))
 
 
 def _instruction_is_multi_step(instruction: str) -> bool:

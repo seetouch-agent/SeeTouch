@@ -56,6 +56,20 @@ _SUMMARY_IRREVERSIBLE = {
     "发送": ("发送", "转发", "send", "forward"),
 }
 
+_AGREEMENT = re.compile(r"隐私(?:政策|协议|保护|声明)|用户(?:服务)?协议|服务(?:协议|条款)|使用条款")
+_ACCEPT = re.compile(r"(?:(?:我)?已阅读并)?(?:同意|接受)(?:并(?:继续|进入|使用))?(?:$|[《「“\"、])")
+
+
+def _accepts_agreement(label: str, screen: str, summary: str) -> bool:
+    """Require a decision for assent, not merely for viewing or declining terms."""
+    if not _AGREEMENT.search(screen):
+        return False
+    if label:
+        return any(_ACCEPT.match(part) for part in label.split())
+    # Some welcome screens have an unlabelled checkbox or clickable parent.
+    return bool(re.search(r"(?:点击|勾选|点按|选择|按下)(?:页面上的|底部的?)?[「“‘\"\s]*"
+                          r"(?:(?:我)?已阅读并)?(?:同意|接受)", summary))
+
 
 def _target_label(out: ActionOutput, ui_context: str) -> str:
     point = out.action.parameters.get("point")
@@ -76,6 +90,8 @@ def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
         return ""
     label = _target_label(out, ui_context).strip().lower()
     screen = " ".join((ui_context, out.screen_summary or "")).lower()
+    if _accepts_agreement(label, screen, out.action_summary or ""):
+        return "同意协议"
     for kind, labels in _IRREVERSIBLE_LABELS.items():
         context_hit = any(word.lower() in screen for word in _IRREVERSIBLE_CONTEXT[kind])
         if not context_hit:
@@ -232,6 +248,8 @@ class Guard:
             elif context.get("category") == "payment_method":
                 description = f"将在当前应用选择支付方式：{context['payment_method']}"
                 consequence = "仅允许本次选择；提交订单、付款或进入受限应用仍受安全检查"
+            elif self.last_assessment.reason == "同意协议":
+                consequence = "本次操作会勾选或接受当前应用的协议，请先阅读并决定是否同意"
             reply = self._request({**context, "action": out.action.type, "parameters": out.action.parameters,
                 "description": description, "risk_source": self.last_assessment.source,
                 "risk_reason": self.last_assessment.reason,

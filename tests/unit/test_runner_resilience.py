@@ -27,6 +27,28 @@ def _complete():
     )
 
 
+def test_unrequested_force_stop_recovery_stops_before_navigation(tmp_path):
+    for action in [Action("HOME"), Action("LONG_PRESS", {"point": [500, 782]}),
+                   Action("OPEN", {"app_name": "设置"})]:
+        reasoner = MagicMock()
+        reasoner.predict.return_value = ActionOutput(
+            action=action, action_summary="进入应用信息强制停止地图，再重新启动以恢复界面。")
+        device = _device()
+        result = Runner(device, reasoner, runs_dir=tmp_path).run(
+            Task("打开地图，搜索上海虹桥火车站，查看驾车路线", task_id="map-" + action.type))
+        assert not result.completed and result.aborted_reason == "recovery_out_of_scope"
+        device.home.assert_not_called()
+        device.long_press.assert_not_called()
+        device.open_app.assert_not_called()
+
+
+def test_force_stop_requires_explicit_task():
+    from seetouch.safety.policy import unrequested_force_stop
+    assert not unrequested_force_stop("请强行停止测试应用", "点击强制停止")
+    assert unrequested_force_stop("不要强停应用", "进入设置以强制关闭应用")
+    assert not unrequested_force_stop("查询系统版本", "打开设置")
+
+
 def test_task_timeout_is_terminal_and_classified(tmp_path):
     reasoner = MagicMock()
     runner = Runner(

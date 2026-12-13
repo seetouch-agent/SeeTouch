@@ -139,6 +139,20 @@ def test_user_rejection_with_note_redirects_instead_of_aborting(tmp_path):
     assert not any(e.get("type") == "user_denied" for e in events)
 
 
+def test_lawnchair_desktop_does_not_claim_weather_target(tmp_path):
+    d = device()
+    runner = Runner(d, Mock(), runs_dir=tmp_path)
+    runner.start(Task("打开墨迹天气，查询上海明天的天气"))
+    d.current_app.return_value = "app.lawnchair"
+    runner._observe_app(runner.session, 1)
+    assert runner._target_app is None
+
+    d.current_app.return_value = "com.moji.mjweather"
+    runner._observe_app(runner.session, 2)
+    assert runner._target_app == "com.moji.mjweather"
+    assert runner._unexpected_foreground is None
+
+
 def test_unexpected_foreground_is_reported_to_model(tmp_path):
     """#92：未批准的第三方前台不硬接管，而是明确告知模型，由模型决定返回/继续。"""
     d = device()

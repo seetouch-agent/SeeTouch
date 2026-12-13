@@ -93,6 +93,45 @@ def test_visible_hint_is_separate_from_identical_entered_text_and_passwords():
     assert "ai外网" not in secret.to_line((1080, 1920))
 
 
+def test_native_checkbox_and_disabled_button_change_observation():
+    from seetouch.device.android_native.controller import NativeAndroidController
+    from seetouch.harness.observation import build_observation
+
+    class Bridge:
+        def uiNodes(self):
+            return self.rows
+
+    class Device:
+        _b = Bridge()
+        def refresh_screen_geometry(self):
+            return (440, 782, 0)
+
+    device = Device()
+    def observe(box, button):
+        device._b.rows = [
+            f"\t\tagreement\tCheckBox\t12\t400\t48\t436\t{box}",
+            f"同意\t\tsubmit\tButton\t40\t460\t400\t530\t{button}",
+        ]
+        return build_observation(elements=NativeAndroidController.ui_elements(device), screen_size=(440, 782))
+
+    before = observe("unchecked", "click,disabled")
+    after = observe("checked", "click")
+    assert before.nodes[0].checked is False and after.nodes[0].checked is True
+    assert not before.nodes[1].actionable and after.nodes[1].actionable
+    assert "flags=unchecked" in before.render() and "flags=disabled" in before.render()
+    assert "flags=checked" in after.render() and "flags=click" in after.render()
+    assert before.signature != observe("checked", "click,disabled").signature
+    assert before.signature != observe("unchecked", "click").signature
+
+
+def test_selected_state_is_distinct_from_focus_and_check_state():
+    row = "城市\t\ttab\tTextView\t0\t0\t200\t40\tclick"
+    normal, focused, selected = [nodes_from_rows([row + flag])[0] for flag in ("", ",focus", ",selected")]
+    assert normal.checked is None and selected.checked is None
+    assert normal.stable_key() == focused.stable_key() != selected.stable_key()
+    assert "flags=click,selected" in selected.to_line((440, 782))
+
+
 def test_render_nodes_keeps_legacy_line_format():
     node = UiNode(text="设置", bounds=(100, 200, 900, 300), clickable=True)
     line = node.to_line((1000, 1000))

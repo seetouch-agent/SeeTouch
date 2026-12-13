@@ -57,12 +57,17 @@ class UiNode:
     result_role: str = ""
     result_title: str = ""
     result_list_start: bool = False
+    checked: bool | None = None  # None means no check state was exposed.
+    selected: bool = False
+    enabled: bool = True
 
     def __post_init__(self) -> None:
         if self.password:
             object.__setattr__(self, "text", "")
             object.__setattr__(self, "desc", "")
             object.__setattr__(self, "shown_hint", "")
+            object.__setattr__(self, "checked", None)
+            object.__setattr__(self, "selected", False)
         if not self.result_role and not self.result_title and not self.result_list_start:
             return
         if not _valid_result(self):
@@ -88,7 +93,7 @@ class UiNode:
     @property
     def actionable(self) -> bool:
         """值得让模型瞄准的节点：可点、可滚、可编辑。"""
-        return not self.password and (self.clickable or self.scrollable or self.editable)
+        return self.enabled and not self.password and (self.clickable or self.scrollable or self.editable)
 
     def center(self, screen: tuple[int, int]) -> tuple[int, int]:
         x1, y1, x2, y2 = self.bounds
@@ -113,11 +118,21 @@ class UiNode:
         cx, cy = self.center(screen)
         return ((float(point[0]) - cx) ** 2 + (float(point[1]) - cy) ** 2) ** 0.5
 
+    def _state_flags(self) -> list[str]:
+        flags = []
+        if self.checked is not None:
+            flags.append("checked" if self.checked else "unchecked")
+        if self.selected:
+            flags.append("selected")
+        if not self.enabled:
+            flags.append("disabled")
+        return flags
+
     def to_line(self, screen: tuple[int, int]) -> str:
         """渲染成一行紧凑文本，格式与既有 ``ui_context`` 保持兼容。"""
         cx, cy = self.center(screen)
         flags = []
-        if self.clickable:
+        if self.clickable and self.enabled:
             flags.append("click")
         if self.scrollable:
             flags.append("scroll")
@@ -127,6 +142,7 @@ class UiNode:
             flags.append("focus")
         if self.password:
             flags.append("password")
+        flags.extend(self._state_flags())
         resource = self.resource.rsplit("/", 1)[-1]
         klass = self.cls.rsplit(".", 1)[-1]
         x1, y1, x2, y2 = self.bounds
@@ -141,7 +157,7 @@ class UiNode:
         """用于界面签名：只保留"用户能看到的差异"，忽略焦点等瞬时抖动。"""
         x1, y1, x2, y2 = self.bounds
         key = f"{self.text}|{self.desc}|{self.resource}|{x1},{y1},{x2},{y2}"
-        return key + ("|password" if self.password else "")
+        return key + ("|password" if self.password else "") + "".join("|" + flag for flag in self._state_flags())
 
 
 # ---------------------------------------------------------------- 构造
@@ -224,6 +240,11 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
     password = is_password_element(element)
     cls = str(element.get("class") or element.get("cls") or "")
     editable = _as_bool(element.get("editable")) or "edit" in flags or cls.endswith("EditText")
+    checked = None
+    if "checked" in flags or "unchecked" in flags:
+        checked = "checked" in flags
+    elif element.get("checked") is not None and _as_bool(element.get("checkable"), True):
+        checked = _as_bool(element["checked"])
     text = "" if password else _clean_text(element.get("text"))
     shown_hint = ""
     if editable and not password:
@@ -248,6 +269,9 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
         scrollable=_as_bool(element.get("scrollable")) or "scroll" in flags,
         editable=editable,
         focused=_as_bool(element.get("focused")) or "focus" in flags,
+        checked=checked,
+        selected=_as_bool(element.get("selected")) or "selected" in flags,
+        enabled=_as_bool(element.get("enabled"), True) and "disabled" not in flags,
         package=str(element.get("package") or "").strip(),
         password=password,
         result_role=element.get("result_role", "") if not password else "",
@@ -275,7 +299,8 @@ def nodes_from_elements(
             continue
         if node.width <= 0 or node.height <= 0:
             continue
-        if skip_empty and not (node.text or node.desc or node.actionable or node.password):
+        if skip_empty and not (node.text or node.desc or node.actionable or node.password
+                               or node.checked is not None or node.selected or (node.clickable and not node.enabled)):
             continue
         key = node.to_line(screen)
         if key in seen:
@@ -347,6 +372,10 @@ def nodes_from_xml(xml_text: str, *, screen: tuple[int, int] = (0, 0), limit: in
             "bounds": node.get("bounds") or "",
             "flags": ",".join(flags),
             "editable": klass.endswith("EditText") or node.get("editable") == "true",
+            "checkable": node.get("checkable") == "true",
+            "checked": node.get("checked"),
+            "selected": node.get("selected") == "true",
+            "enabled": node.get("enabled") != "false",
             "package": node.get("package") or "",
         })
         if len(elements) >= limit * 3:

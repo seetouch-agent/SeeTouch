@@ -42,6 +42,26 @@ def test_generic_confirmation_text_alone_is_not_a_risk():
     assert not action_is_sensitive(_output(action_summary="点击确定按钮", screen_summary="筛选设置页"))
 
 
+@pytest.mark.parametrize("label", ["同意并进入", "同意并继续", "同意", "我已阅读并同意《用户协议》"])
+def test_onboarding_consent_requires_explicit_choice(label):
+    ui = f'- text="{label}" desc="" center=[100,100] flags=click\n- text="隐私政策"'
+    requests = []
+    guard = Guard(request_fn=lambda request: requests.append(request) or False)
+    out = _output(action_summary="点击按钮", risk="low")
+    assert guard.needs_confirmation(Task("查天气"), out, ui_context=ui)
+    assert not guard.ask(out)
+    assert "协议" in requests[0]["consequences"]
+
+
+def test_agreement_checkbox_and_decline_or_read():
+    out = _output(action_summary="勾选“我已阅读并同意”复选框", screen_summary="用户协议与隐私政策")
+    assert assess_action(out).required
+    for label in ("不同意", "暂不接受", "查看用户协议", "取消"):
+        ui = f'- text="{label}" desc="" center=[100,100] flags=click\n- text="隐私政策"'
+        assert not assess_action(_output(action_summary="点击" + label), ui).required
+    assert not assess_action(_output(action_summary="点击同意", screen_summary="加入群聊")).required
+
+
 def test_action_not_sensitive_when_complete():
     assert not action_is_sensitive(_output(action_type=ACTION_COMPLETE, action_summary="任务完成"))
 

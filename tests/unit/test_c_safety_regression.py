@@ -183,6 +183,22 @@ def test_browsing_is_not_credential_screen():
     assert CredentialRedactor().text("任务 123456 完成") == "任务 123456 完成"
 
 
+def test_qr_login_requires_takeover_before_any_input():
+    code = {"content-desc": "二维码"}
+    for alternative in ("其他方式登录", "其他登录方式", "切换登录方式"):
+        assert credential_screen_reason([code, {"text": alternative}]) == "需要用户完成登录"
+    assert credential_screen_reason([{"text": "扫码登录", "hint": "其他登录方式"}]) == "需要用户完成登录"
+    for prompt in ("请扫码登录", "请使用手机淘宝扫描二维码登录。"):
+        assert credential_screen_reason([{"text": prompt}]) == "需要用户完成登录"
+    assert credential_screen_reason([code, {"text": "其他方式登录"}, {"password": "true"}]) == "检测到密码输入，请手动完成"
+
+
+def test_ordinary_qr_code_login_links_and_articles_do_not_trigger_takeover():
+    for labels in (("二维码",), ("二维码", "登录"), ("扫码登录",),
+                   ("如何扫码登录", "其他登录方式"), ("二维码", "切换登录方式教程"), ("请扫码登录的常见问题",)):
+        assert credential_screen_reason([{"text": label} for label in labels]) is None
+
+
 @pytest.mark.parametrize("label", ["生物识别和密码", "指纹解锁", "面容识别", "使用指纹验证设置",
     "开启指纹验证", "Fingerprint unlock", "Face ID & Passcode", "Use fingerprint to verify settings"])
 def test_biometric_settings_menu_does_not_request_takeover(label):

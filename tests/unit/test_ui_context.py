@@ -135,6 +135,37 @@ def test_parse_error_feedback_enters_history(tmp_path):
     assert any("not json at all" in note for note in record.notes)
 
 
+def test_files_existing_directory_does_not_prove_creation(tmp_path):
+    device = MagicMock()
+    device.screenshot.return_value = Image.new("RGB", (100, 200))
+    device.current_app.return_value = "com.google.android.documentsui"
+    reasoner = MagicMock()
+    reasoner.predict.side_effect = [
+        ActionOutput(action=Action(ACTION_CLICK, {"point": [500, 362]}), action_summary="打开同名目录"),
+        ActionOutput(action=Action(ACTION_COMPLETE)), ActionOutput(action=Action(ACTION_COMPLETE)),
+    ]
+    result = Runner(device, reasoner, runs_dir=tmp_path).run(
+        Task("在下载目录新建名为‘项目演示资料’的文件夹，然后打开这个新文件夹。", task_id="stale-folder"))
+    assert not result.completed and result.aborted_reason == "premature_completion"
+
+
+def test_files_create_dialog_needs_matching_name_and_positive_button():
+    from seetouch.core.runner import _requested_folder, _folder_submit
+    from seetouch.harness.observation import build_observation
+    dialog = build_observation(elements=[
+        {"resource": "android:id/alertTitle", "text": "New folder", "bounds": [0, 700, 1080, 900]},
+        {"resource": "android:id/text1", "class": "android.widget.EditText", "text": "项目演示资料",
+         "bounds": [80, 900, 1000, 1090]},
+        {"resource": "android:id/button1", "clickable": True, "text": "OK", "bounds": [800, 1125, 968, 1251]},
+    ], screen_size=(1080, 1920))
+    name = _requested_folder("在下载目录新建名为‘项目演示资料’的文件夹，然后打开这个新文件夹。")
+    assert name == "项目演示资料"
+    assert _folder_submit(name, dialog, [819, 619])
+    assert not _folder_submit(name, dialog, [628, 619])
+    assert not _folder_submit("其他目录", dialog, [819, 619])
+    assert not _requested_folder("打开名为‘项目演示资料’的文件夹")
+
+
 def test_multi_step_task_rejects_completion_right_after_open(tmp_path):
     outputs = [
         ActionOutput(action=Action(type="OPEN", parameters={"app_name": "设置"})),

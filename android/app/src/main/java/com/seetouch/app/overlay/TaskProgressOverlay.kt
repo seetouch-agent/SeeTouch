@@ -134,11 +134,13 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
     }
     fun render(state: TaskUiState) {
         if (closed) return
-        if (lastState.taskGeneration != state.taskGeneration) expanded = false
+        val sameTask = lastState.taskGeneration == state.taskGeneration
+        if (!sameTask) expanded = false
         lastState = state
         handler.removeCallbacks(finishHide); handler.removeCallbacks(tick)
         if (state.status == TaskStatus.IDLE || (state.taskGeneration == 0L && !state.workerActive)) { hide(); return }
         val display = TaskProgressDisplay.from(state)
+        if (!visibility.acceptsProgress(display.active, sameTask)) { hide(); return }
         val pending = display.confirmation
         val question = state.pendingQuestion
         title.text = display.title

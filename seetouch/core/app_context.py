@@ -39,6 +39,7 @@ _LAUNCHER_PACKAGES = frozenset({
     "com.bbk.launcher2",
     "com.sec.android.app.launcher",
     "com.teslacoilsw.launcher",
+    "app.lawnchair",
 })
 
 

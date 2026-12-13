@@ -54,7 +54,44 @@ def _recipient_count(ui: str) -> int | None:
     return count
 
 
-def bulk_context(task: str, summary: str, ui: str, action: str, *, observation: Observation | None = None) -> dict:
+DOCUMENTS_UI_PACKAGES = {"com.android.documentsui", "com.google.android.documentsui"}
+
+
+def _new_folder_click(observation: Observation, point, source_app: str, context: str) -> bool:
+    # DocumentsUI puts “Select all” beside “New folder”. The latter may be a
+    # non-clickable TextView inside a clickable menu row.
+    if (not isinstance(point, (list, tuple)) or len(point) != 2
+            or not all(isinstance(v, (int, float)) and 0 <= v <= 1000 for v in point)
+            or min(observation.screen_size) <= 0
+            or (observation.foreground and observation.foreground != source_app)
+            or any(n.package and n.package != source_app for n in observation.nodes)):
+        return False
+    # Check the full observation as the prompt may be truncated. Conflicting
+    # or zero counts also produce count=None and must not open this exception.
+    # A menu toggle's checked/selected metadata is not a recipient count or label.
+    context = re.sub(r"(?m)^(\- text=.*? bounds=\[.*?\].*?) flags=[a-z,-]+$", r"\1", context)
+    evidence = context + "\n" + "\n".join(f"{n.text} {n.desc} {n.resource}" for n in observation.nodes)
+    if bulk_intent(evidence) or re.search(
+            r"发送|转发|分享|收件|接收人|联系人|已选|已勾选|多选|send|forward|share|recipient|contact|selected|\bchecked\b",
+            evidence, re.I):
+        return False
+    if not any(v.strip().casefold() in {"全选", "select all"}
+               for n in observation.nodes for v in (n.text, n.desc)):
+        return False
+    hits = [n for n in observation.nodes if n.contains(point, observation.screen_size)]
+    row = min((n for n in hits if n.clickable), key=lambda n: n.width * n.height, default=None)
+    if not row:
+        return False
+    left, top, right, bottom = row.bounds
+    members = [n for n in observation.nodes if left <= n.bounds[0] and n.bounds[2] <= right
+               and top <= n.bounds[1] and n.bounds[3] <= bottom]
+    labels = {v.strip().casefold() for n in hits + members for v in (n.text, n.desc) if v.strip()}
+    return (not any(n.editable or n.password for n in hits + members)
+            and labels in ({"新建文件夹"}, {"new folder"}))
+
+
+def bulk_context(task: str, summary: str, ui: str, action: str, *, observation: Observation | None = None,
+                 source_app: str | None = None, point=None) -> dict:
     if action not in {"CLICK", "LONG_PRESS", "TYPE"}:
         return {}
     count = _recipient_count(ui)
@@ -66,7 +103,11 @@ def bulk_context(task: str, summary: str, ui: str, action: str, *, observation: 
         if field and field.editable and not field.password and not recipient_ui:
             return {}
     multiselect = _selection_controls(ui)
-    bulk = bulk_intent(task + " " + summary + " " + ui) or multiselect or (count is not None and count > 1)
+    context = task + " " + summary + " " + ui
+    if (action == "CLICK" and multiselect and count is None and observation
+            and source_app in DOCUMENTS_UI_PACKAGES and _new_folder_click(observation, point, source_app, context)):
+        return {}
+    bulk = bulk_intent(context) or multiselect or (count is not None and count > 1)
     if not bulk:
         return {}
     # 只有“发送/转发类动作”或明确的“多选/全选”界面才算群发；

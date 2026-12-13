@@ -76,6 +76,7 @@ internal object ScreenSafetyScanner {
         val startedDuring = launch()?.takeIf { now() < it.deadlineMs }
         var awaiting: LaunchSafetyWait? = null
         var observedOwner: String? = null
+        var rechecking: SafetyWindow? = null
         val destinationWindows = mutableSetOf<SafetyWindow>()
         var lastDestination: SafetyWindow? = null
         while (true) {
@@ -87,6 +88,8 @@ internal object ScreenSafetyScanner {
             val scope = expected ?: startedDuring
             if (scope != null && scope !== currentLaunch)
                 return WindowScan(result.window, ScreenSafety.unknown("launch_scope_changed"))
+            if (rechecking != null && (result.window != rechecking || result.inspectedWindow != rechecking))
+                return WindowScan(result.window, ScreenSafety.unknown("launch_target_changed"))
             if (scope?.target != null) {
                 if (listOfNotNull(result.inspectedWindow, result.window).any {
                         it != scope.source && (it.owner != scope.target || it.id < 0)
@@ -137,7 +140,19 @@ internal object ScreenSafetyScanner {
                 if (currentLaunch.target == null && owner != null) observedOwner = owner
             }
             val baseline = delays.getOrNull(retries++)
-            val budget = awaiting?.let { it.deadlineMs - time }
+            // A launcher without an identifiable icon has a shorter discovery budget.
+            // Once a destination is bound, let a loading list finish in that same
+            // window only, capped by the existing identified-app launch deadline.
+            val budget = awaiting?.let { waitScope ->
+                val remaining = waitScope.deadlineMs - time
+                val window = result.window
+                if (remaining <= 0 && waitScope.target == null && window != null && window.id >= 0 &&
+                    window == result.inspectedWindow && window.owner == observedOwner &&
+                    window.owner != waitScope.source?.owner && result.safety.unknownCause == "missing_child") {
+                    rechecking = window
+                    remaining + LaunchSafetyWait.windowMs(window.owner) - LaunchSafetyWait.windowMs(null)
+                } else remaining
+            }
             val delay = if (budget == null) baseline ?: 0L else minOf(baseline ?: 800L, budget)
             if (delay <= 0) return result
             wait(delay)
@@ -145,7 +160,8 @@ internal object ScreenSafetyScanner {
     }
 
     fun <T : Any> inspect(root: T?, read: (T) -> SensitiveScreenDetector.Node,
-                         children: (T) -> List<T?>, maxNodes: Int = 400, maxDepth: Int = 30): ScreenSafety {
+                         children: (T) -> List<T?>, maxNodes: Int = 400, maxDepth: Int = 30,
+                         refreshMissingParent: (T) -> Boolean = { false }): ScreenSafety {
         if (root == null) return ScreenSafety.unknown("no_root")
         return try {
             val stack = ArrayDeque<Pair<T, Int>>()
@@ -155,10 +171,23 @@ internal object ScreenSafetyScanner {
                 val (node, depth) = stack.removeLast()
                 if (nodes.size >= maxNodes) return ScreenSafety.unknown("node_limit")
                 if (depth > maxDepth) return ScreenSafety.unknown("depth_limit")
-                val data = read(node)
+                var data = read(node)
                 if (data.password) return ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON)
+                var kids = children(node)
+                // A loading list can detach a child while the parent's cached count
+                // still includes it. Refresh the same parent once, never skip holes.
+                if (kids.any { it == null }) {
+                    if (!refreshMissingParent(node)) return ScreenSafety.unknown("missing_child")
+                    val fresh = read(node)
+                    if (fresh.password) return ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON)
+                    if (fresh != data) {
+                        SensitiveScreenDetector.reason(nodes + data)?.let { return ScreenSafety("sensitive", it) }
+                        data = fresh
+                    }
+                    kids = children(node)
+                }
                 nodes.add(data)
-                for (child in children(node)) {
+                for (child in kids) {
                     if (child == null) return ScreenSafety.unknown("missing_child")
                     stack.add(child to depth + 1)
                     if (stack.size + nodes.size > maxNodes) return ScreenSafety.unknown("node_limit")

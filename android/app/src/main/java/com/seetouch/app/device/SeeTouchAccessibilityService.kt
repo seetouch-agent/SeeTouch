@@ -327,12 +327,15 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
-                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || password) {
+                val checked = node.isChecked.takeIf { it || node.isCheckable }
+                val selected = node.isSelected
+                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || password ||
+                    checked != null || selected) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
                         val flags = UiNodeFlags.encode(clickable, scrollable, editable,
-                            node.isFocused, password, showingHint)
+                            node.isFocused, password, showingHint, checked, selected, node.isEnabled)
                         val line = listOf(
                             text, desc, id, node.className?.toString()?.substringAfterLast('.') ?: "",
                             rect.left, rect.top, rect.right, rect.bottom, flags,
@@ -487,6 +490,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     private fun inspectActiveWindow(): WindowScan {
         var window: SafetyWindow? = null
+        var firstMissingParent = true
         val check = try {
             val root = rootInActiveWindow ?: return WindowScan(null, ScreenSafety.unknown("no_root"))
             val pkg = root.packageName?.toString() ?: return WindowScan(null, ScreenSafety.unknown("no_owner"))
@@ -507,7 +511,16 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                     description = if (visible && !password) label(node.contentDescription) else null,
                     hint = if (visible && !password) label(node.hintText) else null,
                 )
-            }, children = { node -> (0 until node.childCount).map { node.getChild(it) } })
+            }, children = { node -> (0 until node.childCount).map { node.getChild(it) } },
+                refreshMissingParent = { node ->
+                    val refreshed = node.refresh() && node.windowId == root.windowId && node.packageName?.toString() == pkg
+                    if (firstMissingParent) {
+                        firstMissingParent = false
+                        Log.i(TAG, "incomplete list parent=${node.className} count=${node.childCount} " +
+                            "visible=${node.isVisibleToUser} refreshed=$refreshed")
+                    }
+                    refreshed
+                })
         } catch (_: Exception) { ScreenSafety.unknown("window_read_failed") }
         return WindowScan(window, check)
     }
@@ -675,9 +688,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     private fun documentItemAt(x: Int, y: Int): AccessibilityNodeInfo? {
         val root = rootInActiveWindow ?: return null
         val pkg = root.packageName?.toString()
-        if (pkg != "com.android.documentsui" && pkg != "com.google.android.documentsui") return null
-        val row = root.findAccessibilityNodeInfosByViewId("com.android.documentsui:id/item_root")
-            .singleOrNull { it.isEnabled && it.isVisibleToUser && it.isClickable && covers(it, x, y) }
+        val row = documentRowIds(pkg).flatMap { root.findAccessibilityNodeInfosByViewId(it) }
+            .distinct().singleOrNull { it.windowId == root.windowId && it.packageName?.toString() == pkg &&
+                it.isEnabled && it.isVisibleToUser && it.isClickable && covers(it, x, y) }
             ?: return null
         // A nested control (e.g. a checkbox) owns its own hit area. Leave its
         // coordinate tap intact instead of activating the entire item.

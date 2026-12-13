@@ -182,6 +182,14 @@ class AppIndex:
             return None, [ScoredEntry(entry, 1.0, True) for entry in matches.values()]
         candidates = self.search(query)
         substrings = [c for c in candidates if c.substring]
+        # A localized launcher label can be "Files" while the request uses
+        # the generic Chinese name. Never infer a target from a package alone.
+        if not substrings and wanted in {"文件管理器", "文件管理", "文件", "filemanager", "files"}:
+            files = {entry.package: entry for entry in self._entries()
+                     if any(normalize_label(name) in {"文件", "files", "文件管理器", "filemanager"}
+                            for name in (entry.label, *entry.localized_labels))}
+            if len(files) == 1 and next(iter(files)) in {"com.android.documentsui", "com.google.android.documentsui"}:
+                return next(iter(files.values())), candidates
         if len(substrings) == 1:
             return substrings[0].entry, candidates
         return None, candidates

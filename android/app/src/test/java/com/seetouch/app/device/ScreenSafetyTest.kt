@@ -262,7 +262,37 @@ class ScreenSafetyTest {
         }
         assertEquals("launch_scope_changed", interrupted.first.safety.unknownCause)
     }
+    @Test fun unlabeledTapOnlyExtendsAnIncompleteListInOneBoundWindow() {
+        val tap = launch.copy(target = null)
+        fun afterLoad(next: WindowScan) = duringLaunch({ tap }) { t ->
+            if (t < 7400L) WindowScan(home, ScreenSafety.unknown("missing_child")) else next
+        }
+        assertEquals("clear", afterLoad(WindowScan(home, ScreenSafety("clear"))).first.safety.status)
+        assertEquals("sensitive", afterLoad(WindowScan(home, ScreenSafety("sensitive", "login"))).first.safety.status)
+        assertEquals("launch_target_changed", afterLoad(WindowScan(splash, ScreenSafety("clear"))).first.safety.unknownCause)
+        val persistent = afterLoad(WindowScan(home, ScreenSafety.unknown("missing_child")))
+        assertEquals("unknown", persistent.first.safety.status)
+        assertEquals(18000L, persistent.second)
+    }
     @Test fun missingChildIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(null))).status) }
+    @Test fun refreshedListRechecksParentAndAllChildrenOrStops() {
+        fun check(kids: List<Node?>, newPassword: Boolean = false, refreshOk: Boolean = true): String {
+            val list = Node(kids = listOf(null))
+            var refreshes = 0
+            val result = ScreenSafetyScanner.inspect(list, read = {
+                SensitiveScreenDetector.Node(it.text, it.password || (it === list && refreshes > 0 && newPassword), false)
+            }, children = { if (it === list && refreshes > 0) kids else it.kids },
+                refreshMissingParent = { refreshes++; refreshOk })
+            assertEquals(1, refreshes)
+            return result.status
+        }
+        assertEquals("clear", check(listOf(Node())))
+        assertEquals("sensitive", check(listOf(Node(), Node(password = true))))
+        assertEquals("sensitive", check(listOf(Node(text = "二维码"), Node(text = "其他方式登录"))))
+        assertEquals("sensitive", check(emptyList(), newPassword = true))
+        assertEquals("unknown", check(listOf(null)))
+        assertEquals("unknown", check(emptyList(), refreshOk = false))
+    }
     @Test fun limitIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxNodes = 1).status) }
     @Test fun depthIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxDepth = 0).status) }
     @Test fun exactLimitIsClear() { assertEquals("clear", inspect(Node(), maxNodes = 1, maxDepth = 0).status) }

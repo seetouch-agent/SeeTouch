@@ -55,4 +55,31 @@ class SensitiveScreenDetectorTest {
             SensitiveScreenDetector.Node("搜索", false, true),
             SensitiveScreenDetector.Node("登录", false, false))))
     }
+
+    @Test fun qrLoginRequiresTakeoverBeforeAnyInput() {
+        val reason = "需要用户在目标应用完成登录"
+        val code = SensitiveScreenDetector.Node("", false, false, description = "二维码")
+        for (alternative in listOf("其他方式登录", "其他登录方式", "切换登录方式")) {
+            assertEquals(reason, SensitiveScreenDetector.reason(listOf(
+                code, SensitiveScreenDetector.Node(alternative, false, false))))
+        }
+        assertEquals(reason, SensitiveScreenDetector.reason(listOf(
+            SensitiveScreenDetector.Node("扫码登录", false, false, hint = "其他登录方式"))))
+        for (prompt in listOf("请扫码登录", "请使用手机淘宝扫描二维码登录。")) {
+            assertEquals(reason, SensitiveScreenDetector.reason(listOf(
+                SensitiveScreenDetector.Node(prompt, false, false))))
+        }
+        assertEquals(ScreenSafety.PASSWORD_REASON, SensitiveScreenDetector.reason(listOf(
+            code, SensitiveScreenDetector.Node("其他方式登录", false, false),
+            SensitiveScreenDetector.Node("", true, true))))
+    }
+
+    @Test fun ordinaryQrCodeLoginLinksAndArticlesDoNotTriggerTakeover() {
+        for (labels in listOf(listOf("二维码"), listOf("二维码", "登录"), listOf("扫码登录"),
+            listOf("如何扫码登录", "其他登录方式"), listOf("二维码", "切换登录方式教程"),
+            listOf("请扫码登录的常见问题"))) {
+            assertNull(labels.toString(), SensitiveScreenDetector.reason(
+                labels.map { SensitiveScreenDetector.Node(it, false, false) }))
+        }
+    }
 }
