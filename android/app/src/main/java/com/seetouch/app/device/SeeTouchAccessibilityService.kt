@@ -148,7 +148,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     fun currentPackage(): String? =
         foregroundPackage ?: rootInActiveWindow?.packageName?.toString()
 
-    /** Compact active-window tree for model grounding (text/desc/id/bounds/flags). */
+    /** Compact active-window tree for model grounding (text/desc/id/bounds/flags/hint). */
     fun uiNodes(limit: Int = 120): Array<String> {
         val root = rootInActiveWindow ?: return emptyArray()
         val out = mutableListOf<String>()
@@ -162,21 +162,28 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             visited++
             val pkg = node.packageName?.toString() ?: ""
             if (pkg != "com.android.systemui" && pkg != packageName && node.isVisibleToUser) {
-                val text = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.text)
-                val desc = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.contentDescription)
+                val password = PasswordFields.matches(node.isPassword, node.inputType)
+                val text = if (password) "" else clean(node.text)
+                val desc = if (password) "" else clean(node.contentDescription)
+                // 空输入框的占位提示;密码框不暴露 hint。
+                val hint = if (password) "" else clean(node.hintText)
                 val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
-                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || PasswordFields.matches(node.isPassword, node.inputType)) {
+                if (text.isNotEmpty() || desc.isNotEmpty() || hint.isNotEmpty() ||
+                    clickable || scrollable || editable || password) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
                         val flags = UiNodeFlags.encode(clickable, scrollable, editable,
-                            node.isFocused, PasswordFields.matches(node.isPassword, node.inputType))
+                            node.isFocused, password,
+                            checked = node.isChecked, selected = node.isSelected,
+                            enabled = node.isEnabled)
+                        // 第 10 列是 hint;旧的 9 列行仍然兼容(见 seetouch/harness/nodes.py)。
                         val line = listOf(
                             text, desc, id, node.className?.toString()?.substringAfterLast('.') ?: "",
-                            rect.left, rect.top, rect.right, rect.bottom, flags,
+                            rect.left, rect.top, rect.right, rect.bottom, flags, hint,
                         ).joinToString("\t")
                         if (seen.add(line)) out.add(line)
                     }
