@@ -382,6 +382,26 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     /** 向当前焦点输入框写入文本(替换原内容),支持中文。 */
     fun setTextOnFocused(text: String): Boolean = withoutProgressOverlay { setUnobstructedText(text) }
 
+    /** 在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。 */
+    fun pressEnter(): Boolean = withoutProgressOverlay {
+        controlled(blockOwnUi = true) {
+            // 与 setUnobstructedText 一样在派发时重新解析焦点,不复用旧节点。
+            val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled false
+            if (!node.refresh() || !node.isEditable || !node.isFocused) return@controlled false
+            if (PasswordFields.matches(node.isPassword, node.inputType)) {
+                if (TaskController.isRunning) TaskController.requestTakeover(ScreenSafety.PASSWORD_REASON)
+                error("Sensitive focused field requires human takeover")
+            }
+            // minSdk=30,IME 回车动作恒可用。
+            node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        }
+    }
+
+    /** 软键盘(输入法)是否可见,供 Python 侧写入观测(#95)。 */
+    fun isImeVisible(): Boolean = runCatching {
+        windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+    }.getOrDefault(false)
+
     /** 读取当前焦点输入框的文本,供 Python 端校验 TYPE 是否生效。 */
     fun focusedText(): String? = controlled(blockOwnUi = true) {
         val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled null

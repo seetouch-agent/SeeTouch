@@ -107,3 +107,22 @@ def test_render_uses_node_lines():
 def test_nodes_are_immutable():
     obs = Observation(nodes=(UiNode(text="a"),))
     assert isinstance(obs.nodes, tuple)
+
+
+def test_build_observation_carries_ime_visibility():
+    obs = build_observation(
+        elements=_nodes(), screen_size=(1000, 1000), ime_visible=True,
+    )
+    assert obs.ime_visible is True
+    assert obs.render().startswith("软键盘: 已弹出")
+
+    hidden = build_observation(
+        elements=_nodes(), screen_size=(1000, 1000), ime_visible=False,
+    )
+    assert hidden.render().startswith("软键盘: 未弹出")
+
+
+def test_build_observation_ime_unknown_adds_no_header():
+    obs = build_observation(elements=_nodes(), screen_size=(1000, 1000))
+    assert obs.ime_visible is None
+    assert not obs.render().startswith("软键盘")

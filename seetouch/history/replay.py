@@ -16,7 +16,7 @@ const events = history.events || [];
 const labels = {COMPLETED:'已完成',STOPPED:'已终止',ABORTED:'任务中止',ERROR:'执行出错',
   INTERRUPTED:'执行已中断',RUNNING:'执行中',PAUSED:'已暂停',WAITING_USER:'等待回答',TAKEOVER:'人工接管中'};
 const actionLabels = {CLICK:'点击',TAP:'点击',LONG_PRESS:'长按',SCROLL:'滑动',SWIPE:'滑动',TYPE:'输入',
-  OPEN:'打开应用',OPEN_APP:'打开应用',BACK:'返回',HOME:'回到桌面',WAIT:'等待',COMPLETE:'完成',
+  ENTER:'提交输入',OPEN:'打开应用',OPEN_APP:'打开应用',BACK:'返回',HOME:'回到桌面',WAIT:'等待',COMPLETE:'完成',
   ANSWER:'返回查询结果',FAIL:'结束任务',ASK_USER:'向用户提问',TAKE_OVER:'人工接管'};
 const byId = id => document.getElementById(id);
 const value = x => x === undefined || x === null ? '' : String(x);

@@ -240,6 +240,25 @@ class AndroidController:
             # same content again into a potentially changed/focused field.
             raise DeviceError("type_text failed; manual verification required") from None
 
+    def press_enter(self) -> None:
+        """在焦点输入框按回车/搜索键,提交输入内容(#95)。"""
+        self._guard_screen()
+        try:
+            self._d.press("enter")
+        except Exception:
+            raise DeviceError("press_enter failed; no focused input or key injection rejected") from None
+
+    def ime_visible(self) -> bool | None:
+        """软键盘是否可见;解析 dumpsys input_method,失败时返回 None。"""
+        try:
+            result = self._d.shell("dumpsys input_method")
+            text = getattr(result, "output", None) or str(result)
+        except Exception as exc:
+            logger.debug("ime_visible query failed: %s", exc)
+            return None
+        match = re.search(r"m(?:Input|IsInputView)Shown=(true|false)", text)
+        return match.group(1) == "true" if match else None
+
     def focused_text(self) -> str | None:
         self._guard_screen()
         try:

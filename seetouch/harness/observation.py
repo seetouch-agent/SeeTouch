@@ -63,6 +63,9 @@ class Observation:
     signature: str = ""
     source: str = "none"
     foreground: str | None = None
+    # 软键盘(输入法)是否可见;设备无法判断时为 None。
+    # 模型据此决定"直接 TYPE"还是"先 CLICK 输入框",也用于理解 ENTER 是否有效。
+    ime_visible: bool | None = None
 
     @property
     def screen_geometry(self) -> tuple[int, int, int]:
@@ -91,7 +94,12 @@ class Observation:
     def render(self, *, limit: int = 90, max_chars: int = 6000) -> str:
         if not self.nodes:
             return ""
-        return render_nodes(self.nodes, self.screen_size, limit=limit, max_chars=max_chars)
+        body = render_nodes(self.nodes, self.screen_size, limit=limit, max_chars=max_chars)
+        if self.ime_visible is True:
+            return "软键盘: 已弹出\n" + body
+        if self.ime_visible is False:
+            return "软键盘: 未弹出\n" + body
+        return body
 
     def ground(
         self,
@@ -153,6 +161,7 @@ def build_observation(
     screen_size: tuple[int, int] = (0, 0),
     screen_rotation: int = 0,
     foreground: str | None = None,
+    ime_visible: bool | None = None,
     limit: int = 120,
 ) -> Observation:
     """从任意一种设备输出构造观测，按 ``elements → rows → xml`` 优先级取第一个可用的。"""
@@ -178,6 +187,7 @@ def build_observation(
         signature=nodes_signature(nodes) if nodes else "",
         source=source if nodes else "none",
         foreground=foreground,
+        ime_visible=ime_visible,
     )
 
 

@@ -45,6 +45,8 @@ SYSTEM_PROMPT_STATIC = """\
    - 软键盘未弹出 -> 本步应先 CLICK 该输入框,下一步再 TYPE。
    - 如果控件列表明确标出目标输入框为 edit 且有 focus,即使软键盘未弹出也可以直接 TYPE;
      不要反复点击同一个输入框。
+   - 输入完成后需要提交(搜索、发送消息)时,优先输出 ENTER,不要去找并点击界面上的搜索/发送按钮;
+     软键盘右下角的"搜索""发送""完成"键与 ENTER 等价。
 7. 进入搜索界面后,即使屏幕显示"历史搜索""搜索发现"等推荐词条与任务关键词相同或相近,也不要点击;必须用 TYPE 完整输入用户任务中要求的关键词。
 8. 在视频类应用(腾讯视频、爱奇艺等)选剧集时,要先进入完整播放/详情页再选集,而不是在搜索结果页直接点。
 9. 订票类应用(去哪儿旅行、飞猪等)选日期时,点击日历控件,标"今天"的就是当日日期。
@@ -92,7 +94,7 @@ SYSTEM_PROMPT_STATIC = """\
   "action_summary": "<根据当前截图、用户任务总结本步要执行的操作>",
   "risk": "<low|medium|high：这一步是否有不可逆后果（支付/发送/删除/授权/进入银行或支付应用）>",
   "risk_reason": "<一句话说明风险判断依据>",
-  "action": "<CLICK|LONG_PRESS|TYPE|SCROLL|OPEN|BACK|HOME|WAIT|COMPLETE|FAIL|ASK_USER|TAKE_OVER|ANSWER>",
+  "action": "<CLICK|LONG_PRESS|TYPE|ENTER|SCROLL|OPEN|BACK|HOME|WAIT|COMPLETE|FAIL|ASK_USER|TAKE_OVER|ANSWER>",
   "parameters": {{}}
 }}
 
@@ -100,6 +102,7 @@ parameters 参数规则:
 - CLICK:    {{"point":[x,y]}}
 - LONG_PRESS: {{"point":[x,y]}}    # 长按目标控件,用于唤出上下文菜单、进入应用信息等
 - TYPE:     {{"text":"要输入的文本"}}
+- ENTER:    {{}}    # 在焦点输入框按回车/搜索键提交:搜索、发送消息。TYPE 之后用它与界面上的搜索/发送按钮等价
 - SCROLL:   {{"start_point":[x1,y1],"end_point":[x2,y2]}}
 - OPEN:     {{"app_name":"应用桌面显示名(不要包名)"}}
 - BACK:     {{}}    # 系统返回键,回到上一层页面 / 关闭当前弹窗
