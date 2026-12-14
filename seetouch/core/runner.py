@@ -77,7 +77,7 @@ from ..harness.settle import (
 )
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
-from ..safety.guard import Guard
+from ..safety.guard import Guard, assess_action
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
 from ..safety.screen import inspect_screen, ScreenCheckRequired, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
 from ..safety.privacy import CREDENTIAL_INPUT
@@ -716,6 +716,7 @@ class Runner:
             if grounding.note:
                 pre_notes.append(grounding.note)
             node_assist_used = grounding.node is not None
+        click_target = grounding.node if grounding is not None else None
         self._step_trace_flags["node_assist_used"] = node_assist_used
         for problem in validate_action(out.action, self._observation):
             pre_notes.append(f"action_diagnostic: {problem}")
@@ -907,7 +908,7 @@ class Runner:
         payment_page = (
             out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and has_payment_method_heading(self._observation)
         )
-        financial_label = blocked_target_label(out, ui_context)
+        financial_label = blocked_target_label(out, ui_context, observation=self._observation, target=click_target)
         if payment_page or financial_label:
             source = self._safe_current_app()
             summary = out.action_summary or ""
@@ -917,7 +918,7 @@ class Runner:
             ):
                 return self._stopped_result(step, "policy_blocked_app")
             if source == self._target_app and not safety_context:
-                payment_context = payment_method_context(out, self._observation, source)
+                payment_context = payment_method_context(out, self._observation, source, target=click_target)
             if payment_context:
                 safety_context = payment_context
             elif (
@@ -952,7 +953,9 @@ class Runner:
         # Existing sensitive-action gate, now also covers OPEN and bulk targets.
         safety_started = time.perf_counter()
         needs_confirmation = self.guard.needs_confirmation(
-            task, out, ui_context=ui_context, context=safety_context)
+            task, out, ui_context=ui_context, context=safety_context,
+            observation=self._observation, target=click_target,
+        )
         session.phase_timings["safety"] = time.perf_counter() - safety_started
         fingerprint = self._action_fingerprint(out.action) if needs_confirmation else None
         confirmed_ui: str | None = None
@@ -965,7 +968,8 @@ class Runner:
                 visible_ui = ui_context or hashlib.sha256(screenshot.tobytes()).hexdigest()
                 scope = json.dumps(
                     (step, approval_source, self._observation_geometry(), visible_ui,
-                     safety_context, out.action_summary), sort_keys=True, ensure_ascii=False,
+                     safety_context, self.guard.last_assessment.category, out.action_summary),
+                    sort_keys=True, ensure_ascii=False,
                 )
                 approval_scope = hashlib.sha256(scope.encode("utf-8")).hexdigest()
             reused = approval_scope is not None and session.approved_pending.get(fingerprint) == approval_scope
@@ -1069,13 +1073,35 @@ class Runner:
         t1 = time.perf_counter()
         try:
             self._check_takeover(check_nodes=True)
-            if payment_context:
+            if out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and self._observation.has_nodes:
                 fresh_observation = self._build_observation(screenshot, raw_size)
-                if payment_method_context(out, fresh_observation, self._safe_current_app()) != payment_context:
+                fresh_target = ground_action(out.action, fresh_observation, enabled=False).node
+                target_changed = (
+                    not fresh_observation.has_nodes
+                    or fresh_target != click_target
+                    or fresh_observation.screen_geometry != self._observation.screen_geometry
+                )
+                if target_changed:
+                    session.approved_pending.pop(fingerprint, None)
+                    reason = "payment_method_changed" if payment_context else "click_target_changed"
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": reason, "executed": False})
+                    raise ReobserveRequired()
+                if not safety_context:
+                    current_risk = assess_action(out, observation=fresh_observation, target=fresh_target)
+                    if current_risk != self.guard.last_assessment:
+                        session.approved_pending.pop(fingerprint, None)
+                        session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                    "reason": "click_risk_changed", "executed": False})
+                        raise ReobserveRequired()
+                if payment_context and payment_method_context(
+                    out, fresh_observation, self._safe_current_app(), target=fresh_target,
+                ) != payment_context:
+                    session.approved_pending.pop(fingerprint, None)
                     session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                                 "reason": "payment_method_changed", "executed": False})
                     raise ReobserveRequired()
-            elif fingerprint is not None and self._safe_current_app() != approval_source:
+            if not payment_context and fingerprint is not None and self._safe_current_app() != approval_source:
                 session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "approval_foreground_changed", "executed": False})

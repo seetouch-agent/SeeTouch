@@ -73,6 +73,10 @@ class UiNode:
         return self.text or self.desc or self.resource or self.cls
 
     @property
+    def dialog_container(self) -> bool:
+        return self.cls.endswith("Dialog") or self.resource.rsplit("/", 1)[-1] == "parentPanel"
+
+    @property
     def actionable(self) -> bool:
         """值得让模型瞄准的节点：可点、可滚、可编辑。"""
         return not self.password and (self.clickable or self.scrollable or self.editable)
@@ -227,7 +231,7 @@ def nodes_from_elements(
             continue
         if node.width <= 0 or node.height <= 0:
             continue
-        if skip_empty and not (node.text or node.desc or node.actionable or node.password):
+        if skip_empty and not (node.text or node.desc or node.actionable or node.password or node.dialog_container):
             continue
         key = node.to_line(screen)
         if key in seen:

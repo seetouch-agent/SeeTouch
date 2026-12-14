@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
+from ..perception.screen import norm_to_pixel
 from .nodes import (
     UiNode,
     nodes_from_elements,
@@ -75,6 +76,18 @@ class Observation:
             return ""
         return render_nodes(self.nodes, self.screen_size, limit=limit, max_chars=max_chars)
 
+    def click_hits(self, point: Sequence[float]) -> tuple[UiNode, ...]:
+        """Return actionable controls covering the pixel sent to the device."""
+        if min(self.screen_size) <= 0:
+            return ()
+        x, y = norm_to_pixel(int(point[0]), int(point[1]), self.screen_size)
+        return tuple(node for node in self.actionable_nodes
+                     if node.bounds[0] <= x < node.bounds[2] and node.bounds[1] <= y < node.bounds[3])
+
+    def click_target(self, point: Sequence[float]) -> UiNode | None:
+        """Return the most specific actionable control at the dispatch coordinates."""
+        return min(self.click_hits(point), key=lambda node: node.width * node.height, default=None)
+
     def ground(
         self,
         point: Sequence[float],
@@ -96,14 +109,16 @@ class Observation:
             return (px, py), None
 
         # 1) 已经点中某个可点控件：不动，但记下命中的是谁（trace 里能看懂点了什么）
-        for node in self.actionable_nodes:
-            if node.contains((px, py), self.screen_size):
-                return (px, py), node
+        target = self.click_target((px, py))
+        if target is not None:
+            return (px, py), target
 
         # 2) 否则找半径内最近的可点控件中心
         best: UiNode | None = None
         best_distance = float("inf")
         for node in self.actionable_nodes:
+            if node.width <= 0 or node.height <= 0:
+                continue
             distance = node.distance_to((px, py), self.screen_size)
             if distance <= radius and distance < best_distance:
                 best, best_distance = node, distance

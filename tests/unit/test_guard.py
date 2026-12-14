@@ -165,3 +165,14 @@ def test_logout_button_is_irreversible():
     ui = ('- class="android.widget.Button" text="退出登录" desc="" center=[500,500] flags=click\n'
           '- node text="退出登录" desc="" center=[200,200] flags=-')
     assert assess_action(out, ui).required
+
+
+def test_uncertain_model_reason_does_not_become_a_delete_warning():
+    requests = []
+    guard = Guard(request_fn=lambda request: requests.append(request) or False)
+    out = _output(action_summary="点击搜索框", risk="high", risk_reason="无法确认是否会删除内容")
+    assert guard.needs_confirmation(Task("查找商品"), out)
+    assert not guard.ask(out)
+    assert requests[0]["risk_category"] == ""
+    assert "无法确认" in requests[0]["consequences"]
+    assert "删除" not in requests[0]["consequences"]

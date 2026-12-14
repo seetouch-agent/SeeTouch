@@ -48,7 +48,7 @@ def ground_action(
     enabled: bool = True,
 ) -> GroundingResult:
     """把点击类动作的落点对齐到当前界面的可点控件。"""
-    if not enabled or observation is None or not observation.has_nodes:
+    if observation is None or not observation.has_nodes:
         return GroundingResult(action=action)
     if action.type not in (ACTION_CLICK, ACTION_LONG_PRESS):
         return GroundingResult(action=action)
@@ -57,21 +57,28 @@ def ground_action(
     if not (isinstance(point, (list, tuple)) and len(point) == 2):
         return GroundingResult(action=action)
 
-    grounded, node = observation.ground(point, radius=radius)
+    # Use integer coordinates here, as the device dispatcher does.
+    dispatch_point = (int(point[0]), int(point[1]))
+    if not enabled:
+        return GroundingResult(action=action, node=observation.click_target(dispatch_point))
+    grounded, node = observation.ground(dispatch_point, radius=radius)
     if node is None:
         return GroundingResult(
             action=action,
             note=f"click_off_target: {_format_point(point)} 附近没有可点控件",
         )
 
-    moved = (round(float(point[0])) != round(grounded[0])
-             or round(float(point[1])) != round(grounded[1]))
+    final_point = (round(grounded[0]), round(grounded[1]))
+    if observation.click_target(final_point) != node:
+        return GroundingResult(action=action, node=observation.click_target(dispatch_point),
+                               note="click_grounding_skipped: 校准后目标不一致")
+    moved = final_point != dispatch_point
     if not moved:
         return GroundingResult(action=action, node=node, note="")
 
     grounded_action = replace(
         action,
-        parameters={**action.parameters, "point": [int(round(grounded[0])), int(round(grounded[1]))]},
+        parameters={**action.parameters, "point": list(final_point)},
     )
     return GroundingResult(
         action=grounded_action,
@@ -98,9 +105,8 @@ def validate_action(action: Action, observation: Observation | None = None) -> l
         x, y = float(point[0]), float(point[1])
         if not (0 <= x <= 1000 and 0 <= y <= 1000):
             problems.append("point_out_of_range")
-        if observation is not None and observation.has_nodes:
-            if not any(n.contains((x, y), observation.screen_size) for n in observation.actionable_nodes):
-                problems.append(f"{prefix}_on_empty_area")
+        elif observation is not None and observation.has_nodes and observation.click_target((x, y)) is None:
+            problems.append(f"{prefix}_on_empty_area")
     elif action.type == ACTION_SCROLL:
         for key in ("start_point", "end_point"):
             value = action.parameters.get(key)

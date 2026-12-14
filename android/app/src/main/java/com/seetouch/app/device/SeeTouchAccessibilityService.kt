@@ -168,14 +168,18 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
-                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || PasswordFields.matches(node.isPassword, node.inputType)) {
+                val klass = node.className?.toString()?.substringAfterLast('.') ?: ""
+                val dialogContainer = klass.endsWith("Dialog") || id == "parentPanel"
+                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable ||
+                    dialogContainer || PasswordFields.matches(node.isPassword, node.inputType)
+                ) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
                         val flags = UiNodeFlags.encode(clickable, scrollable, editable,
                             node.isFocused, PasswordFields.matches(node.isPassword, node.inputType))
                         val line = listOf(
-                            text, desc, id, node.className?.toString()?.substringAfterLast('.') ?: "",
+                            text, desc, id, klass,
                             rect.left, rect.top, rect.right, rect.bottom, flags,
                         ).joinToString("\t")
                         if (seen.add(line)) out.add(line)
