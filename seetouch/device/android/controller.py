@@ -19,13 +19,16 @@ from ...core.control import RunStopped, ReobserveRequired
 from ...harness import nodes_from_elements, nodes_from_xml, render_nodes
 from ...perception.screen import norm_to_pixel
 from .app_index import AppListJsonSource
-from .app_launcher import AppLauncher
+from .app_launcher import AppLauncher, DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 logger = logging.getLogger(__name__)
 
 # Android 系统默认长按阈值约 500ms,留出余量;与 on-device 端保持一致。
 LONG_PRESS_DURATION_S = 0.8
+
+# 启动后等待前台的秒数;冷启动 + 权限弹窗经常超过 3s(#94)。
+LAUNCH_VERIFY_TIMEOUT_SECONDS = DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 class AndroidController:
@@ -59,10 +62,17 @@ class AndroidController:
             # (scripts/pull_applist.py 会同步一份到 ~/.seetouch/applist.json);
             # 文件缺失时索引为空,OPEN 自动退化为视觉兜底
             index_source=AppListJsonSource(),
+            verify_timeout=LAUNCH_VERIFY_TIMEOUT_SECONDS,
         )
 
-    def _verify_launch(self, package: str, timeout: float = 3.0) -> bool:
-        """轮询 app_current(),确认指定 package 已经在前台。"""
+    def _verify_launch(
+        self, package: str, timeout: float = LAUNCH_VERIFY_TIMEOUT_SECONDS
+    ) -> bool:
+        """轮询 app_current(),确认指定 package 已经在前台。
+
+        冷启动 + 系统权限弹窗经常超过 3s,过短的超时会让"还在加载"被判成
+        "未安装"(#94),因此默认给到 10s。
+        """
         deadline = time.time() + timeout
         while time.time() < deadline:
             current = self.current_app()

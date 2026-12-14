@@ -24,7 +24,12 @@ import re
 from pathlib import Path
 from typing import Callable
 
-from ..base import OpenAppNeedsVisual, OpenAppNotFound, OpenAppNotInstalled
+from ..base import (
+    OpenAppLaunchUnverified,
+    OpenAppNeedsVisual,
+    OpenAppNotFound,
+    OpenAppNotInstalled,
+)
 from ...core.control import RunStopped, ReobserveRequired
 from ...safety.screen import ScreenCheckRequired
 from .app_index import AppIndex, AppIndexSource
@@ -38,6 +43,10 @@ LEARNED_CACHE_PATH = Path.home() / ".seetouch" / "learned_apps.json"
 
 # package name 检测正则:至少两段,字符限制为 ASCII 字母数字下划线
 _PACKAGE_PATTERN = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$")
+
+# 启动后等待前台的默认秒数。冷启动 + 系统权限弹窗 + OEM 启动器动画经常超过 3s,
+# 旧的 3s 硬编码会把"还在加载"误判成"未安装"(#94)。
+DEFAULT_LAUNCH_VERIFY_TIMEOUT = 10.0
 
 
 def is_package_like(s: str) -> bool:
@@ -76,6 +85,7 @@ class AppLauncher:
         go_home: Callable[[], None],
         verify_launch: Callable[[str], bool] | None = None,
         index_source: AppIndexSource | None = None,
+        verify_timeout: float = DEFAULT_LAUNCH_VERIFY_TIMEOUT,
     ):
         """
         Args:
@@ -85,6 +95,7 @@ class AppLauncher:
             verify_launch:             启动后验证当前前台是否就是该 package。None 时跳过验证
             index_source:              应用索引数据源(显示名 -> package)。None 时索引级跳过,
                                        未命中直接走视觉兜底
+            verify_timeout:            验证前台的等待秒数,仅用于错误提示文案
         """
         self._get_installed = installed_packages_getter
         self._start_app = start_app
@@ -92,6 +103,7 @@ class AppLauncher:
         self._verify = verify_launch
         self._index = AppIndex(index_source) if index_source is not None else None
         self._learned = _load_learned()
+        self._verify_timeout = verify_timeout
 
     def resolve(self, request: str) -> str | None:
         """Read-only high-confidence target lookup; no launch, HOME or learning."""
@@ -202,6 +214,13 @@ class AppLauncher:
         _save_learned(self._learned)
 
     def _try_launch(self, tag: str, request: str, package: str) -> bool:
+        """启动并验证前台。
+
+        验证失败有两种含义,必须区分开:
+          - 包不在实时包列表里 -> 未安装,由调用方 raise OpenAppNotInstalled
+          - 包已安装但超时未确认前台 -> raise OpenAppLaunchUnverified,
+            提示模型先 WAIT / 重新观察,绝不能报"未安装"
+        """
         logger.info("[OPEN][%s] %r -> %s (verifying...)", tag, request, package)
         try:
             self._start_app(package)
@@ -210,9 +229,17 @@ class AppLauncher:
         except Exception as exc:
             logger.warning("start_app(%s) failed: %s", package, exc)
             return False
-        if self._verify is None or self._verify(package):
+        if self._verify is None:
+            logger.info("[OPEN][%s] confirmed %s (no verifier)", tag, package)
+            return True
+        if self._verify(package):
             logger.info("[OPEN][%s] confirmed %s", tag, package)
             return True
+        # 启动指令已经下发且包确实安装,只是前台未确认:不能当作"未安装"。
+        if package in self._get_installed_packages():
+            logger.info("[OPEN][%s] launch unverified for %s (installed, foreground pending)",
+                        tag, package)
+            raise OpenAppLaunchUnverified(request, package, self._verify_timeout)
         logger.info("[OPEN][%s] launch verify failed for %s", tag, package)
         return False
 

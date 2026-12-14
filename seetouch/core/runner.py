@@ -52,6 +52,7 @@ from ..core.action import (
 from ..device.base import (
     DeviceController,
     DeviceError,
+    OpenAppLaunchUnverified,
     OpenAppNeedsVisual,
     OpenAppNotFound,
     OpenAppNotInstalled,
@@ -1103,6 +1104,19 @@ class Runner:
                 error_detail
                 + ";未切换候选或执行视觉兜底。如果它是任务目标,直接输出 COMPLETE,"
                 + 'parameters 为 {"status":"failed","reason":"app_not_installed"}。'
+            )
+            success = False
+        except OpenAppLaunchUnverified as exc:
+            # 包确实装了,只是前台还没切过去(冷启动/权限弹窗)。绝不能报"未安装",
+            # 否则模型会换关键词或直接放弃;提示它先 WAIT 再重新观察。
+            error_code = "launch_unverified"
+            error_detail = (
+                f"应用 '{exc.request}' 已安装并已下发启动,但 {exc.timeout:.0f}s 内未确认进入前台"
+            )
+            notes.append(
+                error_detail
+                + ";请先输出 WAIT 等待启动完成,再重新观察当前界面,不要判定为未安装、"
+                + "不要换应用名重试。"
             )
             success = False
         except (OpenAppNotFound, OpenAppNeedsVisual):
