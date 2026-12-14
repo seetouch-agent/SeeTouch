@@ -26,7 +26,7 @@ text('title', task.instruction || '任务回放');
 text('status', labels[task.status] || '状态未记录');
 text('meta', '开始：' + timeLabel(task.started_at) + '　步骤：' + (task.total_steps || steps.length));
 text('answer', task.answer || task.terminal_reason || '没有保存答案');
-let index = 0, playback = null;
+let index = 0, playback = null, imageRequest = 0;
 function stop() { if (playback !== null) clearInterval(playback); playback = null; text('play', '开始播放'); }
 function safeImage(path) {
   return typeof path === 'string' && /^screenshots\/step_\d+(?:_retry_\d+)?\.(?:png|jpg|jpeg|webp)$/i.test(path) ? path : null;
@@ -52,13 +52,23 @@ function drawAction(step) {
 }
 function showImage(path, step, expired) {
   const image = byId('image'), missing = byId('missing'), valid = safeImage(path);
+  const request = ++imageRequest;
+  image.onload = null; image.onerror = null;
   image.hidden = true; byId('overlay').hidden = true; missing.hidden = false;
   image.removeAttribute('src');
   text('missing', !history.includes_screenshots ? '此导出未包含截图，仍可查看步骤文字。' :
     expired ? '截图已过保留期，步骤文字仍保留。' : '此步骤没有可用截图，仍可查看步骤文字。');
   if (!valid) return;
-  image.onload = () => { image.hidden = false; missing.hidden = true; byId('overlay').hidden = false; drawAction(step); };
-  image.onerror = () => { image.hidden = true; byId('overlay').hidden = true; missing.hidden = false; text('missing','截图文件缺失或无法读取。'); };
+  text('missing', '正在加载本步骤截图…');
+  image.onload = () => {
+    if (request !== imageRequest) return;
+    image.hidden = false; missing.hidden = true; byId('overlay').hidden = false; drawAction(step);
+  };
+  image.onerror = () => {
+    if (request !== imageRequest) return;
+    image.hidden = true; byId('overlay').hidden = true; missing.hidden = false;
+    text('missing','截图文件缺失或无法读取。');
+  };
   image.src = valid;
 }
 function eventText(event) {
@@ -128,7 +138,7 @@ function render() {
   const attempt = available.findIndex(shot => shot.attempt === step.screenshot_attempt);
   const chosen = recorded >= 0 ? recorded : Math.max(0, attempt);
   selector.value = chosen; selector.hidden = available.length < 2;
-  selector.onchange = () => { const shot = available[Number(selector.value)]; showImage(shot.path, step, shot.expired); };
+  selector.onchange = () => { stop(); const shot = available[Number(selector.value)]; showImage(shot.path, step, shot.expired); };
   showImage(available[chosen].path, step, available[chosen].expired);
   renderEvents('events', events.filter(item => item.step === step.step));
 }
@@ -140,6 +150,19 @@ byId('play').onclick = () => {
   text('play','暂停播放');
   playback = setInterval(() => { if (index >= steps.length-1) { stop(); return; } index++; render(); }, 1800);
 };
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !steps.length) return;
+  const target = event.target;
+  if (target && (target.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON'].includes(target.tagName))) return;
+  let next = index;
+  if (event.key === 'ArrowLeft') next = Math.max(0, index-1);
+  else if (event.key === 'ArrowRight') next = Math.min(steps.length-1, index+1);
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = steps.length-1;
+  else return;
+  event.preventDefault(); stop();
+  if (next !== index) { index = next; render(); }
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 const recordedSteps = new Set(steps.map(step => step.step));
 renderEvents('task-events', events.filter(event => !recordedSteps.has(event.step)));
@@ -171,7 +194,7 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-vis
 <section id="task-event-section" hidden><h2>任务过程</h2><ul id="task-events"></ul></section>
 <section><div class="controls">
 <button id="previous" type="button">上一步</button><span id="counter" aria-live="polite"></span><button id="next" type="button">下一步</button><button id="play" type="button">开始播放</button>
-</div><h2 id="action"></h2><p id="description"></p><p class="muted" id="screen"></p><p id="execution"></p><p class="muted" id="duration"></p>
+</div><p class="muted">键盘：← / → 切换步骤，Home / End 跳到首尾；手动切换会暂停播放。</p><h2 id="action"></h2><p id="description"></p><p class="muted" id="screen"></p><p id="execution"></p><p class="muted" id="duration"></p>
 <select id="shots" aria-label="选择当前步骤截图"></select><div class="image-area"><div class="stage"><img id="image" alt="本步骤保存的截图" hidden><svg id="overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" hidden></svg></div><p id="missing"></p></div>
 <h2>确认与交互</h2><ul id="events"></ul></section><footer>这是保存的任务记录。播放只切换步骤，不调用模型、不操作手机。请解压整个压缩包后打开本页，保留 screenshots 文件夹的相对位置。</footer>
 <noscript><p>请允许本地页面运行 JavaScript 以查看逐步回放；原始数据可在 manifest.json、trace.jsonl 和 summary.json 中查看。</p></noscript>
