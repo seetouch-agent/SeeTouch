@@ -119,6 +119,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.seetouch.app.R
 import com.seetouch.app.BuildConfig
+import com.seetouch.app.device.AccessibilityGrantState
 import com.seetouch.app.device.AccessibilityStatus
 import com.seetouch.app.device.SeeTouchAccessibilityService
 import com.seetouch.app.history.HistoryClient
@@ -578,16 +579,19 @@ private fun OnboardingPermissionStep(
         }
     }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
-    val accessibilityReady = remember(resumeVersion, refresh, statusTick) {
-        AccessibilityStatus.isGranted(context)
+    val accessibilityState = remember(resumeVersion, refresh, statusTick) {
+        AccessibilityStatus.state(context)
     }
+    val accessibilityReady = accessibilityState == AccessibilityGrantState.GRANTED
     val notificationReady = remember(resumeVersion, refresh) { hasNotificationPermission(context) }
     OnboardingScaffold("必要权限", 4, onBack, scrollable = true) {
         Text("完成系统配置", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("无障碍服务用于截图和执行操作；通知用于显示任务状态。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(18.dp))
         PermissionRow("无障碍服务", "执行点击、输入和滑动", accessibilityReady) { openAccessibilitySettings(context) }
-        if (!accessibilityReady) AccessibilitySetupCard()
+        if (!accessibilityReady) AccessibilitySetupCard(
+            revoked = accessibilityState == AccessibilityGrantState.REVOKED,
+        ) { refresh++ }
         PermissionRow("通知权限", "任务在后台时显示进度", notificationReady) {
             if (Build.VERSION.SDK_INT >= 33) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -671,9 +675,10 @@ private fun TaskScreen(
             statusTick++
         }
     }
-    val accessibilityReady = remember(resumeVersion, statusTick) {
-        AccessibilityStatus.isGranted(context)
+    val accessibilityState = remember(resumeVersion, statusTick) {
+        AccessibilityStatus.state(context)
     }
+    val accessibilityReady = accessibilityState == AccessibilityGrantState.GRANTED
     val networkAvailable = remember(resumeVersion) { isNetworkAvailable(context) }
     val configured = settings.connectionError() == null
     val active = state.workerActive
@@ -762,10 +767,14 @@ private fun TaskScreen(
                     enabled = !active,
                 )
             }
+            if (accessibilityState == AccessibilityGrantState.REVOKED) {
+                item { AccessibilityRevokedBanner(onRestored = { statusTick++ }) }
+            }
             if (!configured || !accessibilityReady || !networkAvailable) {
                 item {
-                    SetupAlert(configured, accessibilityReady, networkAvailable, onOpenSettings,
-                        onOpenPermissions) {
+                    SetupAlert(configured, accessibilityReady,
+                        accessibilityState == AccessibilityGrantState.REVOKED,
+                        networkAvailable, onOpenSettings, onOpenPermissions) {
                         context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
                     }
                 }
@@ -947,6 +956,7 @@ private fun UserMessage(text: String) {
 private fun SetupAlert(
     configured: Boolean,
     accessibilityReady: Boolean,
+    accessibilityRevoked: Boolean,
     networkAvailable: Boolean,
     onOpenSettings: () -> Unit,
     onOpenPermissions: () -> Unit,
@@ -959,6 +969,7 @@ private fun SetupAlert(
             when {
                 !configured && !accessibilityReady -> "请先配置模型服务并开启无障碍服务。"
                 !configured -> "请先完成模型服务配置。"
+                accessibilityRevoked -> "无障碍授权被系统清除，请用上方提示一键恢复，或到权限中心重新开启。"
                 !accessibilityReady -> "请先开启无障碍服务，我才能替你操作手机。"
                 else -> "当前网络不可用，请连接网络后再试。"
             },
@@ -1470,16 +1481,19 @@ private fun PermissionCenter(settings: AppSettings, resumeVersion: Int, onBack: 
         }
     }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
-    val accessibilityReady = remember(resumeVersion, refresh, statusTick) {
-        AccessibilityStatus.isGranted(context)
+    val accessibilityState = remember(resumeVersion, refresh, statusTick) {
+        AccessibilityStatus.state(context)
     }
+    val accessibilityReady = accessibilityState == AccessibilityGrantState.GRANTED
     val notificationReady = remember(resumeVersion, refresh) { hasNotificationPermission(context) }
     val networkAvailable = remember(resumeVersion, refresh) { isNetworkAvailable(context) }
     Scaffold(topBar = { AppTopBar("权限中心", onBack) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("必要配置", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             PermissionRow("无障碍服务", "截图、识别界面并执行操作", accessibilityReady) { openAccessibilitySettings(context) }
-            if (!accessibilityReady) AccessibilitySetupCard()
+            if (!accessibilityReady) AccessibilitySetupCard(
+                revoked = accessibilityState == AccessibilityGrantState.REVOKED,
+            ) { refresh++ }
             PermissionRow("通知权限", "后台显示任务进度和结果", notificationReady) {
                 if (Build.VERSION.SDK_INT >= 33) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
