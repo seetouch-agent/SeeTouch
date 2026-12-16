@@ -521,7 +521,10 @@ class HistoryStore:
             if old.get("_history_finalized"):
                 # A duplicate finalization may fill missing metadata, but cannot
                 # replace an already published outcome with a later stale result.
-                data = self._normalize_task(task_id, {**summary, **old}, old)
+                # The runner's evidence aliases belong to its own answer, too.
+                merged = {key: value for key, value in summary.items()
+                          if key not in ("answer_source_step", "answer_screenshot")}
+                data = self._normalize_task(task_id, {**merged, **old}, old)
             data["_history_finalized"] = True
             data["finished_at"] = data.get("finished_at") or time.time()
             self._write_task(db, data)
@@ -636,25 +639,50 @@ class HistoryStore:
                     item["path"], item["missing"] = None, True
                     warnings.append("Unsafe screenshot path was rejected")
                 screenshots.append(item)
-            for owner, key in [(task, "source_screenshot")] + [(step, "screenshot") for step in steps]:
-                if owner.get(key):
+            for step in steps:
+                if step.get("screenshot"):
                     try:
-                        safe = self._screenshot_path(task_id, str(owner[key]))
-                        owner[key] = str(safe)
+                        safe = self._screenshot_path(task_id, str(step["screenshot"]))
+                        step["screenshot"] = str(safe)
                         if not safe.is_file():
                             warnings.append(f"Missing screenshot: {safe.name}")
                     except ValueError:
-                        owner[key] = None
+                        step["screenshot"] = None
                         warnings.append("Unsafe screenshot reference was rejected")
-            # Some older rows only retained the source step. Use its actual
-            # execution image, never another retry or the last task screenshot.
+            # Repair legacy rows on read, including those already indexed
+            # before the result writer began omitting null placeholders.
+            if task.get("source_step") is None:
+                task["source_step"] = task.get("answer_source_step")
             source_step = task.get("source_step")
-            if (task.get("answer") and not task.get("source_screenshot") and not rejected_source
+            reference = task.get("source_screenshot")
+            if (task.get("answer") and not reference and not rejected_source
                     and type(source_step) is int and source_step > 0):
                 recorded = next((s.get("screenshot") for s in steps if s.get("step") == source_step), None)
                 if recorded and any(shot["step"] == source_step and shot["path"] == recorded
                                     and not shot["missing"] and not shot["expired"] for shot in screenshots):
-                    task["source_screenshot"] = recorded
+                    reference = recorded
+            # An explicit source must not fall back to a different retry when
+            # the original has expired or been removed. Keep step paths for
+            # replay diagnostics, but only expose a working answer image link.
+            task["source_screenshot"] = None
+            if reference:
+                try:
+                    image = self._screenshot_path(task_id, str(reference))
+                    match = _SHOT.fullmatch(image.name)
+                    if image.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+                        warnings.append("Unsupported answer screenshot format")
+                    elif match and source_step is not None and int(match[1]) != source_step:
+                        warnings.append("Answer screenshot does not match the source step")
+                    elif any(shot["path"] == str(image) and shot["expired"] for shot in screenshots):
+                        warnings.append("截图已过保留期：" + image.name)
+                    elif not image.is_file():
+                        warnings.append(f"Missing screenshot: {image.name}")
+                    else:
+                        task["source_screenshot"] = str(image)
+                except (ValueError, OSError):
+                    warnings.append("Unsafe screenshot reference was rejected")
+            if "answer_screenshot" in task:
+                task["answer_screenshot"] = task["source_screenshot"]
             payload = {"task": task, "steps": steps, "events": events,
                        "screenshots": screenshots, "warnings": list(dict.fromkeys(warnings))}
             clean = self._privacy(task_id, task.get("instruction", "")).artifact(payload)
