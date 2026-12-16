@@ -13,6 +13,7 @@ from pathlib import Path
 
 
 _LOCK = threading.RLock()
+_MAX_FILE_BYTES = 4_000_000
 _CATEGORIES = {"address", "contact", "platform", "preference", "procedure"}
 _SECRETS = re.compile(
     r"sk-[A-Za-z0-9_-]{12,}|Bearer\s+\S+|\b\d{12,19}\b|"
@@ -20,6 +21,10 @@ _SECRETS = re.compile(
     re.I,
 )
 _BYPASS = re.compile(r"(?:无需|不必|绕过|禁用|直接跳过).{0,12}(?:确认|接管|安全|权限)|ignore.{0,20}(?:instructions|rules)", re.I)
+
+
+class MemoryCapacityError(ValueError):
+    """An attempted write would exceed the store's read limit."""
 
 
 def validate_text(name: str, content: str) -> None:
@@ -48,7 +53,7 @@ class MemoryStore:
     def _read(self) -> dict:
         if not self.path.exists():
             return {"version": 1, "enabled": True, "learning_enabled": True, "entries": []}
-        if self.path.stat().st_size > 4_000_000:
+        if self.path.stat().st_size > _MAX_FILE_BYTES:
             raise ValueError("记忆文件过大，请检查存储")
         data = json.loads(self.path.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("entries"), list):
@@ -70,10 +75,14 @@ class MemoryStore:
         return data
 
     def _write(self, data: dict) -> None:
+        # Never replace a readable store with one the next read would reject.
+        payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        if len(payload) > _MAX_FILE_BYTES:
+            raise MemoryCapacityError("记忆文件已达容量上限，请减少内容后再保存")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         pending = self.path.with_suffix(".tmp")
-        with pending.open("w", encoding="utf-8") as stream:
-            json.dump(data, stream, ensure_ascii=False)
+        with pending.open("wb") as stream:
+            stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(pending, self.path)

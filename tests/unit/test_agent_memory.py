@@ -1,5 +1,9 @@
 import hashlib
+import importlib.util
 import json
+from pathlib import Path
+import sys
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -10,6 +14,7 @@ from seetouch.core.control import ExecutionControl
 from seetouch.core.runner import Runner
 from seetouch.core.task import Task
 from seetouch.memory import MemoryStore
+from seetouch.memory import store as memory_store
 from seetouch.reasoning.parser import parse_model_output
 
 
@@ -41,6 +46,46 @@ def test_keyword_overflow_does_not_silently_truncate_or_overwrite(tmp_path):
         with pytest.raises(ValueError, match="12"):
             store.remember(name="新增或编辑", content="修改", keywords=words, entry_id=entry_id)
         assert store.snapshot() == before
+
+
+def test_android_memory_bridge_preserves_entries_after_rejected_edit(tmp_path, monkeypatch):
+    bridge = SimpleNamespace(DeviceBridge=SimpleNamespace(filesDir=lambda: str(tmp_path)))
+    monkeypatch.setitem(sys.modules, "com.seetouch.app.bridge", bridge)
+    path = Path(__file__).resolve().parents[2] / "android/app/src/main/python/seetouchapp/memory_entry.py"
+    spec = importlib.util.spec_from_file_location("memory_entry_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    def save(name, content, keywords, **fields):
+        payload = dict(name=name, content=content, keywords=keywords, category="preference", **fields)
+        return json.loads(module.command("save", json.dumps(payload)))
+
+    words = ["🚲" * 40] * 12
+    first = save("QA141|11", "22", words)["entries"][0]
+    both = save("QA141", "11|22", ["回家、导航"])["entries"]
+    for invalid in (words + ["13"], ["🚲" * 41]):
+        rejected = save("禁止回显", "原内容", invalid, id=first["id"])
+        assert not rejected["ok"] and "禁止回显" not in rejected["error"]
+        assert json.loads(module.command("list"))["entries"] == both
+    edited = save("QA141|11", "修订内容", words, id=first["id"])["entries"]
+    assert edited[0]["id"] == first["id"] and edited[0]["keywords"] == words
+    assert edited[0]["content"] == "修订内容" and edited[1] == both[1]
+    monkeypatch.setattr(memory_store, "_MAX_FILE_BYTES", (tmp_path / "agent_memory.json").stat().st_size + 10)
+    full = save("禁止回显", "存储容量测试", [])
+    assert not full["ok"] and full["code"] == "MEMORY_CAPACITY" and "禁止回显" not in full["error"]
+    assert json.loads(module.command("list"))["entries"] == edited
+
+
+def test_multibyte_write_at_capacity_cannot_make_entire_store_unreadable(tmp_path, monkeypatch):
+    path = tmp_path / "agent_memory.json"
+    store = MemoryStore(path)
+    first = store.remember(name="家", content="原内容")
+    before = path.read_bytes()
+    monkeypatch.setattr(memory_store, "_MAX_FILE_BYTES", len(before) + 100)
+    with pytest.raises(ValueError, match="容量"):
+        store.remember(name="家", content="🚲" * 60, entry_id=first["id"])
+    assert path.read_bytes() == before
+    assert MemoryStore(path).snapshot()["entries"] == [first]
 
 
 def device():

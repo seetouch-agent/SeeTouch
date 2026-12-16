@@ -4,6 +4,7 @@ import json
 import os
 
 from seetouch.memory import MemoryStore
+from seetouch.memory.store import MemoryCapacityError
 
 
 def command(operation: str, payload: str = "{}") -> str:
@@ -34,6 +35,8 @@ def command(operation: str, payload: str = "{}") -> str:
         elif operation != "list":
             raise ValueError("不支持的记忆操作")
         return json.dumps({"ok": True, **store.snapshot()}, ensure_ascii=False)
+    except MemoryCapacityError:
+        return json.dumps({"ok": False, "code": "MEMORY_CAPACITY", "error": "记忆存储空间不足"}, ensure_ascii=False)
     except (OSError, ValueError, KeyError, TypeError, StopIteration):
         # Never echo the submitted content or corrupt local data into UI/logcat.
         return json.dumps({"ok": False, "error": "记忆操作失败，请检查内容是否有效、包含凭据，或存储是否可用"}, ensure_ascii=False)
