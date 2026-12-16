@@ -97,19 +97,24 @@ class MemoryStore:
             raise ValueError("不支持的记忆类别")
         if keywords is not None and not isinstance(keywords, list):
             raise ValueError("关联词须为列表")
-        words = [str(x).strip() for x in (keywords or []) if isinstance(x, str) and x.strip()][:12]
+        words = [x.strip() for x in (keywords or []) if isinstance(x, str) and x.strip()]
+        if len(words) > 12:
+            raise ValueError("关联词最多 12 个，请减少后再保存")
         if any(len(x) > 40 or _SECRETS.search(x) for x in words):
             raise ValueError("关联词过长或包含敏感凭据")
         kind = "experience" if category == "procedure" else "preference"
-        fingerprint = hashlib.sha256(f"{category}|{name}|{content}".encode()).hexdigest()
+        identity = (category, name, content)
+        fingerprint = hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode()).hexdigest()
         with _LOCK:
             data = self._read()
             if source != "manual" and not data["enabled"]:
                 raise ValueError("记忆已关闭")
             if source == "learned" and not data["learning_enabled"]:
                 raise ValueError("经验积累已关闭")
+            # Older files used a pipe-delimited fingerprint. Compare the actual
+            # fields so both legacy and new entries keep their original IDs.
             existing = next((e for e in data["entries"] if e["id"] == entry_id), None) if entry_id else next(
-                (e for e in data["entries"] if e.get("fingerprint") == fingerprint), None)
+                (e for e in data["entries"] if (e["category"], e["name"], e["content"]) == identity), None)
             if entry_id and existing is None:
                 raise ValueError("该条目已删除，请刷新")
             if existing is None:

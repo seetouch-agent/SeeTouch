@@ -1,3 +1,4 @@
+import hashlib
 import json
 from unittest.mock import Mock
 
@@ -10,6 +11,36 @@ from seetouch.core.runner import Runner
 from seetouch.core.task import Task
 from seetouch.memory import MemoryStore
 from seetouch.reasoning.parser import parse_model_output
+
+
+@pytest.mark.parametrize("label", ["QA141", "QA142", "QA143"])
+def test_distinct_memories_with_pipe_survive_refresh_and_legacy_dedup(tmp_path, label):
+    path = tmp_path / "agent_memory.json"
+    store = MemoryStore(path)
+    first = store.remember(name=f"{label}|11", content="22", keywords=["01"])
+    second = store.remember(name=label, content="11|22", keywords=["81"])
+    entries = MemoryStore(path).snapshot()["entries"]
+    assert [(e["name"], e["content"]) for e in entries] == [(f"{label}|11", "22"), (label, "11|22")]
+    assert first["id"] != second["id"]
+    assert first["fingerprint"] != second["fingerprint"]
+    legacy = store.snapshot()
+    for entry in legacy["entries"]:
+        entry["fingerprint"] = hashlib.sha256(f"preference|{label}|11|22".encode()).hexdigest()
+    path.write_text(json.dumps(legacy), encoding="utf-8")
+    assert MemoryStore(path).remember(name=label, content="11|22")["id"] == second["id"]
+    assert len(store.snapshot()["entries"]) == 2
+
+
+def test_keyword_overflow_does_not_silently_truncate_or_overwrite(tmp_path):
+    store = MemoryStore(tmp_path / "agent_memory.json")
+    words = [f"{n:02}" for n in range(1, 14)]
+    item = store.remember(name="QA141", content="保留", keywords=[" ", *words[:12], ""])
+    assert item["keywords"] == words[:12]
+    before = store.snapshot()
+    for entry_id in [None, item["id"]]:
+        with pytest.raises(ValueError, match="12"):
+            store.remember(name="新增或编辑", content="修改", keywords=words, entry_id=entry_id)
+        assert store.snapshot() == before
 
 
 def device():

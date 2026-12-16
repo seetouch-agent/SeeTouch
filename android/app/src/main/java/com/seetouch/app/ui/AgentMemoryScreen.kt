@@ -104,19 +104,27 @@ private fun MemoryEditor(entry: JSONObject, busy: Boolean, error: String?, onCan
     var content by remember(entry) { mutableStateOf(entry.optString("content")) }
     var category by remember(entry) { mutableStateOf(entry.optString("category", "preference")) }
     var words by remember(entry) { mutableStateOf(entry.optJSONArray("keywords")?.let { a -> (0 until a.length()).joinToString("，") { a.getString(it) } } ?: "") }
+    val keywords = words.split(',', '，', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+    val keywordError = when {
+        keywords.size > 12 -> "最多 12 个关联词，当前有 ${keywords.size} 个，请删减后再保存"
+        keywords.any { it.codePointCount(0, it.length) > 40 } -> "每个关联词最多 40 个字符"
+        else -> null
+    }
     AlertDialog(onDismissRequest = { if (!busy) onCancel() }, title = { Text("编辑记忆") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             categories.forEach { (value, label) -> Row { RadioButton(category == value, onClick = { category = value }); Text(label) } }
             OutlinedTextField(name, { name = it.take(80) }, label = { Text("名称（如：家）") })
             OutlinedTextField(content, { content = it.take(1800) }, label = { Text("内容") })
-            OutlinedTextField(words, { words = it.take(400) }, label = { Text("关联词，以逗号分隔") })
+            OutlinedTextField(words, { words = it }, label = { Text("关联词，以逗号分隔") },
+                isError = keywordError != null,
+                supportingText = { Text(keywordError ?: "已填写 ${keywords.size}/12 个关联词") })
             Text("如“回家、导航”；禁止保存密码、验证码、密钥和支付凭据。")
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
     }, confirmButton = {
-        TextButton(enabled = !busy && name.isNotBlank() && content.isNotBlank(), onClick = {
+        TextButton(enabled = !busy && name.isNotBlank() && content.isNotBlank() && keywordError == null, onClick = {
             val payload = JSONObject().put("name", name).put("content", content).put("category", category)
-                .put("keywords", JSONArray(words.split(',', '，', '\n').map { it.trim() }.filter { it.isNotEmpty() }))
+                .put("keywords", JSONArray(keywords))
             if (entry.has("id")) payload.put("id", entry.getString("id"))
             onSave(payload)
         }) { Text("保存") }
