@@ -324,9 +324,18 @@ class HistoryStore:
             data.setdefault(key, None)
         data["terminal_reason"] = data.get("terminal_reason") or data.get("aborted_reason")
         data["answer"] = str(data.get("answer") or "")
-        data["source_step"] = source.get("source_step", source.get("answer_source_step", old.get("source_step")))
-        data["source_screenshot"] = source.get("source_screenshot", source.get(
-            "answer_screenshot", old.get("source_screenshot")))
+        # A legacy result may have empty source_* fields alongside a complete
+        # runner summary. Keep the path and the step from the same source.
+        if not source.get("source_screenshot") and source.get("answer_screenshot"):
+            data["source_step"] = source.get("answer_source_step")
+            data["source_screenshot"] = source["answer_screenshot"]
+        else:
+            data["source_step"] = source.get("source_step", source.get("answer_source_step", old.get("source_step")))
+            data["source_screenshot"] = source.get("source_screenshot", source.get(
+                "answer_screenshot", old.get("source_screenshot")))
+        if data.get("source_screenshot"):
+            # Recompute any rejection from the old alias during the repair import.
+            data.pop("_history_warnings", None)
         for key in ("source_screenshot", "answer_screenshot"):
             if data.get(key):
                 try:
@@ -608,7 +617,8 @@ class HistoryStore:
                         "warnings": ["Task not found"]}
             warnings = self._warnings(db, task_id)
             task = self._task_view(db, row)
-            warnings.extend(task.pop("_history_warnings", []))
+            rejected_source = task.pop("_history_warnings", [])
+            warnings.extend(rejected_source)
             steps = [_loads(row[0], {}) for row in db.execute(
                 "SELECT data FROM steps WHERE task_id=? ORDER BY step", (task_id,))]
             events = [_loads(row[0], {}) for row in db.execute(
@@ -636,6 +646,15 @@ class HistoryStore:
                     except ValueError:
                         owner[key] = None
                         warnings.append("Unsafe screenshot reference was rejected")
+            # Some older rows only retained the source step. Use its actual
+            # execution image, never another retry or the last task screenshot.
+            source_step = task.get("source_step")
+            if (task.get("answer") and not task.get("source_screenshot") and not rejected_source
+                    and type(source_step) is int and source_step > 0):
+                recorded = next((s.get("screenshot") for s in steps if s.get("step") == source_step), None)
+                if recorded and any(shot["step"] == source_step and shot["path"] == recorded
+                                    and not shot["missing"] and not shot["expired"] for shot in screenshots):
+                    task["source_screenshot"] = recorded
             payload = {"task": task, "steps": steps, "events": events,
                        "screenshots": screenshots, "warnings": list(dict.fromkeys(warnings))}
             clean = self._privacy(task_id, task.get("instruction", "")).artifact(payload)
@@ -722,7 +741,10 @@ class HistoryStore:
         if _SHOT.fullmatch(path.name):
             return f"image:{info.st_mtime_ns}:{info.st_size}"
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        return f"{info.st_mtime_ns}:{info.st_size}:{digest}"
+        # Invalidate the old import once on devices where the Android Context
+        # supplied an alias. Its cached rows can contain rejected image paths.
+        prefix = "context-alias-v2:" if self._raw_runs_dir != self.runs_dir else ""
+        return f"{prefix}{info.st_mtime_ns}:{info.st_size}:{digest}"
 
     def _legacy_identity(self, path: Path) -> tuple[str, str]:
         name = path.stem

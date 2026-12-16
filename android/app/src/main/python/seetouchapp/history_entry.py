@@ -130,7 +130,9 @@ def handle(files_dir: str, cache_dir: str, request_json: str) -> str:
                     if (type(last_cleanup) in (int, float)
                             and now - _CLEANUP_INTERVAL_SECONDS < last_cleanup <= now):
                         return json.dumps({"ok": True, "data": {"skipped": True, "deleted_screenshots": 0}})
-                store = HistoryStore(files / "runs", files / "results")
+                # Keep the same Context alias as the recorder. HistoryStore needs the
+                # original prefix to translate screenshots before checking containment.
+                store = HistoryStore(Path(files_dir) / "runs", files / "results")
                 protected = request.get("protected_task_id")
                 protected_values = request.get("protected_task_ids")
                 if protected_values is not None and not isinstance(protected_values, list):
