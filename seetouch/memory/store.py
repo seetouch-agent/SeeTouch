@@ -74,9 +74,13 @@ class MemoryStore:
                 raise ValueError("记忆条目无效；原文件已保留")
         return data
 
-    def _write(self, data: dict) -> None:
+    def _write(self, data: dict, *, maintenance: bool = False) -> None:
         # Never replace a readable store with one the next read would reject.
         payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        if maintenance and len(payload) > _MAX_FILE_BYTES:
+            # JSON false takes one more byte than true. Keep the option to
+            # disable memory or delete entries even when the file was full.
+            payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(payload) > _MAX_FILE_BYTES:
             raise MemoryCapacityError("记忆文件已达容量上限，请减少内容后再保存")
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +99,7 @@ class MemoryStore:
         with _LOCK:
             data = self._read()
             data.update(enabled=bool(enabled), learning_enabled=bool(learning_enabled))
-            self._write(data)
+            self._write(data, maintenance=True)
             return data
 
     def remember(self, *, name: str, content: str, category: str = "preference", keywords: list | None = None,
@@ -132,6 +136,10 @@ class MemoryStore:
                 existing = {"id": uuid.uuid4().hex, "created_at": time.time(), "enabled": True,
                             "source_tasks": [], "reviews": {}}
                 data["entries"].append(existing)
+            elif source != "manual" and existing.get("source", "manual") == "manual":
+                # A duplicate suggestion/experience can add provenance, but
+                # it is not an edit of the user's manually chosen aliases.
+                words = existing["keywords"]
             existing.update(name=name, content=content, category=category, kind=kind, keywords=words,
                             fingerprint=fingerprint, updated_at=time.time())
             if "source" not in existing or source == "manual":
@@ -148,7 +156,7 @@ class MemoryStore:
             entry["enabled"] = bool(enabled)
             if enabled:
                 entry["reviews"] = {k: v for k, v in entry.get("reviews", {}).items() if v is True}
-            self._write(data)
+            self._write(data, maintenance=True)
 
     def remove(self, entry_id: str | None = None) -> None:
         with _LOCK:
@@ -160,7 +168,7 @@ class MemoryStore:
                 # Only an explicit clear may replace malformed storage; normal reads never do.
                 data = {"version": 1, "enabled": False, "learning_enabled": False, "entries": []}
             data["entries"] = [e for e in data["entries"] if entry_id is not None and e["id"] != entry_id]
-            self._write(data)
+            self._write(data, maintenance=True)
 
     def retrieve(self, instruction: str, limit: int = 4) -> list[dict]:
         with _LOCK:
@@ -179,10 +187,15 @@ class MemoryStore:
                     score = overlap + 3 * alias + min(2, sum(v is True for v in entry.get("reviews", {}).values()))
                     matches.append((score, entry["updated_at"], entry))
             selected = [e for _, _, e in sorted(matches, key=lambda x: (x[0], x[1]), reverse=True)[:limit]]
+            original = [entry.copy() for entry in selected]
             for entry in selected:
                 entry["last_used_at"] = time.time()
             if selected:
-                self._write(data)
+                try:
+                    self._write(data)
+                except MemoryCapacityError:
+                    # Updating optional usage timestamps must not prevent retrieval.
+                    return original
             return selected
 
     def context(self, identifiers: list[str]) -> str:

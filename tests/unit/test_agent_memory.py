@@ -88,6 +88,45 @@ def test_multibyte_write_at_capacity_cannot_make_entire_store_unreadable(tmp_pat
     assert MemoryStore(path).snapshot()["entries"] == [first]
 
 
+def test_full_store_remains_readable_and_can_be_disabled_and_reenabled(tmp_path, monkeypatch):
+    path = tmp_path / "agent_memory.json"
+    store = MemoryStore(path)
+    item = store.remember(name="回家", content="公交", keywords=["通勤"])
+    before = path.read_bytes()
+    monkeypatch.setattr(memory_store, "_MAX_FILE_BYTES", len(before))
+
+    # A usage timestamp is optional. It must not turn a good match into a miss.
+    assert store.retrieve("通勤") == [item]
+    assert path.read_bytes() == before
+    store.configure(enabled=False, learning_enabled=False)
+    disabled = MemoryStore(path)
+    assert not disabled.snapshot()["learning_enabled"]
+    assert disabled.context([item["id"]]) == ""
+    disabled.set_entry_enabled(item["id"], False)
+    disabled.configure(enabled=True, learning_enabled=True)
+    assert disabled.retrieve("回家") == []
+    disabled.set_entry_enabled(item["id"], True)
+    assert disabled.retrieve("回家")[0]["id"] == item["id"]
+    assert path.stat().st_size <= len(before)
+
+
+@pytest.mark.parametrize("source,category", [("suggested", "preference"), ("learned", "procedure")])
+def test_duplicate_model_memory_retains_manually_maintained_keywords(tmp_path, source, category):
+    store = MemoryStore(tmp_path / "agent_memory.json")
+    fields = dict(name="出行", content="步行", category=category)
+    original = store.remember(**fields, keywords=["天气、路线", "通勤"])
+    store.set_entry_enabled(original["id"], False)
+    for n, words in enumerate([[], ["模型新关联词"]]):
+        saved = store.remember(**fields, source=source, keywords=words, task_id=f"task{n}")
+        assert saved["keywords"] == original["keywords"]
+        assert saved["id"] == original["id"] and not saved["enabled"]
+        assert saved["source"] == "manual"
+    assert store.snapshot()["entries"][0]["source_tasks"] == ["task0", "task1"]
+    # Clearing words by explicitly editing the original entry still works.
+    store.remember(**fields, entry_id=original["id"], keywords=[])
+    assert store.snapshot()["entries"][0]["keywords"] == []
+
+
 def device():
     result = Mock()
     result.screenshot.return_value = Image.new("RGB", (100, 200))
