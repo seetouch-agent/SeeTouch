@@ -162,6 +162,80 @@ def test_late_summary_cannot_illustrate_an_earlier_answer_with_an_unrelated_imag
     assert task["source_screenshot"] is None and task["source_step"] is None
 
 
+@pytest.mark.parametrize("removed", [False, True])
+def test_pre_upgrade_index_keeps_explicit_runner_image_ahead_of_trace_retry(tmp_path, removed):
+    store = HistoryStore(tmp_path / "runs")
+    folder = store.runs_dir / "weather"
+    folder.mkdir()
+    source, retry = folder / "step_003.png", folder / "step_003_retry_1.png"
+    if not removed:
+        source.write_bytes(b"answer")
+    retry.write_bytes(b"retry")
+    store.save_step("weather", {"step": 3, "screenshot": str(retry)})
+    store.finish_task("weather", {"completed": True, "answer": "上海阴", "answer_source_step": 3,
+                                  "answer_screenshot": str(source)})
+    # Simulate the pre-fix database, which persisted null Android fields alongside
+    # the original runner reference. No summary file remains to repair the index.
+    with store._connection() as db:
+        old = store._ensure_task(db, "weather")
+        old.update(source_step=None, source_screenshot=None)
+        store._write_task(db, old)
+    task = HistoryStore(store.runs_dir).get_detail("weather")["task"]
+    assert task["source_step"] == 3
+    assert task["source_screenshot"] == (None if removed else str(source))
+    assert task["answer_screenshot"] == task["source_screenshot"]
+
+
+@pytest.mark.parametrize("initial", ["android", "finalized"])
+@pytest.mark.parametrize("late_answer", ["北京晴", "上海阴"])
+def test_resync_does_not_pair_an_earlier_result_with_a_late_summary(tmp_path, initial, late_answer):
+    store = HistoryStore(tmp_path / "runs")
+    folder = store.runs_dir / "weather"
+    folder.mkdir()
+    source, late = folder / "step_003.png", folder / "step_004.png"
+    source.write_bytes(b"answer")
+    late.write_bytes(b"unrelated")
+    result = {"answer": "上海阴", "status": "COMPLETED", "source_step": 3, "source_screenshot": str(source)}
+    if initial == "android":
+        store.results_dir.mkdir()
+        (store.results_dir / "weather.json").write_text(json.dumps(result), encoding="utf-8")
+    else:
+        store.finish_task("weather", result)
+    (folder / "summary.json").write_text(json.dumps({
+        "completed": True, "answer": late_answer, "answer_source_step": 4, "answer_screenshot": str(late),
+    }), encoding="utf-8")
+    for _ in range(2):
+        reopened = HistoryStore(store.runs_dir)
+        reopened.sync_legacy()
+        task = reopened.get_detail("weather")["task"]
+        assert task["answer"] == "上海阴"
+        assert (task["source_step"], task["source_screenshot"]) == (3, str(source))
+        assert task.get("answer_source_step") != 4
+
+
+@pytest.mark.parametrize("interim_file", [False, True])
+def test_resync_accepts_new_answer_and_source_when_interrupted_run_finishes(tmp_path, interim_file):
+    store = HistoryStore(tmp_path / "runs")
+    folder = store.runs_dir / "weather"
+    folder.mkdir()
+    source = folder / "step_004.png"
+    source.write_bytes(b"resumed")
+    interim = {"status": "INTERRUPTED", "answer": "待处理", "source_step": 3,
+               "source_screenshot": str(folder / "step_003.png")}
+    store.finish_task("weather", interim)
+    if interim_file:
+        store.results_dir.mkdir()
+        (store.results_dir / "weather.json").write_text(json.dumps(interim), encoding="utf-8")
+    (folder / "summary.json").write_text(json.dumps({
+        "completed": True, "status": "COMPLETED", "answer": "上海阴",
+        "answer_source_step": 4, "answer_screenshot": str(source),
+    }), encoding="utf-8")
+    store.sync_legacy()
+    task = store.get_detail("weather")["task"]
+    assert task["status"] == "COMPLETED"
+    assert (task["answer"], task["source_screenshot"]) == ("上海阴", str(source))
+
+
 def test_wrong_step_in_trace_cannot_supply_the_answer_screenshot(tmp_path):
     store = HistoryStore(tmp_path / "runs")
     folder = store.runs_dir / "weather"

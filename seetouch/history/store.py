@@ -655,6 +655,11 @@ class HistoryStore:
                 task["source_step"] = task.get("answer_source_step")
             source_step = task.get("source_step")
             reference = task.get("source_screenshot")
+            # An older index can still have an explicit runner reference even
+            # when the Android source fields are null. Never infer another
+            # retry from the trace in that case, even if the original is gone.
+            if not reference and not rejected_source:
+                reference = task.get("answer_screenshot")
             if (task.get("answer") and not reference and not rejected_source
                     and type(source_step) is int and source_step > 0):
                 recorded = next((s.get("screenshot") for s in steps if s.get("step") == source_step), None)
@@ -683,6 +688,8 @@ class HistoryStore:
                     warnings.append("Unsafe screenshot reference was rejected")
             if "answer_screenshot" in task:
                 task["answer_screenshot"] = task["source_screenshot"]
+            if "answer_source_step" in task:
+                task["answer_source_step"] = source_step
             payload = {"task": task, "steps": steps, "events": events,
                        "screenshots": screenshots, "warnings": list(dict.fromkeys(warnings))}
             clean = self._privacy(task_id, task.get("instruction", "")).artifact(payload)
@@ -772,6 +779,9 @@ class HistoryStore:
         # Invalidate the old import once on devices where the Android Context
         # supplied an alias. Its cached rows can contain rejected image paths.
         prefix = "context-alias-v2:" if self._raw_runs_dir != self.runs_dir else ""
+        if path.name == "summary.json":
+            # Repair legacy merges that paired different answers and images.
+            prefix += "answer-v3:"
         return f"{prefix}{info.st_mtime_ns}:{info.st_size}:{digest}"
 
     def _legacy_identity(self, path: Path) -> tuple[str, str]:
@@ -853,7 +863,27 @@ class HistoryStore:
                 payload = self._privacy(task_id).artifact(payload)
                 with self._connection() as db:
                     old = self._ensure_task(db, task_id)
-                    summary = {**payload["result"], **payload["summary"]}
+                    result, runner = payload["result"], payload["summary"]
+                    summary = {**result, **runner}
+                    # The Android result is what the user saw. If a late runner
+                    # summary disagrees, keep the published answer and source
+                    # together. Without a result file, respect a finalized row
+                    # but allow an interrupted run to finish on recovery.
+                    published = result
+                    resumed = str(result.get("status")).upper() == "INTERRUPTED" and (
+                        runner.get("completed") is True or str(runner.get("status")).upper() == "COMPLETED")
+                    if resumed:
+                        published = runner
+                        summary["status"] = "COMPLETED"
+                    elif (not published.get("answer") and old.get("_history_finalized")
+                          and old["status"] != "INTERRUPTED"):
+                        published = old
+                    if resumed or published.get("answer") and (
+                            published["answer"] != summary.get("answer")
+                            or published.get("source_screenshot") and published.get("source_step") is not None):
+                        for key in ("answer", "source_step", "source_screenshot",
+                                    "answer_source_step", "answer_screenshot"):
+                            summary[key] = published.get(key)
                     summary.pop("task_id", None)
                     timestamps = [_stamp(item.get("timestamp")) for item in payload["trace"] + payload["interactions"]]
                     timestamps = [value for value in timestamps if value is not None]

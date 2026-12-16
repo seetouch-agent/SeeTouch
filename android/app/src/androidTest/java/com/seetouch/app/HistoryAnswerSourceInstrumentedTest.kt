@@ -21,6 +21,46 @@ import java.nio.file.Files
  */
 @RunWith(AndroidJUnit4::class)
 class HistoryAnswerSourceInstrumentedTest {
+    @Test fun rejectsLinkedArtifactsWithoutDeletingTheirTargets() {
+        // These cases are skipped on Windows hosts without symlink privileges.
+        val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val fixture = Files.createTempDirectory(cache.toPath(), "history-links-").toFile()
+        val runs = File(fixture, "runs")
+        val dir = File(runs, "example")
+        val imageLink = File(dir, "step_001.png")
+        val internalLink = File(dir, "alias.png")
+        val runLink = File(runs, "linked")
+        try {
+            val py = Python.getInstance()
+            val json = py.getModule("json")
+            val store = py.getModule("seetouch.history").callAttr("HistoryStore", runs.absolutePath)
+            store.callAttr("start_task", "example", "核对任务图片", json.callAttr("loads", "{}"), 1000)
+            store.callAttr("finish_task", "example", json.callAttr("loads", """{"completed":true,"finished_at":1005}"""))
+            check(dir.isDirectory || dir.mkdirs())
+            val outside = File(fixture, "outside.png").apply { writeText("keep") }
+            val inside = File(dir, "original.png").apply { writeText("fixture") }
+            Files.createSymbolicLink(imageLink.toPath(), outside.toPath())
+            Files.createSymbolicLink(internalLink.toPath(), inside.toPath())
+            Files.createSymbolicLink(runLink.toPath(), dir.toPath())
+            assertNull(HistoryImageFiles.resolve(fixture, "example", imageLink.absolutePath))
+            assertNull(HistoryImageFiles.resolve(fixture, "example", internalLink.absolutePath))
+            assertNull(HistoryImageFiles.resolve(fixture, "linked", File(runLink, "original.png").absolutePath))
+            val failure = runCatching {
+                store.callAttr("add_screenshot", "example", 1, 0, imageLink.absolutePath)
+            }.exceptionOrNull()
+            assertTrue(failure.toString(), failure is com.chaquo.python.PyException &&
+                (failure.message.orEmpty().contains("Symbolic") || failure.message.orEmpty().contains("escapes")))
+            val result = store.callAttr("delete_task", "example")
+            assertFalse(result.callAttr("__getitem__", "ok").toBoolean())
+            assertEquals("keep", outside.readText())
+            val detail = store.callAttr("get_detail", "example")
+            assertNotNull(detail.callAttr("__getitem__", "task"))
+        } finally {
+            for (link in listOf(runLink, internalLink, imageLink)) Files.deleteIfExists(link.toPath())
+            fixture.deleteRecursively()
+        }
+    }
+
     @Test fun reopensExactWeatherImageButNotAnotherRetryAfterRemoval() {
         val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
         val fixture = Files.createTempDirectory(cache.toPath(), "history-r27-").toFile()
