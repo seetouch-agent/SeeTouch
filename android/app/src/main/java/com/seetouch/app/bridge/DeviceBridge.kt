@@ -85,11 +85,19 @@ object DeviceBridge {
     @JvmStatic
     fun typeText(text: String): Boolean = service().setTextOnFocused(text)
 
+    /** 在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。 */
+    @JvmStatic
+    fun pressEnter(): Boolean = service().pressEnter()
+
     @JvmStatic
     fun textDispatchStatus(text: String): String = service().textDispatchStatus(text)
 
     @JvmStatic
     fun focusedText(): String? = service().focusedText()
+
+    /** 软键盘(输入法)是否可见,供 Python 侧写入观测(#95)。 */
+    @JvmStatic
+    fun imeVisible(): Boolean = service().isImeVisible()
 
     @JvmStatic
     fun pressBack(): Boolean = service().pressBack()

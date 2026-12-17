@@ -1,7 +1,7 @@
 """Execution-time checks. Task wording never grants permission for an action.
 
-安全判定以模型输出的 risk 为主：模型给出 low/medium/high 与理由，策略层只保留
-硬边界（黑名单、凭据、设备上下文）与用户审批，不再按关键词猜语义。
+点击安全判定绑定派发落点命中的控件，并结合该控件所在弹窗的提示。
+模型风险等级保留为独立的确认依据。
 """
 
 from __future__ import annotations
@@ -12,8 +12,10 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
-from ..core.action import ActionOutput
+from ..core.action import ACTION_CLICK, ACTION_LONG_PRESS, ActionOutput
 from ..core.task import Task
+from ..harness.nodes import UiNode
+from ..harness.observation import Observation
 from .policy import SafetyPolicy
 
 
@@ -25,36 +27,46 @@ class RiskAssessment:
     required: bool
     source: str = ""
     reason: str = ""
+    category: str = ""
+    target_label: str = ""
 
 
 _RISK_LEVELS = {"low", "medium", "high"}
+_LABELS = {
+    "payment": {"立即支付", "确认支付", "立即付款", "确认付款", "付款", "支付", "确认转账",
+                "转账", "立即转账", "pay", "payment", "transfer"},
+    "order": {"提交订单", "确认下单", "下单", "立即购买", "确认购买", "购买", "结算", "place order"},
+    "delete": {"删除", "确认删除", "清空", "清除", "清除数据", "卸载", "确认卸载",
+               "移除", "确认移除", "注销", "注销账号", "确认注销", "delete", "remove", "uninstall"},
+    "send": {"发送", "发送消息", "确认发送", "确认发送消息", "转发", "发布", "发表", "send", "forward", "publish"},
+    "account": {"退出登录", "退出账号", "log out", "logout", "sign out"},
+}
+_GENERIC_CONFIRM = {
+    "确定", "确认", "ok", "yes", "同意", "允许", "continue", "好", "好的", "是", "继续", "submit",
+}
+_CONSEQUENCES = {
+    "payment": "可能产生扣款、转账或余额变化",
+    "order": "可能提交订单、产生费用或预约服务",
+    "send": "内容可能发送给他人或公开发布",
+    "delete": "内容可能被删除，且无法恢复",
+    "account": "可能退出当前账号",
+}
+_UNKNOWN_CONSEQUENCE = "当前操作的具体后果无法确认，请核对目标后再决定"
+_ACTION_PREFIX = re.compile(r"^(?:点击|点按|长按|轻触|click\s+|tap\s+|press\s+)(?:一下)?")
+_DIALOG_PROMPT = re.compile(
+    r"^(?:(?:请)?确认|确定|是否|你确定|are you sure|do you want|confirm)", re.I,
+)
+_DELETE_WARNING = re.compile(r"^(?:删除后|此操作).*?(?:无法恢复|不可撤销)|^(?:永久删除|无法恢复|不可撤销)")
+_BOUNDS_LABEL = re.compile(r'(?:text|desc)="([^"]*)"')
+_CENTER = re.compile(r"center=\[(\d+),\s*(\d+)\]")
+_ANDROID_DIALOG_BUTTONS = {"button1", "button2", "button3"}
+_ANDROID_DIALOG_COPY = {"alertTitle", "message"}
 
-# 硬边界：模型说 low/medium 也不能放行的不可逆动作。只认设备 UI 上的明确证据，
-# 不按任务描述或模型自述文字猜语义。
-_IRREVERSIBLE_LABELS = {
-    "支付": {"立即支付", "确认支付", "立即付款", "确认付款", "付款", "提交订单",
-             "立即购买", "购买", "转账", "确认转账", "确认注销",
-             "pay", "payment", "submit", "transfer"},
-    "删除": {"删除", "确认删除", "清空", "清除数据", "delete", "remove", "清除", "注销", "确认注销",
-             "退出登录", "退出账号", "log out", "logout", "sign out"},
-    "发送": {"发送", "发送消息", "确认发送", "send", "transfer"},
-}
-_GENERIC_CONFIRM = {"确定", "确认", "ok", "yes", "同意", "允许", "continue",
-                    "好", "好的", "是", "继续"}
-_IRREVERSIBLE_CONTEXT = {
-    "支付": ("支付", "付款", "订单", "金额", "结算", "购买", "扣款", "转账", "pay", "payment", "order", "transfer"),
-    "删除": ("无法恢复", "不可撤销", "永久删除", "删除后", "确认删除",
-             "删除", "清空", "撤销", "移除", "卸载", "注销", "账号注销",
-             "退出登录", "退出账号", "log out", "logout", "sign out",
-             "delete", "remove", "uninstall"),
-    "发送": ("发送", "确认发送", "发送给", "收件人", "消息", "文本", "短信", "联系人", "聊天",
-             "send", "recipient", "message"),
-}
-_SUMMARY_IRREVERSIBLE = {
-    "支付": ("支付", "付款", "下单", "提交订单", "购买", "转账", "pay", "payment"),
-    "删除": ("删除", "清空", "delete", "remove"),
-    "发送": ("发送", "转发", "send", "forward"),
-}
+
+def _label(text: str) -> str:
+    text = text.strip().casefold()
+    text = re.sub(r"(?:按钮|[（(]\s*\d+\s*[）)]|[¥￥$]\s*\d[\d.,]*)$", "", text)
+    return text.strip()
 
 _AGREEMENT = re.compile(r"隐私(?:政策|协议|保护|声明)|用户(?:服务)?协议|服务(?:协议|条款)|使用条款")
 _ACCEPT = re.compile(r"(?:(?:我)?已阅读并)?(?:同意|接受)(?:并(?:继续|进入|使用))?(?:$|[《「“\"、])")
@@ -71,45 +83,137 @@ def _accepts_agreement(label: str, screen: str, summary: str) -> bool:
                           r"(?:(?:我)?已阅读并)?(?:同意|接受)", summary))
 
 
-def _target_label(out: ActionOutput, ui_context: str) -> str:
-    point = out.action.parameters.get("point")
-    if not isinstance(point, (list, tuple)) or len(point) != 2:
+def _label_category(text: str) -> str:
+    label = _label(text)
+    if re.fullmatch(r"(?:确认|立即|永久|彻底)?删除(?:这[张条个份]|此|该|所选|选中的|全部|所有).+", label):
+        return "delete"
+    if label.startswith(("发送给", "发送消息给", "发送短信给", "转发给", "send to ", "forward to ")):
+        return "send"
+    return next((category for category, labels in _LABELS.items() if label in labels), "")
+
+
+def _prompt_category(text: str) -> str:
+    text = text.strip().casefold()
+    if _DELETE_WARNING.search(text) or (
+        text.endswith(("？", "?")) and text.startswith(("删除", "要删除", "永久删除"))
+    ):
+        return "delete"
+    if text.startswith(("发送给", "将发送给", "send to ")):
+        return "send"
+    if not _DIALOG_PROMPT.match(text):
         return ""
+    return next((category for category, labels in _LABELS.items()
+                 if any(label in text for label in labels)), "")
+
+
+def _action_category(summary: str) -> str:
+    # The model may explicitly propose a sensitive action even on visual-only
+    # devices. A word in its explanation of the page is not an action proposal.
+    intent = _ACTION_PREFIX.sub("", summary.strip().casefold()).lstrip("「“\"").rstrip("」”\"")
+    return _label_category(intent)
+
+
+def _legacy_labels(ui_context: str, point) -> tuple[str, ...]:
+    """Find labels on the exact reported click point for text-only adapters."""
+    if not isinstance(point, (tuple, list)) or len(point) != 2:
+        return ()
+    labels = []
     for row in ui_context.splitlines():
-        center = re.search(r'center=\[(\d+),\s*(\d+)\]', row)
-        if not center or "click" not in row.split("flags=")[-1]:
-            continue
-        distance = sum((float(p) - int(c)) ** 2 for p, c in zip(point, center.groups()))
-        if distance <= 40 ** 2:
-            return " ".join(re.findall(r'(?:text|desc)="([^"]*)"', row))
-    return ""
+        center = _CENTER.search(row)
+        if center and tuple(map(int, center.groups())) == tuple(point) and "click" in row.split("flags=")[-1]:
+            labels.extend(_BOUNDS_LABEL.findall(row))
+    return tuple(labels)
 
 
-def _irreversible_evidence(out: ActionOutput, ui_context: str) -> str:
-    if out.action.type not in {"CLICK", "LONG_PRESS"}:
-        return ""
-    label = _target_label(out, ui_context).strip().lower()
-    screen = " ".join((ui_context, out.screen_summary or "")).lower()
-    if _accepts_agreement(label, screen, out.action_summary or ""):
-        return "同意协议"
-    for kind, labels in _IRREVERSIBLE_LABELS.items():
-        context_hit = any(word.lower() in screen for word in _IRREVERSIBLE_CONTEXT[kind])
-        if not context_hit:
-            continue
-        if not label:
-            # 证据绑定失败（容器/图标按钮/坐标偏移）：屏幕同时出现不可逆语义与确认语气时 fail-closed。
-            if any(marker in screen for marker in ("确认", "确定", "是否", "吗", "confirm", "sure")):
-                return kind
-            continue
-        if any(word.lower() in label for word in labels) or any(word in label for word in _GENERIC_CONFIRM):
-            return kind
-    # UI 证据不足时，按模型声明的动作意图 fail-closed（宁可多问一次）。
-    if out.action.type == "CLICK":
-        summary = (out.action_summary or "").lower()
-        for kind, words in _SUMMARY_IRREVERSIBLE.items():
-            if any(word.lower() in summary for word in words):
-                return kind
-    return ""
+def _inside(inner: UiNode, outer: UiNode) -> bool:
+    left, top, right, bottom = inner.bounds
+    return (outer.bounds[0] <= left < right <= outer.bounds[2]
+            and outer.bounds[1] <= top < bottom <= outer.bounds[3])
+
+
+def _dialog_copy(observation: Observation, target: UiNode) -> tuple[str, ...]:
+    """Associate dialog copy using the container or standard Android dialog roles."""
+    same_app = tuple(node for node in observation.nodes
+                     if node.package == target.package)
+    dialogs = [node for node in same_app
+               if node.dialog_container and _inside(target, node)]
+    dialog = min(dialogs, key=lambda node: node.width * node.height, default=None)
+    return tuple(
+        text for node in same_app if node != target and not node.actionable
+        and node.width > 0 and node.height > 0
+        and ((dialog is not None and _inside(node, dialog))
+             or (dialog is None and target.resource.rsplit("/", 1)[-1] in _ANDROID_DIALOG_BUTTONS
+                 and node.resource.rsplit("/", 1)[-1] in _ANDROID_DIALOG_COPY))
+        for text in (node.text, node.desc) if text
+    )
+
+
+def _visible_copy(ui_context: str) -> tuple[str, ...]:
+    return tuple(text for row in ui_context.splitlines()
+                 for text in (_BOUNDS_LABEL.findall(row) if "center=[" in row else (row,)))
+
+
+def _click_assessment(
+    out: ActionOutput,
+    ui_context: str,
+    observation: Observation | None,
+    target: UiNode | None,
+) -> RiskAssessment | None:
+    if out.action.type not in {ACTION_CLICK, ACTION_LONG_PRESS}:
+        return None
+
+    has_nodes = observation is not None and observation.has_nodes
+    labels = (target.text, target.desc) if target else (
+        () if has_nodes else _legacy_labels(ui_context, out.action.parameters.get("point"))
+    )
+    # Use the same structured evidence for approval and pre-dispatch reassessment.
+    # The latter may not have a rendered UI context.
+    if has_nodes:
+        visible_labels = (text for node in observation.nodes for text in (node.text, node.desc) if text)
+        screen = " ".join(visible_labels)
+    else:
+        screen = ui_context
+    screen = f"{screen} {out.screen_summary or ''}"
+    if _accepts_agreement(" ".join(labels).strip(), screen, out.action_summary or ""):
+        return RiskAssessment(True, "device_boundary", "同意协议", target_label=next(
+            (label.strip() for label in labels if label.strip()), "",
+        ))
+    categories = {category for text in labels if (category := _label_category(text))}
+    if len(categories) == 1:
+        category = next(iter(categories))
+        label = next(text.strip() for text in labels if _label_category(text) == category)
+        return RiskAssessment(True, "device_boundary", label, category, label)
+    if categories:
+        return RiskAssessment(True, "device_boundary", "目标控件显示了多种敏感后果")
+
+    generic = any(_label(text) in _GENERIC_CONFIRM for text in labels)
+    unidentified = not any(text.strip() for text in labels) and not (target and target.editable)
+    if not (generic or unidentified):
+        return None
+
+    dialog_categories = set()
+    if observation is not None and target is not None:
+        dialog_categories = {category for text in _dialog_copy(observation, target)
+                             if (category := _prompt_category(text) or _label_category(text))}
+    if out.action.type == ACTION_CLICK and len(dialog_categories) == 1:
+        category = next(iter(dialog_categories))
+        label = next((text.strip() for text in labels if text.strip()), "")
+        return RiskAssessment(True, "device_boundary", "目标所在弹窗提示敏感后果", category, label)
+
+    # A sensitive prompt elsewhere cannot establish what this click will do.
+    # If the target is ambiguous, still stop for confirmation using neutral copy.
+    if observation is not None and has_nodes:
+        visible = (text for node in observation.nodes if not node.actionable
+                   and (not target or not node.package or node.package == target.package)
+                   for text in (node.text, node.desc))
+        possible_consequence = any(_prompt_category(text) for text in visible)
+    else:
+        possible_consequence = any(
+            _prompt_category(text) or (generic and _label_category(text)) for text in _visible_copy(ui_context)
+        )
+    if dialog_categories or possible_consequence:
+        return RiskAssessment(True, "device_boundary", "无法将风险提示与当前点击目标可靠对应")
+    return None
 
 
 def _risk_level(out: ActionOutput) -> str:
@@ -117,16 +221,22 @@ def _risk_level(out: ActionOutput) -> str:
     return risk if risk in _RISK_LEVELS else "medium"
 
 
-def assess_action(out: ActionOutput, ui_context: str = "") -> RiskAssessment:
-    """由模型自报的风险等级驱动；模型未给或非法时按 medium（不拦）。"""
+def assess_action(
+    out: ActionOutput,
+    ui_context: str = "",
+    *,
+    observation: Observation | None = None,
+    target: UiNode | None = None,
+) -> RiskAssessment:
+    """Apply device evidence and the model's risk rating to the action to be dispatched."""
+    device = _click_assessment(out, ui_context, observation, target)
+    if device is not None:
+        return device
     risk = _risk_level(out)
-    reason = getattr(out, "risk_reason", "") or f"risk={risk}"
-    if risk == "high":
-        return RiskAssessment(True, "model", reason)
-    kind = _irreversible_evidence(out, ui_context)
-    if kind:
-        return RiskAssessment(True, "device_boundary", kind)
-    return RiskAssessment(False, "model", reason)
+    reason = out.risk_reason or f"risk={risk}"
+    category = (_action_category(out.action_summary or "")
+                if out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} else "")
+    return RiskAssessment(risk == "high" or bool(category), "model", reason, category)
 
 
 def action_is_sensitive(out: ActionOutput) -> bool:
@@ -150,30 +260,36 @@ _LABEL_PHRASING = re.compile(
 )
 
 
-def approval_description_key(guard: Guard, out: ActionOutput, ui_context: str):
+def approval_description_key(
+    guard: Guard, out: ActionOutput, ui_context: str, *,
+    observation: Observation, target: UiNode | None,
+):
     """Keep authorization-relevant details alongside the runner's physical target and UI."""
     summary = out.action_summary or ""
     if type(guard) is not Guard:
         return summary
     risk = guard.last_assessment
-    level = _risk_level(out)
+    risk_key = risk.source, risk.reason, risk.category, _risk_level(out)
     category = guard.confirmation_context.get("category")
     if category == "cross_app" and out.action.type == "OPEN":
-        return risk.source, risk.reason, level
+        return risk_key
     if category == "bulk_send":
-        return risk.source, risk.reason, level, guard.confirmation_context
+        return risk_key, guard.confirmation_context
     if out.action.type != "CLICK" or category:
-        return risk.source, risk.reason, level, summary
+        return risk_key, summary
 
-    target = _target_label(out, ui_context).strip()
+    labels = (target.text, target.desc) if target else (
+        () if observation.has_nodes else _legacy_labels(ui_context, out.action.parameters.get("point"))
+    )
+    labels = tuple(label.strip() for label in labels if label.strip())
     # Keep the exact operation label: clearing all data, removing one item and
     # signing out can share a risk category but need different authorization.
     match = _LABEL_PHRASING.fullmatch(summary.strip())
     if match:
         label = match["label"].strip()
-        if (target and label == target) or any(label in labels for labels in _IRREVERSIBLE_LABELS.values()):
+        if label in labels or any(label in operations for operations in _LABELS.values()):
             summary = label
-    return risk.source, risk.reason, level, target, summary
+    return risk_key, labels, summary
 
 
 class Guard:
@@ -189,20 +305,16 @@ class Guard:
         self.last_assessment = RiskAssessment(False)
         self.policy = policy if policy is not None else SafetyPolicy()
 
-    def needs_confirmation(self, task: Task, out: ActionOutput, *, ui_context: str = "", context: dict | None = None) -> bool:
-        # 设备上下文（跨应用/群发/支付方式）是硬边界，优先于模型风险；
-        # 其余交给模型自报的 risk，不再用关键词猜语义。
+    def needs_confirmation(
+        self, task: Task, out: ActionOutput, *, ui_context: str = "", context: dict | None = None,
+        observation: Observation | None = None, target: UiNode | None = None,
+    ) -> bool:
         self.confirmation_context = context or {}
-        if not self.confirmation_context:
-            kind = _irreversible_evidence(out, ui_context)
-            if kind:
-                self.last_assessment = RiskAssessment(True, "device_boundary", kind)
-                return True
         if self.confirmation_context:
-            self.last_assessment = RiskAssessment(
-                True, "device_context", str(self.confirmation_context.get("category") or ""))
+            category = str(self.confirmation_context.get("category") or "")
+            self.last_assessment = RiskAssessment(True, "device_context", category, category)
         else:
-            self.last_assessment = assess_action(out, ui_context)
+            self.last_assessment = assess_action(out, ui_context, observation=observation, target=target)
         return self.last_assessment.required
 
     def ask(self, out: ActionOutput, *, screenshot_path: str | None = None,
@@ -228,16 +340,11 @@ class Guard:
             lines.insert(-1, "安全上下文:" + str(self.confirmation_context))
         message = "\n".join(lines)
         if self._request:
-            text = " ".join((out.action_summary, self.last_assessment.reason))
-            consequence = next((meaning for words, meaning in (
-                (("支付", "付款", "转账", "提现"), "可能产生扣款、转账或余额变化"),
-                (("订单", "下单", "结算", "购买", "叫车"), "可能提交订单、产生费用或预约服务"),
-                (("发送", "发布", "发表"), "内容可能发送给他人或公开发布"),
-                (("删除", "清除", "清空", "无法恢复"), "内容可能被删除，且无法恢复"),
-            ) if any(word in text for word in words)), "可能提交信息或改变当前应用的数据")
+            consequence = _CONSEQUENCES.get(self.last_assessment.category, _UNKNOWN_CONSEQUENCE)
             description = out.action_summary or f"执行 {out.action.type}"
-            if self.last_assessment.source in {"target_node", "ui_context"}:
-                description += f"（敏感目标：{self.last_assessment.reason}）"
+            if self.last_assessment.target_label:
+                verb = "长按" if out.action.type == ACTION_LONG_PRESS else "点击"
+                description = f"{verb}「{self.last_assessment.target_label}」"
             context = self.confirmation_context
             if context.get("category") == "cross_app":
                 description = f"将离开 {context.get('source_app') or '当前应用'} 打开 {context['target_name']}（{context['target_package']}）"
@@ -252,7 +359,7 @@ class Guard:
                 consequence = "本次操作会勾选或接受当前应用的协议，请先阅读并决定是否同意"
             reply = self._request({**context, "action": out.action.type, "parameters": out.action.parameters,
                 "description": description, "risk_source": self.last_assessment.source,
-                "risk_reason": self.last_assessment.reason,
+                "risk_reason": self.last_assessment.reason, "risk_category": self.last_assessment.category,
                 "consequences": consequence, "screenshot_path": screenshot_path,
                 "repeat_warning": repeat_warning,
                 "repeated_sensitive_action": bool(repeat_warning)})
@@ -264,6 +371,7 @@ class Guard:
         self.last_decision["decided_at"] = time.time()
         self.last_decision["risk_source"] = self.last_assessment.source
         self.last_decision["risk_reason"] = self.last_assessment.reason
+        self.last_decision["risk_category"] = self.last_assessment.category
         self.last_decision.update({key: value for key, value in self.confirmation_context.items()
                                    if key in {"category", "source_app", "target_package", "recipient_count",
                                               "count_source", "selection_fingerprint", "payment_method"}})

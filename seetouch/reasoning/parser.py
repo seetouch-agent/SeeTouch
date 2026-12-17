@@ -18,6 +18,7 @@ from ..core.action import (
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
+    ACTION_ENTER,
     ACTION_SCROLL,
     ACTION_TYPE,
     ACTION_WAIT,
@@ -35,6 +36,10 @@ _ACTION_ALIASES = {
     "LONGPRESS": ACTION_LONG_PRESS,
     "LONG_CLICK": ACTION_LONG_PRESS,
     "LONGCLICK": ACTION_LONG_PRESS,
+    # 模型常把“提交输入框”写成这些说法,统一归一到 ENTER。
+    "SUBMIT": ACTION_ENTER,
+    "PRESS_ENTER": ACTION_ENTER,
+    "KEY_ENTER": ACTION_ENTER,
 }
 
 
@@ -171,6 +176,9 @@ def _normalize_parsed_action(
     if action_type == ACTION_HOME:
         return Action(type=ACTION_HOME, parameters={})
 
+    if action_type == ACTION_ENTER:
+        return Action(type=ACTION_ENTER, parameters={})
+
     if action_type == ACTION_WAIT:
         seconds = params.get("seconds") or params.get("duration")
         if isinstance(seconds, (int, float)) and seconds > 0:
@@ -185,7 +193,7 @@ def _normalize_parsed_action(
 
 def _parse_simple_action(text: str, image_size: Tuple[int, int]) -> Action | None:
     match = re.search(
-        r"\b(LONG_PRESS|LONG_CLICK|LONGPRESS|CLICK|TYPE|OPEN|SCROLL|BACK|HOME|WAIT|COMPLETE|FAIL)\b\s*[:：]\s*(.*)",
+        r"\b(LONG_PRESS|LONG_CLICK|LONGPRESS|CLICK|TYPE|ENTER|SUBMIT|OPEN|SCROLL|BACK|HOME|WAIT|COMPLETE|FAIL)\b\s*[:：]\s*(.*)",
         text,
         re.IGNORECASE | re.DOTALL,
     )
@@ -239,6 +247,9 @@ def _parse_simple_action(text: str, image_size: Tuple[int, int]) -> Action | Non
 
     if action_type == ACTION_HOME:
         return Action(type=ACTION_HOME, parameters={})
+
+    if action_type == ACTION_ENTER:
+        return Action(type=ACTION_ENTER, parameters={})
 
     if action_type == ACTION_WAIT:
         return Action(type=ACTION_WAIT, parameters={})

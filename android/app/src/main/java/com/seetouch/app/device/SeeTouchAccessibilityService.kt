@@ -71,12 +71,15 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         // 某些 OEM（荣耀/Android 17）会在 UI 进程重建后延迟回调 onServiceConnected；
         // 先在 onCreate 里占位，避免主界面把“已授权”误判成“未开启”。
         instance = this
+        // #98：服务真正启动即证明授权成功，持久化“曾授权”标记供撤销检测。
+        AccessibilityStatus.recordGranted(this)
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         biliTrail.rebind()
         instance = this
+        AccessibilityStatus.recordGranted(this)
         overlayJob?.cancel()
         sensitiveScanJob?.cancel()
         progressOverlay?.close()
@@ -267,7 +270,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         intArrayOf(rect.centerX(), rect.centerY())
     }
 
-    /** Compact active-window tree for model grounding (text/desc/id/bounds/flags). */
+    /** Compact active-window tree for model grounding (text/desc/id/bounds/flags/hint). */
     fun uiNodes(limit: Int = 120): Array<String> {
         val root = rootInActiveWindow ?: return emptyArray()
         val out = mutableListOf<String>()
@@ -317,28 +320,34 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             if (pkg != "com.android.systemui" && pkg != packageName && node.isVisibleToUser) {
                 val password = PasswordFields.matches(node.isPassword, node.inputType)
                 val showingHint = !password && node.isEditable && node.isShowingHintText
-                val text = when {
+                val text = if (password || showingHint) "" else clean(node.text)
+                val desc = if (password) "" else clean(node.contentDescription)
+                val hint = when {
                     password -> ""
                     showingHint -> clean(node.hintText ?: node.text)
-                    else -> clean(node.text)
+                    else -> clean(node.hintText)
                 }
-                val desc = if (password) "" else clean(node.contentDescription)
                 val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
-                val checked = node.isChecked.takeIf { it || node.isCheckable }
-                val selected = node.isSelected
-                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable || password ||
-                    checked != null || selected) {
+                val klass = node.className?.toString()?.substringAfterLast('.') ?: ""
+                val dialogContainer = klass.endsWith("Dialog") || id == "parentPanel"
+                // Include checkbox state even when the enclosing row owns the click.
+                val checked = if (password) null else node.isChecked.takeIf { it || node.isCheckable }
+                val selected = !password && node.isSelected
+                if (text.isNotEmpty() || desc.isNotEmpty() || hint.isNotEmpty() || clickable ||
+                    scrollable || editable || password || checked != null || selected || dialogContainer) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
                         val flags = UiNodeFlags.encode(clickable, scrollable, editable,
-                            node.isFocused, password, showingHint, checked, selected, node.isEnabled)
+                            node.isFocused, password, showingHint = showingHint, checked = checked,
+                            selected = selected, enabled = node.isEnabled)
+                        // Bili result metadata follows the tenth (hint) column.
                         val line = listOf(
-                            text, desc, id, node.className?.toString()?.substringAfterLast('.') ?: "",
-                            rect.left, rect.top, rect.right, rect.bottom, flags,
+                            text, desc, id, klass,
+                            rect.left, rect.top, rect.right, rect.bottom, flags, hint,
                         ).joinToString("\t")
                         if (seen.add(line)) {
                             resultNode?.outputRow = out.size
@@ -451,7 +460,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     internal fun startHomeApp(source: String, token: String, target: String, component: String): String {
         if ('|' !in token) return "changed"
         // A fresh, complete inspection of the bound window. Keep traversal outside the task control lock.
-        val scan = screenInspection()
+        val scan = screenInspection(requireCompleteTree = true)
         if (scan.safety.status != "clear") return scan.safety.status
         return TaskController.withDeviceAction {
             val intent = packageLaunchIntent(target)
@@ -468,12 +477,13 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         rootInActiveWindow?.let { root -> root.packageName?.let { SafetyWindow(it.toString(), root.windowId) } }
     } catch (_: Exception) { null }
 
-    private fun screenInspection(): WindowScan {
+    private fun screenInspection(requireCompleteTree: Boolean = false): WindowScan {
         val began = SystemClock.elapsedRealtime()
         var firstUnknown: String? = null
         fun observe(): WindowScan {
             val ticket = activeLaunch()?.takeIf { began < it.deadlineMs }?.let(launchReads::begin)
-            val scan = inspectActiveWindow().verified(activeSafetyWindow()).copy(read = ticket)
+            val scan = inspectActiveWindow(allowIncompleteWebTree = !requireCompleteTree && ticket == null)
+                .verified(activeSafetyWindow()).copy(read = ticket)
             if (firstUnknown == null && scan.safety.status == "unknown") firstUnknown = scan.safety.unknownCause
             return scan
         }
@@ -488,7 +498,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         return result
     }
 
-    private fun inspectActiveWindow(): WindowScan {
+    private fun inspectActiveWindow(allowIncompleteWebTree: Boolean): WindowScan {
         var window: SafetyWindow? = null
         var firstMissingParent = true
         val check = try {
@@ -498,6 +508,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             SystemWindowPolicy.issue(pkg, foregroundClass)?.let {
                 return WindowScan(window, ScreenSafety("sensitive", it.reason))
             }
+            // Wait for the overlay to release focus before classifying the target window.
+            if (pkg == packageName && root.window?.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY)
+                return WindowScan(window, ScreenSafety.unknown("own_overlay"))
             if (pkg == packageName || pkg == "com.android.systemui")
                 return WindowScan(window, ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续"))
             ScreenSafetyScanner.inspect(root, read = { node ->
@@ -520,6 +533,8 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                             "visible=${node.isVisibleToUser} refreshed=$refreshed")
                     }
                     refreshed
+                }, isWebView = { node ->
+                    allowIncompleteWebTree && node.className?.toString() == "android.webkit.WebView"
                 })
         } catch (_: Exception) { ScreenSafety.unknown("window_read_failed") }
         return WindowScan(window, check)
@@ -659,7 +674,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         val source = activeSafetyWindow() ?: return null
         if (owner != source.owner) return null
         val token = liveHomeToken(source.owner, source) ?: return null
-        val scan = screenInspection()
+        val scan = screenInspection(requireCompleteTree = true)
         if (scan.window != source || scan.safety.status != "clear") return null
         val root = rootInActiveWindow ?: return null
         if (root.windowId != source.id || root.packageName?.toString() != source.owner) return null
@@ -760,6 +775,26 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     fun setTextOnFocused(text: String): Boolean = textDispatchStatus(text) in setOf("completed", "already_equal")
 
     fun textDispatchStatus(text: String): String = withoutProgressOverlay { setUnobstructedText(text) }
+
+    /** 在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。 */
+    fun pressEnter(): Boolean = withoutProgressOverlay {
+        controlled(blockOwnUi = true) {
+            // 与 setUnobstructedText 一样在派发时重新解析焦点,不复用旧节点。
+            val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled false
+            if (!node.refresh() || !node.isEditable || !node.isFocused) return@controlled false
+            if (PasswordFields.matches(node.isPassword, node.inputType)) {
+                if (TaskController.isRunning) TaskController.requestTakeover(ScreenSafety.PASSWORD_REASON)
+                error("Sensitive focused field requires human takeover")
+            }
+            // minSdk=30,IME 回车动作恒可用。
+            node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        }
+    }
+
+    /** 软键盘(输入法)是否可见,供 Python 侧写入观测(#95)。 */
+    fun isImeVisible(): Boolean = runCatching {
+        windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+    }.getOrDefault(false)
 
     /** 读取当前焦点输入框的文本,供 Python 端校验 TYPE 是否生效。 */
     fun focusedText(): String? = controlled(blockOwnUi = true) {
@@ -865,6 +900,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         private const val LONG_PRESS_DURATION_MS = 800L
         private const val SCREENSHOT_TIMEOUT_S = 5L
         private const val GESTURE_TIMEOUT_S = 5L
+
+        /** 活动窗口根节点为空时的重试间隔，累计约 2.1s 覆盖浏览器冷启动加载。 */
+        private val ROOT_RETRY_DELAYS_MS = longArrayOf(150L, 250L, 400L, 600L, 700L)
 
         @Volatile
         var instance: SeeTouchAccessibilityService? = null

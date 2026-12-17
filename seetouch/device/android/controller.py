@@ -19,13 +19,16 @@ from ...core.control import RunStopped, ReobserveRequired
 from ...harness import nodes_from_elements, nodes_from_xml, render_nodes
 from ...perception.screen import norm_to_pixel
 from .app_index import AppListJsonSource
-from .app_launcher import AppLauncher
+from .app_launcher import AppLauncher, DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 logger = logging.getLogger(__name__)
 
 # Android 系统默认长按阈值约 500ms,留出余量;与 on-device 端保持一致。
 LONG_PRESS_DURATION_S = 0.8
+
+# 启动后等待前台的秒数;冷启动 + 权限弹窗经常超过 3s(#94)。
+LAUNCH_VERIFY_TIMEOUT_SECONDS = DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 class AndroidController:
@@ -59,10 +62,17 @@ class AndroidController:
             # (scripts/pull_applist.py 会同步一份到 ~/.seetouch/applist.json);
             # 文件缺失时索引为空,OPEN 自动退化为视觉兜底
             index_source=AppListJsonSource(),
+            verify_timeout=LAUNCH_VERIFY_TIMEOUT_SECONDS,
         )
 
-    def _verify_launch(self, package: str, timeout: float = 3.0) -> bool:
-        """轮询 app_current(),确认指定 package 已经在前台。"""
+    def _verify_launch(
+        self, package: str, timeout: float = LAUNCH_VERIFY_TIMEOUT_SECONDS
+    ) -> bool:
+        """轮询 app_current(),确认指定 package 已经在前台。
+
+        冷启动 + 系统权限弹窗经常超过 3s,过短的超时会让"还在加载"被判成
+        "未安装"(#94),因此默认给到 10s。
+        """
         deadline = time.time() + timeout
         while time.time() < deadline:
             current = self.current_app()
@@ -167,7 +177,9 @@ class AndroidController:
 
     def takeover_reason(self) -> str | None:
         check = self.screen_safety()
-        return check.reason or None
+        # Only a non-clear screen needs takeover. A clear screen may carry a
+        # diagnostic reason; returning it here would loop takeovers forever.
+        return check.reason or None if check.status != "clear" else None
 
     def screen_size(self) -> Tuple[int, int]:
         width, height, _ = self.screen_geometry()
@@ -239,6 +251,25 @@ class AndroidController:
             # A failed set_text can already have taken effect. Do not send the
             # same content again into a potentially changed/focused field.
             raise DeviceError("type_text failed; manual verification required") from None
+
+    def press_enter(self) -> None:
+        """在焦点输入框按回车/搜索键,提交输入内容(#95)。"""
+        self._guard_screen()
+        try:
+            self._d.press("enter")
+        except Exception:
+            raise DeviceError("press_enter failed; no focused input or key injection rejected") from None
+
+    def ime_visible(self) -> bool | None:
+        """软键盘是否可见;解析 dumpsys input_method,失败时返回 None。"""
+        try:
+            result = self._d.shell("dumpsys input_method")
+            text = getattr(result, "output", None) or str(result)
+        except Exception as exc:
+            logger.debug("ime_visible query failed: %s", exc)
+            return None
+        match = re.search(r"m(?:Input|IsInputView)Shown=(true|false)", text)
+        return match.group(1) == "true" if match else None
 
     def focused_text(self) -> str | None:
         self._guard_screen()
@@ -333,6 +364,10 @@ class AndroidController:
                 "focused": node.focused,
                 "password": node.password,
                 "package": node.package,
+                "hint": node.hint,
+                "checked": node.checked,
+                "selected": node.selected,
+                "enabled": node.enabled,
             }
             for node in nodes
         ]

@@ -1,6 +1,11 @@
 package com.seetouch.app.device
 
-/** Fixed labels only: neither the bridge nor audit contains field values. */
+/**
+ * Fixed labels only: neither the bridge nor audit contains field values.
+ *
+ * Keep reason empty for a clear screen: the adapters interpret any reason as
+ * a takeover request.
+ */
 data class ScreenSafety(val status: String, val reason: String = "", val unknownCause: String = "") {
     companion object {
         const val PASSWORD_REASON = "检测到密码输入，请在目标应用中手动完成验证。进入普通页面后，点击“继续”。"
@@ -65,7 +70,7 @@ internal class LaunchReadOrder {
 internal fun launchComponentForIcon(text: String, description: String?, matches: () -> Sequence<String>): String? =
     if (text.isBlank() || text != description) null else matches().distinct().singleOrNull()
 
-/** A bounded traversal must report unknown when any subtree was not inspected. */
+/** Checks a bounded tree; only ordinary WebView descendants may be incomplete. */
 internal object ScreenSafetyScanner {
     /** Transitions can temporarily detach a root or a child. Each retry must
      * fetch a fresh tree; only a complete inspection can return clear. */
@@ -159,25 +164,38 @@ internal object ScreenSafetyScanner {
         }
     }
 
+    private data class PendingNode<T>(val node: T, val depth: Int, val inWebTree: Boolean)
+
     fun <T : Any> inspect(root: T?, read: (T) -> SensitiveScreenDetector.Node,
                          children: (T) -> List<T?>, maxNodes: Int = 400, maxDepth: Int = 30,
-                         refreshMissingParent: (T) -> Boolean = { false }): ScreenSafety {
+                         refreshMissingParent: (T) -> Boolean = { false },
+                         isWebView: (T) -> Boolean = { false }): ScreenSafety {
         if (root == null) return ScreenSafety.unknown("no_root")
+        val nodes = mutableListOf<SensitiveScreenDetector.Node>()
+        fun result(unknownCause: String? = null): ScreenSafety {
+            val reason = SensitiveScreenDetector.reason(nodes)
+            return when {
+                reason != null -> ScreenSafety("sensitive", reason)
+                unknownCause != null -> ScreenSafety.unknown(unknownCause)
+                else -> ScreenSafety("clear")
+            }
+        }
         return try {
-            val stack = ArrayDeque<Pair<T, Int>>()
-            stack.add(root to 0)
-            val nodes = mutableListOf<SensitiveScreenDetector.Node>()
+            val stack = ArrayDeque<PendingNode<T>>()
+            stack.add(PendingNode(root, 0, false))
             while (stack.isNotEmpty()) {
-                val (node, depth) = stack.removeLast()
-                if (nodes.size >= maxNodes) return ScreenSafety.unknown("node_limit")
-                if (depth > maxDepth) return ScreenSafety.unknown("depth_limit")
+                val (node, depth, inWebTree) = stack.removeLast()
+                if (nodes.size >= maxNodes) return result("node_limit")
+                if (depth > maxDepth) {
+                    if (inWebTree) continue
+                    return result("depth_limit")
+                }
+                val webContent = inWebTree || isWebView(node)
                 var data = read(node)
                 if (data.password) return ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON)
                 var kids = children(node)
-                // A loading list can detach a child while the parent's cached count
-                // still includes it. Refresh the same parent once, never skip holes.
-                if (kids.any { it == null }) {
-                    if (!refreshMissingParent(node)) return ScreenSafety.unknown("missing_child")
+                // Refresh a parent once before treating a missing child as an incomplete read.
+                if (kids.any { it == null } && refreshMissingParent(node)) {
                     val fresh = read(node)
                     if (fresh.password) return ScreenSafety("sensitive", ScreenSafety.PASSWORD_REASON)
                     if (fresh != data) {
@@ -188,13 +206,18 @@ internal object ScreenSafetyScanner {
                 }
                 nodes.add(data)
                 for (child in kids) {
-                    if (child == null) return ScreenSafety.unknown("missing_child")
-                    stack.add(child to depth + 1)
-                    if (stack.size + nodes.size > maxNodes) return ScreenSafety.unknown("node_limit")
+                    if (child == null) {
+                        if (webContent) continue
+                        return result("missing_child")
+                    }
+                    if (stack.size + nodes.size >= maxNodes) {
+                        if (webContent) break
+                        return result("node_limit")
+                    }
+                    stack.add(PendingNode(child, depth + 1, webContent))
                 }
             }
-            val reason = SensitiveScreenDetector.reason(nodes)
-            if (reason == null) ScreenSafety("clear") else ScreenSafety("sensitive", reason)
+            result()
         } catch (_: Exception) { ScreenSafety.unknown("node_read_failed") }
     }
 }

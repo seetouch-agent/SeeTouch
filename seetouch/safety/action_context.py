@@ -150,13 +150,18 @@ def only_audience_count_changed(before: Observation, after: Observation) -> bool
     return changed and stable_control
 
 
-def blocked_target_label(out, ui: str) -> bool:
+def blocked_target_label(
+    out: ActionOutput, ui: str, *, observation: Observation, target: UiNode | None,
+) -> bool:
     """Conservative pre-click protection for explicitly visible financial targets."""
     if out.action.type not in {"CLICK", "LONG_PRESS"}:
         return False
     labels = [out.action_summary or ""]
     point = out.action.parameters.get("point")
-    if isinstance(point, (list, tuple)) and len(point) == 2:
+    if observation.has_nodes:
+        if target:
+            labels.extend((target.text, target.desc))
+    elif isinstance(point, (list, tuple)) and len(point) == 2:
         for row in ui.splitlines():
             center = re.search(r'center=\[(\d+),\s*(\d+)\]', row)
             if center and sum((float(p) - int(c)) ** 2 for p, c in zip(point, center.groups())) <= 40 ** 2:
@@ -174,11 +179,7 @@ def has_payment_method_heading(observation: Observation, source_app: str | None 
 
 
 def _clicked_controls(out: ActionOutput, observation: Observation) -> list[UiNode]:
-    point = tuple(map(int, out.action.parameters["point"]))
-    return [
-        node for node in observation.nodes if node.clickable and node.width > 0 and node.height > 0
-        and node.contains(point, observation.screen_size)
-    ]
+    return [node for node in observation.click_hits(out.action.parameters["point"]) if node.clickable]
 
 
 def _is_selection_widget(node: UiNode) -> bool:
@@ -195,7 +196,9 @@ def unverified_payment_option(out: ActionOutput, observation: Observation) -> bo
     )
 
 
-def payment_method_context(out: ActionOutput, observation: Observation, source_app: str | None) -> dict:
+def payment_method_context(
+    out: ActionOutput, observation: Observation, source_app: str | None, *, target: UiNode | None,
+) -> dict:
     """Recognize only a visibly labelled selection control in the current app."""
     summary = out.action_summary or ""
     if (
@@ -206,9 +209,8 @@ def payment_method_context(out: ActionOutput, observation: Observation, source_a
         return {}
     hits = _clicked_controls(out, observation)
     labelled = [node for node in hits if node.text or node.desc]
-    if len(labelled) != 1 or any(node.package and node.package != source_app for node in hits):
+    if target is None or labelled != [target] or any(node.package and node.package != source_app for node in hits):
         return {}
-    target = labelled[0]
     labels = {label.strip().casefold() for label in (target.text, target.desc) if label.strip()}
     if not _is_selection_widget(target) or not labels or not labels <= _PAYMENT_METHOD_LABELS:
         return {}

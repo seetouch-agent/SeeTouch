@@ -1,6 +1,6 @@
 package com.seetouch.app.device
 
-/** Flags in the existing nine-column bridge row. Contains metadata only. */
+/** Flags in the existing bridge row. Contains metadata only. */
 internal object UiNodeFlags {
     fun encode(clickable: Boolean, scrollable: Boolean, editable: Boolean,
                focused: Boolean, password: Boolean, showingHint: Boolean = false,
@@ -11,8 +11,8 @@ internal object UiNodeFlags {
         if (focused) add("focus")
         if (password) add("password")
         if (editable && showingHint && !password) add("hint")
-        if (!password && checked != null) add(if (checked) "checked" else "unchecked")
-        if (!password && selected) add("selected")
+        if (checked != null) add(if (checked) "checked" else "unchecked")
+        if (selected) add("selected")
         if (!enabled) add("disabled")
     }.joinToString(",").ifEmpty { "-" }
 }

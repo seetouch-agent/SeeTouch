@@ -154,23 +154,33 @@ def test_bili_title_round_trips_without_changing_punctuation_or_truncating():
     from seetouch.device.android_native.controller import NativeAndroidController
     full = '这段包含  两个空格、“AI”，及 "GPU"！' + "长" * 93
     preview = full.replace('"', "'")[:80]
-    row = "\t".join([preview, "", "title", "TextView", "1", "2", "21", "42", "-",
-                     "video", json.dumps(full, ensure_ascii=False), "true"])
+    fields = [preview, "", "title", "TextView", "1", "2", "21", "42", "-"]
+    result = ["video", json.dumps(full, ensure_ascii=False), "true"]
+
     class Bridge:
+        def __init__(self, row):
+            self.row = row
+
         def uiNodes(self):
-            return [row]
+            return [self.row]
+
     class Device:
-        _b = Bridge()
+        def __init__(self, row):
+            self._b = Bridge(row)
+
         def refresh_screen_geometry(self):
             return (1080, 1920, 0)
-    elements = NativeAndroidController.ui_elements(Device())
-    observed, = nodes_from_elements(CredentialRedactor().clean(elements))
-    assert (observed.result_role, observed.result_title, observed.result_list_start) == ("video", full, True)
-    assert len(observed.text) <= 80
-    sensitive = full + " " + "sk-test12345678912345"
-    elements[0]["result_title"] = sensitive
-    redacted, = nodes_from_elements(CredentialRedactor().clean(elements))
-    assert not redacted.result_title
+
+    for hint_column in ([], [""]):
+        row = "\t".join(fields + hint_column + result)
+        elements = NativeAndroidController.ui_elements(Device(row))
+        observed, = nodes_from_elements(CredentialRedactor().clean(elements))
+        assert (observed.result_role, observed.result_title, observed.result_list_start) == ("video", full, True)
+        assert len(observed.text) <= 80
+        sensitive = full + " " + "sk-test12345678912345"
+        elements[0]["result_title"] = sensitive
+        redacted, = nodes_from_elements(CredentialRedactor().clean(elements))
+        assert not redacted.result_title
 
 
 def test_invalid_or_protected_bili_title_metadata_keeps_legacy_observation():
@@ -191,10 +201,58 @@ def test_bili_expanded_description_preserves_only_bound_detail_title():
     desc = ('互动视频，' + full + '，展开').replace('"', "'")[:80]
     base = ['', desc, '', 'ViewGroup', '0', '8', '60', '42', 'click']
     marked = ['detail', json.dumps(full, ensure_ascii=False), 'false']
-    row = lambda values: nodes_from_rows(['\t'.join(values)])[0]
+
+    def row(values):
+        return nodes_from_rows(['\t'.join(values)])[0]
+
     detail = row(base + marked)
     assert (detail.result_role, detail.result_title, detail.result_list_start) == ('detail', full, False)
     assert not row(base[:-1] + ['-'] + marked).result_role
     assert not row(base + ['video'] + marked[1:]).result_role
     assert not row(base + marked[:2] + ['true']).result_role
     assert not row(base + ['detail', '"other"', 'false']).result_role
+
+
+def test_nodes_from_rows_accepts_ten_column_rows_with_hint():
+    nodes = nodes_from_rows([
+        "\t\tphone\tEditText\t100\t400\t900\t500\tedit\t请输入手机号",
+        "\t\tsearch\tEditText\t100\t600\t900\t700\tedit,focus",
+    ], screen=(1000, 1000))
+    assert len(nodes) == 2
+    assert nodes[0].hint == "请输入手机号"
+    assert nodes[0].label == "请输入手机号"
+    assert nodes[1].hint == ""
+
+
+def test_node_state_flags_parse_from_rows_and_elements():
+    (switch,) = nodes_from_rows([
+        "WLAN\t\tswitch_widget\tSwitch\t100\t200\t900\t300\tclick,checked",
+    ], screen=(1000, 1000))
+    assert switch.checked and switch.enabled
+
+    node = node_from_element({
+        "text": "深色主题", "bounds": (100, 200, 900, 300),
+        "flags": "click,selected,disabled",
+    })
+    assert node.selected and not node.enabled and not node.actionable
+
+
+def test_hint_renders_only_when_present():
+    empty = UiNode(hint="搜索", bounds=(100, 400, 900, 500), editable=True)
+    line = empty.to_line((1000, 1000))
+    assert 'hint="搜索"' in line
+    assert "edit" in line.split("flags=")[-1]
+
+    node = UiNode(text="设置", bounds=(100, 200, 900, 300))
+    assert "hint=" not in node.to_line((1000, 1000))
+
+
+def test_password_node_hides_hint_and_state():
+    node = UiNode(hint="密码", password=True)
+    assert node.hint == ""
+
+
+def test_signature_tracks_checked_state():
+    off = UiNode(text="WLAN", bounds=(0, 0, 100, 100), clickable=True)
+    on = UiNode(text="WLAN", bounds=(0, 0, 100, 100), clickable=True, checked=True)
+    assert nodes_signature([off]) != nodes_signature([on])

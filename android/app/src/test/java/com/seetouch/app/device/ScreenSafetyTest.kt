@@ -5,10 +5,10 @@ import org.junit.Test
 
 class ScreenSafetyTest {
     private data class Node(val password: Boolean = false, val text: String = "搜索",
-                            val kids: List<Node?> = emptyList())
-    private fun inspect(root: Node?, maxNodes: Int = 400, maxDepth: Int = 30) =
+                            val kids: List<Node?> = emptyList(), val webView: Boolean = false)
+    private fun inspect(root: Node?, maxNodes: Int = 400, maxDepth: Int = 30, allowIncompleteWebTree: Boolean = false) =
         ScreenSafetyScanner.inspect(root, { SensitiveScreenDetector.Node(it.text, it.password, true) },
-            { it.kids }, maxNodes, maxDepth)
+            { it.kids }, maxNodes, maxDepth, isWebView = { allowIncompleteWebTree && it.webView })
 
     @Test fun missingRootIsUnknown() { assertEquals("unknown", inspect(null).status) }
     @Test fun drawerTapCanObserveOnlyOneExactLaunchableComponent() {
@@ -295,8 +295,41 @@ class ScreenSafetyTest {
     }
     @Test fun limitIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxNodes = 1).status) }
     @Test fun depthIsUnknown() { assertEquals("unknown", inspect(Node(kids = listOf(Node())), maxDepth = 0).status) }
+
+    @Test fun missingWebChildIsOnlyAllowedForOrdinaryWebReads() {
+        val webView = Node(kids = listOf(null), webView = true)
+        assertEquals("missing_child", inspect(webView).unknownCause)
+        val check = inspect(webView, allowIncompleteWebTree = true)
+        assertEquals("clear", check.status)
+        assertTrue(check.reason.isEmpty())
+
+        val mixed = Node(kids = listOf(null, webView))
+        assertEquals("unknown", inspect(mixed, allowIncompleteWebTree = true).status)
+        val password = webView.copy(kids = listOf(Node(password = true), null))
+        assertEquals("sensitive", inspect(password, allowIncompleteWebTree = true).status)
+    }
+
+    @Test fun webNodeLimitIsClearWhenNothingSensitiveWasSeen() {
+        val check = inspect(Node(kids = listOf(Node()), webView = true), maxNodes = 1, allowIncompleteWebTree = true)
+        assertEquals("clear", check.status)
+        assertTrue(check.reason.isEmpty())
+    }
+
+    @Test fun webDepthLimitIsClearWhenNothingSensitiveWasSeen() {
+        val check = inspect(Node(kids = listOf(Node()), webView = true), maxDepth = 0, allowIncompleteWebTree = true)
+        assertEquals("clear", check.status)
+        assertTrue(check.reason.isEmpty())
+    }
+
     @Test fun exactLimitIsClear() { assertEquals("clear", inspect(Node(), maxNodes = 1, maxDepth = 0).status) }
     @Test fun ordinarySearchIsClear() { assertEquals("clear", inspect(Node()).status) }
+
+    @Test fun passwordStillDetectedBeforeTruncation() {
+        // 截断前已读到的密码节点必须仍然报警。
+        val check = inspect(Node(password = true, kids = listOf(null)))
+        assertEquals("sensitive", check.status)
+        assertEquals(ScreenSafety.PASSWORD_REASON, check.reason)
+    }
     @Test fun passwordResultContainsNoValues() {
         val check = inspect(Node(password = true, text = "private-canary"))
         assertEquals("sensitive", check.status)

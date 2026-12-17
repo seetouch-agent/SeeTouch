@@ -28,6 +28,7 @@ def failure_code(reason: str | None) -> str | None:
         ("max_steps", ("max_steps",)),
         ("stuck_loop", ("stuck_loop", "dead_loop", "idle_exhausted")),
         ("app_not_installed", ("app_not_installed", "app not found", "openappnotfound")),
+        ("launch_unverified", ("launch_unverified", "launch unverified")),
         ("blacklisted_app", ("blacklist", "blocked_app")),
         ("model_unable", ("model_unable", "interaction_unavailable")),
         ("user_denied", ("user_denied", "confirmation_timeout")),

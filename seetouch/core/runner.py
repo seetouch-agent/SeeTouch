@@ -44,6 +44,7 @@ from ..core.action import (
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
+    ACTION_ENTER,
     ACTION_SCROLL,
     ACTION_TYPE,
     ACTION_WAIT,
@@ -56,6 +57,7 @@ from ..core.action import (
 from ..device.base import (
     DeviceController,
     DeviceError,
+    OpenAppLaunchUnverified,
     OpenAppNeedsVisual,
     OpenAppNotFound,
     OpenAppNotInstalled,
@@ -84,7 +86,7 @@ from ..harness.stopwatch import STOPPED_LAPS, keep_laps, stopped_laps_reset
 from ..harness.video_results import VideoResults, matches_search, requests_video_note, verified_detail
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
-from ..safety.guard import Guard, approval_description_key
+from ..safety.guard import Guard, approval_description_key, assess_action
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
 from ..safety.screen import inspect_screen, ScreenCheckRequired, ScreenSafety, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
 from ..safety.privacy import CREDENTIAL_INPUT
@@ -901,6 +903,7 @@ class Runner:
             if grounding.note:
                 pre_notes.append(grounding.note)
             node_assist_used = grounding.node is not None
+        click_target = grounding.node if grounding is not None else None
         self._step_trace_flags["node_assist_used"] = node_assist_used
         point = out.action.parameters.get("point")
         if (lap_reset is not None and out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS}
@@ -1133,7 +1136,7 @@ class Runner:
         payment_page = (
             out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and has_payment_method_heading(self._observation)
         )
-        financial_label = blocked_target_label(out, ui_context)
+        financial_label = blocked_target_label(out, ui_context, observation=self._observation, target=click_target)
         if payment_page or financial_label:
             source = self._safe_current_app()
             summary = out.action_summary or ""
@@ -1143,7 +1146,7 @@ class Runner:
             ):
                 return self._stopped_result(step, "policy_blocked_app")
             if source == self._target_app and not safety_context:
-                payment_context = payment_method_context(out, self._observation, source)
+                payment_context = payment_method_context(out, self._observation, source, target=click_target)
             if payment_context:
                 safety_context = payment_context
             elif (
@@ -1178,7 +1181,9 @@ class Runner:
         # Existing sensitive-action gate, now also covers OPEN and bulk targets.
         safety_started = time.perf_counter()
         needs_confirmation = self.guard.needs_confirmation(
-            task, out, ui_context=ui_context, context=safety_context)
+            task, out, ui_context=ui_context, context=safety_context,
+            observation=self._observation, target=click_target,
+        )
         session.phase_timings["safety"] = time.perf_counter() - safety_started
         fingerprint = self._action_fingerprint(out.action) if needs_confirmation else None
         confirmed_ui: str | None = None
@@ -1206,8 +1211,10 @@ class Runner:
                 visible_ui = ui_context or hashlib.sha256(screenshot.tobytes()).hexdigest()
                 scope = json.dumps(
                     (step, approval_source, self._observation_geometry(), visible_ui,
-                     safety_context, approval_description_key(self.guard, out, ui_context),
-                     (home_token, home_component) if home_component else None), sort_keys=True, ensure_ascii=False,
+                     safety_context, approval_description_key(
+                         self.guard, out, ui_context, observation=self._observation, target=click_target,
+                     ), (home_token, home_component) if home_component else None),
+                    sort_keys=True, ensure_ascii=False,
                 )
                 approval_scope = hashlib.sha256(scope.encode("utf-8")).hexdigest()
             reused = approval_scope is not None and session.approved_pending.get(fingerprint) == approval_scope
@@ -1377,13 +1384,35 @@ class Runner:
         status = None
         try:
             self._check_takeover(check_nodes=True)
-            if payment_context:
+            if out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and self._observation.has_nodes:
                 fresh_observation = self._build_observation(screenshot, raw_size)
-                if payment_method_context(out, fresh_observation, self._safe_current_app()) != payment_context:
+                fresh_target = ground_action(out.action, fresh_observation, enabled=False).node
+                target_changed = (
+                    not fresh_observation.has_nodes
+                    or fresh_target != click_target
+                    or fresh_observation.screen_geometry != self._observation.screen_geometry
+                )
+                if target_changed:
+                    session.approved_pending.pop(fingerprint, None)
+                    reason = "payment_method_changed" if payment_context else "click_target_changed"
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": reason, "executed": False})
+                    raise ReobserveRequired()
+                if not safety_context:
+                    current_risk = assess_action(out, observation=fresh_observation, target=fresh_target)
+                    if current_risk != self.guard.last_assessment:
+                        session.approved_pending.pop(fingerprint, None)
+                        session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                    "reason": "click_risk_changed", "executed": False})
+                        raise ReobserveRequired()
+                if payment_context and payment_method_context(
+                    out, fresh_observation, self._safe_current_app(), target=fresh_target,
+                ) != payment_context:
+                    session.approved_pending.pop(fingerprint, None)
                     session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                                 "reason": "payment_method_changed", "executed": False})
                     raise ReobserveRequired()
-            elif fingerprint is not None and self._safe_current_app() != approval_source:
+            if not payment_context and fingerprint is not None and self._safe_current_app() != approval_source:
                 session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "approval_foreground_changed", "executed": False})
@@ -1461,6 +1490,19 @@ class Runner:
                 error_detail
                 + ";未切换候选或执行视觉兜底。如果它是任务目标,直接输出 COMPLETE,"
                 + 'parameters 为 {"status":"failed","reason":"app_not_installed"}。'
+            )
+            success = False
+        except OpenAppLaunchUnverified as exc:
+            # 包确实装了,只是前台还没切过去(冷启动/权限弹窗)。绝不能报"未安装",
+            # 否则模型会换关键词或直接放弃;提示它先 WAIT 再重新观察。
+            error_code = "launch_unverified"
+            error_detail = (
+                f"应用 '{exc.request}' 已安装并已下发启动,但 {exc.timeout:.0f}s 内未确认进入前台"
+            )
+            notes.append(
+                error_detail
+                + ";请先输出 WAIT 等待启动完成,再重新观察当前界面,不要判定为未安装、"
+                + "不要换应用名重试。"
             )
             success = False
         except (OpenAppNotFound, OpenAppNeedsVisual):
@@ -2470,6 +2512,7 @@ class Runner:
         """取这一帧的结构化观测；设备不支持时返回空观测（纯视觉链路照常工作）。"""
         width, height, rotation = self._device_screen_geometry(screenshot, raw_size)
         screen = (width, height)
+        ime_visible = self._read_ime_visible()
         read = getattr(self.device, "ui_elements", None)
         if callable(read):
             try:
@@ -2485,10 +2528,25 @@ class Runner:
                         elements=self._session.privacy.clean(elements),
                         screen_size=screen,
                         screen_rotation=rotation,
+                        ime_visible=ime_visible,
                     )
                 except Exception as exc:
                     logger.warning("observation build failed: %s", exc)
-        return Observation(screen_size=screen, screen_rotation=rotation)
+        return Observation(screen_size=screen, screen_rotation=rotation, ime_visible=ime_visible)
+
+    def _read_ime_visible(self) -> bool | None:
+        """软键盘是否可见;设备不提供时返回 None(模型仍可从截图判断)。"""
+        read = getattr(self.device, "ime_visible", None)
+        if not callable(read):
+            return None
+        try:
+            value = read()
+        except ScreenCheckRequired:
+            raise
+        except Exception as exc:
+            logger.debug("ime_visible unavailable: %s", exc)
+            return None
+        return value if isinstance(value, bool) else None
 
     def _read_focused_text(self) -> str | None:
         read = getattr(self.device, "focused_text", None)
@@ -2701,6 +2759,8 @@ class Runner:
             self.device.long_press(int(x), int(y))
         elif action.type == ACTION_TYPE:
             return self.device.type_text(action.parameters["text"])
+        elif action.type == ACTION_ENTER:
+            self.device.press_enter()
         elif action.type == ACTION_SCROLL:
             start = tuple(action.parameters["start_point"])
             end = tuple(action.parameters["end_point"])
