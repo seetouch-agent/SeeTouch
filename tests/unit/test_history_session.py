@@ -236,6 +236,73 @@ def test_resync_accepts_new_answer_and_source_when_interrupted_run_finishes(tmp_
     assert (task["answer"], task["source_screenshot"]) == ("上海阴", str(source))
 
 
+@pytest.mark.parametrize("mode", ["callback", "summary", "summary_with_interim"])
+@pytest.mark.parametrize("has_image", [False, True])
+def test_interrupted_result_is_replaced_as_a_unit(tmp_path, mode, has_image):
+    store = HistoryStore(tmp_path / "runs")
+    folder = store.runs_dir / "weather"
+    folder.mkdir()
+    old, new = folder / "step_003.png", folder / "step_004.png"
+    old.write_bytes(b"interrupted")
+    new.write_bytes(b"complete")
+    interrupted = {"status": "INTERRUPTED", "completed": False, "answer": "待处理",
+                   "terminal_reason": "process_interrupted", "reason_code": "interrupted",
+                   "aborted_reason": "interrupted", "finished_at": 100,
+                   "answer_source_step": 3, "answer_screenshot": str(old)}
+    store.finish_task("weather", interrupted)
+    final = {"completed": True, "answer": "上海阴"}
+    if has_image:
+        final.update(answer_source_step=4, answer_screenshot=str(new))
+    if mode == "callback":
+        store.finish_task("weather", final)
+    else:
+        if mode == "summary_with_interim":
+            store.results_dir.mkdir()
+            (store.results_dir / "weather.json").write_text(json.dumps(interrupted), encoding="utf-8")
+        (folder / "summary.json").write_text(json.dumps(final), encoding="utf-8")
+        store.sync_legacy()
+    task = HistoryStore(store.runs_dir).get_detail("weather")["task"]
+    assert (task["status"], task["answer"]) == ("COMPLETED", "上海阴")
+    assert task["source_step"] == (4 if has_image else None)
+    assert task["source_screenshot"] == (str(new) if has_image else None)
+    assert not any(task.get(key) for key in ("terminal_reason", "reason_code", "aborted_reason"))
+    assert task["finished_at"] > 100
+
+
+@pytest.mark.parametrize("late_summary", [False, True])
+def test_interim_android_file_cannot_reopen_a_final_result(tmp_path, late_summary):
+    store = HistoryStore(tmp_path / "runs")
+    folder = store.runs_dir / "weather"
+    folder.mkdir()
+    store.results_dir.mkdir()
+    interim = {"status": "INTERRUPTED", "answer": "待处理", "reason_code": "interrupted"}
+    (store.results_dir / "weather.json").write_text(json.dumps(interim), encoding="utf-8")
+    store.finish_task("weather", interim)
+    store.finish_task("weather", {"status": "COMPLETED", "answer": "上海阴", "finished_at": 200})
+    if late_summary:
+        (folder / "summary.json").write_text(json.dumps({
+            "completed": True, "answer": "其他任务", "finished_at": 300,
+        }), encoding="utf-8")
+    store.sync_legacy()
+    task = store.get_detail("weather")["task"]
+    assert (task["status"], task["answer"], task["finished_at"]) == ("COMPLETED", "上海阴", 200)
+    assert not task["reason_code"]
+
+
+@pytest.mark.parametrize("bad_path", [".", "./"])
+def test_invalid_answer_directory_keeps_text_and_never_substitutes_a_retry(tmp_path, bad_path):
+    store = HistoryStore(tmp_path / "runs")
+    folder = store.runs_dir / "weather"
+    folder.mkdir()
+    retry = folder / "step_003_retry_1.png"
+    retry.write_bytes(b"not the answer")
+    store.save_step("weather", {"step": 3, "screenshot": str(retry)})
+    store.finish_task("weather", {"completed": True, "answer": "上海阴",
+                                  "answer_source_step": 3, "answer_screenshot": bad_path})
+    task = store.get_detail("weather")["task"]
+    assert task["answer"] == "上海阴" and task["source_screenshot"] is None
+
+
 def test_wrong_step_in_trace_cannot_supply_the_answer_screenshot(tmp_path):
     store = HistoryStore(tmp_path / "runs")
     folder = store.runs_dir / "weather"

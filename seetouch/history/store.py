@@ -35,6 +35,11 @@ STATUSES = frozenset({
     "ABORTED", "ERROR", "INTERRUPTED",
 })
 TERMINAL = frozenset({"STOPPED", "COMPLETED", "ABORTED", "ERROR", "INTERRUPTED"})
+_OUTCOME_FIELDS = frozenset({
+    "status", "completed", "finished_at", "answer", "source_step", "source_screenshot",
+    "answer_source_step", "answer_screenshot", "terminal_reason", "aborted_reason",
+    "reason_code", "_history_warnings", "_history_finalized",
+})
 _ID = re.compile(r"[A-Za-z0-9_-]{1,120}\Z")
 _SHOT = re.compile(r"step_?(\d+)(?:_retry_(\d+))?\.(png|jpg|jpeg|webp)\Z", re.I)
 _PRIVATE_KEYS = frozenset({
@@ -45,6 +50,11 @@ _PRIVATE_KEYS = frozenset({
 _STEP_TIMING_KEYS = frozenset({"screenshot", "observation", "reasoning", "safety", "execution", "settle"})
 _PROCESS_LOCK = threading.RLock()
 _ACTIVE: dict[str, set[str]] = {}
+
+
+def _without_outcome(record: dict) -> dict:
+    """Keep task metadata, never a previous attempt's answer, evidence or failure."""
+    return {key: value for key, value in record.items() if key not in _OUTCOME_FIELDS}
 
 
 def _json(value: Any) -> str:
@@ -291,7 +301,6 @@ class HistoryStore:
         source = {key: value for key, value in source.items()
                   if key not in ("_history_warnings", "_history_finalized")}
         old = dict(previous or {})
-        data = {**old, **source, "task_id": task_id}
         explicit_status = str(source.get("status") or "").upper()
         if explicit_status not in STATUSES:
             reason = str(source.get("terminal_reason") or source.get("aborted_reason") or "")
@@ -301,6 +310,9 @@ class HistoryStore:
                 explicit_status = "STOPPED" if self._is_user_stop(source) else "ABORTED"
             else:
                 explicit_status = str(old.get("status") or "RUNNING")
+        if old.get("status") == "INTERRUPTED" and explicit_status == "COMPLETED":
+            old = _without_outcome(old)
+        data = {**old, **source, "task_id": task_id}
         if explicit_status in {"ABORTED", "ERROR"} and self._is_user_stop(data):
             explicit_status = "STOPPED"
         if old.get("status") in TERMINAL and not (
@@ -394,6 +406,8 @@ class HistoryStore:
     def _screenshot_path(self, task_id: str, value: str) -> Path:
         root = self._run_path(task_id)
         candidate = Path(value)
+        if not candidate.parts:
+            raise ValueError("Invalid screenshot path")
         if candidate.is_absolute():
             try:
                 candidate = self.runs_dir / candidate.relative_to(self._raw_runs_dir)
@@ -518,13 +532,12 @@ class HistoryStore:
             data = self._normalize_task(task_id, summary, old)
             if data["status"] not in TERMINAL:
                 data["status"] = "COMPLETED" if summary.get("completed") else "ABORTED"
-            if old.get("_history_finalized"):
+            resumed = old.get("status") == "INTERRUPTED" and data["status"] == "COMPLETED"
+            if old.get("_history_finalized") and not resumed:
                 # A duplicate finalization may fill missing metadata, but cannot
                 # replace an already published outcome with a later stale result.
                 # The runner's evidence aliases belong to its own answer, too.
-                merged = {key: value for key, value in summary.items()
-                          if key not in ("answer_source_step", "answer_screenshot")}
-                data = self._normalize_task(task_id, {**merged, **old}, old)
+                data = self._normalize_task(task_id, {**_without_outcome(summary), **old}, old)
             data["_history_finalized"] = True
             data["finished_at"] = data.get("finished_at") or time.time()
             self._write_task(db, data)
@@ -870,13 +883,19 @@ class HistoryStore:
                     # together. Without a result file, respect a finalized row
                     # but allow an interrupted run to finish on recovery.
                     published = result
-                    resumed = str(result.get("status")).upper() == "INTERRUPTED" and (
+                    interim = str(result.get("status")).upper() == "INTERRUPTED"
+                    finalized = old.get("_history_finalized") and old["status"] != "INTERRUPTED"
+                    resumed = interim and not finalized and (
                         runner.get("completed") is True or str(runner.get("status")).upper() == "COMPLETED")
-                    if resumed:
+                    if interim and finalized:
+                        # Android may still have the interruption on disk after
+                        # finish_task has already persisted the final answer.
+                        summary = _without_outcome(summary)
+                        published = old
+                    elif resumed:
                         published = runner
-                        summary["status"] = "COMPLETED"
-                    elif (not published.get("answer") and old.get("_history_finalized")
-                          and old["status"] != "INTERRUPTED"):
+                        summary = {**_without_outcome(result), **runner, "status": "COMPLETED"}
+                    elif not published.get("answer") and finalized:
                         published = old
                     if resumed or published.get("answer") and (
                             published["answer"] != summary.get("answer")
