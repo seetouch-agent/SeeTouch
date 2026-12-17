@@ -174,8 +174,11 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
+                // 开关/复选框常没有文字,且点击由父行处理(自身 clickable=false),
+                // 靠 checkable/checked 保留下来,否则勾选状态在观测里不可见。
+                val checkable = node.isCheckable || node.isChecked
                 if (text.isNotEmpty() || desc.isNotEmpty() || hint.isNotEmpty() ||
-                    clickable || scrollable || editable || password) {
+                    clickable || scrollable || editable || password || checkable) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
