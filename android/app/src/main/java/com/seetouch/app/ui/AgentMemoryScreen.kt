@@ -31,7 +31,7 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
             runCatching { AgentMemory.command(operation, payload) }
                 .onSuccess { snapshot = it; editor = null }
                 .onFailure {
-                    error = if (it is AgentMemory.CapacityExceeded) it.message
+                    error = if (it is AgentMemory.SaveError) it.message
                     else "记忆操作失败，请检查输入、敏感凭据或本地存储后重试"
                 }
             busy = false
@@ -59,7 +59,7 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
             Text("经验由任务结束时的模型响应提炼，不额外调用模型。每一步仍观察当前屏幕；差评会暂停相关经验的自动复用。")
             Text("关闭记忆后停止加载和积累，已有条目保留。地址、联系人等建议须确认后才保存。")
             Row {
-                OutlinedButton(enabled = !busy, onClick = { editor = JSONObject() }) { Text("新增") }
+                OutlinedButton(enabled = !busy, onClick = { error = null; editor = JSONObject() }) { Text("新增") }
                 TextButton(enabled = !busy, onClick = { perform("list") }) { Text("刷新") }
                 TextButton(enabled = !busy && (entries.isNotEmpty() || error != null), onClick = { deleteId = "all" }) { Text("清空") }
             }
@@ -84,7 +84,7 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
                         else -> "手动维护"
                     }, style = MaterialTheme.typography.bodySmall)
                     Row {
-                        TextButton(enabled = !busy, onClick = { editor = entry }) { Text("编辑") }
+                        TextButton(enabled = !busy, onClick = { error = null; editor = entry }) { Text("编辑") }
                         TextButton(enabled = !busy, onClick = { perform("enabled", JSONObject().put("id", entry.getString("id")).put("enabled", !enabled)) }) {
                             Text(if (enabled) "停用" else "重新启用")
                         }
@@ -94,7 +94,7 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
             }
         }
     }
-    editor?.let { entry -> MemoryEditor(entry, busy, error, { editor = null }, { perform("save", it) }) }
+    editor?.let { entry -> MemoryEditor(entry, busy, error, { error = null; editor = null }, { perform("save", it) }) }
     deleteId?.let { id -> AlertDialog(onDismissRequest = { deleteId = null }, title = { Text(if (id == "all") "清空全部记忆？" else "删除这条记忆？") },
         text = { Text("删除后后续任务将不再加载这些条目。") }, confirmButton = {
             TextButton(onClick = { deleteId = null; perform(if (id == "all") "clear" else "remove", JSONObject().put("id", id)) }) { Text("删除") }

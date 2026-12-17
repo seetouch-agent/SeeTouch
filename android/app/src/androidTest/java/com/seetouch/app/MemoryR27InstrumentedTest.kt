@@ -60,6 +60,18 @@ class MemoryR27InstrumentedTest {
                 assertEquals("manual", entry.getString("source"))
             }
             val target = after.first()
+            val another = after[1]
+            val duplicate = MemoryDraft(target.getString("name"), target.getString("content"), "13", emptyList())
+            val collision = runCatching {
+                AgentMemory.command("save", duplicate.payload("preference", another))
+            }.exceptionOrNull()
+            assertTrue(collision is AgentMemory.SaveError && collision.message.orEmpty().contains("已有相同"))
+            val overflow = runCatching {
+                AgentMemory.command("save", duplicate.payload("preference", JSONObject()))
+            }.exceptionOrNull()
+            assertTrue(overflow is AgentMemory.SaveError && overflow.message.orEmpty().contains("12"))
+            val unchanged = entries(AgentMemory.command("list"))
+            assertEquals(after.map { it.toString() }, unchanged.map { it.toString() })
             val edit = MemoryDraft(target.getString("name"), target.getString("content"), "", keywords)
             val edited = entries(AgentMemory.command("save", edit.payload("preference", target)))
             assertEquals(6, edited.size)

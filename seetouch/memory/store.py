@@ -27,6 +27,14 @@ class MemoryCapacityError(ValueError):
     """An attempted write would exceed the store's read limit."""
 
 
+class MemoryEditConflictError(ValueError):
+    """An edit would duplicate another entry."""
+
+
+class MemoryKeywordLimitError(ValueError):
+    """A keyword list would exceed the per-entry limit."""
+
+
 def validate_text(name: str, content: str) -> None:
     if not name.strip() or len(name) > 80 or not content.strip() or len(content) > 1800:
         raise ValueError("名称须为 1–80 字，内容须为 1–1800 字")
@@ -112,7 +120,7 @@ class MemoryStore:
             raise ValueError("关联词须为列表")
         words = [x.strip() for x in (keywords or []) if isinstance(x, str) and x.strip()]
         if len(words) > 12:
-            raise ValueError("关联词最多 12 个，请减少后再保存")
+            raise MemoryKeywordLimitError("关联词最多 12 个，请减少后再保存")
         if any(len(x) > 40 or _SECRETS.search(x) for x in words):
             raise ValueError("关联词过长或包含敏感凭据")
         kind = "experience" if category == "procedure" else "preference"
@@ -126,20 +134,32 @@ class MemoryStore:
                 raise ValueError("经验积累已关闭")
             # Older files used a pipe-delimited fingerprint. Compare the actual
             # fields so both legacy and new entries keep their original IDs.
-            existing = next((e for e in data["entries"] if e["id"] == entry_id), None) if entry_id else next(
+            matching = next(
                 (e for e in data["entries"] if (e["category"], e["name"], e["content"]) == identity), None)
-            if entry_id and existing is None:
-                raise ValueError("该条目已删除，请刷新")
+            existing = matching
+            if entry_id:
+                existing = next((e for e in data["entries"] if e["id"] == entry_id), None)
+                if existing is None:
+                    raise ValueError("该条目已删除，请刷新")
+                # Legacy duplicates can still be edited in place or renamed.
+                if matching and (existing["category"], existing["name"], existing["content"]) != identity:
+                    raise MemoryEditConflictError("相同类别、名称和内容的记忆已存在，请修改后再保存")
             if existing is None:
                 if len(data["entries"]) >= 500:
                     raise ValueError("已达 500 条上限，请整理记忆后重试")
                 existing = {"id": uuid.uuid4().hex, "created_at": time.time(), "enabled": True,
                             "source_tasks": [], "reviews": {}}
                 data["entries"].append(existing)
-            elif not entry_id and not words:
-                # A repeated Add has no edit target. Only an explicit edit
-                # can clear the keywords already attached to this record.
-                words = existing["keywords"]
+            elif not entry_id and (source == "manual" or not words):
+                # Only an explicit edit replaces aliases. A repeated manual Add
+                # keeps the original order and appends any new aliases.
+                previous = existing["keywords"]
+                if any(word not in previous for word in words):
+                    words = list(dict.fromkeys([*previous, *words]))
+                    if len(words) > 12:
+                        raise MemoryKeywordLimitError("合并后关联词超过 12 个，请编辑已有记忆")
+                else:
+                    words = previous
             elif source != "manual" and existing.get("source", "manual") == "manual":
                 # A repeated suggestion cannot rewrite user-chosen aliases.
                 words = existing["keywords"]
@@ -217,8 +237,13 @@ class MemoryStore:
     def review_task(self, task_id: str, positive: bool, used_ids: list[str]) -> None:
         with _LOCK:
             data = self._read()
+            changed = False
             for entry in data["entries"]:
                 if entry["kind"] == "experience" and (task_id in entry["source_tasks"] or entry["id"] in used_ids):
-                    entry.setdefault("reviews", {})[task_id] = bool(positive)
+                    if entry["reviews"].get(task_id) == bool(positive):
+                        continue
+                    entry["reviews"][task_id] = bool(positive)
                     entry["reviews"] = dict(list(entry["reviews"].items())[-100:])
-            self._write(data)
+                    changed = True
+            if changed:
+                self._write(data, maintenance=True)

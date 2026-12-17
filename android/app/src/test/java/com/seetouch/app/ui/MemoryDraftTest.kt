@@ -1,10 +1,24 @@
 package com.seetouch.app.ui
 
+import com.seetouch.app.task.AgentMemory
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class MemoryDraftTest {
+    @Test fun rejectedSavesOnlyDisplayKnownMessagesAndNeverEchoUserData() {
+        val reply = JSONObject().put("ok", false).put("error", "不应显示的输入")
+        for ((code, expected) in mapOf("MEMORY_EDIT_CONFLICT" to "已有相同",
+            "MEMORY_KEYWORD_LIMIT" to "12", "MEMORY_CAPACITY" to "空间不足")) {
+            val ex = assertThrows(AgentMemory.SaveError::class.java) { AgentMemory.checked(reply.put("code", code)) }
+            assertTrue(ex.message.orEmpty().contains(expected))
+            assertFalse(ex.message.orEmpty().contains("不应显示"))
+        }
+        val unknown = assertThrows(IllegalStateException::class.java) { AgentMemory.checked(reply.put("code", "OTHER")) }
+        assertEquals("记忆操作失败", unknown.message)
+        assertSame(reply, AgentMemory.checked(reply.put("ok", true)))
+    }
+
     @Test fun displayedCountAndSavedKeywordsUseTheSameSeparators() {
         val draft = MemoryDraft(" 回家 ", " 步行 ", " 回家、导航,  ，公交\r\n地铁， 骑行\n", emptyList())
         val payload = draft.payload("preference", JSONObject())

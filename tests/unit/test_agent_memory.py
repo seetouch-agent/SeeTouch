@@ -50,6 +50,64 @@ def test_blank_keywords_on_duplicate_add_are_not_an_explicit_edit(tmp_path):
     assert store.snapshot()["entries"][0]["keywords"] == []
 
 
+def test_edit_cannot_duplicate_another_entry_and_bypass_its_negative_review(tmp_path):
+    path = tmp_path / "memory.json"
+    store = MemoryStore(path)
+    fields = dict(name="地铁查询", content="先打开高德", category="procedure")
+    first = store.remember(**fields, task_id="first")
+    second = store.remember(name="打车", content="查价格", category="procedure")
+    store.review_task("first", False, [first["id"]])
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="已存在"):
+        store.remember(**fields, entry_id=second["id"], keywords=["路线"])
+    assert path.read_bytes() == before
+    assert MemoryStore(path).retrieve("地铁查询") == []
+    edited = store.remember(**fields, entry_id=first["id"], keywords=["换乘"])
+    assert edited["keywords"] == ["换乘"] and edited["reviews"] == {"first": False}
+    assert store.remember(name="地铁查询", content="先打开高德")["id"] != first["id"]
+
+
+def test_legacy_duplicate_can_still_be_edited_by_id_without_changing_its_peer(tmp_path):
+    path = tmp_path / "memory.json"
+    store = MemoryStore(path)
+    first = store.remember(name="公司", content="办公地点", keywords=["办公室"])
+    legacy = store.snapshot()
+    second_id = "1" * 32
+    legacy["entries"].append(dict(first, id=second_id, keywords=["工作地"]))
+    path.write_text(json.dumps(legacy), encoding="utf-8")
+    edited = store.remember(name="公司", content="办公地点", entry_id=second_id, keywords=[])
+    assert edited["id"] == second_id and edited["keywords"] == []
+    assert store.snapshot()["entries"] == [first, edited]
+
+
+def test_repeat_manual_add_merges_new_aliases_but_edit_can_replace_them(tmp_path):
+    path = tmp_path / "memory.json"
+    store = MemoryStore(path)
+    fields = dict(name="公司", content="办公地点")
+    item = store.remember(**fields, keywords=["办公室", "公交、地铁"], task_id="source")
+    store.set_entry_enabled(item["id"], False)
+    saved = MemoryStore(path).remember(**fields, keywords=[" 公司地址 ", "办公室", "公司地址"])
+    assert saved["keywords"] == ["办公室", "公交、地铁", "公司地址"]
+    assert not saved["enabled"] and saved["source_tasks"] == ["source"]
+    assert saved["id"] == item["id"] and store.snapshot()["entries"] == [saved]
+    edited = store.remember(**fields, entry_id=item["id"], keywords=["工作地"])
+    assert edited["keywords"] == ["工作地"]
+
+
+def test_repeat_manual_add_rejects_overflow_after_dedup_without_writing(tmp_path):
+    path = tmp_path / "memory.json"
+    store = MemoryStore(path)
+    fields = dict(name="常用地址", content="地点")
+    words = [f"地点{i}" for i in range(12)]
+    store.remember(**fields, keywords=words[:11])
+    saved = store.remember(**fields, keywords=[words[0], words[-1], words[-1]])
+    assert saved["keywords"] == words
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="12.*编辑"):
+        store.remember(**fields, keywords=["第十三个"])
+    assert path.read_bytes() == before
+
+
 def test_keyword_overflow_does_not_silently_truncate_or_overwrite(tmp_path):
     store = MemoryStore(tmp_path / "agent_memory.json")
     words = [f"{n:02}" for n in range(1, 14)]
@@ -76,7 +134,15 @@ def test_android_memory_bridge_preserves_entries_after_rejected_edit(tmp_path, m
 
     words = ["🚲" * 40] * 12
     first = save("QA141|11", "22", words)["entries"][0]
-    both = save("QA141", "11|22", ["回家、导航"])["entries"]
+    aliases = ["回家、导航", *[str(i) for i in range(11)]]
+    both = save("QA141", "11|22", aliases)["entries"]
+    conflict = save("QA141", "11|22", ["禁止回显"], id=first["id"])
+    assert not conflict["ok"] and conflict["code"] == "MEMORY_EDIT_CONFLICT"
+    overflow = save("QA141", "11|22", ["禁止回显"])
+    assert not overflow["ok"] and overflow["code"] == "MEMORY_KEYWORD_LIMIT"
+    for response in (conflict, overflow):
+        assert "禁止回显" not in response["error"]
+    assert json.loads(module.command("list"))["entries"] == both
     for invalid in (words + ["13"], ["🚲" * 41]):
         rejected = save("禁止回显", "原内容", invalid, id=first["id"])
         assert not rejected["ok"] and "禁止回显" not in rejected["error"]
@@ -122,6 +188,27 @@ def test_full_store_remains_readable_and_can_be_disabled_and_reenabled(tmp_path,
     disabled.set_entry_enabled(item["id"], True)
     assert disabled.retrieve("回家")[0]["id"] == item["id"]
     assert path.stat().st_size <= len(before)
+
+
+def test_full_store_compacts_reviews_and_skips_unchanged_writes(tmp_path, monkeypatch):
+    path = tmp_path / "memory.json"
+    store = MemoryStore(path)
+    item = store.remember(name="地铁查询", content="打开高德", category="procedure", task_id="A")
+    monkeypatch.setattr(memory_store, "_MAX_FILE_BYTES", path.stat().st_size)
+    store.review_task("A", False, [])
+    assert MemoryStore(path).retrieve("地铁查询") == []
+    with monkeypatch.context() as patch:
+        write = Mock()
+        patch.setattr(store, "_write", write)
+        store.review_task("A", False, [])
+        store.review_task("other", False, [])
+        write.assert_not_called()
+    store.review_task("A", True, [])
+    assert store.retrieve("地铁查询")[0]["id"] == item["id"]
+    before = path.read_bytes()
+    with pytest.raises(memory_store.MemoryCapacityError):
+        store.review_task("x" * 100, False, [item["id"]])
+    assert path.read_bytes() == before
 
 
 @pytest.mark.parametrize("source,category", [("suggested", "preference"), ("learned", "procedure")])
