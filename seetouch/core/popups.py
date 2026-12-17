@@ -32,6 +32,7 @@ KIND_LABELS = {
 
 _LINE_RE = re.compile(
     r'^- text="(?P<text>.*?)" desc="(?P<desc>.*?)" id="(?P<node_id>.*?)" '
+    r'(?:hint="(?P<hint>.*?)" )?'
     r'class="(?P<klass>.*?)" center=\[(?P<cx>-?\d+),(?P<cy>-?\d+)\] '
     r'bounds=\[(?P<x1>-?\d+),(?P<y1>-?\d+),(?P<x2>-?\d+),(?P<y2>-?\d+)\] '
     r"flags=(?P<flags>.*)$"

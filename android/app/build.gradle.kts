@@ -107,7 +107,8 @@ android {
 // are reported separately and exercised by the emulator instrumentation suite.
 val coreSources = listOf(
     "appindex/AppEntry.kt", "appindex/AppIndexJson.kt", "appindex/AppIndexProvider.kt",
-    "device/AccessibilityGuidance.kt", "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt",
+    "device/AccessibilityGuidance.kt", "device/AccessibilityRecovery.kt",
+    "device/ScreenSafety.kt", "device/SensitiveScreenDetector.kt",
     "device/UiNodeFlags.kt",
     "export/AppIndexExporter.kt", "export/FileAppIndexExporter.kt",
     "history/HistoryExportFiles.kt", "history/HistoryModels.kt", "history/HistoryPresentation.kt",
@@ -121,7 +122,8 @@ val coreSources = listOf(
 )
 val androidSources = listOf(
     "SeeTouchApplication.kt", "appindex/PackageManagerAppIndexProvider.kt", "bridge/DeviceBridge.kt",
-    "device/AccessibilityStatus.kt", "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
+    "device/AccessibilityRestore.kt", "device/AccessibilityStatus.kt", "device/ShizukuBridge.kt",
+    "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
     "export/LogcatAppIndexExporter.kt", "helper/AppListExportActivity.kt", "history/HistoryCleanupScheduler.kt",
     "history/HistoryCleanupService.kt", "history/HistoryCleanupBootReceiver.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
     "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
@@ -271,6 +273,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    // #98 可选一键恢复：Shizuku binder + ContentProvider。
+    // api 的 aidl 编译依赖提供 IShizukuService#newProcess，版本固定以保证 AIDL 契约。
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     testImplementation(libs.junit)
     // JVM tests need a real JSONObject rather than android.jar's stub.
     testImplementation("org.json:json:20160810")

@@ -22,12 +22,15 @@ from ...safety.screen import ScreenSafety, ScreenCheckRequired
 from ...harness import nodes_from_rows, render_nodes
 from ...perception.screen import norm_to_pixel
 from ..android.app_index import AppIndexEntry
-from ..android.app_launcher import AppLauncher
+from ..android.app_launcher import AppLauncher, DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 logger = logging.getLogger(__name__)
 
 SCROLL_DURATION_MS = 400
+
+# 启动后等待前台的秒数;冷启动 + 权限弹窗经常超过 3s(#94)。
+LAUNCH_VERIFY_TIMEOUT_SECONDS = DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
 
 def _bridge():
@@ -55,6 +58,7 @@ class NativeAndroidController:
             go_home=self.go_home,
             verify_launch=self._verify_launch,
             index_source=_BridgeAppIndexSource(self._b),
+            verify_timeout=LAUNCH_VERIFY_TIMEOUT_SECONDS,
         )
 
     # ------------------------- DeviceController API -------------------------
@@ -82,7 +86,9 @@ class NativeAndroidController:
 
     def takeover_reason(self) -> str | None:
         check = self.screen_safety()
-        return check.reason or None
+        # Only a non-clear screen needs takeover. A clear screen may carry a
+        # diagnostic reason; returning it here would loop takeovers forever.
+        return check.reason or None if check.status != "clear" else None
 
     def screenshot(self) -> Image.Image:
         try:
@@ -167,6 +173,22 @@ class NativeAndroidController:
         if not self._action("typeText", text):
             raise DeviceError("type_text failed: no focused editable field")
 
+    def press_enter(self) -> None:
+        """在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。"""
+        if not self._action("pressEnter"):
+            raise DeviceError("press_enter failed: no focused editable field")
+
+    def ime_visible(self) -> bool | None:
+        """软键盘是否可见;经 Bridge 读无障碍窗口列表,失败时返回 None。"""
+        try:
+            probe = getattr(self._b, "imeVisible", None)
+            if not callable(probe):
+                return None  # 旧版 Bridge 没有该方法。
+            return bool(probe())
+        except Exception as exc:
+            logger.debug("ime_visible unavailable: %s", exc)
+            return None
+
     def focused_text(self) -> str | None:
         try:
             value = self._b.focusedText()
@@ -241,6 +263,10 @@ class NativeAndroidController:
                 "editable": node.editable,
                 "focused": node.focused,
                 "password": node.password,
+                "hint": node.hint,
+                "checked": node.checked,
+                "selected": node.selected,
+                "enabled": node.enabled,
             }
             for node in nodes[:limit]
         ]
@@ -268,7 +294,10 @@ class NativeAndroidController:
         if not self._action("startApp", package):
             raise DeviceError(f"no launch intent for package: {package}")
 
-    def _verify_launch(self, package: str, timeout: float = 3.0) -> bool:
+    def _verify_launch(
+        self, package: str, timeout: float = LAUNCH_VERIFY_TIMEOUT_SECONDS
+    ) -> bool:
+        """轮询前台包名;冷启动慢时不能过早判定"未安装"(#94)。"""
         deadline = time.time() + timeout
         while time.time() < deadline:
             if self.current_app() == package:

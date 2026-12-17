@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- #98 可选一键恢复：允许通过 ADB/Shizuku 授予后直接写回无障碍授权 -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Android 11+ 包可见性:声明需要查询所有桌面可启动应用 -->
     <queries>
@@ -21,6 +24,8 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- #98：Android 11+ 包可见性，isShizukuInstalled 才能查到 Shizuku -->
+        <package android:name="moe.shizuku.privileged.api" />
     </queries>
 
     <application
@@ -85,6 +90,15 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/history_share_paths" />
         </provider>
+
+        <!-- #98 Shizuku：接收 Shizuku/Sui 的 binder，用于可选一键恢复无障碍授权 -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <!-- 设备层核心:手势注入/截图/前台 app 跟踪/BACK/HOME -->
         <service

@@ -61,11 +61,14 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         // 某些 OEM（荣耀/Android 17）会在 UI 进程重建后延迟回调 onServiceConnected；
         // 先在 onCreate 里占位，避免主界面把“已授权”误判成“未开启”。
         instance = this
+        // #98：服务真正启动即证明授权成功，持久化“曾授权”标记供撤销检测。
+        AccessibilityStatus.recordGranted(this)
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        AccessibilityStatus.recordGranted(this)
         overlayJob?.cancel()
         sensitiveScanJob?.cancel()
         progressOverlay?.close()
@@ -148,7 +151,7 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     fun currentPackage(): String? =
         foregroundPackage ?: rootInActiveWindow?.packageName?.toString()
 
-    /** Compact active-window tree for model grounding (text/desc/id/bounds/flags). */
+    /** Compact active-window tree for model grounding (text/desc/id/bounds/flags/hint). */
     fun uiNodes(limit: Int = 120): Array<String> {
         val root = rootInActiveWindow ?: return emptyArray()
         val out = mutableListOf<String>()
@@ -162,25 +165,31 @@ class SeeTouchAccessibilityService : AccessibilityService() {
             visited++
             val pkg = node.packageName?.toString() ?: ""
             if (pkg != "com.android.systemui" && pkg != packageName && node.isVisibleToUser) {
-                val text = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.text)
-                val desc = if (PasswordFields.matches(node.isPassword, node.inputType)) "" else clean(node.contentDescription)
+                val password = PasswordFields.matches(node.isPassword, node.inputType)
+                val text = if (password) "" else clean(node.text)
+                val desc = if (password) "" else clean(node.contentDescription)
+                // 空输入框的占位提示;密码框不暴露 hint。
+                val hint = if (password) "" else clean(node.hintText)
                 val id = node.viewIdResourceName?.substringAfterLast('/') ?: ""
                 val clickable = node.isClickable
                 val scrollable = node.isScrollable
                 val editable = node.isEditable
                 val klass = node.className?.toString()?.substringAfterLast('.') ?: ""
                 val dialogContainer = klass.endsWith("Dialog") || id == "parentPanel"
-                if (text.isNotEmpty() || desc.isNotEmpty() || clickable || scrollable || editable ||
-                    dialogContainer || PasswordFields.matches(node.isPassword, node.inputType)
+                if (text.isNotEmpty() || desc.isNotEmpty() || hint.isNotEmpty() ||
+                    clickable || scrollable || editable || dialogContainer || password
                 ) {
                     val rect = android.graphics.Rect()
                     node.getBoundsInScreen(rect)
                     if (rect.width() > 0 && rect.height() > 0) {
                         val flags = UiNodeFlags.encode(clickable, scrollable, editable,
-                            node.isFocused, PasswordFields.matches(node.isPassword, node.inputType))
+                            node.isFocused, password,
+                            checked = node.isChecked, selected = node.isSelected,
+                            enabled = node.isEnabled)
+                        // 第 10 列是 hint;旧的 9 列行仍然兼容(见 seetouch/harness/nodes.py)。
                         val line = listOf(
                             text, desc, id, klass,
-                            rect.left, rect.top, rect.right, rect.bottom, flags,
+                            rect.left, rect.top, rect.right, rect.bottom, flags, hint,
                         ).joinToString("\t")
                         if (seen.add(line)) out.add(line)
                     }
@@ -197,13 +206,30 @@ class SeeTouchAccessibilityService : AccessibilityService() {
 
     fun screenSafety(): ScreenSafety {
         return try {
-            val root = rootInActiveWindow ?: return ScreenSafety.unknown()
+            // 页面切换瞬间(WebView 重新挂载、窗口动画) rootInActiveWindow 会短暂为 null。
+            // 取不到就立刻判 unknown 会让浏览器类页面中止任务，这里给一次短重试。
+            val root = activeRootWithRetry() ?: return ScreenSafety.unknown()
             val pkg = root.packageName?.toString()
             SystemWindowPolicy.issue(pkg.orEmpty(), foregroundClass)?.let {
                 return ScreenSafety("sensitive", it.reason)
             }
-            if (pkg == packageName || pkg == "com.android.systemui")
+            if (pkg == "com.android.systemui") {
                 return ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
+            }
+            if (pkg == packageName) {
+                // 读到本应用自己的窗口有两种情况：
+                //   1. 任务期间用户真的回到了 SeeTouch 首页 -> 确实是敏感界面；
+                //   2. 任务进行中，浮层/确认框恰好成了活动窗口 -> 瞬态，判 sensitive
+                //      会反复打断任务(实测打开笔记时循环中断)。
+                // 用「最近一次记录的真实前台应用」区分：它记录的是上一个非本应用的窗口。
+                val lastTarget = foregroundPackage?.takeIf { it != packageName }
+                return if (lastTarget == null) {
+                    ScreenSafety("sensitive", "请离开 SeeTouch 或通知栏，回到目标应用后继续")
+                } else {
+                    // 自己的窗口不含目标应用内容，没有敏感信息可判，按 clear 放行。
+                    ScreenSafety("clear")
+                }
+            }
             ScreenSafetyScanner.inspect(root, read = { node ->
                 val visible = node.isVisibleToUser
                 val password = visible && PasswordFields.matches(node.isPassword, node.inputType)
@@ -217,6 +243,26 @@ class SeeTouchAccessibilityService : AccessibilityService() {
                 )
             }, children = { node -> (0 until node.childCount).map { node.getChild(it) } })
         } catch (_: Exception) { ScreenSafety.unknown() }
+    }
+
+    /**
+     * 取活动窗口根节点；瞬时为空时按渐进间隔重试。
+     *
+     * 浏览器/WebView 冷启动加载需要 1~3 秒，这期间窗口尚未挂载，rootInActiveWindow
+     * 一直为 null。原来的 2×120ms 远不够，会把"正在加载"判成"无法获取界面"。
+     * 现在累计等待约 2.1 秒，仍为空才返回 null。
+     */
+    private fun activeRootWithRetry(): AccessibilityNodeInfo? {
+        rootInActiveWindow?.let { return it }
+        for (delayMs in ROOT_RETRY_DELAYS_MS) {
+            try {
+                Thread.sleep(delayMs)
+            } catch (_: InterruptedException) {
+                return null
+            }
+            rootInActiveWindow?.let { return it }
+        }
+        return null
     }
 
     fun takeoverReason(): String? = screenSafety().reason.takeIf { it.isNotEmpty() }
@@ -379,6 +425,26 @@ class SeeTouchAccessibilityService : AccessibilityService() {
     /** 向当前焦点输入框写入文本(替换原内容),支持中文。 */
     fun setTextOnFocused(text: String): Boolean = withoutProgressOverlay { setUnobstructedText(text) }
 
+    /** 在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。 */
+    fun pressEnter(): Boolean = withoutProgressOverlay {
+        controlled(blockOwnUi = true) {
+            // 与 setUnobstructedText 一样在派发时重新解析焦点,不复用旧节点。
+            val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled false
+            if (!node.refresh() || !node.isEditable || !node.isFocused) return@controlled false
+            if (PasswordFields.matches(node.isPassword, node.inputType)) {
+                if (TaskController.isRunning) TaskController.requestTakeover(ScreenSafety.PASSWORD_REASON)
+                error("Sensitive focused field requires human takeover")
+            }
+            // minSdk=30,IME 回车动作恒可用。
+            node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        }
+    }
+
+    /** 软键盘(输入法)是否可见,供 Python 侧写入观测(#95)。 */
+    fun isImeVisible(): Boolean = runCatching {
+        windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+    }.getOrDefault(false)
+
     /** 读取当前焦点输入框的文本,供 Python 端校验 TYPE 是否生效。 */
     fun focusedText(): String? = controlled(blockOwnUi = true) {
         val node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return@controlled null
@@ -442,6 +508,9 @@ class SeeTouchAccessibilityService : AccessibilityService() {
         private const val LONG_PRESS_DURATION_MS = 800L
         private const val SCREENSHOT_TIMEOUT_S = 5L
         private const val GESTURE_TIMEOUT_S = 5L
+
+        /** 活动窗口根节点为空时的重试间隔，累计约 2.1s 覆盖浏览器冷启动加载。 */
+        private val ROOT_RETRY_DELAYS_MS = longArrayOf(150L, 250L, 400L, 600L, 700L)
 
         @Volatile
         var instance: SeeTouchAccessibilityService? = null

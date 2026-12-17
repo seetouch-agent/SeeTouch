@@ -21,4 +21,19 @@ class UiNodeFlagsTest {
         assertNull(SensitiveScreenDetector.reason(listOf(
             SensitiveScreenDetector.Node("搜索", false, true))))
     }
+
+    @Test fun stateFlagsReportCheckedSelectedAndDisabled() {
+        assertEquals("click,checked", UiNodeFlags.encode(true, false, false, false, false,
+            checked = true))
+        assertEquals("click,selected", UiNodeFlags.encode(true, false, false, false, false,
+            selected = true))
+        assertEquals("click,disabled", UiNodeFlags.encode(true, false, false, false, false,
+            enabled = false))
+    }
+
+    @Test fun stateFlagsKeepCanonicalOrder() {
+        assertEquals("click,scroll,edit,focus,password,checked,selected,disabled",
+            UiNodeFlags.encode(true, true, true, true, true,
+                checked = true, selected = true, enabled = false))
+    }
 }

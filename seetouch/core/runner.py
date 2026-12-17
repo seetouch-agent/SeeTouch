@@ -40,6 +40,7 @@ from ..core.action import (
     ACTION_OPEN,
     ACTION_BACK,
     ACTION_HOME,
+    ACTION_ENTER,
     ACTION_SCROLL,
     ACTION_TYPE,
     ACTION_WAIT,
@@ -51,6 +52,7 @@ from ..core.action import (
 from ..device.base import (
     DeviceController,
     DeviceError,
+    OpenAppLaunchUnverified,
     OpenAppNeedsVisual,
     OpenAppNotFound,
     OpenAppNotInstalled,
@@ -1130,6 +1132,19 @@ class Runner:
                 + 'parameters 为 {"status":"failed","reason":"app_not_installed"}。'
             )
             success = False
+        except OpenAppLaunchUnverified as exc:
+            # 包确实装了,只是前台还没切过去(冷启动/权限弹窗)。绝不能报"未安装",
+            # 否则模型会换关键词或直接放弃;提示它先 WAIT 再重新观察。
+            error_code = "launch_unverified"
+            error_detail = (
+                f"应用 '{exc.request}' 已安装并已下发启动,但 {exc.timeout:.0f}s 内未确认进入前台"
+            )
+            notes.append(
+                error_detail
+                + ";请先输出 WAIT 等待启动完成,再重新观察当前界面,不要判定为未安装、"
+                + "不要换应用名重试。"
+            )
+            success = False
         except (OpenAppNotFound, OpenAppNeedsVisual):
             # Approval binds a package, not a fallback search. Uninstall/launch
             # failure must never trigger HOME, another candidate or visual retry.
@@ -2044,6 +2059,7 @@ class Runner:
         """取这一帧的结构化观测；设备不支持时返回空观测（纯视觉链路照常工作）。"""
         width, height, rotation = self._device_screen_geometry(screenshot, raw_size)
         screen = (width, height)
+        ime_visible = self._read_ime_visible()
         read = getattr(self.device, "ui_elements", None)
         if callable(read):
             try:
@@ -2059,10 +2075,25 @@ class Runner:
                         elements=self._session.privacy.clean(elements),
                         screen_size=screen,
                         screen_rotation=rotation,
+                        ime_visible=ime_visible,
                     )
                 except Exception as exc:
                     logger.warning("observation build failed: %s", exc)
-        return Observation(screen_size=screen, screen_rotation=rotation)
+        return Observation(screen_size=screen, screen_rotation=rotation, ime_visible=ime_visible)
+
+    def _read_ime_visible(self) -> bool | None:
+        """软键盘是否可见;设备不提供时返回 None(模型仍可从截图判断)。"""
+        read = getattr(self.device, "ime_visible", None)
+        if not callable(read):
+            return None
+        try:
+            value = read()
+        except ScreenCheckRequired:
+            raise
+        except Exception as exc:
+            logger.debug("ime_visible unavailable: %s", exc)
+            return None
+        return value if isinstance(value, bool) else None
 
     def _read_focused_text(self) -> str | None:
         read = getattr(self.device, "focused_text", None)
@@ -2274,6 +2305,8 @@ class Runner:
             self.device.long_press(int(x), int(y))
         elif action.type == ACTION_TYPE:
             self.device.type_text(action.parameters["text"])
+        elif action.type == ACTION_ENTER:
+            self.device.press_enter()
         elif action.type == ACTION_SCROLL:
             start = tuple(action.parameters["start_point"])
             end = tuple(action.parameters["end_point"])
