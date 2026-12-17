@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
+from ..perception.screen import norm_to_pixel
 from .nodes import (
     GRID,
     UiNode,
@@ -101,6 +102,18 @@ class Observation:
             return "软键盘: 未弹出\n" + body
         return body
 
+    def click_hits(self, point: Sequence[float]) -> tuple[UiNode, ...]:
+        """Return actionable controls covering the pixel sent to the device."""
+        if min(self.screen_size) <= 0:
+            return ()
+        x, y = norm_to_pixel(int(point[0]), int(point[1]), self.screen_size)
+        return tuple(node for node in self.actionable_nodes
+                     if node.bounds[0] <= x < node.bounds[2] and node.bounds[1] <= y < node.bounds[3])
+
+    def click_target(self, point: Sequence[float]) -> UiNode | None:
+        """Return the most specific actionable control at the dispatch coordinates."""
+        return min(self.click_hits(point), key=lambda node: node.width * node.height, default=None)
+
     def ground(
         self,
         point: Sequence[float],
@@ -123,9 +136,9 @@ class Observation:
             return (px, py), None
 
         # 1) 已经点中某个可点控件：不动，但记下命中的是谁（trace 里能看懂点了什么）
-        for node in self.actionable_nodes:
-            if node.contains((px, py), self.screen_size):
-                return (px, py), node
+        target = self.click_target((px, py))
+        if target is not None:
+            return (px, py), target
 
         width, height = self.screen_size
         if width <= 0 or height <= 0:
@@ -135,6 +148,8 @@ class Observation:
         # 2) 半径内按中心距离排序，判断"最近"是否足够可信
         candidates: list[tuple[float, UiNode]] = []
         for node in self.actionable_nodes:
+            if node.width <= 0 or node.height <= 0:
+                continue
             distance = node.distance_to((px, py), self.screen_size)
             if distance <= radius:
                 candidates.append((distance, node))
