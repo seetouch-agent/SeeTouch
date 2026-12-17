@@ -109,6 +109,14 @@ class HistoryAnswerSourceInstrumentedTest {
                 assertEquals(Color.BLUE, bitmap.getPixel(0, 0))
                 bitmap.recycle()
             }
+            // Older results lack source fields. Reindexing must not replace
+            // the already identified screenshot with a different attempt.
+            val partial = instant.toJson().apply { remove("source_step"); remove("source_screenshot") }
+            File(results, "$id.json").writeText(partial.toString())
+            File(run, "summary.json").writeText(JSONObject(summary)
+                .put("answer_screenshot", first.absolutePath).toString())
+            val retained = checkNotNull(HistoryImageFiles.resolve(alias, id, detail().task.sourceScreenshot))
+            assertEquals(used.canonicalFile, retained.canonicalFile)
             assertTrue(used.delete())
             assertTrue(first.isFile)
             assertNull(detail().task.sourceScreenshot)

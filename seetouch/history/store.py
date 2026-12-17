@@ -57,6 +57,54 @@ def _without_outcome(record: dict) -> dict:
     return {key: value for key, value in record.items() if key not in _OUTCOME_FIELDS}
 
 
+def _legacy_summary(result: dict, runner: dict, old: dict) -> dict:
+    """Reconcile the Android result, runner summary and previously indexed evidence."""
+    finalized = old.get("_history_finalized") and old["status"] != "INTERRUPTED"
+    interim = str(result.get("status")).upper() == "INTERRUPTED"
+    runner_status = str(runner.get("status") or "").upper()
+    if interim and finalized:
+        # The interruption predates the final callback. A matching summary
+        # may still supply the missing image for that callback.
+        if not old.get("answer") or old["answer"] != runner.get("answer"):
+            return _without_outcome({**result, **runner})
+        result = _without_outcome(result)
+    elif interim and (runner_status == "COMPLETED" or not runner_status and runner.get("completed") is True):
+        return {**_without_outcome(result), **runner, "status": "COMPLETED"}
+
+    summary = {**result, **runner}
+    published = old if finalized and not result.get("answer") else result
+    status = str(published.get("status") or "").upper()
+    if status in TERMINAL:
+        success = status == "COMPLETED"
+        if (runner_status == "INTERRUPTED" and status != "INTERRUPTED"
+                or success and (runner.get("completed") is False or runner_status not in ("", "COMPLETED"))
+                or not success and (runner.get("completed") is True or runner_status == "COMPLETED")):
+            # Never attach another attempt's failure, time or image to a published result.
+            summary = {**_without_outcome(summary), **published, "completed": success}
+        if published.get("finished_at") is not None:
+            summary["finished_at"] = published["finished_at"]
+    if not published.get("answer"):
+        return summary
+
+    # A step without a path can be supplemented by a matching summary. Once
+    # a path is known, even an expired one, a later retry must not replace it.
+    step = published.get("source_step")
+    path = published.get("source_screenshot")
+    if not path and finalized and old.get("answer") == published["answer"]:
+        saved_step = old.get("source_step") or old.get("answer_source_step")
+        if step is None or step == saved_step:
+            step = saved_step
+            path = old.get("source_screenshot") or old.get("answer_screenshot")
+    runner_step = runner.get("answer_source_step") or runner.get("source_step")
+    if (step is None and path and published["answer"] == summary.get("answer")
+            and path == summary.get("answer_screenshot")):
+        step = runner_step
+    if path or published["answer"] != summary.get("answer") or (step is not None and step != runner_step):
+        summary.update(answer=published["answer"], source_step=step, source_screenshot=path,
+                       answer_source_step=step, answer_screenshot=path)
+    return summary
+
+
 def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
                       allow_nan=False)
@@ -877,35 +925,12 @@ class HistoryStore:
                 with self._connection() as db:
                     old = self._ensure_task(db, task_id)
                     result, runner = payload["result"], payload["summary"]
-                    summary = {**result, **runner}
-                    # The Android result is what the user saw. If a late runner
-                    # summary disagrees, keep the published answer and source
-                    # together. Without a result file, respect a finalized row
-                    # but allow an interrupted run to finish on recovery.
-                    published = result
-                    interim = str(result.get("status")).upper() == "INTERRUPTED"
-                    finalized = old.get("_history_finalized") and old["status"] != "INTERRUPTED"
-                    resumed = interim and not finalized and (
-                        runner.get("completed") is True or str(runner.get("status")).upper() == "COMPLETED")
-                    if interim and finalized:
-                        # Android may still have the interruption on disk after
-                        # finish_task has already persisted the final answer.
-                        summary = _without_outcome(summary)
-                        published = old
-                    elif resumed:
-                        published = runner
-                        summary = {**_without_outcome(result), **runner, "status": "COMPLETED"}
-                    elif not published.get("answer") and finalized:
-                        published = old
-                    if resumed or published.get("answer") and (
-                            published["answer"] != summary.get("answer")
-                            or published.get("source_screenshot") and published.get("source_step") is not None):
-                        for key in ("answer", "source_step", "source_screenshot",
-                                    "answer_source_step", "answer_screenshot"):
-                            summary[key] = published.get(key)
+                    summary = _legacy_summary(result, runner, old)
                     summary.pop("task_id", None)
                     timestamps = [_stamp(item.get("timestamp")) for item in payload["trace"] + payload["interactions"]]
                     timestamps = [value for value in timestamps if value is not None]
+                    if not summary.get("started_at") and old.get("_history_finalized"):
+                        summary["started_at"] = old.get("started_at")
                     if not summary.get("started_at"):
                         end = _stamp(summary.get("finished_at"))
                         summary["started_at"] = min(timestamps) if timestamps else (
