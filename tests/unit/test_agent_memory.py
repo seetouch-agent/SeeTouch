@@ -34,6 +34,20 @@ def test_distinct_memories_with_pipe_survive_refresh_and_legacy_dedup(tmp_path, 
     path.write_text(json.dumps(legacy), encoding="utf-8")
     assert MemoryStore(path).remember(name=label, content="11|22")["id"] == second["id"]
     assert len(store.snapshot()["entries"]) == 2
+    assert store.snapshot()["entries"][1]["keywords"] == ["81"]
+
+
+def test_blank_keywords_on_duplicate_add_are_not_an_explicit_edit(tmp_path):
+    store = MemoryStore(tmp_path / "memory.json")
+    fields = dict(name="出行", content="步行")
+    original = store.remember(**fields, keywords=["通勤"])
+    store.set_entry_enabled(original["id"], False)
+    duplicate = store.remember(**fields, keywords=[])
+    assert duplicate["id"] == original["id"]
+    assert not duplicate["enabled"] and duplicate["keywords"] == ["通勤"]
+    assert len(store.snapshot()["entries"]) == 1
+    store.remember(**fields, entry_id=original["id"], keywords=[])
+    assert store.snapshot()["entries"][0]["keywords"] == []
 
 
 def test_keyword_overflow_does_not_silently_truncate_or_overwrite(tmp_path):

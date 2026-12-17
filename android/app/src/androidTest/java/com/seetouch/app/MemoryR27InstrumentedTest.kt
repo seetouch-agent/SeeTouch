@@ -46,6 +46,9 @@ class MemoryR27InstrumentedTest {
                     .put("content", content).put("category", "preference").put("keywords", JSONArray(more))
                 val failure = runCatching { AgentMemory.command("save", payload) }.exceptionOrNull()
                 assertTrue(failure is IllegalStateException)
+                // Repeating Add with a blank keyword field is not an explicit edit.
+                val duplicate = MemoryDraft(name, content, "", emptyList())
+                AgentMemory.command("save", duplicate.payload("preference", JSONObject()))
                 AgentMemory.command("confirm_suggestion", JSONObject().put("name", name)
                     .put("content", content).put("category", "preference").put("task_id", "qa-$i"))
             }
@@ -55,6 +58,14 @@ class MemoryR27InstrumentedTest {
             for (entry in after) {
                 assertEquals(JSONArray(keywords).toString(), entry.getJSONArray("keywords").toString())
                 assertEquals("manual", entry.getString("source"))
+            }
+            val target = after.first()
+            val edit = MemoryDraft(target.getString("name"), target.getString("content"), "", keywords)
+            val edited = entries(AgentMemory.command("save", edit.payload("preference", target)))
+            assertEquals(6, edited.size)
+            for (entry in edited) {
+                val expected = if (entry.getString("id") == target.getString("id")) 0 else 12
+                assertEquals(expected, entry.getJSONArray("keywords").length())
             }
         }
     }

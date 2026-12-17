@@ -136,9 +136,12 @@ class MemoryStore:
                 existing = {"id": uuid.uuid4().hex, "created_at": time.time(), "enabled": True,
                             "source_tasks": [], "reviews": {}}
                 data["entries"].append(existing)
+            elif not entry_id and not words:
+                # A repeated Add has no edit target. Only an explicit edit
+                # can clear the keywords already attached to this record.
+                words = existing["keywords"]
             elif source != "manual" and existing.get("source", "manual") == "manual":
-                # A duplicate suggestion/experience can add provenance, but
-                # it is not an edit of the user's manually chosen aliases.
+                # A repeated suggestion cannot rewrite user-chosen aliases.
                 words = existing["keywords"]
             existing.update(name=name, content=content, category=category, kind=kind, keywords=words,
                             fingerprint=fingerprint, updated_at=time.time())
