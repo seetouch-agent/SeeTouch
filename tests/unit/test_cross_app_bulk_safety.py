@@ -75,12 +75,275 @@ def test_unknown_open_does_not_launch_or_fallback(tmp_path):
     device.go_home.assert_not_called()
 
 
+@pytest.mark.parametrize("settles", [True, False])
+def test_resolved_open_rechecks_transient_source_tree(tmp_path, settles):
+    def reply(_):
+        from itertools import chain, repeat
+        device.ui_context.side_effect = chain(["blink"], repeat("visible" if settles else "different"))
+        return {"approved": True}
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], reply, ui="visible")
+    runner.run(Task("查看普通页面"))
+    assert len(requests) == 1
+    assert device.open_resolved_app.call_count == int(settles)
+    events = (runner.session.dir / "interactions.jsonl").read_text(encoding="utf-8")
+    assert ("confirmation_ui_settled" if settles else "target_ui_changed") in events
+
+
 def test_resolved_financial_package_cannot_be_approved(tmp_path):
     runner, device, _, requests = build(tmp_path, [ActionOutput(Action("OPEN", {"app_name": "别名"}))], {"approved": True})
     device.resolve_app.return_value = "com.eg.android.AlipayGphone"
     assert runner.run(Task("查看页面")).aborted_reason == "policy_blocked_app"
     assert not requests
     device.open_resolved_app.assert_not_called()
+
+
+@pytest.mark.parametrize("change", [
+    "widget", "window", "lost_window", "target", "component", "non_home", "no_component", "extra", "click",
+    "final_target", "final_window", "final_sensitive", "final_unknown",
+])
+def test_package_only_open_from_bound_home(tmp_path, change):
+    import json
+
+    source, target, component = "org.default.home", "org.target", "org.target/.Main"
+    params = {"app_name": "目标", **({"url": "unused"} if change == "extra" else {})}
+    action = (ActionOutput(Action("CLICK", {"point": [500, 500]}), action_summary="删除", risk="high")
+              if change == "click" else ActionOutput(Action("OPEN", params)))
+
+    def reply(request):
+        if request.get("type") == "TAKE_OVER":
+            return {"status": "stopped"}
+        if change in {"widget", "non_home", "no_component", "extra", "click"}:
+            device.ui_context.return_value = "桌面时钟 12:01"
+        elif change in {"window", "lost_window"}:
+            device.home_window_token.return_value = "second" if change == "window" else None
+        elif change == "target":
+            device.resolve_app.return_value = "org.other"
+        elif change == "component":
+            device.home_launch_component.return_value = "org.target/.Other"
+        return {"approved": True}
+
+    runner, device, _, requests = build(tmp_path, [action, ActionOutput(Action("COMPLETE"))], reply, ui="桌面时钟 12:00")
+    device.current_app.return_value = source
+    device.resolve_app.return_value = target
+    device.home_window_token = Mock(return_value=None if change == "non_home" else "first")
+    device.home_launch_component = Mock(return_value=None if change == "no_component" else component)
+    status = {"final_window": "changed", "final_unknown": "unknown", "final_sensitive": "sensitive"}.get(change, "started")
+    device.open_from_home = Mock(return_value=status)
+    device.approved_launch_foreground = Mock(return_value=target)
+    if change == "final_target":
+        runner._event_bus = EventBus()
+        runner._event_bus.subscribe(STEP_EXECUTING, lambda **_: setattr(device.resolve_app, "return_value", "org.other"))
+    result = runner.run(Task("查看普通页面"))
+    events = [json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
+    assert sum(event["type"] == "confirmation" for event in events) == 1
+    device.open_resolved_app.assert_not_called()
+    device.click.assert_not_called()
+    assert not runner.session._inflight
+    if change == "widget":
+        assert result.completed
+        device.open_from_home.assert_called_once_with(source, "first", target, component)
+        audit = next(event for event in events if event["type"] == "home_open_check")
+        assert audit["same_window"] and audit["same_component"] and audit["ui_changed"]
+        assert len(runner.session.dispatched_fingerprints) == 1
+    else:
+        if status != "started":
+            device.open_from_home.assert_called_once_with(source, "first", target, component)
+        else:
+            device.open_from_home.assert_not_called()
+        assert not runner.session.dispatched_fingerprints
+        assert any(event["type"] == "confirmation_invalidated" for event in events)
+        if status in {"unknown", "sensitive"}:
+            assert result.aborted_reason == "user_stopped"
+            assert requests[-1]["type"] == "TAKE_OVER"
+
+
+def test_home_window_change_while_observing_discards_prediction_before_asking(tmp_path):
+    from itertools import chain, repeat
+
+    runner, device, _, requests = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], {"approved": True})
+    device.home_window_token = Mock(side_effect=chain(["first"], repeat("second")))
+    device.home_launch_component = Mock(return_value="org.target/.Main")
+    device.open_from_home = Mock()
+    runner.run(Task("查看普通页面"))
+    assert not requests
+    device.open_from_home.assert_not_called()
+    device.open_resolved_app.assert_not_called()
+    assert "home_window_changed" in (runner.session.dir / "interactions.jsonl").read_text("utf-8")
+
+
+@pytest.mark.parametrize("observations,interruption,dispatch", [
+    (["unavailable", "same"], None, True),
+    (["overlay", "unavailable", "same"], None, True),
+    (["changed", "same"], None, False),
+    (["overlay", "changed", "same"], None, False),
+    (["unavailable"] * 5, None, False),
+    (["overlay", "same"], "component", False),
+    (["unavailable", "same"], "sensitive", False),
+    (["unavailable", "same"], "unknown", False),
+])
+def test_bound_home_open_waits_only_for_unavailable_original_window(tmp_path, observations, interruption, dispatch):
+    import json
+
+    action = ActionOutput(Action("OPEN", {"app_name": "目标"}))
+    runner, device, _, requests = build(tmp_path, [action, ActionOutput(Action("COMPLETE"))],
+        lambda data: {"status": "stopped"} if data.get("type") == "TAKE_OVER" else {"approved": True})
+    source, target, token, component = "org.source", "org.target", "original", "org.target/.Main"
+    device.home_window_token = Mock(return_value=token)
+    device.home_launch_component = Mock(return_value=component)
+    device.screen_safety = Mock(return_value=ScreenSafety("clear"))
+    device.approved_launch_foreground = Mock(return_value=target)
+    device.open_from_home = Mock(return_value="started")
+    observed = []
+
+    def read_window(check_source, expected):
+        assert (check_source, expected) == (source, token)
+        status = observations[len(observed)]
+        observed.append(status)
+        if len(observed) == 1:
+            if interruption in {"sensitive", "unknown"}:
+                device.screen_safety.return_value = ScreenSafety(interruption)
+            elif interruption == "component":
+                device.home_launch_component.return_value = "org.target/.Changed"
+        return status
+
+    device.check_home_window = read_window
+    runner.run(Task("查看普通页面"))
+    events = [json.loads(line) for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
+    assert sum(event["type"] == "confirmation" for event in events) == 1
+    device.open_resolved_app.assert_not_called()
+    if dispatch:
+        device.open_from_home.assert_called_once_with(source, token, target, component)
+    else:
+        device.open_from_home.assert_not_called()
+    if interruption in {"sensitive", "unknown"}:
+        assert requests[-1]["type"] == "TAKE_OVER" and observed == [observations[0]]
+        assert any(event["type"] == "home_open_wait" and event["window_state"] == observations[0] for event in events)
+    else:
+        audit = next(event for event in events if event["type"] == "home_open_check")
+        assert audit["first_window_state"] == observed[0] and audit["window_state"] == observed[-1]
+        assert audit["window_rechecks"] == len(observed) - 1
+        expected_probes = observations
+        if interruption == "component":
+            expected_probes = observations[:1]
+        elif "changed" in observations:
+            expected_probes = observations[:observations.index("changed") + 1]
+        assert observed == expected_probes
+
+
+@pytest.mark.parametrize("from_home", [True, False])
+@pytest.mark.parametrize("outcome", ["slow", "timeout", "detached", "unavailable", "stop", "manual_pause"])
+def test_accepted_open_tracks_delivery_and_foreground(tmp_path, monkeypatch, from_home, outcome):
+    import json
+    import time
+    import seetouch.core.runner as runner_module
+    from seetouch.device.android_native.controller import NativeAndroidController
+
+    source, target = "org.source", "org.target"
+    runner, device, model, _ = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], {"approved": True})
+    bridge = Mock()
+    native = NativeAndroidController.__new__(NativeAndroidController)
+    native._b = bridge
+    elapsed = 0.0
+    arrived = False
+    pauses = []
+    class ManualResumeControl(ExecutionControl):
+        def checkpoint(self, revision=None):
+            if self.snapshot()[0] == "paused":
+                pauses.append(elapsed)
+                self.set_mode("running")
+            return super().checkpoint(revision)
+
+    runner.control = ManualResumeControl()
+    clock = Mock(wraps=time)
+    clock.monotonic.side_effect = lambda: elapsed
+    def sleep(seconds):
+        nonlocal elapsed
+        elapsed += seconds
+    clock.sleep.side_effect = sleep
+    monkeypatch.setattr(runner_module, "time", clock)
+
+    def active_package():
+        nonlocal arrived
+        assert runner.control.snapshot()[0] == "running"
+        if outcome == "stop":
+            runner.control.set_mode("stopped")
+        if outcome == "manual_pause" and not pauses:
+            runner.control.set_mode("paused")
+        if outcome == "detached":
+            raise RuntimeError("no active window")
+        if outcome in {"slow", "manual_pause"} and elapsed >= 5:
+            arrived = True
+        return target if arrived else source
+    bridge.activeApplicationPackage.side_effect = active_package
+    bridge.homeWindowToken.return_value = "window 1" if from_home else None
+    bridge.homeLaunchComponent.return_value = target + "/.Main"
+    bridge.startHomeApp.return_value = "unavailable" if outcome == "unavailable" else "started"
+    bridge.startApp.return_value = outcome != "unavailable"
+    device.home_window_token = native.home_window_token
+    device.home_launch_component = native.home_launch_component
+    device.open_from_home = native.open_from_home
+    device.open_resolved_app = native.open_resolved_app
+    device.approved_launch_foreground = native.approved_launch_foreground
+    device.current_app.side_effect = lambda: target if arrived else source
+    # Fabricate stale event-derived evidence; only the fresh live application window may confirm an OPEN.
+    bridge.currentPackage.return_value = target
+    result = runner.run(Task("查看普通页面"))
+    trace = [json.loads(line) for line in (runner.session.dir / "trace.jsonl").read_text("utf-8").splitlines()]
+    opens = [row["execution"] for row in trace if row["action_type"] == "OPEN"]
+    events = [json.loads(line)["type"] for line in (runner.session.dir / "interactions.jsonl").read_text("utf-8").splitlines()]
+    assert events.count("open_dispatch_accepted") == int(outcome != "unavailable")
+    assert bridge.startHomeApp.call_count == int(from_home)
+    assert bridge.startApp.call_count == int(not from_home)
+    bridge.currentPackage.assert_not_called()
+    device.go_home.assert_not_called()
+    device.click.assert_not_called()
+    if outcome in {"slow", "manual_pause"}:
+        assert result.completed and len(opens) == 1 and opens[0]["dispatched"]
+        assert model.predict.call_count == 2 and elapsed >= 5
+        assert bool(pauses) == (outcome == "manual_pause")
+    elif outcome == "unavailable":
+        assert not result.completed
+        bridge.activeApplicationPackage.assert_not_called()
+        assert opens[0]["dispatched"] is False and opens[0]["error_code"] == "target_app_unavailable"
+        assert not runner.session.dispatched_fingerprints
+    else:
+        assert not result.completed and model.predict.call_count == 1
+        assert result.aborted_reason == ("user_stopped" if outcome == "stop" else "target_app_launch_unconfirmed")
+        assert len(opens) == 1 and opens[0]["dispatched"] and opens[0]["effect"] == "unknown"
+        assert opens[0]["error_code"] == "target_app_launch_unconfirmed"
+        if outcome != "stop":
+            assert elapsed >= runner_module.APP_LAUNCH_WAIT_SECONDS
+
+
+@pytest.mark.parametrize("changed,launches", [
+    ("audience", True), ("recipient", False), ("send_button", False), ("viewer_clickable", False),
+])
+def test_confirmed_open_on_live_page(tmp_path, changed, launches):
+    original = [
+        {"text": "标题 A", "clickable": True, "class": "android.widget.Button", "bounds": [0, 0, 50, 20]},
+        {"text": "42人正在看", "resource": "online", "class": "android.widget.TextView", "bounds": [0, 20, 65, 44]},
+    ]
+    def reply(_):
+        revised = [item.copy() for item in original]
+        revised[1]["text"] = "43人正在看"
+        if changed == "recipient":
+            revised[0]["text"] = "联系人 B"
+        if changed == "send_button":
+            revised[1]["text"] = "发送(43)"
+        if changed == "viewer_clickable":
+            revised[1]["clickable"] = True
+        device.ui_elements.return_value = revised
+        return {"approved": True}
+    runner, device, model, _ = build(tmp_path, [
+        ActionOutput(Action("OPEN", {"app_name": "目标"})), ActionOutput(Action("COMPLETE"))], reply)
+    device.ui_elements.return_value = original
+    runner.run(Task("打开目标应用"))
+    assert device.open_resolved_app.call_count == int(launches)
+    if not launches:
+        assert "本次打开「目标」未执行" in model.predict.call_args.args[0]
 
 
 def test_target_changes_after_approval_invalidate_without_launch(tmp_path):

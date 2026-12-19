@@ -1,5 +1,7 @@
 """上下文预算：64k 压缩、用户输入保真、确定性摘要。"""
 
+import json
+
 import pytest
 
 from seetouch.core.action import Action
@@ -10,6 +12,7 @@ from seetouch.harness.context import (
     estimate_tokens,
 )
 from seetouch.reasoning.base import StepRecord
+from seetouch.reasoning.prompts import extract_summary_fields
 
 
 def _record(step, *, action="CLICK", success=True, screen="设置页"):
@@ -64,6 +67,21 @@ def test_recent_steps_stay_verbatim_while_old_ones_are_digested():
     )
     assert "Step 50:" in result.text
     assert "Step 1:" not in result.text
+
+
+def test_transcribed_title_survives_summary_parsing_and_history_compaction():
+    value = ('NVIDIA  "A/B"｜芯片、GPU；' * 9) + "真的？ Really?"
+    field = "待发原文：" + value
+    parsed = extract_summary_fields(json.dumps({"screen_summary": field}, ensure_ascii=False))
+    assert parsed["screen_summary"] == field
+    history = [_record(i, screen=("描述" * 60) + str(i)) for i in range(1, 45)]
+    history[13].screen_summary = parsed["screen_summary"]
+    encoded = "待发原文：" + json.dumps(value, ensure_ascii=False)
+    for tokens, compressed in [(64000, False), (2048, True)]:
+        result = compact_history(history, budget=ContextBudget(max_tokens=tokens, reserve_output_tokens=0))
+        assert result.compressed == compressed
+        assert result.text.count(encoded) == 1
+        assert result.estimated_tokens <= tokens
 
 
 def test_compaction_is_deterministic():

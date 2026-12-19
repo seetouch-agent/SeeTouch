@@ -1,0 +1,12 @@
+{
+  "source": "D:\\02_Lessons\\软件工程\\work\\seetouch-combined-20261208\\inputs\\dispatch-r18",
+  "started": "2026-12-09T21:21:01.1886268+08:00",
+  "finished": "2026-12-09T21:23:55.7364476+08:00",
+  "tasks": [
+    ":app:assembleDebugAndroidTest"
+  ],
+  "referenceAppRun": "dispatch-r18",
+  "scratchDirectory": "C:\\Users\\Weyne\\AppData\\Local\\Temp\\seetouch-combined-449ac5b9779a4b8796a9623b77efe810",
+  "exitCode": 0,
+  "scratchCleaned": false
+}

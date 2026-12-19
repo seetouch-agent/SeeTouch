@@ -100,6 +100,25 @@ class PasswordProtectionInstrumentedTest {
         Log.i("SEETOUCH_PASSWORD_TEST", "scan_ms_n=10 p50=${timings[4]} max=${timings.last()}")
     }
 
+    @Test fun visibleSearchHintIsNotInputAndTypeReplacesValue() {
+        val service = SeeTouchAccessibilityService.instance!!
+        fun field() = service.uiNodes().map { it.split('\t') }.singleOrNull {
+            it.size == 9 && it[3] == "EditText" && "focus" in it[8].split(',')
+        }
+        assertTrue(service.setTextOnFocused(""))
+        await("empty field should expose Search as a hint") {
+            val row = field()
+            row != null && row[0] == "Search" && "hint" in row[8].split(',') && service.focusedText() == ""
+        }
+        assertTrue(service.setTextOnFocused("Search"))
+        await("actual text identical to the hint must remain readable") {
+            val row = field()
+            row != null && row[0] == "Search" && "hint" !in row[8].split(',') && service.focusedText() == "Search"
+        }
+        assertTrue(service.setTextOnFocused("英伟达"))
+        await("the replacement should be the entire field value") { service.focusedText() == "英伟达" }
+    }
+
     private fun probe(mode: String): JSONObject {
         val root = File(instrumentation.targetContext.cacheDir, "password-probe-${System.nanoTime()}")
         root.mkdirs()

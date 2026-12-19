@@ -1,0 +1,12 @@
+{
+  "supplemental_task": "task_1796820743_1a332c",
+  "goal_sha256": "a86b529b423e051cb44b85a9d9173e7c291045be465682bec304afc311a326c9",
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "avd": "seetouch_bili_wechat_r8",
+  "model": "deepseek-flash",
+  "open": "passed: one approved HOME launch reached an independently executed action in Bilibili",
+  "takeovers": 0,
+  "scroll_step": 6,
+  "before_png_sha256": "3be2cfcf6cecf0e700ab1091640c2b7719af99a9ee1227f054aa40ca6d9bc42b",
+  "after_png_sha256": "8b9a6cf92e3a900a3406f5506e45e7891832fe0e8e10943136b981ba1b55798c"
+}

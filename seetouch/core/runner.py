@@ -8,21 +8,25 @@
 from __future__ import annotations
 
 import logging
+import re
 import hashlib
 import os
 import time
 import json
 from dataclasses import replace
+from inspect import getattr_static
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
 from .app_context import AppTracker, is_desktop_package
-from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS, opens_financial_app
+from ..safety.policy import SafetyPolicy, DEFAULT_FORBIDDEN_PATTERNS, opens_financial_app, unrequested_force_stop
 from ..safety.action_context import (
+    DOCUMENTS_UI_PACKAGES,
     blocked_target_label, bulk_context, has_payment_method_heading, payment_method_context, resolve_target,
-    unverified_payment_option,
+    only_audience_count_changed, unverified_payment_option,
 )
 from .control import ExecutionControl, ReobserveRequired, RunStopped, TakeoverUnresolved
+from .exceptions import NoFocusedInput
 from .outcome import RETRYABLE_API_ERRORS, api_failure_code
 
 from .event_bus import (
@@ -48,6 +52,7 @@ from ..core.action import (
     ACTION_TAKE_OVER,
     ACTION_ANSWER,
     Action,
+    ActionOutput,
 )
 from ..device.base import (
     DeviceController,
@@ -77,26 +82,31 @@ from ..harness.settle import (
     settle_note,
     wait_until_stable,
 )
+from ..harness.stopwatch import STOPPED_LAPS, keep_laps, stopped_laps_reset
+from ..harness.video_results import VideoResults, matches_search, requests_video_note, verified_detail
 from ..perception.screen import downscale
 from ..reasoning.base import Reasoner
-from ..safety.guard import Guard, assess_action
+from ..safety.guard import Guard, approval_description_key, assess_action
 from ..safety.privacy import requires_credential_takeover, has_explicit_credentials
-from ..safety.screen import inspect_screen, ScreenCheckRequired, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
+from ..safety.screen import inspect_screen, ScreenCheckRequired, ScreenSafety, PASSWORD_REASON, UNKNOWN_LIMIT_REASON
 from ..safety.privacy import CREDENTIAL_INPUT
 from .execution import (
     EFFECT_CHANGED,
     EFFECT_NOT_CHECKED,
     EFFECT_OBSERVED_ACTIONS,
     EFFECT_UNCHANGED,
+    EFFECT_UNKNOWN,
+    EFFECT_VERIFIED,
     STATUS_FAILED,
     STATUS_OK,
     STATUS_REJECTED,
+    STATUS_SKIPPED,
     ActionResult,
     evaluate_effect,
     open_result,
     unchanged_note,
 )
-from .popups import detect_popup, popup_hint, should_auto_dismiss
+from .popups import detect_popup, popup_hint, should_auto_dismiss, splash_countdown_seconds, task_targets_popup
 from .session import CheckpointWriteError, RunResult, Session, StepResult
 from .task import Task
 from .exceptions import VLMAPIError
@@ -109,6 +119,9 @@ from ..memory.learning import finish_learning, memory_prompt
 
 
 logger = logging.getLogger(__name__)
+
+APP_LAUNCH_WAIT_SECONDS = 18.0
+APP_LAUNCH_POLL_SECONDS = 0.25
 
 
 def _takeover_unresolved_reason(unresolved: TakeoverUnresolved) -> str:
@@ -247,6 +260,9 @@ class Runner:
         self._target_reopens: set[str] = set()
         self._start_policy_denial = None
         self._recovery_context: list[str] = []
+        self._uncertain_action: str | None = None
+        self._unknown_pause_pending = False
+        self._repeat_blocked = False
         self._prediction_attempts = 0
 
     # ======================== 公开 API ========================
@@ -270,6 +286,7 @@ class Runner:
         self._unexpected_anchor: str | None = None
         self._credential_instruction_pending = has_explicit_credentials(task.instruction)
         self._pending_screen_check = None
+        self._pending_screen_was_handled = False
         self._unverified_screen_streak = 0
         self._takeover_signature = None
         self._takeover_streak = 0
@@ -292,7 +309,19 @@ class Runner:
         self._task = task
         self._interaction_context = []
         self._recovery_context = []
+        self._uncertain_action = None
+        self._unknown_pause_pending = False
+        self._repeat_blocked = False
         self._pinned_inputs.clear()
+        self._video_results: VideoResults | None = None
+        self._video_opened = ""
+        self._video_full_title = ""
+        self._video_click_id = ""
+        self._video_invalid = False
+        self._video_waits = 0
+        self._video_intro_used = False
+        self._video_origin = None
+        self._video_click_revision = None
         if self.control:
             self.control.event_sink = self._record_control_event
         self._current_step = 0
@@ -300,9 +329,37 @@ class Runner:
             self._session.restore_context(checkpoint)
             self._current_step = max((record.step for record in self._session.history), default=0)
             for event in checkpoint.events:
+                if event.get("type") == "ranked_video_restored":
+                    self._video_results = VideoResults.restore(event)
+                    self._video_opened = event.get("first", "")
+                    self._video_click_id = event.get("click_id", "")
+                    self._video_full_title = event.get("title", "") if self._video_click_id else ""
+                    self._video_invalid = not bool(self._video_results and self._video_click_id and self._video_full_title)
+                if event.get("type") == "video_result_observation":
+                    self._video_results = VideoResults.restore(event)
+                    self._video_opened = self._video_full_title = ""
+                    self._video_click_id = ""
+                if event.get("type") == "ranked_video_open" and isinstance(event.get("list_title"), str):
+                    self._video_opened = event["list_title"]
+                    self._video_full_title = ""
+                    self._video_click_id = event.get("click_id", "")
+                    self._video_invalid = not self._video_click_id
+                if event.get("type") == "ranked_video_invalidated":
+                    self._video_click_id = self._video_full_title = ""
+                    self._video_invalid = True
+                if (event.get("type") == "ranked_video_detail" and self._video_opened
+                        and self._video_click_id and event.get("click_id") == self._video_click_id
+                        and self._video_opened == event.get("list_title") and isinstance(event.get("title"), str)):
+                    self._video_full_title = event["title"]
                 if event.get("type") == "user_answer" and isinstance(event.get("answer"), str):
                     self._pinned_inputs.add(self._session.privacy.text(
                         f"问题：{event.get('question', '')}\n回答：{event['answer']}"))
+            if self._video_opened and not self._video_full_title:
+                self._invalidate_video("process_restarted", self._current_step)
+            if self._video_results and (self._video_opened or self._video_invalid):
+                self._session.record_interaction({"type": "ranked_video_restored", "step": self._current_step,
+                    "cards": list(self._video_results.cards), "first": self._video_results.first,
+                    "click_id": self._video_click_id, "title": self._video_full_title})
             self._recovery_context.append(self._session.privacy.text(
                 f"进程恢复：原任务中断原因：{checkpoint.reason or checkpoint.status}。"
                 "历史步骤仅作为上下文，旧预测和旧批准均已失效；先观察当前界面再决定。"
@@ -483,7 +540,14 @@ class Runner:
         if app_error:
             raise RecoveryRequired(classify_device_failure(DeviceError("Target application state", code=app_error)))
         popup_note = ""
-        if self.handle_popups and self._no_change_streak < min(
+        handle_countdown = self.handle_popups and not task_targets_popup(task.instruction)
+        def countdown(context: str) -> int | None:
+            if handle_countdown and 'id="count_down"' in context:
+                return splash_countdown_seconds(context, self._safe_current_app())
+            return None
+
+        timer = countdown(ui_context)
+        if timer is None and self.handle_popups and self._no_change_streak < min(
             self.max_idle_steps, self.max_consecutive_identical_actions
         ):
             popup_note, ui_context = self._handle_popup(
@@ -493,6 +557,11 @@ class Runner:
         # Revalidate before capture rather than waiting until after the image exists.
         self._checkpoint(revision)
         self._check_takeover(check_nodes=True)
+        # Bind the original observation, before showing any approval overlay. Older adapters use the UI comparison.
+        home_probe = getattr(self.device, "home_window_token", None) if (
+            getattr_static(self.device, "open_from_home", None) is not None) else None
+        home_source = self._safe_current_app() if callable(home_probe) else None
+        home_token = home_probe(home_source) if home_source else None
         screenshot_started = time.perf_counter()
         try:
             screenshot = self.device.screenshot()
@@ -533,12 +602,61 @@ class Runner:
         # 一帧观测：结构节点 + 签名。prompt、trace、点击校准共用这一份数据。
         # 弹窗已在截图前处理；设备提供结构化节点时用它覆盖文本树，没有时复用
         # 本步已读到的 ui_context，避免同一步重复读取界面。
+        pending_video = bool(self._video_opened and not self._video_full_title and not self._video_invalid)
+        real_video_app = self._safe_current_app() if pending_video or self._target_app == "tv.danmaku.bili" else None
+        source_app = real_video_app == "tv.danmaku.bili" and not self._unexpected_foreground
+        copy_title = requests_video_note(task.instruction)
+        window_probe = getattr(self.device, "bili_window_marker", None) if source_app and copy_title else None
+        window_before = window_probe() if callable(window_probe) else None
+        if pending_video and (not source_app or revision != self._video_click_revision):
+            self._invalidate_video("foreground_or_control_changed", step)
         self._observation = self._build_observation(screenshot, raw_size)
+        window_after = window_probe() if callable(window_probe) else None
+        frame_stable = not callable(window_probe) or self.device.bili_window_path(window_before, window_after) == "same"
+        results = VideoResults.observe(self._observation) if source_app else None
+        detail_path = None
+        if source_app:
+            # A detail screen can verify the complete title. It does not replace
+            # the evidence that established which row ranked first on the list.
+            focused = self._observation.focused_node
+            editing_query = focused is not None and focused.editable and "search" in focused.resource.lower()
+            if editing_query or results is not None:
+                next_results = results
+                if (not editing_query and results and not results.first
+                        and self._video_results and self._video_results.first):
+                    next_results = self._video_results
+            else:
+                next_results = self._video_results
+            if pending_video and results is not None:
+                self._invalidate_video("source_list_still_visible", step)
+            if next_results != self._video_results and not self._video_invalid:
+                self._video_results = next_results
+                self._video_opened = self._video_full_title = ""
+                session.record_interaction({"type": "video_result_observation", "step": step,
+                                            "cards": list(next_results.cards) if next_results else [],
+                                            "first": next_results.first if next_results else ""})
+            if self._video_opened and not self._video_full_title and not self._video_invalid:
+                detail = verified_detail(self._observation)
+                detail_path = self.device.bili_window_path(self._video_origin, window_after) if callable(window_probe) else None
+                if detail_path == "changed":
+                    self._invalidate_video("intervening_window", step)
+                elif (detail and not results and frame_stable and not self._video_invalid and detail_path in (None, "next")
+                      and self._safe_current_app() == "tv.danmaku.bili"):
+                    self._checkpoint(revision)
+                    self._video_full_title = detail
+                    session.record_interaction({"type": "ranked_video_detail", "step": step,
+                                                "click_id": self._video_click_id,
+                                                "window_path": detail_path or "observed_without_native_marker",
+                                                "list_title": self._video_opened, "title": detail})
         # FR-EXE-09：记录本步是否读到结构化节点；node_assist_used 在落点校准后确定。
         ui_nodes_read = self._observation.has_nodes
         node_assist_used = False
         self._step_trace_flags["ui_nodes_read"] = ui_nodes_read
         ui_context = session.privacy.text(self._observation.render() or ui_context)
+        home_observation_matched = home_token and home_probe(home_source) == home_token
+        if timer is None:
+            timer = countdown(ui_context)
+        lap_reset = stopped_laps_reset(self._target_app, self._observation)
         unchanged = self._observe_screen_change(screenshot, ui_context)
         session.phase_timings["observation"] = (
             time.perf_counter() - observation_started - session.phase_timings["screenshot"]
@@ -588,6 +706,15 @@ class Runner:
             instruction += f"\n\n任务进度：已完成 {step - 1} 步，剩余最多 {remaining} 步。"
             if app_note:
                 instruction += "\n\n" + app_note
+            if lap_reset is not None:
+                instruction += "\n\n" + STOPPED_LAPS
+            if self._video_results:
+                source = "当前 B 站结果页" if results == self._video_results else "之前观察到的 B 站结果页"
+                instruction += "\n\n" + source + "。按用户要找的结果类型选择标题。\n" + self._video_results.describe()
+            if self._video_full_title:
+                instruction += "\n\n已打开选中视频。详情页上的完整标题原文是 " + json.dumps(self._video_full_title, ensure_ascii=False)
+            elif copy_title and self._video_results and self._video_results.first:
+                instruction += "\n\n先从排在首位的独立视频标题进入详情，读取完整标题。可切换到“简介”查看，搜索列表的文案可能与完整标题不同。"
             if ui_context:
                 instruction += (
                     "\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；"
@@ -608,6 +735,15 @@ class Runner:
                 instruction += "\n\n" + hint_text
             previous_output = None
             for parse_attempt in range(3):
+                if timer is not None:
+                    # A coordinate on the overlay can become a home-tab tap before inference returns.
+                    # WAIT dispatches no gesture and starts a fresh, safety-checked observation.
+                    seconds = max(0.5, min(5.0, timer + 0.3))
+                    session.record_interaction({"type": "splash_countdown_wait", "step": step,
+                                                "seconds": seconds, "click_dispatched": False})
+                    out = ActionOutput(Action(ACTION_WAIT, {"seconds": seconds}),
+                                       action_summary="等待开屏倒计时结束，再观察当前页面。")
+                    break
                 retry_instruction = instruction
                 if parse_attempt:
                     previous = session.privacy.text((previous_output or "")[:800])
@@ -640,13 +776,15 @@ class Runner:
                     terminal=True, terminal_reason="unparsable_response",
                 )
             # 记住本步界面属于当前应用;跨应用切换时带进下一步 prompt
+            if source_app and self._video_results and out.action.type == ACTION_OPEN:
+                # The destination must inherit observed card membership even when the
+                # model has called a recommendation inside an account card a search hit.
+                out.screen_summary = self._video_results.describe() + "\n" + out.screen_summary
             self._remember_screen_summary(out.screen_summary)
         except VLMAPIError as exc:
             self._checkpoint(revision)
             if self._can_recover:
                 self._pause_recovery(model_failure(api_failure_code(exc)), self._prediction_attempts)
-            from .action import ActionOutput
-
             reason = session.privacy.text(f"reasoning_failed: {api_failure_code(exc)}: {exc}")
             logger.error("%s", reason)
             reasoning_time = time.perf_counter() - t0
@@ -693,6 +831,53 @@ class Runner:
             out.action = Action(ACTION_TAKE_OVER, {"reason": PASSWORD_REASON})
             out.raw_output = "[凭据动作已拦截]"
 
+        ranked_click = None
+        intro_point = None
+        if (copy_title and source_app and not self._video_invalid and results and results.first
+                and matches_search(self._observation, task.instruction)):
+            if not self._video_opened and out.action.type in (ACTION_OPEN, ACTION_CLICK, ACTION_COMPLETE):
+                node = next((n for n in self._observation.nodes if n.result_role == "video"
+                             and n.result_list_start and n.result_title == results.first), None)
+                if node is not None:
+                    ranked_click = list(node.center(self._observation.screen_size))
+                    session.record_interaction({"type": "ranked_video_target", "step": step,
+                                                "proposed_action": out.action.type,
+                                                "proposed_point": out.action.parameters.get("point"),
+                                                "title_point": ranked_click})
+                    out.action = Action(ACTION_CLICK, {"point": ranked_click})
+                    out.action_summary = "打开搜索结果中首个独立视频，核对详情页的完整标题。"
+        if (copy_title and (self._video_opened or self._video_invalid) and not self._video_full_title
+                and out.action.type not in (ACTION_FAIL, ACTION_TAKE_OVER, ACTION_ASK_USER)):
+            self._video_waits += 1
+            proposed = out.action.type
+            intro_probe = getattr(self.device, "bili_intro_tab", None)
+            if (detail_path == "next" and frame_stable and not self._video_invalid and not self._video_intro_used
+                    and proposed in (ACTION_CLICK, ACTION_WAIT, ACTION_OPEN) and callable(intro_probe)):
+                intro_point = intro_probe(window_after)
+            if intro_point is not None:
+                out.action = Action(ACTION_CLICK, {"point": list(intro_point)})
+                out.action_summary = "查看同一视频的简介，读取详情标题。"
+            elif self._video_invalid or self._video_waits > 3 or proposed in (ACTION_COMPLETE, ACTION_ANSWER):
+                out.action = Action(ACTION_FAIL, {"reason": "未能核实打开的首条视频与详情页的对应关系。"})
+                out.action_summary = "无法核实视频来源，结束此次任务。"
+            else:
+                out.action = Action(ACTION_WAIT, {"seconds": 0.5})
+                out.action_summary = "等待刚打开的视频加载完整标题。"
+            session.record_interaction({"type": "ranked_video_verification", "step": step,
+                                        "click_id": self._video_click_id, "proposed_action": proposed,
+                                        "action": out.action.type, "proposed_dispatched": False})
+        focused = self._observation.focused_node
+        if (out.action.type == ACTION_TYPE and self._video_results and self._video_opened
+                and self._safe_current_app() == "com.omgodse.notally"
+                and focused is not None and focused.editable and not focused.password and not focused.text
+                and focused.resource.rsplit("/", 1)[-1] == "EnterTitle"
+                and self._video_results.conflicts_with_copy(
+                    task.instruction, out.action.parameters["text"], verified_title=self._video_full_title)):
+            session.record_interaction({"type": "source_title_mismatch", "step": step,
+                                        "proposed_action": ACTION_TYPE, "dispatched": False})
+            out.action = Action(ACTION_WAIT, {"seconds": 0.5})
+            out.action_summary = "拟输入的标题与来源原文不一致。重新核对来源后再填写。"
+
 
         # 落点校准：把"差一点点"的点击吸附到真实控件中心，并把诊断写进 trace。
         pre_notes: list[str] = []
@@ -720,14 +905,26 @@ class Runner:
             node_assist_used = grounding.node is not None
         click_target = grounding.node if grounding is not None else None
         self._step_trace_flags["node_assist_used"] = node_assist_used
+        point = out.action.parameters.get("point")
+        if (lap_reset is not None and out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS}
+                and isinstance(point, (list, tuple)) and len(point) == 2
+                and all(isinstance(v, (int, float)) for v in point)
+                and lap_reset.contains(point, self._observation.screen_size)
+                and keep_laps(task.instruction + "\n" + self._pinned_inputs.render())):
+            note = "用户要求保留的圈速已经记录。已拦下清零操作，继续下一项任务。"
+            session.record_interaction({"type": "retained_lap_reset_blocked", "step": step, "executed": False})
+            pre_notes.append(note)
+            out.action = Action(ACTION_WAIT, {"seconds": 0.5})
+            out.action_summary = note
         for problem in validate_action(out.action, self._observation):
             pre_notes.append(f"action_diagnostic: {problem}")
 
-        session.account_prediction(out.usage)
-        self._budget.consume_tokens(_usage_tokens(out.usage))
-        session.record_interaction({"type": "model_decision", "step": step,
-                                    "action": out.action.type, "parameters": out.action.parameters,
-                                    "raw_output": out.raw_output, "screenshot": str(screenshot_path)})
+        if timer is None:
+            session.account_prediction(out.usage)
+            self._budget.consume_tokens(_usage_tokens(out.usage))
+            session.record_interaction({"type": "model_decision", "step": step,
+                                        "action": out.action.type, "parameters": out.action.parameters,
+                                        "raw_output": out.raw_output, "screenshot": str(screenshot_path)})
         if self.control and self.control.snapshot() != ("running", revision):
             session.record_interaction({
                 "type": "held_decision", "step": step, "action": out.action.type,
@@ -773,6 +970,16 @@ class Runner:
             step, out.action.type, out.action.parameters, reasoning_time,
         )
 
+        if self._uncertain_action is not None and self._uncertain_action == self._action_fingerprint(out.action):
+            session.record_interaction({"type": "uncertain_repeat_blocked", "step": step,
+                                        "action": out.action.type, "executed": False})
+            if self._repeat_blocked:
+                return self._failure_result(step, "dispatch_unresolved",
+                                            "仍无法核实上次操作，已停止任务以避免重复执行。")
+            self._repeat_blocked = True
+            self._recovery_context.append("刚提出的动作与结果不明的操作相同，已拦截。请核对界面，改用其他步骤或报告结果。")
+            raise ReobserveRequired()
+
         if out.action.type in (ACTION_ASK_USER, ACTION_TAKE_OVER):
             if self.interaction is None:
                 raise InteractionUnavailable()
@@ -816,13 +1023,15 @@ class Runner:
                 or out.action.parameters.get("status") == "failed"
             )
             fail_reason = str(out.action.parameters.get("reason") or "").strip()
-            if (
-                out.action.type == ACTION_COMPLETE
-                and not failed
-                and self._premature_completion(task, session)
-            ):
+            missing_creation = (
+                self._target_app in DOCUMENTS_UI_PACKAGES and _requested_folder(task.instruction)
+                and not any(r.execution_success and _FOLDER_SUBMITTED in r.notes for r in session.history)
+            )
+            if not failed and (missing_creation or (
+                    out.action.type == ACTION_COMPLETE and self._premature_completion(task, session))):
                 self._completion_rejections += 1
-                note = (
+                note = ("拒绝过早完成：这次没有确认新建文件夹。打开同名旧目录不等于新建。"
+                        "如果已有同名项目，请说明冲突并停止，不要删除、覆盖或重复新建。") if missing_creation else (
                     "拒绝过早完成：该任务包含多个步骤，但还没有执行任何目标界面的"
                     "点击/输入/滚动/返回操作。请继续完成剩余步骤。"
                 )
@@ -905,7 +1114,24 @@ class Runner:
 
         # 4. Device-grounded target/count evidence; never trust model-supplied N.
         self._approved_open_target = None
-        safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type)
+        if out.action.type in {ACTION_HOME, ACTION_LONG_PRESS, ACTION_OPEN, ACTION_CLICK}:
+            proposed = out.action_summary or ""
+            if (out.action.type == ACTION_CLICK and point and self._observation
+                    and self._target_app == "com.android.settings"):
+                proposed += " " + " ".join(
+                    n.label for n in self._observation.nodes
+                    if n.contains(point, self._observation.screen_size) and n.clickable)
+            if unrequested_force_stop(task.instruction, proposed):
+                return self._failure_result(step, "recovery_out_of_scope",
+                                            "目标页面未能正常操作，已停止任务，未强行停止应用。")
+        documents_app = (
+            self._target_app if out.action.type == ACTION_CLICK and self._target_app in DOCUMENTS_UI_PACKAGES
+            and not self._unexpected_foreground and self._safe_current_app() == self._target_app else None
+        )
+        creating_folder = documents_app and _folder_submit(
+            _requested_folder(task.instruction), self._observation, point)
+        safety_context = bulk_context(task.instruction, out.action_summary or "", ui_context, out.action.type,
+                                      observation=self._observation, source_app=documents_app, point=point)
         payment_context = {}
         payment_page = (
             out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and has_payment_method_heading(self._observation)
@@ -962,15 +1188,32 @@ class Runner:
         fingerprint = self._action_fingerprint(out.action) if needs_confirmation else None
         confirmed_ui: str | None = None
         approval_source: str | None = None
+        home_component = None
         if fingerprint is not None:
             approval_source = self._safe_current_app()
+            if (home_token and home_source != self._approved_open_target and out.action.type == ACTION_OPEN and
+                    set(out.action.parameters) == {"app_name"}):
+                home_component = self.device.home_launch_component(self._approved_open_target)
+                if home_component:
+                    self._check_takeover(check_nodes=True)
+                if home_component and (not home_observation_matched or approval_source != home_source or
+                                       home_probe(home_source) != home_token):
+                    session.approved_pending.pop(fingerprint, None)
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": "home_window_changed", "executed": False})
+                    raise ReobserveRequired()
+            if out.action.type == ACTION_OPEN:
+                session.record_interaction({"type": "home_open_scope", "step": step,
+                                            "window_bound": bool(home_observation_matched), "component_bound": bool(home_component)})
             approval_scope = None
             if approval_source and not payment_context:
                 # Reuse only within the same step, with the same visible target and risk context.
                 visible_ui = ui_context or hashlib.sha256(screenshot.tobytes()).hexdigest()
                 scope = json.dumps(
                     (step, approval_source, self._observation_geometry(), visible_ui,
-                     safety_context, self.guard.last_assessment.category, out.action_summary),
+                     safety_context, approval_description_key(
+                         self.guard, out, ui_context, observation=self._observation, target=click_target,
+                     ), (home_token, home_component) if home_component else None),
                     sort_keys=True, ensure_ascii=False,
                 )
                 approval_scope = hashlib.sha256(scope.encode("utf-8")).hexdigest()
@@ -1034,7 +1277,8 @@ class Runner:
                     terminal=True, terminal_reason="user_denied",
                 )
             self._check_takeover()
-            if safety_context.get("category") == "cross_app":
+            cross_app = safety_context.get("category") == "cross_app"
+            if cross_app:
                 target_now = resolve_target(self.device, safety_context["target_name"])
                 if target_now != safety_context["target_package"] or self._safe_current_app() != safety_context["source_app"]:
                     session.approved_pending.pop(fingerprint, None)
@@ -1042,10 +1286,73 @@ class Runner:
                     raise ReobserveRequired()
             current_observation = self._build_observation(screenshot, raw_size)
             confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
-            if confirmed_ui != ui_context:
+            if home_component:
+                window_check = (getattr(self.device, "check_home_window")
+                                if getattr_static(self.device, "check_home_window", None) is not None else None)
+                if callable(window_check):
+                    first_state = window_check(home_source, home_token)
+                else:
+                    first_state = "same" if home_probe(home_source) == home_token else "changed"
+                window_state = first_state
+                rechecks = 0
+                same_component = self.device.home_launch_component(self._approved_open_target) == home_component
+                if same_component and window_state in {"unavailable", "overlay"}:
+                    session.record_interaction({"type": "home_open_wait", "step": step, "window_state": window_state})
+                # The confirmation overlay can detach before the launcher becomes the active
+                # accessibility window. Never wait past an observed change of window or target.
+                for delay in (0.08, 0.16, 0.24, 0.32):
+                    if window_state not in {"unavailable", "overlay"} or not same_component:
+                        break
+                    time.sleep(delay)
+                    self._checkpoint(revision)
+                    self._check_takeover(check_nodes=True)
+                    same_component = (resolve_target(self.device, safety_context["target_name"]) == self._approved_open_target and
+                                      self.device.home_launch_component(self._approved_open_target) == home_component)
+                    rechecks += 1
+                    window_state = window_check(home_source, home_token)
+                same_window = window_state == "same"
+                session.record_interaction({"type": "home_open_check", "step": step,
+                                            "same_window": same_window, "same_component": same_component,
+                                            "first_window_state": first_state, "window_state": window_state,
+                                            "window_rechecks": rechecks,
+                                            "ui_changed": confirmed_ui != ui_context})
+                if not same_window or not same_component:
+                    session.approved_pending.pop(fingerprint, None)
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": "home_binding_changed", "executed": False})
+                    raise ReobserveRequired()
+            elif cross_app and ui_context and confirmed_ui != ui_context:
+                # Let a departing overlay settle. A passive live viewer count
+                # may tick continuously while the rest of the tree stays fixed.
+                for wait in (0.12, 0.24, 0.36, 0.48):
+                    time.sleep(wait)
+                    self._checkpoint(revision)
+                    self._check_takeover(check_nodes=True)
+                    if (self._safe_current_app() != approval_source or
+                            resolve_target(self.device, safety_context["target_name"]) != safety_context["target_package"]):
+                        session.approved_pending.pop(fingerprint, None)
+                        session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                    "reason": "app_target_changed", "executed": False})
+                        raise ReobserveRequired()
+                    current_observation = self._build_observation(screenshot, raw_size)
+                    confirmed_ui = session.privacy.text(current_observation.render() or self._read_ui_context())
+                    if confirmed_ui == ui_context:
+                        session.record_interaction({"type": "confirmation_ui_settled", "step": step})
+                        break
+                    if only_audience_count_changed(self._observation, current_observation):
+                        session.record_interaction({"type": "confirmation_viewer_count_changed", "step": step})
+                        break
+            if not home_component and confirmed_ui != ui_context and not (
+                    cross_app and only_audience_count_changed(self._observation, current_observation)):
                 session.approved_pending.pop(fingerprint, None)
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "target_ui_changed", "executed": False})
+                if cross_app:
+                    destination = session.privacy.text(safety_context["target_name"])
+                    self._recovery_context.append(
+                        f"第 {step} 步界面在确认期间变化，本次打开「{destination}」未执行。"
+                        "如果仍需切换，先记录任务要求的原文。遇到持续变化的播放页，可先 HOME 回到桌面，"
+                        "再 OPEN 目标应用并重新确认。保持用户要求的发送形式。")
                 raise ReobserveRequired()
 
         # 5. 执行与效果校验，保留落点校准诊断
@@ -1073,6 +1380,8 @@ class Runner:
             before_fg = self._safe_current_app()
         self._emit(STEP_EXECUTING, step=step, action=out.action)
         t1 = time.perf_counter()
+        prior_dispatch = fingerprint in session.dispatched_fingerprints
+        status = None
         try:
             self._check_takeover(check_nodes=True)
             if out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} and self._observation.has_nodes:
@@ -1108,13 +1417,62 @@ class Runner:
                 session.record_interaction({"type": "confirmation_invalidated", "step": step,
                                             "reason": "approval_foreground_changed", "executed": False})
                 raise ReobserveRequired()
+            if home_component and resolve_target(self.device, safety_context["target_name"]) != self._approved_open_target:
+                session.approved_pending.pop(fingerprint, None)
+                session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                            "reason": "app_target_changed", "executed": False})
+                raise ReobserveRequired()
             self._checkpoint(revision)
+            if ranked_click:
+                changed_point = list(out.action.parameters.get("point", ())) != ranked_click
+                if changed_point or (callable(window_probe) and (
+                        not frame_stable or self.device.bili_window_path(window_after, window_probe()) != "same")):
+                    self._invalidate_video("source_window_changed_before_tap", step)
+                    raise ReobserveRequired()
+            if intro_point is not None:
+                if (self.device.bili_window_path(window_after, window_probe()) != "same"
+                        or self.device.bili_intro_tab(window_after) != intro_point
+                        or list(intro_point) != list(out.action.parameters.get("point", ()))):
+                    self._video_intro_used = True
+                    raise ReobserveRequired()
+                self._video_intro_used = True
             if out.action.type != ACTION_WAIT:
                 session.dispatch_started(out.action, fingerprint)
                 if fingerprint is not None:
                     session.approved_pending.pop(fingerprint, None)
-            self._execute(out.action)
+            if home_component:
+                status = self.device.open_from_home(home_source, home_token, self._approved_open_target, home_component)
+                if status in {"changed", "sensitive", "unknown"}:
+                    # Native explicitly returned before startActivity. Roll back only this attempt's write-ahead record.
+                    if not prior_dispatch:
+                        session.dispatched_fingerprints.discard(fingerprint)
+                    if not session.dispatch_finished():
+                        raise CheckpointWriteError("home_dispatch_refused", action=out.action)
+                    session.record_interaction({"type": "confirmation_invalidated", "step": step,
+                                                "reason": "home_dispatch_" + status, "executed": False})
+                    if status != "changed":
+                        raise ScreenCheckRequired(ScreenSafety(status, "当前界面需要人工处理，请回到普通页面后继续。"))
+                    raise ReobserveRequired()
+                if status != "started":
+                    raise DeviceError("Home launch dispatch outcome unavailable")
+            else:
+                status = self._execute(out.action)
             success = True
+            if out.action.type == ACTION_OPEN:
+                if status == "started":
+                    session.record_interaction({"type": "open_dispatch_accepted", "step": step,
+                                                "target_package": self._approved_open_target})
+                if status == "started" and not self._await_approved_foreground(self._approved_open_target):
+                    success = False
+                    error_code = "target_app_launch_unconfirmed"
+                    error_detail = "系统已接收启动请求，但未确认目标应用进入前台。"
+                    notes.append(error_detail)
+                else:
+                    self._expected_open_target = self._approved_open_target
+            if success and out.action.type != ACTION_WAIT:
+                self._uncertain_action = None
+                self._unknown_pause_pending = False
+                self._repeat_blocked = False
             self.recovery_policy.reset("gesture_failed")
         except (RunStopped, ReobserveRequired, ScreenCheckRequired, RecoveryRequired, CheckpointWriteError):
             raise
@@ -1122,6 +1480,8 @@ class Runner:
             # 已确认的目标包未安装:明确告诉模型原因,不做候选/视觉兜底。
             # Approval binds a package, not a fallback search.
             reject_code = "approved_target_unavailable"
+            if not prior_dispatch:
+                session.dispatched_fingerprints.discard(fingerprint)
             error_code = "app_not_installed"
             error_detail = (
                 f"应用 '{exc.request}' 未安装(包名 {exc.package} 不在本机已安装列表)"
@@ -1149,10 +1509,17 @@ class Runner:
             # Approval binds a package, not a fallback search. Uninstall/launch
             # failure must never trigger HOME, another candidate or visual retry.
             reject_code = "approved_target_unavailable"
-            error_code = "app_not_installed"
-            error_detail = "已确认的目标不可用，未切换候选或执行视觉兜底"
+            if not prior_dispatch:
+                session.dispatched_fingerprints.discard(fingerprint)
+            error_code = "target_app_unavailable"
+            error_detail = "无法从已确认的启动入口打开目标应用，未切换候选或执行视觉兜底"
             notes.append(error_detail)
             success = False
+        except NoFocusedInput as exc:
+            success = False
+            error_code, error_detail = exc.code, exc.message
+            notes.append(error_detail)
+            self._recovery_context.append(error_detail)
         except DeviceError as exc:
             # Record the attempted action before a control/storage boundary can
             # interrupt us; an adapter error does not prove it was not sent.
@@ -1211,8 +1578,39 @@ class Runner:
             revision=revision,
             dispatch_unknown=dispatch_unknown,
         )
+        if (creating_folder and success and action_result.dispatched is True
+                and action_result.effect in {EFFECT_CHANGED, EFFECT_VERIFIED}):
+            notes.append(_FOLDER_SUBMITTED)
+        if intro_point is not None and success and action_result.dispatched is True:
+            if self.device.bili_window_path(window_after, window_probe()) == "same":
+                session.record_interaction({"type": "ranked_video_intro", "step": step,
+                                            "click_id": self._video_click_id, "point": list(intro_point),
+                                            "window_path": "same"})
+            else:
+                self._invalidate_video("intro_left_detail_window", step)
+        if (ranked_click and results and success and action_result.dispatched is True
+                and list(out.action.parameters.get("point", ())) == ranked_click):
+            self._video_opened, self._video_full_title = results.first, ""
+            self._video_click_id = f"{session.epoch}/{step}/{attempt}"
+            self._video_click_revision = revision
+            self._video_origin = window_after
+            self._video_waits = 0
+            self._video_intro_used = False
+            session.record_interaction({"type": "ranked_video_open", "step": step,
+                                        "click_id": self._video_click_id,
+                                        "list_title": results.first, "point": ranked_click})
+        elif ranked_click:
+            self._invalidate_video("ranked_tap_not_confirmed", step)
+        if success and out.action.type == ACTION_TYPE and status == "already_equal":
+            action_result = ActionResult(action_type=ACTION_TYPE, status=STATUS_SKIPPED, dispatched=False,
+                                         effect=EFFECT_VERIFIED, latency_ms=action_result.latency_ms,
+                                         detail="已核实目标输入框原文逐字相同，未重复写入。")
         if action_result.effect == EFFECT_UNCHANGED:
-            notes.append(unchanged_note(out.action))
+            target_node = grounding.node if grounding else None
+            if out.action.type == ACTION_LONG_PRESS and target_node and target_node.editable and target_node.focused:
+                notes.append("长按前目标输入框已有焦点，界面未变化。若需更换整段文字，直接 TYPE 完整目标文本。")
+            else:
+                notes.append(unchanged_note(out.action))
         if dispatch_unknown:
             notes.append("dispatch_result_unknown")
 
@@ -1264,6 +1662,10 @@ class Runner:
             session.mark_aborted("user_stopped")
             terminal = True
             terminal_reason = "user_stopped"
+        elif error_code in {"target_app_launch_unconfirmed", "target_app_unavailable"}:
+            session.mark_aborted(error_code)
+            terminal = True
+            terminal_reason = error_code
         elif session.consecutive_failures() >= self.max_consecutive_failures:
             logger.warning("too many consecutive failures, abort")
             session.mark_aborted("consecutive_failures")
@@ -1349,9 +1751,21 @@ class Runner:
 
     # ======================== 内部 ========================
 
+    def _invalidate_video(self, reason: str, step: int) -> None:
+        if self._video_invalid or self._video_full_title:
+            return
+        self._video_invalid = True
+        self._session.record_interaction({"type": "ranked_video_invalidated", "step": step,
+                                          "click_id": self._video_click_id, "reason": reason})
+
     def _record_control_event(self, event: dict) -> None:
         assert self._session is not None
         self._session.record_interaction({"step": self._current_step, **event})
+        if event.get("type") in ("takeover_start", "paused") and self._video_opened:
+            self._invalidate_video("control_interrupted", self._current_step)
+        if event.get("type") == "takeover_end" and self._pending_screen_check is not None:
+            # The native scanner can hand control to the user before the next step.
+            self._pending_screen_was_handled = True
         if event.get("type") == "paused":
             self._recovery_context.append(self._session.privacy.text(
                 "系统暂停原因：" + str(event.get("reason") or "用户或系统中断")
@@ -1432,6 +1846,8 @@ class Runner:
         return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
     def _record_failed_dispatch(self, step, out, failure, **record) -> None:
+        if failure.dispatch_unknown:
+            self._uncertain_action = self._action_fingerprint(out.action)
         self._session.record_step(
             step, out, execution_success=False, usage_already_counted=True,
             notes=["device_recovery_required", "dispatch_result_unknown" if failure.dispatch_unknown else "dispatch_rejected"],
@@ -1458,6 +1874,11 @@ class Runner:
     def _pause_recovery(self, failure: DeviceFailure, count: int) -> None:
         if not self._can_recover:
             raise TargetAppRecoveryFailed(failure.reason, code=failure.category)
+        if failure.dispatch_unknown:
+            if self._unknown_pause_pending:
+                raise TargetAppRecoveryFailed("设备连续两次没有确认操作结果，已停止，请检查目标界面。",
+                                              code="dispatch_unresolved")
+            self._unknown_pause_pending = True
         request = self.recovery_policy.request(failure, count)
         self._recovery_context.append(self._session.privacy.text(
             f"中断原因：{failure.category}。{request['reason']}"
@@ -1635,6 +2056,30 @@ class Runner:
         else:
             time.sleep(seconds)
 
+    def _await_approved_foreground(self, target: str) -> bool:
+        """Observe an already dispatched OPEN. Pausing or resuming cannot dispatch it a second time."""
+        probe = getattr(self.device, "approved_launch_foreground", None)
+        if not callable(probe):
+            return False
+        deadline = time.monotonic() + APP_LAUNCH_WAIT_SECONDS
+        while True:
+            if self.control and self.control.snapshot()[0] != "running":
+                paused_at = time.monotonic()
+                try:
+                    self.control.checkpoint()  # Resume observation only; never resume an old model action.
+                except RunStopped:
+                    return False
+                deadline += time.monotonic() - paused_at
+            try:
+                if probe() == target:
+                    return True
+            except Exception:
+                pass  # A detached root or a failed read cannot confirm the launch.
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or (self._deadline is not None and time.monotonic() >= self._deadline):
+                return False
+            time.sleep(min(APP_LAUNCH_POLL_SECONDS, remaining))
+
     def _device_recovery_failure(self) -> DeviceFailure | None:
         probe = getattr(type(self.device), "recovery_status", None)
         if self._can_recover and callable(probe):
@@ -1662,15 +2107,22 @@ class Runner:
             if reply.get("status") == "stopped":
                 raise RunStopped()
             raise ReobserveRequired()
-        if self._pending_screen_check is not None:
-            pending, self._pending_screen_check = self._pending_screen_check, None
-            self._request_screen_takeover(pending.reason, pending.status)
+        pending = self._pending_screen_check
+        if pending is not None and not self._pending_screen_was_handled:
+            self._pending_screen_was_handled = True
+            # A transitional window can detach immediately after a dispatched
+            # action. Require a fresh complete safety inspection before the
+            # next read. Preserve an actual sensitive finding until takeover.
+            if pending.status != "unknown":
+                self._request_screen_takeover(pending.reason, pending.status)
         started = time.perf_counter()
-        check = inspect_screen(self.device, check_nodes=check_nodes)
+        check = inspect_screen(self.device, check_nodes=check_nodes, require_complete=pending is not None)
         self._session.record_interaction({"type": "screen_safety_check", "status": check.status,
                                           "latency_ms": round((time.perf_counter() - started) * 1000, 3)})
         if check.status != "clear":
             self._request_screen_takeover(check.reason, check.status)
+        self._pending_screen_check = None
+        self._pending_screen_was_handled = False
 
     def _request_screen_takeover(self, reason: str, status: str = "sensitive") -> None:
         if status == "unknown":
@@ -1893,7 +2345,7 @@ class Runner:
         if popup is None:
             return "", ui_context
 
-        if should_auto_dismiss(popup, task.instruction):
+        if not self._unknown_pause_pending and should_auto_dismiss(popup, task.instruction):
             attempts = self._popup_attempts.get(popup.signature, 0)
             if attempts < self.max_popup_dismissals:
                 self._popup_attempts[popup.signature] = attempts + 1
@@ -1999,6 +2451,7 @@ class Runner:
             if isinstance(interrupted, RecoveryRequired) and dispatched:
                 # An uncertain dismissal must not be automatically repeated.
                 self._popup_attempts[popup.signature] = self.max_popup_dismissals
+                self._uncertain_action = self._action_fingerprint(action)
             raise interrupted
         if effect == EFFECT_CHANGED:
             return "", after_ctx
@@ -2146,7 +2599,8 @@ class Runner:
             return ActionResult(
                 action_type=action.type,
                 status=STATUS_FAILED,
-                dispatched=dispatch_unknown,
+                dispatched=dispatch_unknown or error_code == "target_app_launch_unconfirmed",
+                effect=EFFECT_UNKNOWN if error_code == "target_app_launch_unconfirmed" else EFFECT_NOT_CHECKED,
                 latency_ms=latency_ms,
                 error_code=error_code or "execution_failed",
                 detail=error_detail,
@@ -2295,7 +2749,7 @@ class Runner:
             )
         raise ReobserveRequired()
 
-    def _execute(self, action: Action) -> None:
+    def _execute(self, action: Action) -> str | None:
         self._ensure_screen_geometry(action)
         if action.type == ACTION_CLICK:
             x, y = action.parameters["point"]
@@ -2304,7 +2758,7 @@ class Runner:
             x, y = action.parameters["point"]
             self.device.long_press(int(x), int(y))
         elif action.type == ACTION_TYPE:
-            self.device.type_text(action.parameters["text"])
+            return self.device.type_text(action.parameters["text"])
         elif action.type == ACTION_ENTER:
             self.device.press_enter()
         elif action.type == ACTION_SCROLL:
@@ -2314,8 +2768,7 @@ class Runner:
         elif action.type == ACTION_OPEN:
             if not self._approved_open_target:
                 raise RuntimeError("OPEN has no approved target")
-            self.device.open_resolved_app(self._approved_open_target)
-            self._expected_open_target = self._approved_open_target
+            return self.device.open_resolved_app(self._approved_open_target)
         elif action.type == ACTION_BACK:
             self.device.back()
         elif action.type == ACTION_HOME:
@@ -2343,6 +2796,27 @@ def _usage_tokens(usage: dict[str, Any] | None) -> int:
         return int(usage.get("input_tokens") or 0) + int(usage.get("output_tokens") or 0)
     except (TypeError, ValueError):
         return 0
+
+
+_FOLDER_SUBMITTED = "已在系统文件管理器确认新建指定名称的文件夹"
+
+
+def _requested_folder(instruction: str) -> str:
+    if re.search(r"已有则|已存在则|不存在.{0,4}(?:创建|新建)|若无则", instruction):
+        return ""
+    match = re.search(r"(?:新建|创建)(?:一个)?(?:名为|名称为|叫做?)\s*[‘“\"']?([^‘’“”\"'，。/]+?)[’”\"']?\s*的?文件夹", instruction)
+    return match.group(1).strip() if match else ""
+
+
+def _folder_submit(name, observation, point) -> bool:
+    if not name or not observation or not point:
+        return False
+    nodes = observation.nodes
+    return (any(n.resource.rsplit("/", 1)[-1] == "alertTitle" and
+                n.text.strip().casefold() in {"新建文件夹", "创建文件夹", "new folder"} for n in nodes)
+            and any(n.editable and not n.password and n.text == name for n in nodes)
+            and any(n.clickable and n.resource.rsplit("/", 1)[-1] == "button1"
+                    and n.contains(point, observation.screen_size) for n in nodes))
 
 
 def _instruction_is_multi_step(instruction: str) -> bool:

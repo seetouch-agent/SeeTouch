@@ -1,0 +1,62 @@
+{
+  "captured_at_utc": "2026-12-09T12:53:51.545984+00:00",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r17",
+    "version_code": "27",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+    "bytes": 118223886,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "bytes": 1672353,
+    "zip_entries": 45
+  },
+  "build_input_count": 246,
+  "build_input_mismatches": [],
+  "application_provenance_inputs": 192,
+  "application_provenance_mismatches": [],
+  "jvm": {
+    "tests": 174,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "lint": {
+    "Warning": 50
+  },
+  "python_suite": {
+    "passed": 1307,
+    "skipped": 1,
+    "warnings": 1,
+    "pytest_seconds": 317.61
+  },
+  "packaged_python_cases": {
+    "total": 94,
+    "passed": 94,
+    "device_or_network_used": false
+  },
+  "approval_replay": {
+    "total": 6,
+    "passed": 6
+  },
+  "configuration_cases": {
+    "total": 5,
+    "uses_model_service": false
+  },
+  "current_test_archive_members": 129,
+  "native_execution_receipt_included": false,
+  "real_task_acceptance": {
+    "included_in_this_stage": false,
+    "complex_task_fully_passed": false,
+    "explicit_open_cold_probe_merged_into_complex_task": false,
+    "no_card_recurrence_claim": false,
+    "whole_apk_accepted": false
+  }
+}

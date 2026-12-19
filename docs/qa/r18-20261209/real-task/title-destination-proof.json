@@ -1,0 +1,35 @@
+{
+  "task": "task_1796822553_0f62e1",
+  "apk_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "source_step": 7,
+  "original_rank": 1,
+  "original_source": {
+    "index": 88,
+    "text": "喷嘴航母H3C，拓竹三代机，多头打印完全体",
+    "bounds": "[505,1259][1048,1361]",
+    "id": "tv.danmaku.bili:id/title",
+    "pixels": [
+      505,
+      1259,
+      1048,
+      1361
+    ]
+  },
+  "separate_search_again": true,
+  "diagnostic_search_title_bounds": [
+    505,
+    1242,
+    1048,
+    1344
+  ],
+  "opened_by_title_only": true,
+  "destination_activity": "topResumedActivity=ActivityRecord{9e84e9 u0 tv.danmaku.bili/com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity t62}",
+  "author": "工匠YiBox",
+  "native_detail_title": "喷嘴航母！拓竹H3C，三代机！多头打印完全体",
+  "detail_index": 89,
+  "detail_bounds": "[32,1113][980,1175]",
+  "same_title_bytes": false,
+  "diagnostic_image_sha256": "a26cacf8f82bce56809872260da198111cfc47c7f4b6afca93dc31b500cd0ff5",
+  "all_raw_interactions": 117,
+  "product_events": []
+}

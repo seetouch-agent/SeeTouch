@@ -1,0 +1,613 @@
+{
+  "task": "task_1796824972_89c348",
+  "goal": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "since": "12-09 14:02:52.000",
+  "steps": [
+    {
+      "step": 1,
+      "app": "桌面",
+      "screen_summary": "当前在系统桌面，可以看到哔哩哔哩应用图标，任务尚未开始。",
+      "action_summary": "启动哔哩哔哩应用。",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 7344,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=2.30s polls=1",
+        "本次匹配记忆：a9391111e5cc432ea125b7386da384f0, fb4ed43f457b483f93049b0dfbd0264e, 7e2fde50b9414dfba62228220f19c54d, 2963bb07b06a468a9deaadade052342d"
+      ]
+    },
+    {
+      "step": 2,
+      "app": "哔哩哔哩",
+      "screen_summary": "",
+      "action_summary": "等待开屏倒计时结束，再观察当前页面。",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 1357,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": []
+    },
+    {
+      "step": 3,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前在哔哩哔哩首页，顶部搜索栏已有旧关键词“拓竹h3c”，尚未开始搜索“英伟达”。",
+      "action_summary": "点击顶部搜索栏，准备输入新的搜索关键词。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 278,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.80s polls=8",
+        "界面已连续 2 步未变化"
+      ]
+    },
+    {
+      "step": 4,
+      "app": "哔哩哔哩",
+      "screen_summary": "搜索界面已打开，搜索框已聚焦并显示旧关键词“拓竹h3c”，软键盘已弹出。",
+      "action_summary": "在搜索框中输入“英伟达”替换旧关键词。",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 164,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.03s polls=7"
+      ]
+    },
+    {
+      "step": 5,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前在哔哩哔哩搜索界面，搜索框已聚焦并输入关键词“英伟达”，下方显示联想词，尚未提交搜索。",
+      "action_summary": "点击右上角“搜索”按钮提交关键词，等待搜索结果加载。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 296,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.82s polls=5"
+      ]
+    },
+    {
+      "step": 6,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前哔哩哔哩搜索页正在加载数据，“英伟达”已提交搜索，结果尚未完全渲染。",
+      "action_summary": "等待搜索结果加载完成后再识别第一条独立视频标题。",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 1543,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": []
+    },
+    {
+      "step": 7,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前在 B 站搜索结果页，综合结果已加载，第一条独立视频的标题在卡片中被截断，需要进入详情核对完整标题。",
+      "action_summary": "打开搜索结果中首个独立视频，核对详情页的完整标题。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 251,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.93s polls=1",
+        "界面已连续 2 步未变化"
+      ]
+    },
+    {
+      "step": 8,
+      "app": "哔哩哔哩",
+      "screen_summary": "按搜索结果所属卡片读取的界面数据（标题均为原文）：\n{\"当前可见结果\": [{\"类型\": \"独立视频\", \"标题\": \"英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析\"}, {\"类型\": \"账号卡内嵌视频\", \"标题\": \"《无限大》游戏内容介绍\"}, {\"类型\": \"账号卡内嵌视频\", \"标题\": \"《战争机器：事变日》实机游戏演示\"}, {\"类型\": \"账号卡内嵌视频\", \"标题\": \"ZywOo 向中国玩家问好\"}, {\"类型\": \"独立视频\", \"标题\": \"18kW 三相电源参考设计板｜AI电源参考设计系列研讨会\"}], \"列表顶部首个可识别的独立视频\": \"英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析\"}\n当前在哔哩哔哩首个独立视频的详情页。已核对完整标题。待发原文：英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+      "action_summary": "打开 Notally，准备新建笔记并保存视频标题。",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 794,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.79s polls=6"
+      ]
+    },
+    {
+      "step": 9,
+      "app": "Notally",
+      "screen_summary": "当前在 Notally 主界面，笔记列表中已有一条相似标题的笔记（可能为之前尝试），但任务要求新建一条笔记。",
+      "action_summary": "点击右下角的“记笔记”浮动按钮，新建一条笔记。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 245,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.omgodse.notally",
+        "foreground_after": "com.omgodse.notally"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.30s polls=9"
+      ]
+    },
+    {
+      "step": 10,
+      "app": "Notally",
+      "screen_summary": "当前在 Notally 新建笔记编辑页，标题栏为空，正文输入框已聚焦并弹出软键盘。",
+      "action_summary": "点击空标题栏，把焦点切换到标题输入框。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 263,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.omgodse.notally",
+        "foreground_after": "com.omgodse.notally"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.48s polls=4"
+      ]
+    },
+    {
+      "step": 11,
+      "app": "Notally",
+      "screen_summary": "当前在 Notally 新建笔记编辑页，标题栏已聚焦，软键盘已弹出，正文为空。",
+      "action_summary": "在标题栏输入已核对的完整视频标题。",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 167,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.49s polls=4",
+        "界面已连续 2 步未变化"
+      ]
+    },
+    {
+      "step": 12,
+      "app": "Notally",
+      "screen_summary": "Notally 新建笔记编辑页，标题栏已填入完整视频标题，正文为空，软键盘仍显示。",
+      "action_summary": "点击左上角返回箭头退出编辑页，让笔记自动保存。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 225,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.omgodse.notally",
+        "foreground_after": "com.omgodse.notally"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.32s polls=9"
+      ]
+    },
+    {
+      "step": 13,
+      "app": "Notally",
+      "screen_summary": "Notally 笔记列表页，顶部出现刚创建的新笔记（显示“片刻之前”），标题在列表中截断，需进入详情核对完整标题。",
+      "action_summary": "点击顶部新建的笔记卡片，核对标题是否完整保存。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 250,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.omgodse.notally",
+        "foreground_after": "com.omgodse.notally"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.36s polls=9"
+      ]
+    },
+    {
+      "step": 14,
+      "app": "Notally",
+      "screen_summary": "Notally 笔记详情页已打开，标题栏完整显示“英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析”，与 B 站详情页核对过的原文完全一致，正文为空，笔记已自动保存。",
+      "action_summary": "核对新笔记标题完整无误，任务已完成。",
+      "action_type": "COMPLETE",
+      "execution_success": true,
+      "execution": null,
+      "notes": []
+    }
+  ],
+  "events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      }
+    },
+    {
+      "type": "home_open_scope",
+      "step": 1,
+      "window_bound": true,
+      "component_bound": true
+    },
+    {
+      "type": "confirmation",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      },
+      "category": "cross_app",
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili",
+      "approved": true,
+      "choice": "allow"
+    },
+    {
+      "type": "home_open_wait",
+      "step": 1
+    },
+    {
+      "type": "home_open_check",
+      "step": 1,
+      "same_window": true,
+      "same_component": true,
+      "ui_changed": false
+    },
+    {
+      "type": "open_dispatch_accepted",
+      "step": 1,
+      "target_package": "tv.danmaku.bili"
+    },
+    {
+      "type": "app_switch",
+      "step": 2
+    },
+    {
+      "type": "splash_countdown_wait",
+      "step": 2
+    },
+    {
+      "type": "model_decision",
+      "step": 3,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          458,
+          63
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 4,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 5,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          922,
+          67
+        ]
+      }
+    },
+    {
+      "type": "video_result_observation",
+      "step": 6,
+      "cards": [
+        [
+          "video",
+          "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+        ],
+        [
+          "nested",
+          "《无限大》游戏内容介绍"
+        ],
+        [
+          "nested",
+          "《战争机器：事变日》实机游戏演示"
+        ],
+        [
+          "nested",
+          "ZywOo 向中国玩家问好"
+        ],
+        [
+          "video",
+          "18kW 三相电源参考设计板｜AI电源参考设计系列研讨会"
+        ]
+      ],
+      "first": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+    },
+    {
+      "type": "model_decision",
+      "step": 6,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "type": "ranked_video_target",
+      "step": 7,
+      "proposed_action": "CLICK",
+      "proposed_point": [
+        500,
+        285
+      ],
+      "title_point": [
+        719,
+        204
+      ]
+    },
+    {
+      "type": "model_decision",
+      "step": 7,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          719,
+          204
+        ]
+      }
+    },
+    {
+      "type": "ranked_video_open",
+      "step": 7,
+      "list_title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+      "point": [
+        719,
+        204
+      ]
+    },
+    {
+      "type": "ranked_video_detail",
+      "step": 8,
+      "list_title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+      "title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+    },
+    {
+      "type": "model_decision",
+      "step": 8,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      }
+    },
+    {
+      "type": "home_open_scope",
+      "step": 8,
+      "window_bound": false,
+      "component_bound": false
+    },
+    {
+      "type": "confirmation",
+      "step": 8,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      },
+      "category": "cross_app",
+      "source_app": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally",
+      "approved": true,
+      "choice": "allow"
+    },
+    {
+      "type": "open_dispatch_accepted",
+      "step": 8,
+      "target_package": "com.omgodse.notally"
+    },
+    {
+      "type": "app_switch",
+      "step": 9
+    },
+    {
+      "type": "model_decision",
+      "step": 9,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          893,
+          940
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 10,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          140
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 11,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 12,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          68,
+          71
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 13,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          183
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 14,
+      "action": "COMPLETE",
+      "parameters": {
+        "answer": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+        "source_step": 13,
+        "experience": {
+          "name": "哔哩哔哩搜索视频标题并保存到Notally",
+          "keywords": [
+            "哔哩哔哩",
+            "Notally",
+            "搜索",
+            "保存标题"
+          ],
+          "content": "在哔哩哔哩首页点击顶部搜索栏，搜索框已聚焦时直接 TYPE 关键词替换旧词，点右上角搜索按钮，等待结果加载；综合结果中跳过账号卡内嵌视频、直播和广告，取第一条独立视频；若列表标题被截断，点开视频详情页从标题控件核对完整原文（待发原文）。切到 Notally，点右下角新建笔记浮动按钮，先点空标题栏再 TYPE 完整标题（正文留空），点左上角返回箭头退出编辑页自动保存；在列表顶部点开新笔记，核对标题字段完整且未截断后完成。"
+        }
+      }
+    },
+    {
+      "type": "experience_saved",
+      "step": 14
+    }
+  ],
+  "checkpoint": {
+    "task_id": "task_1796824972_89c348",
+    "status": "COMPLETED",
+    "reason": "completed",
+    "current_step": 14,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。"
+  },
+  "summary": {
+    "task_id": "task_1796824972_89c348",
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+    "status": "COMPLETED",
+    "completed": true,
+    "total_steps": 14,
+    "history_status": "saved",
+    "history_error": "",
+    "terminal_reason": "completed",
+    "aborted_reason": null,
+    "answer": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+    "model_id": "deepseek-flash"
+  },
+  "http": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "foreground": "topResumedActivity=ActivityRecord{f660eb3 u0 com.omgodse.notally/.activities.TakeNote t65}"
+}

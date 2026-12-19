@@ -1,0 +1,29 @@
+{
+  "record_type": "Existing physical stdout frozen after execution; intermediate r19 result, not a final-source full-suite pass",
+  "passed": 1311,
+  "skipped": 1,
+  "warnings": 1,
+  "pytest_seconds": 308.37,
+  "source_binding": "intermediate candidate; Python edits overlapped execution",
+  "original_stdout_sha256": "b0716eb815b592c694c75bec99d8616441ce3142703c6ad00a4de27c4f958d11",
+  "original_stdout_bytes": 1777,
+  "source_timing": {
+    "stdout_file_created_at_utc": "2026-12-09T13:41:46.520997+00:00",
+    "stdout_file_last_modified_at_utc": "2026-12-09T13:46:55.547285+00:00",
+    "python_source_modified_during_run": true,
+    "source_edit_observed_at_utc": "2026-12-09T13:44:01Z",
+    "affected_paths": [
+      "seetouch/core/runner.py",
+      "seetouch/harness/video_results.py"
+    ],
+    "final_frozen_tree_claim": false
+  },
+  "shell_exit_code": "not recorded in this stdout file",
+  "captured_at_utc": "2026-12-09T14:06:52.469175+00:00",
+  "redactions": [
+    "Local Python installation path omitted"
+  ],
+  "final_modified_path_retests_included": false,
+  "scope": "The 1311-pass suite began before later Python edits and is preserved as intermediate evidence. It does not cover the final changed Python tree or override the reproduced issue113 product contract failure.",
+  "output": "........................................................................ [  5%]\r\n........................................................................ [ 10%]\r\n........................................................................ [ 16%]\r\n........................................................................ [ 21%]\r\n........................................................................ [ 27%]\r\n........................................................................ [ 32%]\r\n........................................................................ [ 38%]\r\n........................................................................ [ 43%]\r\n........................................................................ [ 49%]\r\n........................................................................ [ 54%]\r\n........................................................................ [ 60%]\r\n.s...................................................................... [ 65%]\r\n........................................................................ [ 71%]\r\n........................................................................ [ 76%]\r\n........................................................................ [ 82%]\r\n........................................................................ [ 87%]\r\n........................................................................ [ 93%]\r\n........................................................................ [ 98%]\r\n................                                                         [100%]\r\n=========================== short test summary info ===========================\r\nSKIPPED [1] tests\\unit\\test_history_store.py:597: This Windows account cannot create symbolic links\r\n1311 passed, 1 skipped, 1 warning in 308.37s (0:05:08)\r\n"
+}

@@ -1,0 +1,41 @@
+{
+  "task": "task_1796821124_4360bf",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "epoch": "a16ab688452647c99bc42c6e42fbb420",
+  "transitions": [
+    {
+      "open_step": 7,
+      "confirmation_event": "e5add7f177654a37a23e05a2f5743098",
+      "source_package": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally",
+      "observations": [
+        {
+          "step": 8,
+          "app": "Notally",
+          "trace_frame": "step_008.png",
+          "images_sha256": {
+            "step_008.png": "cb3431b03abe8cc41416dc836175e6f56d7c4a2ae13157a1e13be74394ba06b3"
+          },
+          "screen_summary": "当前在 Notally 笔记列表页，已有若干笔记。待保存的哔哩哔哩第一条独立视频标题已核对为《无限大》游戏内容介绍。",
+          "action_summary": "点击右下角“记笔记”按钮，新建一条笔记。",
+          "trace_action": "CLICK",
+          "execution_success": true,
+          "model_decisions": [
+            {
+              "event_id": "c1fc6dbdc7df446184dddc953e39d3f8",
+              "action": "CLICK",
+              "parameters": {
+                "point": [
+                  893,
+                  940
+                ]
+              },
+              "frame": "step_008.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

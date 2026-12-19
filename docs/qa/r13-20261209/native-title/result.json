@@ -1,0 +1,9 @@
+{
+  "avd": "seetouch_bili_wechat_r8",
+  "api": 34,
+  "apk": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+  "instrumentation": "d0a9ee9099ac6c0afa39e48b62d857cbdc63eaced368066ebf91c9e0e622a63b",
+  "test": "com.seetouch.app.NotallyTitleInputTest#emptyBodyIsUntouchedAndExactTitleSurvivesColdOpen",
+  "passed": true,
+  "bound_at_handoff": true
+}

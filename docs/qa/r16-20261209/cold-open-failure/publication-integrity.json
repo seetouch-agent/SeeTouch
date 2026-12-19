@@ -1,0 +1,164 @@
+{
+  "scope": "all cold-open-failure files except this self-referential integrity manifest",
+  "source_files": 24,
+  "raw_json_members": 16,
+  "current_source_bytes_equal_capture": true,
+  "zip_members_equal_sources": true,
+  "observer_manifests_verified": true,
+  "takeover_and_stopped_snapshots_distinct": true,
+  "json_jsonl_parse": true,
+  "png_decoding": true,
+  "readme_links_resolve": true,
+  "files": [
+    {
+      "path": "capture-manifest.json",
+      "bytes": 8768,
+      "sha256": "5bbae523ef8885c809793d87bfa06bc8da8acdd63028cccd281e727d7a1f4a9b"
+    },
+    {
+      "path": "cold-before.json",
+      "bytes": 315,
+      "sha256": "a70ac783c044e43abda9c956684e4786310f42ee8d910518d9a6eb703a65b749"
+    },
+    {
+      "path": "cold-open-evidence-bytes.zip",
+      "bytes": 14730,
+      "sha256": "33c5d81c018be73b478fe0cda87f6c62f97b2295a47899fc8e401cde3eb3b984"
+    },
+    {
+      "path": "cold_probe.py",
+      "bytes": 6968,
+      "sha256": "9e7898ba4120529fd75edb5af71c899558caac382f82e8414188c4d751663974"
+    },
+    {
+      "path": "context/primary-click-task-receipt.json",
+      "bytes": 15133,
+      "sha256": "3f85dad94cfd9dca2576d8dba9f8da9a870597f8a3cf7325eca377970b616ade"
+    },
+    {
+      "path": "goal.txt",
+      "bytes": 121,
+      "sha256": "5f67b63e85879e5ec4dba2b18d045d99a15b77edb402a1830818cc3711e8e427"
+    },
+    {
+      "path": "goal_file.py",
+      "bytes": 3355,
+      "sha256": "639ebc4c541194120cd37a6a3f5e6c67aa5d55dcf6c94ce5ce06b7419b16d5b1"
+    },
+    {
+      "path": "input/verified-draft.json",
+      "bytes": 390,
+      "sha256": "b0ac501aefab0523efb49f817f97b99ad64d0663e857e13b0d0ed86cad97cba5"
+    },
+    {
+      "path": "observed-gaps.json",
+      "bytes": 1693,
+      "sha256": "e48668d4b1c654f55c6acd31aebb8632e2fdcc66b77f6e66f20e1b8e8512666d"
+    },
+    {
+      "path": "observer-frame-and-stopped/capture-manifest.json",
+      "bytes": 2029,
+      "sha256": "76bf3e0b23f55bbe516c7f7b905d8508096cf06a695604b6071d1c7d728468c2"
+    },
+    {
+      "path": "observer-frame-and-stopped/operator.jsonl",
+      "bytes": 173,
+      "sha256": "5aed3cb5c41faa7f37cf3c98e257e414334d70c5741881c42f2647a109d55567"
+    },
+    {
+      "path": "observer-frame-and-stopped/receipt.json",
+      "bytes": 3677,
+      "sha256": "32b14e9b9e044434e11dd639b325727c793132328a1f5bd2e50b50d03bacd527"
+    },
+    {
+      "path": "observer-frame-and-stopped/takeover.png",
+      "bytes": 357445,
+      "sha256": "38b67637cb9a009a32d5d5928a8eeb92065c4fda96337dab2f3bfe5b4e2db297"
+    },
+    {
+      "path": "observer-frame-and-stopped/task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a"
+    },
+    {
+      "path": "observer-takeover/capture-manifest.json",
+      "bytes": 1792,
+      "sha256": "505cb856d7ef1b1051d7a8e17f3d3e70d6e13346b96ccfc4ee4f65579d262fec"
+    },
+    {
+      "path": "observer-takeover/operator.jsonl",
+      "bytes": 84,
+      "sha256": "060ffd5cccbb31d60cfc505ec728bfeee0fbeade001ce413cf07bf2076a12c9a"
+    },
+    {
+      "path": "observer-takeover/receipt.json",
+      "bytes": 3085,
+      "sha256": "4d791da0224bbc67a6d9482aa16f69267526af2a5fce5094fe2e6a2094b13581"
+    },
+    {
+      "path": "observer-takeover/task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a"
+    },
+    {
+      "path": "operator.jsonl",
+      "bytes": 173,
+      "sha256": "5aed3cb5c41faa7f37cf3c98e257e414334d70c5741881c42f2647a109d55567"
+    },
+    {
+      "path": "phase-result.json",
+      "bytes": 2104,
+      "sha256": "67c02952774472bfe6be92c17944b2122f5d38b474d1fa7d7b6571ff08e2edf0"
+    },
+    {
+      "path": "pre-approval/pending-open.png",
+      "bytes": 216632,
+      "sha256": "8a9ecf680c1cbefc19e9ecc502c8c58916c1526e54cffca490edfc5a60de460e"
+    },
+    {
+      "path": "raw-json-members.json",
+      "bytes": 2903,
+      "sha256": "ed39856389d8f02e80ba6c379504f2eb0b8ab6c27a2ec5cd76078164e3924b25"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3682,
+      "sha256": "65d10d130908225af2c8a97b51142049b6381d6cb79e2ddd6fc9811045c4bbd4"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 3677,
+      "sha256": "32b14e9b9e044434e11dd639b325727c793132328a1f5bd2e50b50d03bacd527"
+    },
+    {
+      "path": "reproduced-receipt.json",
+      "bytes": 3085,
+      "sha256": "4d791da0224bbc67a6d9482aa16f69267526af2a5fce5094fe2e6a2094b13581"
+    },
+    {
+      "path": "run_task.py",
+      "bytes": 5961,
+      "sha256": "de6b4bdbdce7ed8044637f7035320e841087bffc7ba7a32b89cf0b211ffa96f0"
+    },
+    {
+      "path": "takeover-log.json",
+      "bytes": 1560,
+      "sha256": "022b14de4fc43f11319b08ec75d5fecfde6394e49bebea45ad43aff6f294946b"
+    },
+    {
+      "path": "takeover.png",
+      "bytes": 357445,
+      "sha256": "38b67637cb9a009a32d5d5928a8eeb92065c4fda96337dab2f3bfe5b4e2db297"
+    },
+    {
+      "path": "task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a"
+    },
+    {
+      "path": "使用说明.md",
+      "bytes": 1899,
+      "sha256": "011fd20766fd9f08e7a8fe3e30e873b00383a66ab6f25d8baa1e0544c1fc5600"
+    }
+  ]
+}

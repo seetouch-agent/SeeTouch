@@ -1,0 +1,59 @@
+{
+  "record_type": "successful-build JVM XML inspected without rerun",
+  "cases": [
+    {
+      "name": "lateLaunchRecheckKeepsPasswordUnknownAnrAndControlBoundaries",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "9213f56d11da24606c334cc7516676b2c4d5392fa3fcd275d0ae91d76b360f0d"
+    },
+    {
+      "name": "coldTargetCanFinishARealTreeAfterTheOriginalSixSecondBudget",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "9213f56d11da24606c334cc7516676b2c4d5392fa3fcd275d0ae91d76b360f0d"
+    },
+    {
+      "name": "samePackageCannotCycleThroughWindowsOrCrossIntoAnotherOwner",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "9213f56d11da24606c334cc7516676b2c4d5392fa3fcd275d0ae91d76b360f0d"
+    },
+    {
+      "name": "ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "9213f56d11da24606c334cc7516676b2c4d5392fa3fcd275d0ae91d76b360f0d"
+    },
+    {
+      "name": "slowOpenAndHomeTapReadTheNewTargetBeforeRequestingTakeover",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "9213f56d11da24606c334cc7516676b2c4d5392fa3fcd275d0ae91d76b360f0d"
+    },
+    {
+      "name": "ordinaryHomeTapPreservesSensitivePersistentAndChangedDestinations",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "9213f56d11da24606c334cc7516676b2c4d5392fa3fcd275d0ae91d76b360f0d"
+    },
+    {
+      "name": "aLateBackgroundUnknownCannotOverrideANewerCompleteReadOfTheSameLaunchWindow",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "9213f56d11da24606c334cc7516676b2c4d5392fa3fcd275d0ae91d76b360f0d"
+    },
+    {
+      "name": "approvalHandoffWaitsForAnExternalActiveWindow",
+      "class": "com.seetouch.app.task.MemberCSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "32755506e8b046b97b441d9d5ec42da8195c216191703284c7f12918046841e5"
+    },
+    {
+      "name": "actionsFromDismissedApprovalCannotAllowOrStopAnotherDecision",
+      "class": "com.seetouch.app.task.NotificationContentTest",
+      "passed": true,
+      "original_xml_sha256": "c28e59949ffabb394170b6a4ec54ac26f8e9624e6db300a265f9af485146e225"
+    }
+  ]
+}

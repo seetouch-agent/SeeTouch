@@ -1,0 +1,15 @@
+{
+  "api": "34",
+  "avd": "seetouch_bili_wechat_r8",
+  "serial": "emulator-5580",
+  "adb_port": 5080,
+  "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "suite": "native_notification",
+  "instrumentation_sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+  "tests": [
+    {
+      "method": "approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest",
+      "passed": false
+    }
+  ]
+}

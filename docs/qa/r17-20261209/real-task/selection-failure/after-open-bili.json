@@ -1,0 +1,54 @@
+{
+  "task": "task_1796821124_4360bf",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "epoch": "a16ab688452647c99bc42c6e42fbb420",
+  "transitions": [
+    {
+      "open_step": 1,
+      "confirmation_event": "cea6a257e9434e60a8ff6ad85a734c2c",
+      "source_package": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili",
+      "observations": [
+        {
+          "step": 2,
+          "app": "哔哩哔哩",
+          "trace_frame": "step_002.png",
+          "images_sha256": {
+            "step_002.png": "6addbe1c1ea715a0f5b1e2cdb24656e5a8d1c64b9a9e84e6a758120c847e8f1d"
+          },
+          "screen_summary": "",
+          "action_summary": "等待开屏倒计时结束，再观察当前页面。",
+          "trace_action": "WAIT",
+          "execution_success": true,
+          "model_decisions": []
+        },
+        {
+          "step": 3,
+          "app": "哔哩哔哩",
+          "trace_frame": "step_003.png",
+          "images_sha256": {
+            "step_003.png": "fc82fbc12bef5e65959faf394ef0554ecd1031c2fb515d8d97644f72a85d86e9"
+          },
+          "screen_summary": "当前在哔哩哔哩首页，顶部搜索栏显示旧搜索词“英伟达黄仁勋”，需要重新搜索“英伟达”。",
+          "action_summary": "点击顶部搜索栏，进入搜索输入页面。",
+          "trace_action": "CLICK",
+          "execution_success": true,
+          "model_decisions": [
+            {
+              "event_id": "0fe0988ad8bf4f10ad4d677ee879bd19",
+              "action": "CLICK",
+              "parameters": {
+                "point": [
+                  458,
+                  63
+                ]
+              },
+              "frame": "step_003.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

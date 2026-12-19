@@ -1,0 +1,28 @@
+{
+  "package": "com.omgodse.notally",
+  "method": "UiAutomator2 selector.set_text exactly once",
+  "marker": "QA-SeeTouch-5c91aaeab3e7",
+  "checks": [
+    {
+      "seconds": 0.39,
+      "exact": false,
+      "hint_or_empty": true,
+      "focused": true
+    },
+    {
+      "seconds": 1.66,
+      "exact": false,
+      "hint_or_empty": true,
+      "focused": true
+    },
+    {
+      "seconds": 4.17,
+      "exact": false,
+      "hint_or_empty": true,
+      "focused": true
+    }
+  ],
+  "initial_focus": "EnterBody",
+  "ack": true,
+  "after_leaving_editor_exact_marker_in_list": false
+}

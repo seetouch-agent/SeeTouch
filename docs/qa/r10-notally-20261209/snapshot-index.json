@@ -1,0 +1,52 @@
+{
+  "recorded_date": "2026-12-09",
+  "apk_sha256": "9f0d097aabad5481a5a264a621e0933d285f9cc812069b171cd07d3370c3a33f",
+  "runs": [
+    {
+      "run": "run-a",
+      "task_id": "task_1796811966_e388e3",
+      "step": 8,
+      "status": "ABORTED",
+      "summary_status": "STOPPED",
+      "reason": "user_denied",
+      "captured_at_utc": "2026-12-09T10:38:03.787636+00:00",
+      "manual_action_count": 3
+    },
+    {
+      "run": "run-b",
+      "task_id": "task_1796812347_497243",
+      "step": 8,
+      "status": "RUNNING",
+      "summary_status": null,
+      "reason": null,
+      "captured_at_utc": "2026-12-09T10:38:03.793639+00:00",
+      "manual_action_count": 3,
+      "status_basis": "cached receipt; separately timed operator log includes a later stop action",
+      "actual_runtime_state_at_capture": "unverified"
+    }
+  ],
+  "images": [
+    {
+      "file": "run-a-before-notally-step-008.png",
+      "sha256": "b55d21da992dc0e03adcfcbf80d30194712afd242c05ed5bde08410b71bf144c",
+      "bytes": 609009,
+      "source_last_modified_utc": "2026-12-09T10:29:40.638689+00:00",
+      "processing": "unchanged original screenshot, visually checked for credentials or personal account content"
+    },
+    {
+      "file": "run-b-cold-click-takeover.png",
+      "sha256": "1faa5b3ce8188b72f88b2382f91b63d23f47c906716882d6c7cc182cda1494de",
+      "bytes": 324332,
+      "source_last_modified_utc": "2026-12-09T10:33:19.497190+00:00",
+      "processing": "unchanged original screenshot, visually checked for credentials or personal account content"
+    },
+    {
+      "file": "run-b-note-before-type-step-009.png",
+      "sha256": "126f727a981e96e198aa86315d53716af09836f85c427ad70f4811af9b3f3dff",
+      "bytes": 53561,
+      "source_last_modified_utc": "2026-12-09T10:36:15.048012+00:00",
+      "processing": "unchanged original screenshot, visually checked for credentials or personal account content"
+    }
+  ],
+  "overall_acceptance": "No fully automatic or saved-note completion is verified by these snapshots."
+}

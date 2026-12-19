@@ -1,0 +1,550 @@
+{
+  "task": "task_1796821124_4360bf",
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "package": "tv.danmaku.bili",
+  "query": "英伟达",
+  "observation": "same retained results activity reopened after completion",
+  "trace_step": 7,
+  "trace_screenshot_sha256": "31c7b433e53888f811993ed9d4199efe6690f58db33f53da8fa8971497fa4999",
+  "selected_title_bounds_unchanged": true,
+  "row_roots": [
+    39,
+    74,
+    86
+  ],
+  "sample_nodes": [
+    {
+      "index": 37,
+      "parent_index": 35,
+      "resource_id": "result_container",
+      "class": "ViewGroup",
+      "bounds": [
+        0,
+        299,
+        1080,
+        1920
+      ],
+      "clickable": false
+    },
+    {
+      "index": 38,
+      "parent_index": 37,
+      "resource_id": "recycler_view",
+      "class": "GridView",
+      "bounds": [
+        0,
+        299,
+        1080,
+        1920
+      ],
+      "clickable": false
+    },
+    {
+      "index": 39,
+      "parent_index": 38,
+      "resource_id": "",
+      "class": "ViewGroup",
+      "bounds": [
+        0,
+        310,
+        1080,
+        898
+      ],
+      "clickable": false
+    },
+    {
+      "index": 40,
+      "parent_index": 39,
+      "resource_id": "user_info",
+      "class": "ViewGroup",
+      "bounds": [
+        0,
+        310,
+        1080,
+        510
+      ],
+      "clickable": true
+    },
+    {
+      "index": 42,
+      "parent_index": 40,
+      "resource_id": "title_container",
+      "class": "LinearLayout",
+      "bounds": [
+        190,
+        338,
+        843,
+        391
+      ],
+      "clickable": false
+    },
+    {
+      "index": 43,
+      "parent_index": 42,
+      "resource_id": "up_title",
+      "class": "TextView",
+      "bounds": [
+        190,
+        338,
+        433,
+        391
+      ],
+      "clickable": false,
+      "text": "英伟达GeForce",
+      "desc": ""
+    },
+    {
+      "index": 46,
+      "parent_index": 40,
+      "resource_id": "follow",
+      "class": "LinearLayout",
+      "bounds": [
+        864,
+        347,
+        1048,
+        410
+      ],
+      "clickable": true
+    },
+    {
+      "index": 51,
+      "parent_index": 39,
+      "resource_id": "video_layout",
+      "class": "LinearLayout",
+      "bounds": [
+        0,
+        510,
+        1080,
+        898
+      ],
+      "clickable": false
+    },
+    {
+      "index": 52,
+      "parent_index": 51,
+      "resource_id": "recycler_view",
+      "class": "RecyclerView",
+      "bounds": [
+        0,
+        510,
+        1080,
+        866
+      ],
+      "clickable": false
+    },
+    {
+      "index": 53,
+      "parent_index": 52,
+      "resource_id": "",
+      "class": "ViewGroup",
+      "bounds": [
+        32,
+        510,
+        357,
+        866
+      ],
+      "clickable": true
+    },
+    {
+      "index": 54,
+      "parent_index": 53,
+      "resource_id": "cover",
+      "class": "ImageView",
+      "bounds": [
+        32,
+        510,
+        357,
+        692
+      ],
+      "clickable": false
+    },
+    {
+      "index": 56,
+      "parent_index": 53,
+      "resource_id": "play_num",
+      "class": "TextView",
+      "bounds": [
+        48,
+        639,
+        158,
+        681
+      ],
+      "clickable": false,
+      "text": "4.3万",
+      "desc": ""
+    },
+    {
+      "index": 57,
+      "parent_index": 53,
+      "resource_id": "duration",
+      "class": "TextView",
+      "bounds": [
+        285,
+        644,
+        346,
+        681
+      ],
+      "clickable": false,
+      "text": "8:14",
+      "desc": ""
+    },
+    {
+      "index": 58,
+      "parent_index": 53,
+      "resource_id": "title",
+      "class": "TextView",
+      "bounds": [
+        32,
+        708,
+        357,
+        807
+      ],
+      "clickable": false,
+      "text": "《无限大》游戏内容介绍",
+      "desc": ""
+    },
+    {
+      "index": 60,
+      "parent_index": 52,
+      "resource_id": "",
+      "class": "ViewGroup",
+      "bounds": [
+        378,
+        510,
+        703,
+        866
+      ],
+      "clickable": true
+    },
+    {
+      "index": 65,
+      "parent_index": 60,
+      "resource_id": "title",
+      "class": "TextView",
+      "bounds": [
+        378,
+        708,
+        703,
+        807
+      ],
+      "clickable": false
+    },
+    {
+      "index": 67,
+      "parent_index": 52,
+      "resource_id": "",
+      "class": "ViewGroup",
+      "bounds": [
+        724,
+        510,
+        1049,
+        866
+      ],
+      "clickable": true
+    },
+    {
+      "index": 72,
+      "parent_index": 67,
+      "resource_id": "title",
+      "class": "TextView",
+      "bounds": [
+        724,
+        708,
+        1049,
+        807
+      ],
+      "clickable": false
+    },
+    {
+      "index": 74,
+      "parent_index": 38,
+      "resource_id": "",
+      "class": "ViewGroup",
+      "bounds": [
+        0,
+        909,
+        1080,
+        1227
+      ],
+      "clickable": true
+    },
+    {
+      "index": 75,
+      "parent_index": 74,
+      "resource_id": "cover",
+      "class": "ImageView",
+      "bounds": [
+        32,
+        941,
+        484,
+        1195
+      ],
+      "clickable": false
+    },
+    {
+      "index": 76,
+      "parent_index": 74,
+      "resource_id": "live_badge",
+      "class": "LinearLayout",
+      "bounds": [
+        348,
+        952,
+        473,
+        992
+      ],
+      "clickable": false
+    },
+    {
+      "index": 78,
+      "parent_index": 76,
+      "resource_id": "live_badge_title",
+      "class": "TextView",
+      "bounds": [
+        390,
+        952,
+        468,
+        991
+      ],
+      "clickable": false,
+      "text": "直播中",
+      "desc": ""
+    },
+    {
+      "index": 79,
+      "parent_index": 74,
+      "resource_id": "title",
+      "class": "TextView",
+      "bounds": [
+        505,
+        941,
+        1048,
+        1036
+      ],
+      "clickable": false,
+      "text": "要消停了，电脑国补要结束咯",
+      "desc": ""
+    },
+    {
+      "index": 80,
+      "parent_index": 74,
+      "resource_id": "upuser",
+      "class": "TextView",
+      "bounds": [
+        505,
+        1094,
+        1048,
+        1142
+      ],
+      "clickable": false
+    },
+    {
+      "index": 81,
+      "parent_index": 74,
+      "resource_id": "bottom_container",
+      "class": "LinearLayout",
+      "bounds": [
+        505,
+        1147,
+        1048,
+        1195
+      ],
+      "clickable": false
+    },
+    {
+      "index": 82,
+      "parent_index": 81,
+      "resource_id": "play_num",
+      "class": "TextView",
+      "bounds": [
+        505,
+        1151,
+        606,
+        1194
+      ],
+      "clickable": false,
+      "text": "344",
+      "desc": ""
+    },
+    {
+      "index": 83,
+      "parent_index": 81,
+      "resource_id": "tv_part",
+      "class": "TextView",
+      "bounds": [
+        611,
+        1147,
+        763,
+        1195
+      ],
+      "clickable": false,
+      "text": "· 科技·科学",
+      "desc": ""
+    },
+    {
+      "index": 86,
+      "parent_index": 38,
+      "resource_id": "ad_tint_frame",
+      "class": "ViewGroup",
+      "bounds": [
+        0,
+        1227,
+        1080,
+        1701
+      ],
+      "clickable": true
+    },
+    {
+      "index": 87,
+      "parent_index": 86,
+      "resource_id": "cover",
+      "class": "ImageView",
+      "bounds": [
+        32,
+        1259,
+        484,
+        1514
+      ],
+      "clickable": false
+    },
+    {
+      "index": 88,
+      "parent_index": 86,
+      "resource_id": "title",
+      "class": "TextView",
+      "bounds": [
+        505,
+        1259,
+        1048,
+        1361
+      ],
+      "clickable": false,
+      "text": "这台 H3C，接近理想的3D打印机了",
+      "desc": ""
+    },
+    {
+      "index": 89,
+      "parent_index": 86,
+      "resource_id": "ad_tag",
+      "class": "FrameLayout",
+      "bounds": [
+        425,
+        1461,
+        473,
+        1503
+      ],
+      "clickable": false,
+      "text": "",
+      "desc": ""
+    },
+    {
+      "index": 90,
+      "parent_index": 89,
+      "resource_id": "tag_img",
+      "class": "ImageView",
+      "bounds": [
+        425,
+        1461,
+        473,
+        1503
+      ],
+      "clickable": false,
+      "text": "",
+      "desc": ""
+    },
+    {
+      "index": 91,
+      "parent_index": 86,
+      "resource_id": "tag_layout",
+      "class": "LinearLayout",
+      "bounds": [
+        505,
+        1421,
+        1048,
+        1467
+      ],
+      "clickable": false
+    },
+    {
+      "index": 94,
+      "parent_index": 91,
+      "resource_id": "upper",
+      "class": "TextView",
+      "bounds": [
+        613,
+        1421,
+        1048,
+        1467
+      ],
+      "clickable": false
+    },
+    {
+      "index": 95,
+      "parent_index": 86,
+      "resource_id": "play_num",
+      "class": "TextView",
+      "bounds": [
+        505,
+        1472,
+        646,
+        1514
+      ],
+      "clickable": false,
+      "text": "71.6万",
+      "desc": ""
+    },
+    {
+      "index": 96,
+      "parent_index": 86,
+      "resource_id": "danmakus_num",
+      "class": "TextView",
+      "bounds": [
+        657,
+        1472,
+        975,
+        1514
+      ],
+      "clickable": false,
+      "text": "· 11月3日",
+      "desc": ""
+    },
+    {
+      "index": 99,
+      "parent_index": 86,
+      "resource_id": "search_sub_card",
+      "class": "FrameLayout",
+      "bounds": [
+        32,
+        1535,
+        1048,
+        1669
+      ],
+      "clickable": true
+    },
+    {
+      "index": 101,
+      "parent_index": 38,
+      "resource_id": "",
+      "class": "ViewGroup",
+      "bounds": [
+        0,
+        1701,
+        1080,
+        1920
+      ],
+      "clickable": true
+    },
+    {
+      "index": 103,
+      "parent_index": 101,
+      "resource_id": "title",
+      "class": "TextView",
+      "bounds": [
+        505,
+        1733,
+        1048,
+        1785
+      ],
+      "clickable": false
+    }
+  ]
+}

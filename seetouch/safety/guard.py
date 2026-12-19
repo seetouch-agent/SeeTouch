@@ -68,6 +68,20 @@ def _label(text: str) -> str:
     text = re.sub(r"(?:按钮|[（(]\s*\d+\s*[）)]|[¥￥$]\s*\d[\d.,]*)$", "", text)
     return text.strip()
 
+_AGREEMENT = re.compile(r"隐私(?:政策|协议|保护|声明)|用户(?:服务)?协议|服务(?:协议|条款)|使用条款")
+_ACCEPT = re.compile(r"(?:(?:我)?已阅读并)?(?:同意|接受)(?:并(?:继续|进入|使用))?(?:$|[《「“\"、])")
+
+
+def _accepts_agreement(label: str, screen: str, summary: str) -> bool:
+    """Require a decision for assent, not merely for viewing or declining terms."""
+    if not _AGREEMENT.search(screen):
+        return False
+    if label:
+        return any(_ACCEPT.match(part) for part in label.split())
+    # Some welcome screens have an unlabelled checkbox or clickable parent.
+    return bool(re.search(r"(?:点击|勾选|点按|选择|按下)(?:页面上的|底部的?)?[「“‘\"\s]*"
+                          r"(?:(?:我)?已阅读并)?(?:同意|接受)", summary))
+
 
 def _label_category(text: str) -> str:
     label = _label(text)
@@ -152,6 +166,18 @@ def _click_assessment(
     labels = (target.text, target.desc) if target else (
         () if has_nodes else _legacy_labels(ui_context, out.action.parameters.get("point"))
     )
+    # Use the same structured evidence for approval and pre-dispatch reassessment.
+    # The latter may not have a rendered UI context.
+    if has_nodes:
+        visible_labels = (text for node in observation.nodes for text in (node.text, node.desc) if text)
+        screen = " ".join(visible_labels)
+    else:
+        screen = ui_context
+    screen = f"{screen} {out.screen_summary or ''}"
+    if _accepts_agreement(" ".join(labels).strip(), screen, out.action_summary or ""):
+        return RiskAssessment(True, "device_boundary", "同意协议", target_label=next(
+            (label.strip() for label in labels if label.strip()), "",
+        ))
     categories = {category for text in labels if (category := _label_category(text))}
     if len(categories) == 1:
         category = next(iter(categories))
@@ -190,6 +216,11 @@ def _click_assessment(
     return None
 
 
+def _risk_level(out: ActionOutput) -> str:
+    risk = str(getattr(out, "risk", "medium") or "medium").strip().lower()
+    return risk if risk in _RISK_LEVELS else "medium"
+
+
 def assess_action(
     out: ActionOutput,
     ui_context: str = "",
@@ -201,9 +232,7 @@ def assess_action(
     device = _click_assessment(out, ui_context, observation, target)
     if device is not None:
         return device
-    risk = str(getattr(out, "risk", "medium") or "medium").strip().lower()
-    if risk not in _RISK_LEVELS:
-        risk = "medium"
+    risk = _risk_level(out)
     reason = out.risk_reason or f"risk={risk}"
     category = (_action_category(out.action_summary or "")
                 if out.action.type in {ACTION_CLICK, ACTION_LONG_PRESS} else "")
@@ -221,6 +250,46 @@ def _default_cli_prompt(message: str) -> bool:
     except (EOFError, KeyboardInterrupt):
         return False
     return answer.lower().startswith("y")
+
+
+# Only a complete reference to an operation label on the current item is
+# interchangeable with that label. Free-form descriptions remain opaque.
+_LABEL_PHRASING = re.compile(
+    r"(?:现在|接下来)?\s*(?:点击|点按|轻触|按下)?\s*(?P<label>.+?)"
+    r"\s*(?:按钮|(?:此|该|这|当前(?:选中(?:的)?)?)(?:一)?(?:项|条记录|记录|条目))?\s*[。！!]?"
+)
+
+
+def approval_description_key(
+    guard: Guard, out: ActionOutput, ui_context: str, *,
+    observation: Observation, target: UiNode | None,
+):
+    """Keep authorization-relevant details alongside the runner's physical target and UI."""
+    summary = out.action_summary or ""
+    if type(guard) is not Guard:
+        return summary
+    risk = guard.last_assessment
+    risk_key = risk.source, risk.reason, risk.category, _risk_level(out)
+    category = guard.confirmation_context.get("category")
+    if category == "cross_app" and out.action.type == "OPEN":
+        return risk_key
+    if category == "bulk_send":
+        return risk_key, guard.confirmation_context
+    if out.action.type != "CLICK" or category:
+        return risk_key, summary
+
+    labels = (target.text, target.desc) if target else (
+        () if observation.has_nodes else _legacy_labels(ui_context, out.action.parameters.get("point"))
+    )
+    labels = tuple(label.strip() for label in labels if label.strip())
+    # Keep the exact operation label: clearing all data, removing one item and
+    # signing out can share a risk category but need different authorization.
+    match = _LABEL_PHRASING.fullmatch(summary.strip())
+    if match:
+        label = match["label"].strip()
+        if label in labels or any(label in operations for operations in _LABELS.values()):
+            summary = label
+    return risk_key, labels, summary
 
 
 class Guard:
@@ -286,6 +355,8 @@ class Guard:
             elif context.get("category") == "payment_method":
                 description = f"将在当前应用选择支付方式：{context['payment_method']}"
                 consequence = "仅允许本次选择；提交订单、付款或进入受限应用仍受安全检查"
+            elif self.last_assessment.reason == "同意协议":
+                consequence = "本次操作会勾选或接受当前应用的协议，请先阅读并决定是否同意"
             reply = self._request({**context, "action": out.action.type, "parameters": out.action.parameters,
                 "description": description, "risk_source": self.last_assessment.source,
                 "risk_reason": self.last_assessment.reason, "risk_category": self.last_assessment.category,

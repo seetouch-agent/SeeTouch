@@ -1,0 +1,180 @@
+{
+  "branch": "fix/2454266-r8-task-recovery-20261209",
+  "base": "404d0439c32ee504b9ecaf4b3a78d07e0b66de18",
+  "head": "7f42d0321182dae2795bcc72b8ff988286a075bc",
+  "commits": [
+    {
+      "stage": "upstream-90",
+      "id": "715a9a796a9fb958fbdf409e021bb0aff219feb1",
+      "title": "fix(android): complete overlay handoff before approving an action (#90)",
+      "author": "Yohan Wei",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/715a9a796a9fb958fbdf409e021bb0aff219feb1",
+      "source": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7"
+    },
+    {
+      "stage": "approval-99",
+      "id": "4a6e35d51fe37e58588864d616db685d31d68951",
+      "title": "fix(safety): reuse an unexecuted approval across equivalent wording (#99)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/4a6e35d51fe37e58588864d616db685d31d68951",
+      "files": [
+        "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+        "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+        "android/app/src/main/java/com/seetouch/app/overlay/TaskProgressOverlay.kt",
+        "android/app/src/main/java/com/seetouch/app/task/CredentialPrivacy.kt",
+        "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+        "android/app/src/test/java/com/seetouch/app/task/MemberCSafetyTest.kt",
+        "docs/android-interactions.md",
+        "seetouch/core/runner.py",
+        "seetouch/safety/guard.py",
+        "tests/unit/test_confirmation_reuse.py"
+      ],
+      "committed_date": "2026-12-09T09:29:25.000+00:00"
+    },
+    {
+      "stage": "dispatch-101",
+      "id": "6f7e9f92630d22af9a86fb7682a91897c055a942",
+      "title": "fix(recovery): separate rejected input from uncertain dispatch (#101)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/6f7e9f92630d22af9a86fb7682a91897c055a942",
+      "files": [
+        "android/app/src/androidTest/java/com/seetouch/app/ApprovalReuseAfterTakeoverTest.kt",
+        "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt",
+        "seetouch/core/exceptions.py",
+        "seetouch/core/outcome.py",
+        "seetouch/core/runner.py",
+        "seetouch/device/android_native/controller.py",
+        "tests/unit/test_dispatch_pause.py"
+      ],
+      "committed_date": "2026-12-09T09:29:28.000+00:00"
+    },
+    {
+      "stage": "scan-102",
+      "id": "4abc5ff9e0a230216991ba2d63aee67a17e200c9",
+      "title": "fix(a11y): recheck transient trees and discard stale takeover scans (#102)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/4abc5ff9e0a230216991ba2d63aee67a17e200c9",
+      "files": [
+        "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+        "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt"
+      ],
+      "committed_date": "2026-12-09T09:30:23.000+00:00"
+    },
+    {
+      "stage": "checkpoint-103",
+      "id": "fc0a7c2a881e8cd6989b002a17253203ce153e12",
+      "title": "fix(history): preserve checkpoint identity after credential redaction (#103)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/fc0a7c2a881e8cd6989b002a17253203ce153e12",
+      "files": [
+        "android/app/src/main/java/com/seetouch/app/task/CredentialPrivacy.kt",
+        "android/app/src/test/java/com/seetouch/app/task/SettingsLabelPrivacyTest.kt",
+        "seetouch/core/session.py",
+        "seetouch/safety/privacy.py",
+        "tests/unit/test_c_safety_regression.py"
+      ],
+      "committed_date": "2026-12-09T09:30:25.000+00:00"
+    },
+    {
+      "stage": "dynamic-99",
+      "id": "9863ebbaec160dd1ec67cef33a6cbef27bdfd924",
+      "title": "fix(safety): let a stable cross-app approval survive transient UI frames (#99)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/9863ebbaec160dd1ec67cef33a6cbef27bdfd924",
+      "files": [
+        "seetouch/core/runner.py",
+        "tests/unit/test_cross_app_bulk_safety.py"
+      ],
+      "committed_date": "2026-12-09T09:30:26.000+00:00"
+    },
+    {
+      "stage": "stopwatch-guidance-105",
+      "id": "85239f5053ce65e1175f74abadd875753aa4d616",
+      "title": "fix(prompts): preserve completed records and follow the remaining task order (#105)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/85239f5053ce65e1175f74abadd875753aa4d616",
+      "files": [
+        "seetouch/reasoning/prompts.py"
+      ],
+      "committed_date": "2026-12-09T09:30:43.000+00:00"
+    },
+    {
+      "stage": "documents-104",
+      "id": "851c08977c0041a695f928c35b48dc7bfcd3262a",
+      "title": "fix(android): activate a grounded DocumentsUI row through its native action (#104)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/851c08977c0041a695f928c35b48dc7bfcd3262a",
+      "files": [
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt"
+      ],
+      "committed_date": "2026-12-09T09:30:44.000+00:00"
+    },
+    {
+      "stage": "stopwatch-guard-105",
+      "id": "328ada55198372333b3e3b6ad45f4e767748ff57",
+      "title": "fix(stopwatch): protect a recorded lap that the user requested to retain (#105)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/328ada55198372333b3e3b6ad45f4e767748ff57",
+      "files": [
+        "seetouch/core/runner.py",
+        "seetouch/harness/stopwatch.py",
+        "tests/unit/test_stopwatch_retention.py"
+      ],
+      "committed_date": "2026-12-09T09:30:45.000+00:00"
+    },
+    {
+      "stage": "localized-106",
+      "id": "01e9d94d92f1bd581c3a95a7189868092a48b10f",
+      "title": "fix(apps): resolve exact installed localized labels without ambiguity (#106)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/01e9d94d92f1bd581c3a95a7189868092a48b10f",
+      "files": [
+        "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+        "android/app/src/main/java/com/seetouch/app/appindex/AppEntry.kt",
+        "android/app/src/main/java/com/seetouch/app/appindex/PackageManagerAppIndexProvider.kt",
+        "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+        "seetouch/device/android/app_index.py",
+        "seetouch/device/android_native/controller.py",
+        "tests/unit/test_app_index.py"
+      ],
+      "committed_date": "2026-12-09T09:30:47.000+00:00"
+    },
+    {
+      "stage": "version-r8",
+      "id": "e2994c7190d8743b824cbbedfae93574c0f69d75",
+      "title": "chore(android): identify the verified r8 combined test package (#100)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/e2994c7190d8743b824cbbedfae93574c0f69d75",
+      "files": [
+        "release/version.properties"
+      ],
+      "committed_date": "2026-12-09T09:30:48.000+00:00"
+    },
+    {
+      "stage": "source-byte-alignment",
+      "id": "7f42d0321182dae2795bcc72b8ff988286a075bc",
+      "title": "chore(source): preserve verified candidate bytes for APK traceability (#100)",
+      "author": "段翱华",
+      "web_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/commit/7f42d0321182dae2795bcc72b8ff988286a075bc",
+      "files": [],
+      "committed_date": "2026-12-09T09:31:48.000+00:00",
+      "requested_files": [
+        "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+        "android/app/src/main/java/com/seetouch/app/overlay/TaskProgressOverlay.kt",
+        "android/app/src/main/java/com/seetouch/app/task/CredentialPrivacy.kt",
+        "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+        "android/app/src/test/java/com/seetouch/app/task/MemberCSafetyTest.kt",
+        "docs/android-interactions.md",
+        "seetouch/core/runner.py",
+        "seetouch/safety/guard.py",
+        "tests/unit/test_confirmation_reuse.py"
+      ],
+      "effective_changed_files": 0,
+      "result": "Repository normalized line endings; this publication attempt made no effective source changes."
+    }
+  ]
+}

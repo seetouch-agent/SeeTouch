@@ -1,0 +1,48 @@
+{
+  "record_type": "local source compared with recorded GitLab readback hashes; no new network request",
+  "code_commit": "6515b958125b4be5caa4cf4b0fb7e5a1fe553aad",
+  "files": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "review_source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+      "recorded_gitlab_readback_sha256": "4700729a92892d9098cebef83fe1c7263480424b7148b3344952df16caa26979",
+      "bytes_equal": false,
+      "only_crlf_to_lf": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/NotificationContent.kt",
+      "review_source_sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93",
+      "recorded_gitlab_readback_sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+      "review_source_sha256": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b",
+      "recorded_gitlab_readback_sha256": "87472c72abbe777fca455eae9e8b2bbb69efe2eda64603b50743fd8f867e50ea",
+      "bytes_equal": false,
+      "only_crlf_to_lf": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskExecutionService.kt",
+      "review_source_sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51",
+      "recorded_gitlab_readback_sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/NotificationContentTest.kt",
+      "review_source_sha256": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056",
+      "recorded_gitlab_readback_sha256": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "release/version.properties",
+      "review_source_sha256": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1",
+      "recorded_gitlab_readback_sha256": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    }
+  ]
+}

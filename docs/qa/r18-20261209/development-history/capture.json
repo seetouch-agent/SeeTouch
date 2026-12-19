@@ -1,0 +1,38 @@
+{
+  "capture_type": "Recorded execution output, not an original stdout disk file",
+  "captured_at_utc": "2026-12-09T13:14:14.657Z",
+  "scope": "Three targeted pytest executions; command and chat metadata excluded",
+  "text_files_line_endings": "LF normalized; original recorded CRLF strings retained here",
+  "records": [
+    {
+      "id": "exec-8489465d-72d4-4643-9f2c-1750c0279c9a",
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 6419,
+      "output": {
+        "text": ".F.....                                                                  [100%]\r\n================================== FAILURES ===================================\r\n_ test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title _\r\ntests\\unit\\test_app_context_runner.py:167: in test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title\r\n    assert rows[1][\"action_type\"] == \"WAIT\" and rows[2][\"action_type\"] == \"TYPE\"\r\nE   AssertionError: assert ('TYPE' == 'WAIT'\r\nE     \r\nE     - WAIT\r\nE     + TYPE)\r\n=========================== short test summary info ===========================\r\nFAILED tests/unit/test_app_context_runner.py::test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title\r\n1 failed, 6 passed in 4.74s\r\n",
+        "truncated": false
+      }
+    },
+    {
+      "id": "exec-6716d9ab-e36d-42c3-976f-a739b6710517",
+      "status": "completed",
+      "exitCode": 0,
+      "durationMs": 5647,
+      "output": {
+        "text": ".......                                                                  [100%]\r\n7 passed in 4.70s\r\n",
+        "truncated": false
+      }
+    },
+    {
+      "id": "exec-dd199f6b-d997-483c-9eb3-a5271ff06a64",
+      "status": "completed",
+      "exitCode": 0,
+      "durationMs": 6120,
+      "output": {
+        "text": ".......                                                                  [100%]\r\n7 passed in 4.78s\r\n",
+        "truncated": false
+      }
+    }
+  ]
+}

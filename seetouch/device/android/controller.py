@@ -300,8 +300,11 @@ class AndroidController:
     def resolve_app(self, name: str) -> str | None:
         return self._launcher.resolve(name)
 
-    def open_resolved_app(self, package: str) -> None:
-        self._launcher.open_resolved(package)
+    def open_resolved_app(self, package: str) -> str | None:
+        return self._launcher.open_resolved(package)
+
+    def approved_launch_foreground(self) -> str | None:
+        return self.current_app()
 
     def open_app(self, name_or_package: str) -> None:
         """通过 AppLauncher 走四级 fallback;L4 时 raise OpenAppNeedsVisual。"""

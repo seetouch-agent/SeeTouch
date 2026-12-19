@@ -1,0 +1,15 @@
+{
+  "captured_at_utc": "2026-12-09T11:54:43.463231+00:00",
+  "attempt1_exit": 1,
+  "successful_attempt_exit": 0,
+  "input_count_each": 246,
+  "unchanged_input_count": 245,
+  "changed_inputs": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "attempt1_sha256": "207e03234cda4a7a2b4b240dfcd075bc818103038a9718611183ad3c238bf5e5",
+      "successful_attempt_sha256": "990ab11cb4b62d7be46e44c34b9070d97ab220426798b8c8cb525f1b90832f27"
+    }
+  ],
+  "scope": "The nullable HOME-token helper was restored before the second build. First failure remains independent; no failed APK is presented as a successful artifact."
+}

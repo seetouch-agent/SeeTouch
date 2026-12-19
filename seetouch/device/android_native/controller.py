@@ -17,10 +17,11 @@ from typing import Tuple
 
 from PIL import Image
 
-from ..base import DeviceError
+from ..base import DeviceError, OpenAppNotFound
+from ...core.exceptions import NoFocusedInput
 from ...safety.screen import ScreenSafety, ScreenCheckRequired
 from ...harness import nodes_from_rows, render_nodes
-from ...perception.screen import norm_to_pixel
+from ...perception.screen import norm_to_pixel, pixel_to_norm
 from ..android.app_index import AppIndexEntry
 from ..android.app_launcher import AppLauncher, DEFAULT_LAUNCH_VERIFY_TIMEOUT
 
@@ -167,11 +168,37 @@ class NativeAndroidController:
         if not self._action("longClick", x, y):
             raise DeviceError(f"long_press({x},{y}) gesture dispatch failed", code="gesture_failed")
 
-    def type_text(self, text: str) -> None:
+    def type_text(self, text: str) -> str | None:
         if not text:
             return
-        if not self._action("typeText", text):
-            raise DeviceError("type_text failed: no focused editable field")
+        report = getattr(self._b, "textDispatchStatus", None)
+        if callable(report):
+            try:
+                status = str(report(text))
+            except Exception:
+                status = "unknown"
+            if status == "completed":
+                return
+            if status == "already_equal":
+                return status
+            check = self.screen_safety()
+            if check.status != "clear":
+                raise ScreenCheckRequired(check)
+            if status == "no_focused_input":
+                raise NoFocusedInput()
+            note_errors = {
+                "note_body_unsupported": "此正文框不支持自动输入。只需记录标题时可点击这条新笔记的空标题栏。用户指定正文时需人工填写。",
+                "note_title_not_empty": "当前笔记已有其他标题，请核对所选笔记，保留已有内容。",
+                "note_focus_changed": "笔记焦点或任务控制状态已变化，请重新查看界面。",
+            }
+            if status in note_errors:
+                raise NoFocusedInput(f"尚未写入。{note_errors[status]}", code=status)
+            if status == "note_write_unverified":
+                raise DeviceError("笔记写入结果未能核实，请先检查当前内容。", code="text_write_unverified",
+                                  context={"dispatched": True})
+        elif self._action("typeText", text):
+            return
+        raise DeviceError("type_text dispatch result unavailable")
 
     def press_enter(self) -> None:
         """在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。"""
@@ -211,8 +238,92 @@ class NativeAndroidController:
     def resolve_app(self, name: str) -> str | None:
         return self._launcher.resolve(name)
 
-    def open_resolved_app(self, package: str) -> None:
-        self._launcher.open_resolved(package)
+    def open_resolved_app(self, package: str) -> str:
+        # installedPackages() enumerates LAUNCHER entries. Missing from that list does not prove uninstall.
+        try:
+            started = self._b.startApp(package)
+        except Exception:
+            check = self.screen_safety()
+            if check.status != "clear":
+                raise ScreenCheckRequired(check) from None
+            raise DeviceError("无法确认打开目标应用的请求是否已派发") from None
+        if not started:
+            raise OpenAppNotFound(package, [])
+        return "started"
+
+    def home_window_token(self, source: str) -> str | None:
+        try:
+            value = self._b.homeWindowToken(source)
+            return str(value) if value else None
+        except Exception:
+            return None
+
+    def home_launch_component(self, package: str) -> str | None:
+        try:
+            value = self._b.homeLaunchComponent(package)
+            return str(value) if value else None
+        except Exception:
+            return None
+
+    def check_home_window(self, source: str, expected: str) -> str:
+        check = getattr(self._b, "checkHomeWindow", None)
+        if not callable(check):
+            return "same" if self.home_window_token(source) == expected else "changed"
+        try:
+            state = str(check(source, expected))
+        except Exception:
+            return "unavailable"
+        return state if state in {"same", "changed", "unavailable", "overlay"} else "changed"
+
+    def open_from_home(self, source: str, token: str, package: str, component: str) -> str:
+        status = str(self._b.startHomeApp(source, token, package, component))
+        if status == "unavailable":
+            raise OpenAppNotFound(package, [])
+        return status
+
+    def approved_launch_foreground(self) -> str | None:
+        value = self._b.activeApplicationPackage()
+        return str(value) if value else None
+
+    def bili_window_marker(self) -> tuple[str, int, int, int] | None:
+        """Opaque service/task scope and observed foreground changes, with no user content."""
+        try:
+            scope, boundary, changes, window = self._b.biliWindowMarker()
+            marker = (str(scope), int(boundary), int(changes), int(window))
+            if marker[0] and "|" not in marker[0] and min(marker[1:]) >= 0:
+                return marker
+        except Exception:
+            pass
+        return None
+
+    @staticmethod
+    def bili_window_path(before, now) -> str:
+        def valid(marker):
+            return (isinstance(marker, tuple) and len(marker) == 4 and isinstance(marker[0], str)
+                    and bool(marker[0]) and all(type(n) is int and n >= 0 for n in marker[1:]))
+
+        if not valid(before) or not valid(now):
+            return "unavailable"
+        if before == now:
+            return "same"
+        if before[:2] == now[:2] and now[2] == before[2] + 1:
+            return "next"
+        return "changed"
+
+    def bili_intro_tab(self, marker) -> tuple[int, int] | None:
+        if self.bili_window_path(marker, marker) != "same":
+            return None
+        try:
+            target = self._b.biliIntroTab("|".join(map(str, marker)))
+            if target is None:
+                return None
+            x, y = map(int, target)
+            width, height = self.screen_size()
+            if 0 <= x < width and 0 <= y < height:
+                return pixel_to_norm(x, y, (width, height))
+        except Exception:
+            pass
+        return None
 
     def open_app(self, name_or_package: str) -> None:
         self._launcher.open(name_or_package)
@@ -262,11 +373,15 @@ class NativeAndroidController:
                 "scrollable": node.scrollable,
                 "editable": node.editable,
                 "focused": node.focused,
-                "password": node.password,
-                "hint": node.hint,
                 "checked": node.checked,
                 "selected": node.selected,
                 "enabled": node.enabled,
+                "password": node.password,
+                "shown_hint": node.shown_hint,
+                "hint": node.hint,
+                **({"package": node.package, "result_role": node.result_role,
+                    "result_title": node.result_title, "result_list_start": node.result_list_start}
+                   if node.result_role else {}),
             }
             for node in nodes[:limit]
         ]
@@ -310,7 +425,7 @@ class NativeAndroidController:
 class _BridgeAppIndexSource:
     """AppIndexSource 实现:经 DeviceBridge 枚举桌面可启动应用。
 
-    Bridge 返回 "package\tlabel" 行数组;控制器生命周期内缓存一次
+    Bridge 返回包名、当前显示名和可选本地化显示名;控制器生命周期内缓存一次
     (每个任务新建控制器,天然按任务刷新)。
     """
 
@@ -324,9 +439,9 @@ class _BridgeAppIndexSource:
         result: list[AppIndexEntry] = []
         try:
             for line in self._bridge.launchableApps():
-                package, _, label = str(line).partition("\t")
-                if package and label:
-                    result.append(AppIndexEntry(label=label, package=package))
+                fields = str(line).split("\t")
+                if len(fields) >= 2 and fields[0] and fields[1]:
+                    result.append(AppIndexEntry(label=fields[1], package=fields[0], localized_labels=tuple(fields[2:])))
         except Exception as exc:
             logger.warning("launchableApps failed: %s", exc)
             return []

@@ -1,0 +1,37 @@
+{
+  "record_type": "existing completed stdout file captured after execution; not a rerun",
+  "passed": 1310,
+  "skipped": 1,
+  "warnings": 1,
+  "pytest_seconds": 309.56,
+  "source_timing": {
+    "stdout_file_created_at_utc": "2026-12-09T13:12:44.477098+00:00",
+    "stdout_file_last_modified_at_utc": "2026-12-09T13:17:54.695744+00:00",
+    "source_changes_during_stdout_window": [
+      {
+        "path": "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+        "source_modified_at_utc": "2026-12-09T13:13:33.843729+00:00"
+      },
+      {
+        "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "source_modified_at_utc": "2026-12-09T13:13:34.027203+00:00"
+      },
+      {
+        "path": "android/app/src/test/java/com/seetouch/app/device/BiliResultCardsTest.kt",
+        "source_modified_at_utc": "2026-12-09T13:13:34.202677+00:00"
+      }
+    ],
+    "python_source_changes_during_stdout_window": [],
+    "scope": "Filesystem timing shows three Kotlin runtime/test source edits overlapped the full Python suite. Changed Python sources were already stable before stdout creation. Final Kotlin is bound to the later successful build/JVM receipt; this is not described as a full suite rerun after all source was frozen."
+  },
+  "shell_exit_code": "not recorded in this stdout file",
+  "original_stdout_sha256": "d3c54eeb134e9d623b12e688c5992a54f2e7a7ac512b610294c8360f8b399eaa",
+  "original_stdout_bytes": 1777,
+  "source_modified_at_utc": "2026-12-09T13:17:54.695744+00:00",
+  "captured_at_utc": "2026-12-09T13:23:29.433001+00:00",
+  "redactions": [
+    "Local Python installation path omitted"
+  ],
+  "scope": "Complete Python suite output. It does not establish an actual Android task, an OPEN cold probe, or a notification/native-device pass.",
+  "output": "........................................................................ [  5%]\r\n........................................................................ [ 10%]\r\n........................................................................ [ 16%]\r\n........................................................................ [ 21%]\r\n........................................................................ [ 27%]\r\n........................................................................ [ 32%]\r\n........................................................................ [ 38%]\r\n........................................................................ [ 43%]\r\n........................................................................ [ 49%]\r\n........................................................................ [ 54%]\r\n........................................................................ [ 60%]\r\ns....................................................................... [ 65%]\r\n........................................................................ [ 71%]\r\n........................................................................ [ 76%]\r\n........................................................................ [ 82%]\r\n........................................................................ [ 87%]\r\n........................................................................ [ 93%]\r\n........................................................................ [ 98%]\r\n...............                                                          [100%]\r\n=========================== short test summary info ===========================\r\nSKIPPED [1] tests\\unit\\test_history_store.py:597: This Windows account cannot create symbolic links\r\n1310 passed, 1 skipped, 1 warning in 309.56s (0:05:09)\r\n"
+}

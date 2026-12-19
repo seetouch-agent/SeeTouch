@@ -1,0 +1,51 @@
+{
+  "captured_at": "2026-12-09T17:53:35.569681+08:00",
+  "task": "task_1796809474_5d2ae0",
+  "steps": 16,
+  "checkpoint": {
+    "task_id": "task_1796809474_5d2ae0",
+    "status": "PAUSED",
+    "reason": "目标应用出现崩溃或无响应提示，已暂停。请关闭提示并恢复目标应用后再继续。",
+    "current_step": 16,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手"
+  },
+  "summary": {},
+  "note": "Frozen during the share-stage failure. This task contains manual recovery from the optional login page.",
+  "files": [
+    {
+      "path": "receipt.json",
+      "bytes": 18399,
+      "sha256": "a54026c014fba912a2e6d9edce931968a61cef835f54640a8d1269fee020936f"
+    },
+    {
+      "path": "operator.jsonl",
+      "bytes": 532,
+      "sha256": "ad0e4403c3f897f8432abac74d644fb2fa3eadb3ef31b15b3acec6868711d0e0"
+    },
+    {
+      "path": "share-anr.png",
+      "bytes": 144335,
+      "sha256": "09df5a845b7a9d0eea072af2d5651a29ce84a64779878628af4859139d378cda"
+    },
+    {
+      "path": "wechat-8076-cold-exits.txt",
+      "bytes": 1184,
+      "sha256": "16adff559069e1988cf6bd378fe2fa1d68f5c048f6fbcaef530095449f0425ff"
+    },
+    {
+      "path": "step_014.png",
+      "bytes": 580174,
+      "sha256": "47d3754995462674ee8ca07f7bbf2e0a16e17f17cf1b4056fec9a0a6ef1a6bce"
+    },
+    {
+      "path": "step_015.png",
+      "bytes": 570039,
+      "sha256": "6c1a1460a0ca59ad8fd2c309b27cf76e46555e518dcfdd6fc652374344a2fa4a"
+    },
+    {
+      "path": "video-detail.png",
+      "bytes": 171882,
+      "sha256": "883f27f5c5060a74b74df3695c37518a2dcadae84d0c05864bdb37074b9d2498"
+    }
+  ]
+}

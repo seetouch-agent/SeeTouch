@@ -1,0 +1,157 @@
+{
+  "recorded_date": "2026-12-09",
+  "files": [
+    {
+      "path": "approval-replay.jsonl",
+      "sha256": "6ec99e80336616ec7e6e69fb6bd87ff12c3fc64140d81d9ff48ffff40f58e102",
+      "bytes": 845
+    },
+    {
+      "path": "build-inputs.json",
+      "sha256": "759b38617fa3d60d4cdc84d46d9f578336bc6256a7fe8e2ed0dda00288be52dc",
+      "bytes": 40611
+    },
+    {
+      "path": "build-provenance.json",
+      "sha256": "4739d602f57b84b9a9ce42b0482d5d37b88347c416557ffff659ebe7e568e1e0",
+      "bytes": 22425
+    },
+    {
+      "path": "build-status.json",
+      "sha256": "23f93ec0913e9dbe08c43750bab68420041cffd5cf1362b9bc104affff198da3",
+      "bytes": 410
+    },
+    {
+      "path": "checkpoint-label.json",
+      "sha256": "40e493fd8b89f8bde9dfe025172fd1217a921b8e989fb0d3b904bc735d93b14c",
+      "bytes": 224
+    },
+    {
+      "path": "native-regression/1-missingFieldReplansWithoutPause.txt",
+      "sha256": "8b94cca9e34c56c07c5745c53af48c15190be78ef8b3c53eb961e22124278344",
+      "bytes": 810
+    },
+    {
+      "path": "native-regression/10-changedWidgetOnDefaultHomeDispatchesOnlyTheBoundLauncher.txt",
+      "sha256": "dc66c91c1a018539d0c818dc2aaf148cc13c2cecd9023f8244b65616a88ad7a2",
+      "bytes": 853
+    },
+    {
+      "path": "native-regression/2-lostAcknowledgementDoesNotRepeatClickOrPause.txt",
+      "sha256": "d07c38ebc37b620a03917eb1af1db5ad094f4aa33d7e48b76956300529f14b08",
+      "bytes": 838
+    },
+    {
+      "path": "native-regression/3-visibleApprovalDispatchesOpenExactlyOnce.txt",
+      "sha256": "ef6fa375ea8c2133d4b27f26c2c5eac8020eb65af56600b4ae4b1495148350c2",
+      "bytes": 821
+    },
+    {
+      "path": "native-regression/4-rewordedOpenAfterActualTakeoverUsesTheSingleApproval.txt",
+      "sha256": "cf799d1a4df17b55438d0af65cc8e65c11f07d3cb626e1012dff8b5ac4e15258",
+      "bytes": 854
+    },
+    {
+      "path": "native-regression/5-notificationShadeStillProtected.txt",
+      "sha256": "620776d2d5c3143d3d777354c8057f48575c29dd169b67df1ebb6393e9125148",
+      "bytes": 803
+    },
+    {
+      "path": "native-regression/6-ordinarySearchRemainsUsableAndMeasuresInspectionLatency.txt",
+      "sha256": "07313adad4f87d62fa3c8d8100869e7f1ffc4ce6780511eba18a1940fbfe7b72",
+      "bytes": 872
+    },
+    {
+      "path": "native-regression/7-genuineTextPasswordMetadataIsMasked.txt",
+      "sha256": "fb20c2b54b847a38c76a15f9b69e425b9b0a02f01f1a9ef3cca9d0ad776b65e2",
+      "bytes": 832
+    },
+    {
+      "path": "native-regression/8-visibleSearchHintIsNotInputAndTypeReplacesValue.txt",
+      "sha256": "4c3e711275efdac0f4ab784a050f61aa492f654967aafd531225173e76a27050",
+      "bytes": 856
+    },
+    {
+      "path": "native-regression/9-localizedSettingsUsesOneApproval.txt",
+      "sha256": "1be4be324e82e6440a6be7b2061844d808dd0bcdaebe2b0c1f6b1f4da8d08850",
+      "bytes": 805
+    },
+    {
+      "path": "native-regression/emulator.json",
+      "sha256": "d8b5835c533c719b201793736f2f5a80914c510e7ec747e39a4936b7cf9e8c64",
+      "bytes": 2233
+    },
+    {
+      "path": "observed-source-tests.json",
+      "sha256": "6cb3fc0b8bb418f775eddb46bf3b8a0c188b5a9c3cd731d37be648463053bc6f",
+      "bytes": 2897
+    },
+    {
+      "path": "packaged-fixes.json",
+      "sha256": "ffdd931cbe1209fb73ddb23385fa01e13d4b49cb517519c37abd18378ed547d0",
+      "bytes": 7683
+    },
+    {
+      "path": "r11-build-inputs.zip",
+      "sha256": "bab25a8894cd6dc3dc87af651ac600a6d0453cd022c20e3582140ca8fb4a0b07",
+      "bytes": 1518818
+    },
+    {
+      "path": "r11-evidence-bytes.zip",
+      "sha256": "023341dba576a82350dbc3fe289d11d58c3cf4c06aae10ade7f92433a1ffcd05",
+      "bytes": 53104
+    },
+    {
+      "path": "README.md",
+      "sha256": "23aefa2feb02713df0bc56fe13e7a8a29f35621a9cecd433c65c515e05fd2427",
+      "bytes": 3313
+    },
+    {
+      "path": "real-stage/confirmation-observations.jsonl",
+      "sha256": "a33a7a62a154e5e6594493fdd3592cae98c55941c98abe83b0e309178e39fab3",
+      "bytes": 903
+    },
+    {
+      "path": "real-stage/first-real-task.json",
+      "sha256": "314fc0145e11eb13ac76d05ca6cf8a3bc06b5c3303e4ec3e1d13e68154a3cd68",
+      "bytes": 3359
+    },
+    {
+      "path": "real-stage/observed-startup-log.json",
+      "sha256": "7a884ceb54d6f4ef965a96bfce622b759516359f08277d23fbf0974ffbbd1282",
+      "bytes": 2645
+    },
+    {
+      "path": "real-stage/README.md",
+      "sha256": "940f0bc9d6052bd437a48232eb5acb7b272800938f78bc001d9b1f71d40486ca",
+      "bytes": 1263
+    },
+    {
+      "path": "source-change-manifest.json",
+      "sha256": "2e5b9f5dd5615a446651d3780640841f0d5d1a22f080f04619c7d4e3ce6a3594",
+      "bytes": 7990
+    },
+    {
+      "path": "source-inputs.json",
+      "sha256": "2f5d16f9121e08346406c91b0358a5bb5f8d6eb700e26a135fc3ad076d44f9a6",
+      "bytes": 46920
+    },
+    {
+      "path": "source-note.md",
+      "sha256": "2ed41fcc0a290f7f1e6e3739c2dcf9c7e42fe3705dd6496524494c7622421fe2",
+      "bytes": 4402
+    },
+    {
+      "path": "verification.json",
+      "sha256": "2a4be061946efd08ac6313b726bcf8b1b8251e75b6364d753a0a30f8682a46ce",
+      "bytes": 890
+    }
+  ],
+  "checked_new_text_for_local_paths_and_credentials": true,
+  "scope": "frozen build and controlled tests; first real task separately marked stopped",
+  "evidence_byte_archive": {
+    "path": "r11-evidence-bytes.zip",
+    "members": 24,
+    "sha256": "023341dba576a82350dbc3fe289d11d58c3cf4c06aae10ade7f92433a1ffcd05"
+  }
+}

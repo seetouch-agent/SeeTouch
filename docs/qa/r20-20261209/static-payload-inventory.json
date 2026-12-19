@@ -1,0 +1,406 @@
+{
+  "record_type": "Read-only archive-member inventory and hash comparison; no Python code compiled/imported/executed",
+  "application_sha256": "25b26775e8b9c1f5eee8aa31896fa62acfbc644ce2eb4f76af46a3fc54859d8f",
+  "source_provenance_inputs": 195,
+  "source_hashes_match_current_frozen_tree": true,
+  "python_payload_members": [
+    {
+      "path": "seetouch/__init__.pyc",
+      "bytes": 198,
+      "sha256": "caa6c1c168732061a625dedfed1cb69f4f0c1c768887255b0241de7ecd97edae"
+    },
+    {
+      "path": "seetouch/__main__.pyc",
+      "bytes": 303,
+      "sha256": "40166a38c9b0689bc4cd0cb6c1172084189326ee2bbecbb7e52ef8110ad45fec"
+    },
+    {
+      "path": "seetouch/cli/__init__.pyc",
+      "bytes": 139,
+      "sha256": "86064b4b24676bc311699f12aba007607f8539173e030b6049ee8eec6980d3ff"
+    },
+    {
+      "path": "seetouch/cli/interaction.pyc",
+      "bytes": 10364,
+      "sha256": "3834e69d510f2a051d83610392f6040334517201f54961ad809d9874a89222d1"
+    },
+    {
+      "path": "seetouch/cli/main.pyc",
+      "bytes": 10379,
+      "sha256": "7e62d31b32a2e1da69ec03ab3d0ad6ead16165a68b8ed8a5fd1bebd5401e7028"
+    },
+    {
+      "path": "seetouch/config.pyc",
+      "bytes": 2104,
+      "sha256": "fcdc053e00ab760c6c8f870c0f412fb9a1dbb4544c1e7ed58ff3010e0dbdeb49"
+    },
+    {
+      "path": "seetouch/config_unified.pyc",
+      "bytes": 5134,
+      "sha256": "9b7f01398f60c52c26a77b03732d79545ad648e848516397054fb44316617b17"
+    },
+    {
+      "path": "seetouch/core/__init__.pyc",
+      "bytes": 178,
+      "sha256": "39c44b3beec71a0ff92bde6ecff2c8a29c346ff20498297d9a5af7a7613b0683"
+    },
+    {
+      "path": "seetouch/core/action.pyc",
+      "bytes": 8239,
+      "sha256": "050ce7820566c82f9ccc494d320efec18cf5b11efcaf92cfc5b47cc6a742f36d"
+    },
+    {
+      "path": "seetouch/core/app_context.pyc",
+      "bytes": 9953,
+      "sha256": "8c9743c227cebf6a9828ce5d19432c827af88d4830b5f48fa54d2221ef0651f7"
+    },
+    {
+      "path": "seetouch/core/control.pyc",
+      "bytes": 7206,
+      "sha256": "daf2a41b99fbc125c4da5fd6f3d4ba5619a8af891d1f4f620a7b13b04d809b67"
+    },
+    {
+      "path": "seetouch/core/event_bus.pyc",
+      "bytes": 4250,
+      "sha256": "9b347cf13c1523e652b11b7c9d9224894aa0c01ec5ea881c61269e7f487abfca"
+    },
+    {
+      "path": "seetouch/core/exceptions.pyc",
+      "bytes": 12158,
+      "sha256": "42ac0c29960bb4f6935efc83af637e0424d0fa0c1e2fea9c0c02c8ec883b4aa6"
+    },
+    {
+      "path": "seetouch/core/execution.pyc",
+      "bytes": 6293,
+      "sha256": "1ca7639304b176ad816a93663d4a7d68a2e51b9f1584bfe2028c256d039e402c"
+    },
+    {
+      "path": "seetouch/core/interaction.pyc",
+      "bytes": 6770,
+      "sha256": "0b6b894687be7b9adcc7131f44f33b3a709f0e7754593100d89416886ecb83d5"
+    },
+    {
+      "path": "seetouch/core/log_bridge.pyc",
+      "bytes": 4995,
+      "sha256": "cf09af88cf158d16cbb0c680a904ebcf50d7e938ba97e7d074bb19f00db6bcc6"
+    },
+    {
+      "path": "seetouch/core/outcome.pyc",
+      "bytes": 4011,
+      "sha256": "062c8b2c59a1a2e1d87f3f99f8b88164ae51ebe47eaa4ee8c4472d28845ad044"
+    },
+    {
+      "path": "seetouch/core/popups.pyc",
+      "bytes": 13088,
+      "sha256": "b73b4c28da6de1796050b3f0653defbc5c716f41207dbd10c11bab2fb69ffaf9"
+    },
+    {
+      "path": "seetouch/core/recovery.pyc",
+      "bytes": 20200,
+      "sha256": "c49108bcc1fdb5cfb7debd73d49eab8def67eab96bf6e1ce483ca1e33b4f4227"
+    },
+    {
+      "path": "seetouch/core/runner.pyc",
+      "bytes": 150544,
+      "sha256": "4de50498238ff9155756cf8135ad1c730842638bee8efaa17b51b1bfbb3a0e0e"
+    },
+    {
+      "path": "seetouch/core/session.pyc",
+      "bytes": 32805,
+      "sha256": "f79daec9c8791ff6c29d3382b2639596cc5a97c3a827d5fc97f72a16da00e391"
+    },
+    {
+      "path": "seetouch/core/task.pyc",
+      "bytes": 1265,
+      "sha256": "e3a6d90812677730fc89512115e0387d66c5d561354f46633ef22601881db29a"
+    },
+    {
+      "path": "seetouch/debugger/__init__.pyc",
+      "bytes": 217,
+      "sha256": "66d08b1a6fb922ba417bceb3a69d568d088aff25725e034880708c9fdafc17e2"
+    },
+    {
+      "path": "seetouch/debugger/access.pyc",
+      "bytes": 5341,
+      "sha256": "e66f971a322476bf210111c53b2efc86845a71233c4bc44e0f5d4fc10d065eef"
+    },
+    {
+      "path": "seetouch/debugger/app.pyc",
+      "bytes": 23831,
+      "sha256": "2b1ebb58d99ddd058ca8cf2bcc72f4f19fec0b89bc9be73a0c50b8d83aa43b67"
+    },
+    {
+      "path": "seetouch/debugger/debug_session.pyc",
+      "bytes": 22498,
+      "sha256": "73a554b18874f0e17862f1160864c2dd859b809c09c59592a60708f173923db2"
+    },
+    {
+      "path": "seetouch/debugger/interaction.pyc",
+      "bytes": 287,
+      "sha256": "08be9edb72518946ebfb2d730964a076f9bc9ea1e482e7832bf8d8be6dd49693"
+    },
+    {
+      "path": "seetouch/device/__init__.pyc",
+      "bytes": 186,
+      "sha256": "6dd8050c205d592ac1476534b7ec2cd2b07ddf5f98285b58fc47e61e9ee084b4"
+    },
+    {
+      "path": "seetouch/device/android/__init__.pyc",
+      "bytes": 163,
+      "sha256": "15f26c3db120a439a8309c606af377a78f558e5114784a918a1ea414c58d8813"
+    },
+    {
+      "path": "seetouch/device/android/app_index.pyc",
+      "bytes": 11123,
+      "sha256": "fb3748087ecfb35011887c5fa893d38ce1646960e38693466ededbd2e93e4634"
+    },
+    {
+      "path": "seetouch/device/android/app_launcher.pyc",
+      "bytes": 11868,
+      "sha256": "e38d6d41e2f544ca4339b3ffd89bd1d509b2e0d556720639aa18d93b6393a748"
+    },
+    {
+      "path": "seetouch/device/android/app_table.pyc",
+      "bytes": 3846,
+      "sha256": "8783c8c91cf8816f1318f7baddcdc588b7ad2f2af042fb8d3e7033137f1138cd"
+    },
+    {
+      "path": "seetouch/device/android/controller.pyc",
+      "bytes": 22500,
+      "sha256": "c1274f30fd698b42418882d3acd6e478a3144916dc624e409cbd351982a7c91f"
+    },
+    {
+      "path": "seetouch/device/android_native/__init__.pyc",
+      "bytes": 367,
+      "sha256": "e4f079d93b3369adb75d2c333787840e5173670b11e61b73ff599b103da0f5d7"
+    },
+    {
+      "path": "seetouch/device/android_native/controller.pyc",
+      "bytes": 25990,
+      "sha256": "f526f68557de7d3bb3c4b8d89f2ce32474396e90a821e24e2e2b287ce3265926"
+    },
+    {
+      "path": "seetouch/device/base.pyc",
+      "bytes": 5389,
+      "sha256": "51c92c084aa7477910b63d32bef8aedc0d91440fcefd9c9ddf5d1b476713ea28"
+    },
+    {
+      "path": "seetouch/evaluation/__init__.pyc",
+      "bytes": 422,
+      "sha256": "16330701958798960ef29513dd7eeb1af25b86223028adfcf4107a62eefc9f86"
+    },
+    {
+      "path": "seetouch/evaluation/catalog.pyc",
+      "bytes": 16971,
+      "sha256": "9ea6f1777acba8de33789d2741c1d146f68f68a060543d13a4406a1b3f119b37"
+    },
+    {
+      "path": "seetouch/evaluation/checker.pyc",
+      "bytes": 8501,
+      "sha256": "419ac76fac5410782d33d53b8c9c1268440f14dea52b1eac714562b8c229cb64"
+    },
+    {
+      "path": "seetouch/evaluation/mocks.pyc",
+      "bytes": 14384,
+      "sha256": "00bfa22bb66ba67ba539c21e23a5d91aa023e8df70197cb22f0f614869a53515"
+    },
+    {
+      "path": "seetouch/evaluation/protocol.pyc",
+      "bytes": 7834,
+      "sha256": "dc92592d35478aac8ccb36a19ba07b23ca23216f7b4429d9d16bf4ed08469274"
+    },
+    {
+      "path": "seetouch/evaluation/reports.pyc",
+      "bytes": 31075,
+      "sha256": "803c672b51feff0c4a5fd4ea997c2b524d70e7dc1719dff6f025c067d2c5056e"
+    },
+    {
+      "path": "seetouch/evaluation/runner.pyc",
+      "bytes": 16682,
+      "sha256": "529573eaeed8772ee31b2210e6e59b0546dca7aee95eb0f0dd77b7dcd048a919"
+    },
+    {
+      "path": "seetouch/harness/__init__.pyc",
+      "bytes": 2156,
+      "sha256": "c41301ccc9b0f6ea80c4e6c1d8f959127bf80fa712e96cb27562e40130cba6bd"
+    },
+    {
+      "path": "seetouch/harness/budget.pyc",
+      "bytes": 4825,
+      "sha256": "d10cca5229e1efeea1021e7a2c2ffed4d4d6320d8f4167c75faaaf84a8ea9d52"
+    },
+    {
+      "path": "seetouch/harness/context.pyc",
+      "bytes": 16676,
+      "sha256": "5e6cbe8ae08299ea3872efe936461483cd1a558150ea9114c0fb362ae68b13a0"
+    },
+    {
+      "path": "seetouch/harness/ledger.pyc",
+      "bytes": 11218,
+      "sha256": "b48dc4a1359055b9137f70c2b80467ab82e570d48dc0b557806b7c461d1c4413"
+    },
+    {
+      "path": "seetouch/harness/nodes.pyc",
+      "bytes": 23255,
+      "sha256": "417c61312e20a1b7d764d00791dfb76f9856839e0b2e04a7ded9fba0079e1f1b"
+    },
+    {
+      "path": "seetouch/harness/observation.pyc",
+      "bytes": 7617,
+      "sha256": "b4ec24aed92f42cf0e03573f5f82a7c9b6004dbe19f46a5e9db676e2b8a7120f"
+    },
+    {
+      "path": "seetouch/harness/policy.pyc",
+      "bytes": 5228,
+      "sha256": "354cca2c5f8dceea843bbfb1618d116880a44515180b3847ceac7f2f120b2a31"
+    },
+    {
+      "path": "seetouch/harness/protocol.pyc",
+      "bytes": 6107,
+      "sha256": "02f8e41adc292bd7516a4b29e5b37fb1bf3db43a0f4668391b2f18a559878384"
+    },
+    {
+      "path": "seetouch/harness/settle.pyc",
+      "bytes": 6763,
+      "sha256": "9eb767ddb53728af5546b8a103eaa539aa31bea139391fc0a311fc202ba4090f"
+    },
+    {
+      "path": "seetouch/harness/stopwatch.pyc",
+      "bytes": 2515,
+      "sha256": "0a5e369ec6db6f2cb3457a6d7378aaa59e6ec261bd3d58a14fa373d4e788509c"
+    },
+    {
+      "path": "seetouch/harness/video_results.pyc",
+      "bytes": 7521,
+      "sha256": "e8f5651f12f5576583921fa643f5f39b943074eaa74f8613e70d4a0ea23fed64"
+    },
+    {
+      "path": "seetouch/history/__init__.pyc",
+      "bytes": 277,
+      "sha256": "205588016c9699de038798b53a31f5cf58e059b045ca847c23619d8a78961942"
+    },
+    {
+      "path": "seetouch/history/replay.pyc",
+      "bytes": 14155,
+      "sha256": "9a7dc09ab16ac9ee6fdeb43ca70ed5a9ce5b68e416dba51d84265d1291206586"
+    },
+    {
+      "path": "seetouch/history/store.pyc",
+      "bytes": 95674,
+      "sha256": "00db36e990effa57e708e267e1f3e7f2356ebc939344020ef77c70b1f314fa0b"
+    },
+    {
+      "path": "seetouch/logging_config.pyc",
+      "bytes": 969,
+      "sha256": "8e666c93337e187724d301e9585d30d2efa05b5c5ef0a11e74a8128d9db9900f"
+    },
+    {
+      "path": "seetouch/memory/__init__.pyc",
+      "bytes": 270,
+      "sha256": "02962cb12d976cb279a34ceb21b6637f18176af0caded3ea443cde69cb459ef3"
+    },
+    {
+      "path": "seetouch/memory/learning.pyc",
+      "bytes": 6014,
+      "sha256": "fe18ff721a607bdde1434da11fd493c9accf09df6e493e3a7d04739520295b97"
+    },
+    {
+      "path": "seetouch/memory/store.pyc",
+      "bytes": 17879,
+      "sha256": "28f5be17e0f2bb8be167e90475a9ef63ad44ca7cbba0a842e60030aab608bf19"
+    },
+    {
+      "path": "seetouch/perception/__init__.pyc",
+      "bytes": 172,
+      "sha256": "4483b4cbc4a031e7f935c2a895c40488c107366897bfcb7268e8d45bd97971b2"
+    },
+    {
+      "path": "seetouch/perception/screen.pyc",
+      "bytes": 4608,
+      "sha256": "33e0264dc5669d351c4ef5b3f98e9ee9976636e0af759b159b75a1ea477bcb9c"
+    },
+    {
+      "path": "seetouch/reasoning/__init__.pyc",
+      "bytes": 514,
+      "sha256": "f4edc14cf21e51f12c7b99365d48a15977a2993d07cde8b84940b9c289a8c8af"
+    },
+    {
+      "path": "seetouch/reasoning/base.pyc",
+      "bytes": 1778,
+      "sha256": "e180e829f657a321c65d74fb9618c64ee227edb83f6df971080b866812fb9d19"
+    },
+    {
+      "path": "seetouch/reasoning/doubao.pyc",
+      "bytes": 11460,
+      "sha256": "7aa7803d3e3cc6dec9ec176b2357e5494f677aaa3c92fd4ca2300340600a722f"
+    },
+    {
+      "path": "seetouch/reasoning/factory.pyc",
+      "bytes": 893,
+      "sha256": "70c7263dc0fe63f97710f8230e079ae05315d4cf5015babbd9ca4e7e763ac092"
+    },
+    {
+      "path": "seetouch/reasoning/gemini.pyc",
+      "bytes": 8030,
+      "sha256": "8db7b45aac5b3f7b97b6c8add4b230b7977fd4c88c182783c1175ed01b076b64"
+    },
+    {
+      "path": "seetouch/reasoning/openai.pyc",
+      "bytes": 12367,
+      "sha256": "216f1334b28b04758570a440c52ccc0cd5c5e5e39e17f54c46fb0cdc0cf8f4f7"
+    },
+    {
+      "path": "seetouch/reasoning/parser.pyc",
+      "bytes": 13558,
+      "sha256": "a30a17b5323e3df35775a73b801e893150abe0ece9a2881121af16abc8896fa8"
+    },
+    {
+      "path": "seetouch/reasoning/prompts.pyc",
+      "bytes": 22467,
+      "sha256": "77b050e5dbb8b24f073045ff0cae707587f4a0f332ef0f457e90ab15a6db4ab6"
+    },
+    {
+      "path": "seetouch/reasoning/responses_transport.pyc",
+      "bytes": 3130,
+      "sha256": "e3704bd5f0914a613d1c3cc6b97150c073e80862a44820d4a0487aacfef44372"
+    },
+    {
+      "path": "seetouch/safety/__init__.pyc",
+      "bytes": 163,
+      "sha256": "f2f72bfddec0cb8fd1630d7bb06242bc02cee4190cac9a1fe2e02557236f22b2"
+    },
+    {
+      "path": "seetouch/safety/action_context.pyc",
+      "bytes": 15024,
+      "sha256": "a7a2013f49d184be8119c76db5cc2af3298d20ba30f7e11cae9e24c330d6cbd3"
+    },
+    {
+      "path": "seetouch/safety/guard.pyc",
+      "bytes": 17469,
+      "sha256": "f38c9918857df81875ab9b793402db947ce3ddcec03fb087ef9eb9b79166948d"
+    },
+    {
+      "path": "seetouch/safety/policy.pyc",
+      "bytes": 6046,
+      "sha256": "30034c69a504e61e41c3d3392cfe9e239f8940a6bbed37d64d4f91a98b7f870a"
+    },
+    {
+      "path": "seetouch/safety/privacy.pyc",
+      "bytes": 17860,
+      "sha256": "47d04423fd7a8bd4dbe72866b69a5e1aa8822a0867dd123ed03092c62e8680e7"
+    },
+    {
+      "path": "seetouch/safety/screen.pyc",
+      "bytes": 4055,
+      "sha256": "e0de97ffbfbd8ff329131eb2a492aa62288ef78b4147cc1136f4210434f718be"
+    },
+    {
+      "path": "seetouch/tests/unit/test_app_launcher.pyc",
+      "bytes": 334,
+      "sha256": "6d09282f185981c72b7ba8cf7fdb397fc8c26a058caa8c0ea91d2ab44b0cb061"
+    }
+  ],
+  "compiled_code_equivalence_test_performed": false,
+  "packaged_python_runtime_cases_performed": false,
+  "scope": "Build/source hashes and member bytes only. No r19 package-case counts are reused for r20."
+}

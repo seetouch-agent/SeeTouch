@@ -1,6 +1,7 @@
 """动作执行结果:结构化状态 + 效果校验 + 反馈给模型。"""
 
 import json
+from unittest.mock import Mock
 
 import pytest
 from PIL import Image
@@ -28,6 +29,8 @@ from seetouch.core.execution import (
 )
 from seetouch.core.runner import Runner
 from seetouch.core.task import Task
+from seetouch.device.android_native.controller import NativeAndroidController
+from seetouch.safety.screen import ScreenCheckRequired
 
 
 class FakeDevice:
@@ -162,6 +165,95 @@ def test_open_result_is_verified():
     assert result.effect == EFFECT_VERIFIED
 
 
+@pytest.mark.parametrize("status,expected_status,expected_dispatch,phrase", [
+    ("completed", "ok", True, ""),
+    ("already_equal", "skipped", False, ""),
+    ("note_body_unsupported", "failed", False, "用户指定正文时"),
+    ("note_title_not_empty", "failed", False, "保留已有内容"),
+    ("note_focus_changed", "failed", False, "重新查看界面"),
+    ("no_focused_input", "failed", False, "点击目标输入框"),
+])
+def test_notally_type_dispatch_receipt(tmp_path, status, expected_status, expected_dispatch, phrase):
+    original = "第1条：NVIDIA ‘英伟达’？！"
+    native = NativeAndroidController.__new__(NativeAndroidController)
+    native._b = bridge = Mock()
+    bridge.screenSafety.return_value = ["clear", ""]
+    bridge.textDispatchStatus.return_value = status
+    device = FakeDevice(app="com.omgodse.notally", focused=original if not phrase else "")
+    device.type_text = native.type_text
+    model = _reasoner([Action(ACTION_TYPE, {"text": original}), Action(ACTION_COMPLETE, {})])
+    task = Task("新建笔记，只在标题栏记录视频标题，不写正文", task_id=status)
+    Runner(device, model, runs_dir=tmp_path, action_settle_seconds=0).run(task)
+    record = _trace(tmp_path, status)[0]
+    result = record["execution"]
+    assert result["status"] == expected_status and result["dispatched"] is expected_dispatch
+    bridge.textDispatchStatus.assert_called_once_with(original)
+    bridge.typeText.assert_not_called()
+    assert "dispatch_result_unknown" not in record["notes"]
+    if phrase:
+        assert result["error_code"] == status and phrase in result["detail"]
+        assert "尚未写入" in result["detail"] and result["effect"] != EFFECT_VERIFIED
+        assert model.histories[1][-1].execution_result["error_code"] == status
+        assert result["detail"] in model.histories[1][-1].notes
+    else:
+        assert result["effect"] == EFFECT_VERIFIED
+
+
+def test_notally_uncertain_write_is_distinct_from_preflight_refusal():
+    native = NativeAndroidController.__new__(NativeAndroidController)
+    native._b = bridge = Mock()
+    bridge.screenSafety.return_value = ["clear", ""]
+    bridge.textDispatchStatus.return_value = "note_write_unverified"
+    with pytest.raises(DeviceError) as error:
+        native.type_text("待核实")
+    assert error.value.code == "text_write_unverified" and error.value.context["dispatched"] is True
+    bridge.textDispatchStatus.assert_called_once_with("待核实")
+    bridge.typeText.assert_not_called()
+
+
+def test_notally_can_replan_the_same_text_into_the_empty_title(tmp_path):
+    original = "英伟达：新一代显卡？！"
+    native = NativeAndroidController.__new__(NativeAndroidController)
+    native._b = bridge = Mock()
+    bridge.screenSafety.return_value = ["clear", ""]
+    device = FakeDevice(app="com.omgodse.notally")
+    written = []
+
+    def text_status(text):
+        if not device.clicks:
+            return "note_body_unsupported"
+        if device.focused == text:
+            return "already_equal"
+        written.append(text)
+        device.focused = text
+        return "completed"
+
+    bridge.textDispatchStatus.side_effect = text_status
+    device.type_text = native.type_text
+    write_title = Action(ACTION_TYPE, {"text": original})
+    model = _reasoner([write_title, Action(ACTION_CLICK, {"point": [400, 100]}),
+                       write_title, write_title, Action(ACTION_COMPLETE, {})])
+    task = Task("只把这段原文存入新笔记的标题栏，不写正文", task_id="same-note-title")
+    run = Runner(device, model, runs_dir=tmp_path, action_settle_seconds=0).run(task)
+    results = [row["execution"] for row in _trace(tmp_path, task.task_id) if row["action_type"] == ACTION_TYPE]
+    assert run.completed and written == [original] and len(device.clicks) == 1
+    assert [r["dispatched"] for r in results] == [False, True, False]
+    assert results[0]["error_code"] == "note_body_unsupported"
+    assert [r["effect"] for r in results[1:]] == [EFFECT_VERIFIED, EFFECT_VERIFIED]
+    assert results[-1]["status"] == "skipped"
+
+
+@pytest.mark.parametrize("screen", ["sensitive", "unknown"])
+def test_notally_field_hint_cannot_override_screen_protection(screen):
+    native = NativeAndroidController.__new__(NativeAndroidController)
+    native._b = bridge = Mock()
+    bridge.screenSafety.return_value = [screen, ""]
+    bridge.textDispatchStatus.return_value = "note_body_unsupported"
+    with pytest.raises(ScreenCheckRequired):
+        native.type_text("测试")
+    bridge.typeText.assert_not_called()
+
+
 def test_unchanged_click_feeds_back_and_trace(tmp_path):
     device = FakeDevice(click_changes=False)
     reasoner = _reasoner([
@@ -197,6 +289,20 @@ def test_changed_click_has_no_unchanged_note(tmp_path):
     assert execution["foreground_before"] == "com.example"
     assert execution["foreground_after"] == "com.example"
     assert not any("界面无变化" in note for note in reasoner.histories[1][-1].notes)
+
+
+def test_no_effect_long_press_on_focused_field_guides_replacement(tmp_path):
+    device = FakeDevice(click_changes=False)
+    device.ui_elements = lambda: [dict(bounds=(0, 0, 1000, 2000), editable=True, focused=True, text="旧词")]
+    reasoner = _reasoner([
+        Action(ACTION_LONG_PRESS, {"point": [500, 500]}),
+        Action(ACTION_TYPE, {"text": "英伟达"}),
+        Action(ACTION_COMPLETE, {}),
+    ])
+    result = Runner(device, reasoner, runs_dir=tmp_path, action_settle_seconds=0).run(
+        Task("搜索英伟达", task_id="replace-search"))
+    assert result.completed and device.focused == "英伟达"
+    assert any("直接 TYPE" in note for note in reasoner.histories[1][-1].notes)
 
 
 def test_type_readback_verifies_input(tmp_path):

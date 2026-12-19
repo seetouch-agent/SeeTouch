@@ -1,0 +1,58 @@
+{
+  "apk_sha256": "9f0d097aabad5481a5a264a621e0933d285f9cc812069b171cd07d3370c3a33f",
+  "source_provenance_and_inner_bytecode": {
+    "seetouch.core.runner": {
+      "source_sha256": "d4069925072fc733990a23f817cf7b9476b9a898a96f6559289036740aa70a85",
+      "payload_member": "seetouch/core/runner.pyc",
+      "payload_sha256": "651b06ded028f05ed618d767d42c07616c07659733047984fc96573141d5ebe1"
+    },
+    "seetouch.safety.action_context": {
+      "source_sha256": "ac823c70aa33acce67e716e1628db370f6aec64abc42cd16e929154a25e157ae",
+      "payload_member": "seetouch/safety/action_context.pyc",
+      "payload_sha256": "fbed8a5dd2d30cc4a4f4033f36278784a3b8c4947aae3f870dba8692d824f0b2"
+    },
+    "seetouch.safety.screen": {
+      "source_sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f",
+      "payload_member": "seetouch/safety/screen.pyc",
+      "payload_sha256": "ea7e772a094c1ae3fb97a69cbec19caf9808327f65ea17067771f3ce7985635f"
+    },
+    "seetouch.reasoning.prompts": {
+      "source_sha256": "5dde61d08ef65ce33a745ea4e0581cd8fe8f98a92c777623ee33b99e052e7ba4",
+      "payload_member": "seetouch/reasoning/prompts.pyc",
+      "payload_sha256": "f29870e2b30aa4fa6639e814911dcf801a0b5ab33a0cb45ba294a4c425d4f8c6"
+    },
+    "seetouch.harness.context": {
+      "source_sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4",
+      "payload_member": "seetouch/harness/context.pyc",
+      "payload_sha256": "a6a925fa38b7ef795c3862314ba218e40a78a27261b940f4274046acf3ce1b9b"
+    },
+    "seetouchapp.task_entry": {
+      "source_sha256": "678c179927d6082e80094382624eacd5117a1329450305b9299c945ff9a26168",
+      "payload_member": "seetouchapp/task_entry.pyc",
+      "payload_sha256": "454f5b975ee4899137aa5313d71a31667a309612cd839163b55050c5189e97be"
+    }
+  },
+  "native_factory_prompt_cases_passed": [
+    "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+    "打开哔哩哔哩，把第一个视频作为视频卡片分享给微信文件传输助手"
+  ],
+  "packaged_python_cases": {
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_final_post_action_read_refusal_preserves_dispatch_and_requests_takeover": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[audience-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[recipient-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[send_button-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[viewer_clickable-False]": "passed",
+    "tests/unit/test_context_compression.py::test_transcribed_title_survives_summary_parsing_and_history_compaction": "passed"
+  },
+  "device_or_network_used": false
+}

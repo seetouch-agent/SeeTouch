@@ -35,6 +35,7 @@ _LINE_RE = re.compile(
     r'(?:hint="(?P<hint>.*?)" )?'
     r'class="(?P<klass>.*?)" center=\[(?P<cx>-?\d+),(?P<cy>-?\d+)\] '
     r'bounds=\[(?P<x1>-?\d+),(?P<y1>-?\d+),(?P<x2>-?\d+),(?P<y2>-?\d+)\] '
+    r'(?:hint="[^"]*" )?'
     r"flags=(?P<flags>.*)$"
 )
 
@@ -127,6 +128,25 @@ def _clickable_nodes(nodes: list[UiNode]) -> list[UiNode]:
         seen.add(key)
         out.append(node)
     return out
+
+
+def splash_countdown_seconds(ui_context: str, package: str | None) -> int | None:
+    """Bilibili's launch overlay covers a live, already actionable home page."""
+    if package != "tv.danmaku.bili" or 'id="count_down"' not in ui_context:
+        return None
+    nodes = parse_ui_nodes(ui_context)
+    skip = next((n for n in nodes if n.node_id == "count_down" and n.clickable
+                 and n.klass.rsplit(".", 1)[-1] == "TextView"), None)
+    if skip is None:
+        return None
+    timer = re.fullmatch(r"跳过\s*([0-9]{1,2})\s*(?:秒|s)?", skip.label)
+    if timer is None:
+        return None
+    left, top, right, bottom = skip.bounds
+    overlay = any(n.node_id == "splash_layout" and n.clickable
+                  and n.bounds[0] <= left < right <= n.bounds[2]
+                  and n.bounds[1] <= top < bottom <= n.bounds[3] for n in nodes)
+    return int(timer.group(1)) if overlay else None
 
 
 def _pick(nodes: list[UiNode], labels: tuple[str, ...]) -> UiNode | None:

@@ -1,0 +1,77 @@
+{
+  "archive": "raw-json-bytes.zip",
+  "archive_sha256": "33c33d6d77687a7e55e09eca8b908eb0ca7195a83bc80f33c3c46b98545f881b",
+  "members": [
+    {
+      "path": "actual-failures/notification-shade-observation/binding.json",
+      "bytes": 912,
+      "sha256": "9de69eff559d25a61a9a0c546c9c45dd28f0651971a54360f5e0228872832bd3"
+    },
+    {
+      "path": "actual-failures/notification-shade-observation/emulator.json",
+      "bytes": 772,
+      "sha256": "d1344def021f847e2ae161878bbcd265a79771a9dc55fd10edd0af5c75c17d06"
+    },
+    {
+      "path": "actual-failures/notification-shade-observation/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a"
+    },
+    {
+      "path": "actual-failures/notification-test-only/binding.json",
+      "bytes": 1210,
+      "sha256": "eec42d235cd44e701b623b4fca876c1a3916fab495fc7d9279f2ef0528d0bfd6"
+    },
+    {
+      "path": "actual-failures/notification-test-only/emulator.json",
+      "bytes": 772,
+      "sha256": "d1344def021f847e2ae161878bbcd265a79771a9dc55fd10edd0af5c75c17d06"
+    },
+    {
+      "path": "actual-failures/notification-test-only/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a"
+    },
+    {
+      "path": "build-only/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "8c511c62c8f39c28cfe19e3e1d4a2b7f66a496e281273dea13518fff02ffe31b"
+    },
+    {
+      "path": "build-only/build-run.json",
+      "bytes": 467,
+      "sha256": "fb2ce35f415a47bd1229e2a4b7aa318bc05703e1908118fdafe2f5b93fa9b7b5"
+    },
+    {
+      "path": "build-only/verification.json",
+      "bytes": 775,
+      "sha256": "96d2bacee7c5b834f87f3c80481dffdb94fd0c219c5871e2dbd63f180feedb1a"
+    },
+    {
+      "path": "initial-awaiting-execution/capture-manifest.json",
+      "bytes": 3595,
+      "sha256": "365fcd8d8cc5cd06ab9e975dab6e5829f0315d26ee9ccb7bcd4ae222a2391053"
+    },
+    {
+      "path": "initial-awaiting-execution/execution-status.json",
+      "bytes": 404,
+      "sha256": "ce9feabe0d879c68040df133775bcf13d0ef45c5abfc7f7aee8b09922b823856"
+    },
+    {
+      "path": "initial-awaiting-execution/package-source-binding.json",
+      "bytes": 972,
+      "sha256": "2d6eb8c0f98e18413273162ae77fb26c73877af465c71c67347c3c0bee7c1d43"
+    },
+    {
+      "path": "main-app/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "db9aa82be402bc7c3c32b539f12b92cb971421141741bcc3fe4a28145eb90747"
+    },
+    {
+      "path": "main-app/verification.json",
+      "bytes": 892,
+      "sha256": "6837ee4a48dca9a9cefcbf1348c49b1d7ef7f2cb9e110a510170d88a2bba79a5"
+    }
+  ],
+  "bytes_preserved": true
+}

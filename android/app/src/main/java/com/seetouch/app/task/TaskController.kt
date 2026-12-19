@@ -202,6 +202,18 @@ object TaskController {
         finishResult("{}")
     }
 
+    internal fun scanRevision(): Long = synchronized(control) { control.revision }
+
+    internal fun stopFromNotification(generation: Long, confirmationId: Long) = synchronized(control) {
+        if (notificationActionIsCurrent(_state.value, generation, confirmationId)) stop()
+    }
+
+    internal fun takeoverFromScan(reason: String, generation: Long, revision: Long) = synchronized(control) {
+        val state = _state.value
+        if (state.taskGeneration == generation && control.revision == revision &&
+            control.mode == TaskStatus.RUNNING && state.pendingConfirmation == null) requestTakeover(reason)
+    }
+
     fun requestTakeover(reason: String = "用户选择我来操作") = synchronized(control) {
         if (!control.active || control.mode == TaskStatus.STOPPED || control.mode == TaskStatus.TAKEOVER ||
             (control.mode == TaskStatus.PAUSED && _state.value.recoveryCategory.isNotBlank()))
@@ -234,11 +246,13 @@ object TaskController {
         }
     }
 
-    fun respondToConfirmation(approved: Boolean, id: Long) = synchronized(control) {
+    fun respondToConfirmation(approved: Boolean, id: Long): Unit = synchronized(control) {
         val pending = _state.value.pendingConfirmation ?: return@synchronized
         if (!ConfirmationPolicy.accepts(id, pending.id, control.mode == TaskStatus.RUNNING)) return@synchronized
-        confirmGate?.respond(approved)
+        val gate = confirmGate ?: return@synchronized
+        // Publish the dismiss state before the worker leaves its confirmation wait.
         _state.update { it.copy(pendingConfirmation = null) }
+        gate.respond(approved)
     }
 
     fun resetIfFinished() { if (!running.get()) _state.value = TaskUiState() }

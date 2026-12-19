@@ -1,0 +1,27 @@
+{
+  "command": [
+    "${PYTHON}",
+    "-B",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-c",
+    "${EVIDENCE_ROOT}/initial-attempt\\pytest.ini",
+    "--rootdir",
+    "${EVIDENCE_ROOT}/initial-attempt",
+    "--basetemp",
+    "${EVIDENCE_ROOT}/initial-attempt\\tmp\\pytest",
+    "-q",
+    "-s",
+    "${EVIDENCE_ROOT}/initial-attempt\\test_identity_counterexample.py"
+  ],
+  "cwd": "${EVIDENCE_ROOT}/initial-attempt",
+  "started_at_utc": "2026-12-09T13:59:11.882038+00:00",
+  "finished_at_utc": "2026-12-09T13:59:13.515198+00:00",
+  "exit_code": 1,
+  "stdout": "pytest.stdout.txt",
+  "no_device_or_network": true,
+  "pytest_cache_disabled": true,
+  "bytecode_disabled": true
+}

@@ -1,0 +1,85 @@
+{
+  "task_id": "task_1796821124_4360bf",
+  "issue": 112,
+  "application_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "record_type": "Frozen completed real task with content acceptance failure; existing original images, receipts and post-task checks; no rerun",
+  "status": "completed_but_wrong_source_content_selected",
+  "overall_content_acceptance_passed": false,
+  "checkpoint_status": "COMPLETED",
+  "summary_status": "COMPLETED",
+  "steps": 13,
+  "http_200": 12,
+  "history_saved": true,
+  "first_action": "OPEN",
+  "cold_before_recorded": true,
+  "cold_before_scope": "cold-bili-before.json records cold_before=true, not an independently captured process listing in this dossier",
+  "takeover_events": 0,
+  "pause_events": 0,
+  "confirmation_invalidated_events": 0,
+  "normal_approvals": [
+    {
+      "step": 1,
+      "target_package": "tv.danmaku.bili",
+      "approved": true
+    },
+    {
+      "step": 7,
+      "target_package": "com.omgodse.notally",
+      "approved": true
+    }
+  ],
+  "source_selection": {
+    "trace_step": 7,
+    "model_input_frame": "step_007.png",
+    "model_input_sha256": "31c7b433e53888f811993ed9d4199efe6690f58db33f53da8fa8971497fa4999",
+    "selected_title": "《无限大》游戏内容介绍",
+    "selected_title_characters": 11,
+    "selected_title_sha256": "12581ab3febde1845d78a0a6709bec1860838731818ec2803fc587bc77140fc5",
+    "model_claim": "当前在哔哩哔哩的“英伟达”综合搜索结果页。顶部是官方账号卡片，已跳过；下方第一条独立视频标题为《无限大》游戏内容介绍，完整显示无省略。待发原文：《无限大》游戏内容介绍",
+    "visual_observation": "The selected title is in the first horizontal video tile inside the 英伟达GeForce account card, not an independent result row. The actual model input image was inspected.",
+    "failure_confirmed_by_current_frame": true,
+    "not_inferred_from_older_runs": true,
+    "expected_correct_independent_title": null,
+    "expected_title_status": "not established; not required to prove that the chosen account-card tile violates the instruction",
+    "source_title_recheck": {
+      "file": "source-titles.json",
+      "candidate": "这台 H3C，接近理想的3D打印机了",
+      "candidate_is_expected_answer": false,
+      "scope": "Existing extractor returns the H3C promotion row. Raw node/pixel-equality fields are retained but do not establish correct row classification or the required answer."
+    },
+    "complete_original_step7_ui_tree_included": false,
+    "post_task_structure": {
+      "file": "bili-result-structure.json",
+      "scope": "Sample parent_index/row_roots from the same retained results activity reopened after completion; selected bounds reported unchanged. Not a full original step7 tree."
+    },
+    "existing_mismatch_receipt": {
+      "file": "semantic-mismatch.json",
+      "scope": "The original mismatch receipt labels the H3C candidate expected_video. This stage preserves that label as source data, while only accepting the directly established account-card selection failure."
+    }
+  },
+  "post_task_note_observation": {
+    "before_count": 4,
+    "after_count": 5,
+    "stable_samples": 2,
+    "counts_are_acceptance_window_history_not_current_state": true,
+    "cold_note_launch_state": "COLD",
+    "cold_detail_image": "cold-wrong-title.png",
+    "image_visually_shows_selected_wrong_title": true,
+    "formal_correct_title_exact_equal_acceptance": false,
+    "body_scope": "The cold-detail image shows the empty body hint; no body input capability is accepted.",
+    "terminal_overlay_image": "notes-after-cold.png",
+    "terminal_overlay_scope": "Intentional task-complete card after the task, not proof of a stale confirmation heads-up or repeated takeover."
+  },
+  "operator_boundary": "Normal Bilibili and Notally approvals are recorded. A pre-task return from the earlier supplement and a post-task terminal overlay close are recorded separately; no unexpected takeover recovery is present in this receipt.",
+  "cleanup": {
+    "status_and_time_independently_verified": false,
+    "current_note_count_claim": false
+  },
+  "acceptance_boundary": {
+    "second_complete_cross_app_scenario_passed": false,
+    "whole_package_passed": false,
+    "notification_device_matrix_accepted": false,
+    "issue108_text_preservation_new_issue": false,
+    "scope": "Issue 112 tracks source-card selection. Literal text persistence and issue 108 are distinct; finishing the flow and saving the wrong title do not satisfy the task."
+  }
+}

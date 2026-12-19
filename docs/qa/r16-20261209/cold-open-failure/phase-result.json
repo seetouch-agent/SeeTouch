@@ -1,0 +1,63 @@
+{
+  "task_id": "task_1796819805_0291a9",
+  "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "api": 34,
+  "status": "cold_open_failure_reproduced_then_manually_stopped",
+  "cold_before_process_absent": true,
+  "first_action": "OPEN",
+  "approved": true,
+  "home_window_same": true,
+  "component_same": true,
+  "dispatch_accepted": true,
+  "execution_success": true,
+  "effect": "not_checked",
+  "takeover_count": 1,
+  "recorded_steps": 1,
+  "http_200": 1,
+  "device_log": {
+    "start": "2026-12-09T12:37:17.410Z",
+    "displayed": "2026-12-09T12:37:19.384Z",
+    "displayed_elapsed_ms": 1974,
+    "scan_end": "2026-12-09T12:37:25.410Z",
+    "scan_first": "no_root",
+    "scan_final": "unknown",
+    "scan_final_cause": "missing_child",
+    "scan_window_id": 544,
+    "scan_elapsed_ms": 7498,
+    "source": "takeover-log.json",
+    "scope": "selected recorded log lines, not a complete system trace"
+  },
+  "takeover_frame": {
+    "file": "takeover.png",
+    "sha256": "38b67637cb9a009a32d5d5928a8eeb92065c4fda96337dab2f3bfe5b4e2db297",
+    "source_modified_at_utc": "2026-12-09T12:38:59.358599+00:00",
+    "captured_before_manual_stop": true,
+    "independent_copy": "observer-frame-and-stopped/takeover.png"
+  },
+  "early_state": {
+    "receipt": "reproduced-receipt.json",
+    "checkpoint": "TAKEOVER",
+    "summary_empty": true,
+    "independent_capture": "observer-takeover/capture-manifest.json"
+  },
+  "manual_stop": {
+    "time_utc": "2026-12-09T12:39:23Z",
+    "action": "end_reproduced_probe"
+  },
+  "final_state": {
+    "summary": "STOPPED",
+    "checkpoint": "STOPPED",
+    "terminal_reason": "user_stopped",
+    "history": "saved"
+  },
+  "independent_primary_task": {
+    "task_id": "task_1796818712_0c0fcd",
+    "first_action": "CLICK",
+    "status": "COMPLETED",
+    "steps": 12,
+    "artifact": "context/primary-click-task-receipt.json",
+    "cold_OPEN_pass_inferred": false
+  },
+  "whole_apk_accepted": false,
+  "native_device_regression_result": "not included or inferred in this stage"
+}

@@ -1,0 +1,24 @@
+{
+  "record_type": "Existing completed build JVM XML inspected; not rerun",
+  "cases": [
+    {
+      "name": "foreignExcursionSecondDetailOrReusedWindowAreVisible",
+      "class": "com.seetouch.app.device.BiliWindowTrailTest",
+      "passed": true,
+      "original_xml_sha256": "173f813dc70bc3b504b7ac5d11612fa51a65cc4178263ac32f01d1d8ae8e71f1"
+    },
+    {
+      "name": "listThenOneDetailDuplicatesAreOneTransition",
+      "class": "com.seetouch.app.device.BiliWindowTrailTest",
+      "passed": true,
+      "original_xml_sha256": "173f813dc70bc3b504b7ac5d11612fa51a65cc4178263ac32f01d1d8ae8e71f1"
+    },
+    {
+      "name": "pausedOrRestartedScopeCannotMatchAnEarlierClick",
+      "class": "com.seetouch.app.device.BiliWindowTrailTest",
+      "passed": true,
+      "original_xml_sha256": "173f813dc70bc3b504b7ac5d11612fa51a65cc4178263ac32f01d1d8ae8e71f1"
+    }
+  ],
+  "scope": "Pure window-trail unit cases in this already-running build; not device/Activity event delivery validation."
+}

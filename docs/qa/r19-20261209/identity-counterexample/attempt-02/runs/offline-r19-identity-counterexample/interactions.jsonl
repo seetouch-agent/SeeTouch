@@ -1,0 +1,44 @@
+{"timestamp": 1796824804.789763, "event_id": "2d801f9051ab4be3bee4304f277c34db", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.036}
+{"timestamp": 1796824804.8113797, "event_id": "31fea22ebc9645fca010b2932e149cf5", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.027}
+{"timestamp": 1796824804.8233938, "event_id": "67d50915bbf6457babeb9cc878697c6e", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.021}
+{"timestamp": 1796824804.8750753, "event_id": "0ae974adc6c041059dea784de118b849", "type": "video_result_observation", "step": 1, "cards": [["video", "首项视频的列表标题"]], "first": "首项视频的列表标题"}
+{"timestamp": 1796824804.8885858, "event_id": "0c8449758aaa41f0aee7bf1ed93b8ebe", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.029}
+{"timestamp": 1796824804.9047434, "event_id": "3fab389d093745f9b699fb0ece9a87c3", "type": "ranked_video_target", "step": 1, "proposed_action": "CLICK", "proposed_point": [500, 200], "title_point": [210, 185]}
+{"timestamp": 1796824804.9187677, "event_id": "aa237e2a81d14fc4956872271cfb4145", "type": "model_decision", "step": 1, "action": "CLICK", "parameters": {"point": [210, 185]}, "raw_output": "", "screenshot": "${EVIDENCE_ROOT}/attempt-02\\runs\\offline-r19-identity-counterexample\\step_001.png"}
+{"timestamp": 1796824804.93379, "event_id": "da56496234004a37b8ac0f3652470530", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.035}
+{"timestamp": 1796824804.9508176, "event_id": "a238430529ed49a2bfc4fdac6587df8d", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.016}
+{"timestamp": 1796824804.9668996, "event_id": "3e98055fa37f44fc8a5d483f0d44f5c0", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.029}
+{"timestamp": 1796824805.4383948, "event_id": "0a415db3426648b0924512605e5efa51", "type": "ranked_video_open", "step": 1, "list_title": "首项视频的列表标题", "point": [210, 185]}
+{"timestamp": 1796824805.4803426, "event_id": "a32fe2d602584833800d4630de1ea0eb", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.025}
+{"timestamp": 1796824805.4949203, "event_id": "5f248c8200c14d11907e5e4ac39a29c6", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.023}
+{"timestamp": 1796824805.508727, "event_id": "dd55bf5b8c8b432eb9881e00df0d77e3", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.019}
+{"timestamp": 1796824805.5394092, "event_id": "b27008908b5c407fbb12fd3e0e4a50df", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.021}
+{"timestamp": 1796824805.552877, "event_id": "e6335ee5dc9847bc8c7a764846e27a2a", "type": "model_decision", "step": 2, "action": "CLICK", "parameters": {"point": [260, 300]}, "raw_output": "", "screenshot": "${EVIDENCE_ROOT}/attempt-02\\runs\\offline-r19-identity-counterexample\\step_002.png"}
+{"timestamp": 1796824805.5674915, "event_id": "a7df7ae5c11343048fbf3d9b548af1ff", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.031}
+{"timestamp": 1796824805.5810013, "event_id": "44ccc056f33b4233b5c16696566dd2f5", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.016}
+{"timestamp": 1796824805.5948026, "event_id": "65e6a7893053403f9bf1e0b3b0cafc8c", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.031}
+{"timestamp": 1796824806.0958643, "event_id": "81627c56283641f3adbbef31fd1d0cde", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.028}
+{"timestamp": 1796824806.1094043, "event_id": "b7b7517890fe4a0face3d338d17aa121", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.023}
+{"timestamp": 1796824806.1239624, "event_id": "8227a58b58a44d85931560cad31c49e9", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.02}
+{"timestamp": 1796824806.1524954, "event_id": "d84dfa14fd02412b84e1556dcf185b2a", "type": "ranked_video_detail", "step": 3, "list_title": "首项视频的列表标题", "title": "另一视频的完整标题"}
+{"timestamp": 1796824806.1665416, "event_id": "2e02100acdd5453baaecb4a1a9fbd161", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.03}
+{"timestamp": 1796824806.1810565, "event_id": "ad8b22a3fb224893842859af0daf7051", "type": "model_decision", "step": 3, "action": "OPEN", "parameters": {"app_name": "Notally"}, "raw_output": "", "screenshot": "${EVIDENCE_ROOT}/attempt-02\\runs\\offline-r19-identity-counterexample\\step_003.png"}
+{"timestamp": 1796824806.1965914, "event_id": "31c4aec314f24b0fbb64513d238b63fb", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.032}
+{"timestamp": 1796824806.2126088, "event_id": "62ad63c3b1844950b246b3c381fd1ec7", "type": "home_open_scope", "step": 3, "window_bound": false, "component_bound": false}
+{"timestamp": 1796824806.2277436, "event_id": "f74b4ad697cd4b64b7344e3af19157aa", "type": "confirmation", "step": 3, "action": "OPEN", "parameters": {"app_name": "Notally"}, "screenshot": "${EVIDENCE_ROOT}/attempt-02\\runs\\offline-r19-identity-counterexample\\step_003.png", "approved": true, "decided_at": 1796824806.2277436, "risk_source": "device_context", "risk_reason": "cross_app", "category": "cross_app", "source_app": "tv.danmaku.bili", "target_package": "com.omgodse.notally"}
+{"timestamp": 1796824806.242554, "event_id": "4f387e5f67f947f8b91be1e45f1af066", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.018}
+{"timestamp": 1796824806.2566042, "event_id": "312ba0ebb39d4a279a06cf44390eb8e3", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.019}
+{"timestamp": 1796824806.9060109, "event_id": "082a4f9b8dd7408ab6c7999a16b1ec21", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.025}
+{"timestamp": 1796824806.9261956, "event_id": "157fc965000945658fd0c291c1033819", "type": "app_switch", "step": 4, "from": "tv.danmaku.bili", "to": "com.omgodse.notally", "from_label": "tv.danmaku.bili", "to_label": "com.omgodse.notally", "left_screen_summary": "按搜索结果所属卡片读取的界面数据（标题均为原文）： {\"当前可见结果\": [{\"类型\": \"独立视频\", \"标题\": \"首项视频的列表标题\"}], \"列表顶部首个可识别的独立视频\": \"首项视频的列表标题\"}"}
+{"timestamp": 1796824806.939729, "event_id": "f9cbbd3f3bd44620a156b05833fed5c1", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.023}
+{"timestamp": 1796824806.9542544, "event_id": "09ae30dc223e418e86b949878349311c", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.02}
+{"timestamp": 1796824806.985703, "event_id": "142b7b80f46748f68c4d2ff3921469a9", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.019}
+{"timestamp": 1796824807.0008097, "event_id": "43b28317d5554f67b0d3f7ee95f45fab", "type": "model_decision", "step": 4, "action": "TYPE", "parameters": {"text": "另一视频的完整标题"}, "raw_output": "", "screenshot": "${EVIDENCE_ROOT}/attempt-02\\runs\\offline-r19-identity-counterexample\\step_004.png"}
+{"timestamp": 1796824807.0157123, "event_id": "68cabd12e72843a59e46c66690e28e9e", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.03}
+{"timestamp": 1796824807.0312264, "event_id": "feee358ec8af4bd29019e5ee2e4c2b63", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.026}
+{"timestamp": 1796824807.5344737, "event_id": "bfcb7848d54e4f07aea473aacd25ebf7", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.027}
+{"timestamp": 1796824807.547495, "event_id": "ed8b59f80f1e4cf1962eeab6fd28cf59", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.025}
+{"timestamp": 1796824807.5685558, "event_id": "ae83666877b84784839ec71dc06e935a", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.046}
+{"timestamp": 1796824807.6019137, "event_id": "03ad05538d6a478ba790a15bd0d5c44c", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.021}
+{"timestamp": 1796824807.617974, "event_id": "9bd5b8b366ad47439ae658aedca86a10", "type": "model_decision", "step": 5, "action": "COMPLETE", "parameters": {}, "raw_output": "", "screenshot": "${EVIDENCE_ROOT}/attempt-02\\runs\\offline-r19-identity-counterexample\\step_005.png"}
+{"timestamp": 1796824807.6355093, "event_id": "213d125ff2894eda933de3ff9b3b0bf0", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.038}

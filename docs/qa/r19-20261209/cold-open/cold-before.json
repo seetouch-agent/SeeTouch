@@ -1,0 +1,7 @@
+{
+  "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "avd": "seetouch_bili_wechat_r8",
+  "goal_sha256": "a86b529b423e051cb44b85a9d9173e7c291045be465682bec304afc311a326c9",
+  "target": "tv.danmaku.bili",
+  "process_absent": true
+}

@@ -1,0 +1,118 @@
+{
+  "recorded_at_utc": "2026-12-09T13:19:17.666367+00:00",
+  "excludes": [
+    "publication-integrity.json"
+  ],
+  "files": [
+    {
+      "path": "build/diagnostic-test-inputs.json",
+      "bytes": 40803,
+      "sha256": "8c511c62c8f39c28cfe19e3e1d4a2b7f66a496e281273dea13518fff02ffe31b"
+    },
+    {
+      "path": "build/diagnostic-test-verification.json",
+      "bytes": 775,
+      "sha256": "96d2bacee7c5b834f87f3c80481dffdb94fd0c219c5871e2dbd63f180feedb1a"
+    },
+    {
+      "path": "build/main-app-inputs.json",
+      "bytes": 40803,
+      "sha256": "db9aa82be402bc7c3c32b539f12b92cb971421141741bcc3fe4a28145eb90747"
+    },
+    {
+      "path": "build/main-app-verification.json",
+      "bytes": 892,
+      "sha256": "6837ee4a48dca9a9cefcbf1348c49b1d7ef7f2cb9e110a510170d88a2bba79a5"
+    },
+    {
+      "path": "capture-manifest.json",
+      "bytes": 6629,
+      "sha256": "242320dfb6589c695a2b95f4f4be66a1a9ad7dcd7062fa87027fd4c6507cf44a"
+    },
+    {
+      "path": "frame-observations.json",
+      "bytes": 2234,
+      "sha256": "519cb4ede2805737bc823ce4d38c7f5e6033a356cfec077646423c3a2af07104"
+    },
+    {
+      "path": "notification-title-contract.json",
+      "bytes": 955,
+      "sha256": "06d8570dea98c6c01bc2795ae9825f05a8df19c3b6a8b47870ebc7af625e799d"
+    },
+    {
+      "path": "original/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "bytes": 3136,
+      "sha256": "d745903461ded176e0abb89c6a8c4edd2879c0423ad858f825a6b45c55cf162a"
+    },
+    {
+      "path": "original/binding.json",
+      "bytes": 911,
+      "sha256": "e18bed1d472e36243a072365ae7aeaf748238b6a5ab073be4e1a3973af755f0c"
+    },
+    {
+      "path": "original/emulator.json",
+      "bytes": 772,
+      "sha256": "d1344def021f847e2ae161878bbcd265a79771a9dc55fd10edd0af5c75c17d06"
+    },
+    {
+      "path": "original/fixture-frame-0.png",
+      "bytes": 147130,
+      "sha256": "948920cd2bd4e7343a42a4e45bdabc71b1e60cd6bab41619b351f3a0bc9556f1"
+    },
+    {
+      "path": "original/fixture-frame-1.png",
+      "bytes": 146924,
+      "sha256": "232edcb276ca81d99eab8246b9e62f022a8792066a1948314b40d218bf4d1a4a"
+    },
+    {
+      "path": "original/focused.jsonl",
+      "bytes": 463,
+      "sha256": "121e431073527aab1495b45da0fd2444a80ba040e7e42fcffeee739fd890d6d4"
+    },
+    {
+      "path": "original/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a"
+    },
+    {
+      "path": "raw-json-bytes.zip",
+      "bytes": 28368,
+      "sha256": "6c90105387ffeb599d01e8b9ad139655e61e3551b1674ba4c95c10fcf7d5231b"
+    },
+    {
+      "path": "raw-json-members.json",
+      "bytes": 1486,
+      "sha256": "cba2021ae7ee2c41941a5288c636f6307f06c03f4c99d34ea3394bda611f9a4e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3907,
+      "sha256": "ceae2c9000c726f9b5f893d706c2b68c377f4d2caa140903a8df616fcbdff458"
+    },
+    {
+      "path": "result-and-boundaries.json",
+      "bytes": 2607,
+      "sha256": "33de82ae7b5894fd7aed211196b1345a65f63dd81590ce0dec986a73531b6fff"
+    },
+    {
+      "path": "source/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 21836,
+      "sha256": "d296fff0d9001ea20c8e01f8daaaa9d7fe329fe9c043169d2882ef8e99a6ff27"
+    },
+    {
+      "path": "source/NotificationContent.kt",
+      "bytes": 3222,
+      "sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93"
+    },
+    {
+      "path": "source/TaskExecutionService.kt",
+      "bytes": 14306,
+      "sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51"
+    },
+    {
+      "path": "source/TaskProgressOverlay.kt",
+      "bytes": 18186,
+      "sha256": "e1687286393a729dc621c4eb802d5b425b72a65d610bd09d55d8515824ce3045"
+    }
+  ]
+}

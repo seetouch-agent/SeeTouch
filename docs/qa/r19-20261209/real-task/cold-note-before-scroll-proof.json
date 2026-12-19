@@ -1,0 +1,9 @@
+{
+  "task": "task_1796824972_89c348",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "package": "com.omgodse.notally",
+  "apk_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "timestamp": 1796825190.8353133,
+  "launch_state": "COLD",
+  "component": "com.omgodse.notally/.activities.MainActivity"
+}

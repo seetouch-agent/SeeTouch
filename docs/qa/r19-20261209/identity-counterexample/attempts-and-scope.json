@@ -1,0 +1,34 @@
+{
+  "recorded_at_utc": "2026-12-09T14:01:37.018402+00:00",
+  "candidate_version": "unbuilt r19 candidate, runner c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+  "scope": "offline controlled production Runner counterexample, no emulator/model/network",
+  "attempts": [
+    {
+      "path": "initial-attempt",
+      "status": "invalid_fixture_coordinates",
+      "exit_code": 1,
+      "product_counterexample_established": false,
+      "reason": "Fixture incorrectly treated normalized Device.click arguments as pixels and raised at the first click. Raw outputs retained.",
+      "stdout_reading": "gbk strict decoded to UTF-8 for reading; original bytes unchanged"
+    },
+    {
+      "path": "attempt-02",
+      "status": "counterexample_reproduced",
+      "exit_code": 0,
+      "pytest_pass_means": "the defect counterexample assertion is true",
+      "product_contract_satisfied": false,
+      "fixture_only_correction": "Convert normalized Device.click coordinates to pixels for bounds checking."
+    }
+  ],
+  "real_candidate_modules_used": true,
+  "existing_fixture_classes_used": [
+    "CrossAppDevice",
+    "ScriptedReasoner"
+  ],
+  "native_metadata": "simulated inputs using existing test fixture format, not real native encoder output",
+  "candidate_sources_changed_by_this_test": false,
+  "hashes_same_during_successful_execution": true,
+  "outputs_confined_to_this_directory": true,
+  "bytecode_and_pytest_cache_absent": true,
+  "network_and_subprocess_audit_guard_in_test": true
+}

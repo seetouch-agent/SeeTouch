@@ -1,0 +1,21 @@
+{
+  "captured_at_utc": "2026-12-09T11:54:43.463231+00:00",
+  "record_type": "completed native instrumentation outputs frozen without rerun",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "android_api": 34,
+  "tests": 1,
+  "passed": 1,
+  "files": [
+    {
+      "path": "instrument.txt",
+      "sha256": "0cc772a7fe4ccdd33a5877d1139924705abd4627df5025de1ca693e2904d82b4",
+      "bytes": 895
+    },
+    {
+      "path": "result.json",
+      "sha256": "12224737c5fc76eed73a9108ebbff52edec36ded74480ff8282d62b6953cbec5",
+      "bytes": 373
+    }
+  ],
+  "scope": "Regression of the inherited title-field persistence path; not body support or real cross-app card acceptance."
+}

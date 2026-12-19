@@ -1,5 +1,9 @@
 package com.seetouch.app.task
 
+/** A progress control belongs to its task; an action on an approval also belongs to its card. */
+internal fun notificationActionIsCurrent(state: TaskUiState, generation: Long, confirmationId: Long) =
+    generation == state.taskGeneration && (confirmationId == -1L || state.pendingConfirmation?.id == confirmationId)
+
 /** Never derive notification text from screenshots, model summaries, answers or questions. */
 data class NotificationContent(val title: String, val text: String, val important: Boolean) {
     companion object {

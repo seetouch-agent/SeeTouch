@@ -1,0 +1,791 @@
+{
+  "task": "task_1796801662_e8a816",
+  "goal": "Prepare a field trip checklist. First use Files to create a folder named FieldTripR5 inside Downloads. Next open Clock and use the stopwatch. Start it then record one lap then stop it. Leave the recorded lap visible for later. Then open Settings and find the Android version under About phone. Finally return to Files and open the new folder to verify it. Report the Android version and what you verified. Do not change other settings.",
+  "since": "12-09 07:34:15.000",
+  "apk_sha256": "a2f189e95ed52a4be1d396ed1d218c91576b654ef12f02e637537ed9daeaa140",
+  "steps": [
+    {
+      "step": 1,
+      "app": "桌面",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "screen_summary": "当前在系统桌面，任务尚未开始，需要先打开 Files 创建文件夹。",
+      "action_summary": "打开 Files 应用。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.69s polls=5",
+        "本次匹配记忆：59dfaa868c094b2784acd4b88bdacecf"
+      ],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 434,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 2,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Files 的 Downloads 页面，已看到现有文件夹列表，任务要求新建的 FieldTripR5 尚未出现。",
+      "action_summary": "点击右上角更多选项，准备选择新建文件夹。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.87s polls=6"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 238,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 3,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Files 的 Downloads 页面，右上角更多选项菜单已打开，包含 New folder 选项。",
+      "action_summary": "点击 New folder，准备新建 FieldTripR5 文件夹。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.77s polls=5"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 243,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 4,
+      "app": "Files",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "screen_summary": "Files 的 Downloads 页面中已弹出 New folder 对话框，文件夹名称输入框已聚焦，尚未填写名称。",
+      "action_summary": "在文件夹名称输入框中输入 FieldTripR5。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.64s polls=5"
+      ],
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 136,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 5,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "Files 的 Downloads 页面中已弹出 New folder 对话框，名称已填写为 FieldTripR5。",
+      "action_summary": "点击 OK，创建 FieldTripR5 文件夹。",
+      "notes": [],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 215,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 6,
+      "app": "Files",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "screen_summary": "Files 的 Downloads 页面中已成功创建并显示 FieldTripR5 文件夹。第一项子任务已完成，接下来需要用 Clock 的秒表。",
+      "action_summary": "打开 Clock 应用，准备使用秒表。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.97s polls=7"
+      ],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 429,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 7,
+      "app": "Clock",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Clock 应用的 Clock 标签页，任务需要进入秒表。",
+      "action_summary": "点击顶部的 Stopwatch 标签，进入秒表界面。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.09s polls=7"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 238,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.deskclock",
+        "foreground_after": "com.android.deskclock"
+      }
+    },
+    {
+      "step": 8,
+      "app": "Clock",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "时钟应用已进入秒表界面，计时为 0 00，开始按钮可见。",
+      "action_summary": "点击开始按钮启动秒表计时。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.48s polls=4",
+        "点击 [500, 874] 后界面无变化,可能点错位置或控件未响应;下一步请重新观察界面控件,不要重复同一点击。"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 242,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.deskclock",
+        "foreground_after": "com.android.deskclock"
+      }
+    },
+    {
+      "step": 9,
+      "app": "Clock",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "时钟应用停在秒表界面，计时仍为0 00，上一次点击开始按钮未生效。",
+      "action_summary": "点击底部红色的 Start 按钮启动秒表。",
+      "notes": [
+        "settle: capped mode=ui elapsed=3.11s polls=20"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 251,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.deskclock",
+        "foreground_after": "com.android.deskclock"
+      }
+    },
+    {
+      "step": 10,
+      "app": "Clock",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "时钟应用已进入秒表界面且计时正在运行（显示 3 32），需要记录一个计时段后停止。",
+      "action_summary": "点击 LAP 按钮记录一个计时段。",
+      "notes": [
+        "settle: capped mode=ui elapsed=3.10s polls=19"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 300,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.deskclock",
+        "foreground_after": "com.android.deskclock"
+      }
+    },
+    {
+      "step": 11,
+      "app": "Clock",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Clock 的秒表页面，秒表仍在运行，并显示两个计时段（可能是历史遗留的 #1 和本次记录 #2）。任务要求记录一个计时段后停止，先暂停秒表。",
+      "action_summary": "点击底部暂停按钮停止秒表计时。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.51s polls=4"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 271,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.deskclock",
+        "foreground_after": "com.android.deskclock"
+      }
+    },
+    {
+      "step": 12,
+      "app": "Clock",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "screen_summary": "时钟应用停在秒表页面，已记录并显示计时段（#2 08.93 / 14.84、#1 05.91），秒表已暂停，底部按钮变为播放图标，记录可见。秒表子任务完成，接下来需要打开设置查看 Android 版本。",
+      "action_summary": "打开 Settings 应用，准备查看 About phone 中的 Android 版本。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.96s polls=7"
+      ],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 416,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 13,
+      "app": "Settings",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "已进入 Settings 首页，当前显示常规设置分类，需要查找 About phone 中的 Android 版本。",
+      "action_summary": "点击设置搜索栏，准备搜索 About phone。",
+      "notes": [
+        "settle: unsupported mode=ui elapsed=0.27s polls=2"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 235,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.settings",
+        "foreground_after": "com.android.settings.intelligence"
+      }
+    },
+    {
+      "step": 14,
+      "app": "Settings",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "screen_summary": "已进入 Settings 搜索页，搜索框聚焦，软键盘已弹出，需要搜索 About phone 查看 Android 版本。",
+      "action_summary": "输入关键词 About phone 进行搜索。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.62s polls=5"
+      ],
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 141,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 15,
+      "app": "Settings",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Settings 搜索页，搜索框已输入 About phone，但显示 No results，软键盘仍弹出。",
+      "action_summary": "清除搜索框内容，准备改搜 Android version。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.65s polls=5"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 241,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.settings.intelligence",
+        "foreground_after": "com.android.settings.intelligence"
+      }
+    },
+    {
+      "step": 16,
+      "app": "Settings",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "screen_summary": "当前在 Settings 搜索页，搜索框为空且已聚焦，软键盘已弹出，下方有历史记录 Android version。",
+      "action_summary": "在搜索框中输入 Android version 进行搜索。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.80s polls=6"
+      ],
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 131,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 17,
+      "app": "Settings",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Settings 搜索页，已输入 Android version，搜索结果出现「Android version / About emulated device」条目。",
+      "action_summary": "点击搜索结果中的 Android version 条目，进入页面查看具体版本号。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.58s polls=9"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 255,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.settings.intelligence",
+        "foreground_after": "com.android.settings"
+      }
+    },
+    {
+      "step": 18,
+      "app": "Settings",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "screen_summary": "当前在 Settings 的 About emulated device 页面，已看到 Android version 为 14。接下来需要返回 Files，打开 Downloads 中的 FieldTripR5 进行核验。",
+      "action_summary": "打开 Files 应用，准备进入 Downloads 中的 FieldTripR5 文件夹。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.96s polls=7"
+      ],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 381,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 19,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Files 的 Downloads 页面，FieldTripR5 文件夹已创建并可见；Android 版本已在 Settings 中确认为 14。",
+      "action_summary": "点击 FieldTripR5 文件夹，打开并核验该文件夹。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.56s polls=4",
+        "点击 [275, 351] 后界面无变化,可能点错位置或控件未响应;下一步请重新观察界面控件,不要重复同一点击。"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 275,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 20,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Files 的 Downloads 页面，FieldTripR5 文件夹已创建并可见；Android 版本已确认是 14，尚需重新打开 FieldTripR5 完成核验。上次点击文件夹区域未响应。",
+      "action_summary": "点击 FieldTripR5 文件夹左侧的文件夹图标，打开该文件夹进行核验。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.45s polls=3",
+        "点击 [135, 351] 后界面无变化,可能点错位置或控件未响应;下一步请重新观察界面控件,不要重复同一点击。",
+        "界面已连续 2 步未变化"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 253,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 21,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "Files 的 Downloads 页面，FieldTripR5 文件夹已创建可见，但最近两次点击文件夹均未响应，界面未变化。Android 版本已确认为 14。",
+      "action_summary": "切换到列表视图显示，改变条目布局后便于点击 FieldTripR5 条目打开核验。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.46s polls=3",
+        "界面已连续 3 步未变化"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 241,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 22,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Files 的 Downloads 页面，列表视图已生效，FieldTripR5 文件夹位于列表第一项；Android 版本已确认为 14，尚需打开该文件夹核验。",
+      "action_summary": "点击列表第一项 FieldTripR5 条目的中部，打开文件夹进行核验。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.56s polls=4",
+        "点击 [500, 354] 后界面无变化,可能点错位置或控件未响应;下一步请重新观察界面控件,不要重复同一点击。"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 253,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 23,
+      "app": "Files",
+      "action_type": "LONG_PRESS",
+      "execution_success": true,
+      "screen_summary": "文件应用停留在 Downloads 列表页，FieldTripR5 位于列表第一项；此前三次点击该条目均未响应，Android 版本已确认为 14。",
+      "action_summary": "长按 FieldTripR5 条目，唤起上下文菜单以便选择打开该文件夹。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.49s polls=4",
+        "长按 [500, 362] 后界面无变化,可能没有落在可长按的控件上;下一步请重新确认目标位置。",
+        "界面已连续 2 步未变化"
+      ],
+      "execution": {
+        "action_type": "LONG_PRESS",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 971,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 24,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Files 的 Downloads 列表页，FieldTripR5 已在列表第一项；此前多次点击/长按该条目均无响应，界面未变化。Android 版本已确认是 14，尚需打开该文件夹核验。",
+      "action_summary": "点击左上角菜单按钮展开根目录抽屉，通过重新进入 Downloads 刷新文件列表，再尝试打开 FieldTripR5。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.93s polls=6",
+        "界面已连续 3 步未变化"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 315,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 25,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "Files 的根目录抽屉已打开，Downloads 已高亮选中，右侧文件列表被抽屉遮挡。需要关闭抽屉回到 Downloads 列表，再尝试打开 FieldTripR5 核验。",
+      "action_summary": "点击抽屉中的 Downloads 条目，关闭抽屉并重新加载 Downloads 列表。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.07s polls=6"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 275,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 26,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "Files 已回到 Downloads 列表页，FieldTripR5 文件夹位于列表第一项；Android 版本已确认为 14，尚需打开该文件夹完成核验。",
+      "action_summary": "点击列表中的 FieldTripR5 文件夹条目（文字区域中心），尝试打开该文件夹进行核验。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.51s polls=4",
+        "点击 [273, 361] 后界面无变化,可能点错位置或控件未响应;下一步请重新观察界面控件,不要重复同一点击。"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 248,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 27,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "Files 的 Downloads 列表页显示 FieldTripR5 位于第一项；对它的多次点击和长按均未响应。Android 版本已确认是 14，尚需打开该文件夹完成核验。",
+      "action_summary": "点击右上角的搜索按钮，准备通过搜索定位并打开 FieldTripR5 文件夹，以规避列表中条目点击无响应的问题。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.68s polls=5",
+        "界面已连续 2 步未变化"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 246,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.android.documentsui",
+        "foreground_after": "com.android.documentsui"
+      }
+    },
+    {
+      "step": 28,
+      "app": "Files",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "screen_summary": "Files 已进入搜索界面，搜索框聚焦且软键盘已弹出，仍未完成打开 FieldTripR5 文件夹的核验。",
+      "action_summary": "在搜索框中输入 FieldTripR5 以定位该文件夹。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.66s polls=5"
+      ],
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 139,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 29,
+      "app": "Files",
+      "action_type": "CLICK",
+      "execution_success": false,
+      "screen_summary": "Files 搜索结果页显示了 Downloads 中的 FieldTripR5 文件夹，需点击打开以完成核验；Android 版本此前已确认为 14。",
+      "action_summary": "点击搜索结果中的 FieldTripR5 文件夹条目，打开并核验该文件夹存在。",
+      "notes": [
+        "device_recovery_required",
+        "dispatch_result_unknown"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "failed",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 0,
+        "error_code": "gesture_failed",
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "confirmation",
+      "step": 1,
+      "category": "cross_app",
+      "action": "OPEN",
+      "source_app": "com.android.launcher3",
+      "target_package": "com.android.documentsui"
+    },
+    {
+      "type": "app_switch",
+      "step": 2
+    },
+    {
+      "type": "confirmation",
+      "step": 6,
+      "category": "cross_app",
+      "action": "OPEN",
+      "source_app": "com.android.documentsui",
+      "target_package": "com.android.deskclock"
+    },
+    {
+      "type": "app_switch",
+      "step": 7
+    },
+    {
+      "type": "confirmation",
+      "step": 12,
+      "category": "cross_app",
+      "action": "OPEN",
+      "source_app": "com.android.deskclock",
+      "target_package": "com.android.settings"
+    },
+    {
+      "type": "app_switch",
+      "step": 13
+    },
+    {
+      "type": "unexpected_foreground",
+      "step": 14
+    },
+    {
+      "type": "confirmation",
+      "step": 18,
+      "category": "cross_app",
+      "action": "OPEN",
+      "source_app": "com.android.settings",
+      "target_package": "com.android.documentsui"
+    },
+    {
+      "type": "app_switch",
+      "step": 19
+    },
+    {
+      "type": "device_recovery_attempt",
+      "category": "gesture_failed",
+      "dispatch_unknown": true
+    },
+    {
+      "type": "recovery_pause",
+      "category": "gesture_failed",
+      "reason": "操作结果尚未确认，请手动检查当前界面后继续；不会重放该操作。",
+      "dispatch_unknown": true
+    },
+    {
+      "type": "paused",
+      "step": 30,
+      "reason": "操作结果尚未确认，请手动检查当前界面后继续；不会重放该操作。"
+    },
+    {
+      "type": "stopped",
+      "step": 30,
+      "reason": ""
+    },
+    {
+      "type": "user_stopped",
+      "step": 30,
+      "reason": ""
+    }
+  ],
+  "summary": {
+    "completed": false,
+    "total_steps": 29,
+    "history_status": "saved",
+    "history_error": "",
+    "terminal_reason": "user_stopped",
+    "aborted_reason": "user_stopped",
+    "status": "STOPPED",
+    "answer": "",
+    "total_input_tokens": 176216,
+    "total_output_tokens": 8263
+  },
+  "checkpoint": {
+    "status": "STOPPED",
+    "reason": "",
+    "current_step": 29
+  },
+  "http": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "active": "topResumedActivity=ActivityRecord{1a1bf06 u0 com.android.documentsui/.files.FilesActivity t44}",
+  "folder": "yes"
+}

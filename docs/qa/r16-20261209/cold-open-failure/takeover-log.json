@@ -1,0 +1,36 @@
+{
+  "task": "task_1796819805_0291a9",
+  "apk": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "events": [
+    {
+      "timestamp": 1796819837.114,
+      "type": "confirmation",
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili",
+      "reason": null,
+      "approved": true
+    },
+    {
+      "timestamp": 1796819837.4114635,
+      "type": "open_dispatch_accepted",
+      "source_app": null,
+      "target_package": "tv.danmaku.bili",
+      "reason": null,
+      "approved": null
+    },
+    {
+      "timestamp": 1796819845.445,
+      "type": "takeover_start",
+      "source_app": null,
+      "target_package": null,
+      "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。",
+      "approved": null
+    }
+  ],
+  "log": [
+    "12-09 12:37:17.410   546  2914 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 pkg=tv.danmaku.bili cmp=tv.danmaku.bili/.MainActivityV2} with LAUNCH_SINGLE_TOP from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0",
+    "12-09 12:37:17.957   546   546 W AccessibilityManagerService:  wait for adding window timeout: 543",
+    "12-09 12:37:19.384   546   564 I ActivityTaskManager: Displayed tv.danmaku.bili/.MainActivityV2 for user 0: +1s974ms",
+    "12-09 12:37:25.410 23940 23968 I SeeTouchA11y: screen scan first=no_root final=unknown cause=missing_child window=544 ms=7498"
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T14:00:59.021620+00:00",
+  "baseline_snapshot": "dispatch-r18",
+  "published_r18_code_commit": "afee0a45626684c2ee848e9a6875770d93ae83a0",
+  "source_snapshot": "dispatch-r19",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r19",
+    "version_code": "29",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+    "bytes": 118273090,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "bytes": 1672353,
+    "zip_entries": 45
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 249,
+    "apk_provenance_inputs": 194,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 179,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "additional_regression_status": "Actual build/static checks recorded, intermediate full Python result only; known issue113 product contract failure, not deliverable",
+    "known_product_contract_failure": {
+      "kind": "ranked-source identity lost after another detail navigation",
+      "counterexample_reproduced": true,
+      "evidence": "identity-counterexample-summary.json",
+      "candidate_delivery_status": "not_deliverable",
+      "issue": 113,
+      "issue_reference": 113
+    },
+    "source_python_suite": {
+      "passed": 1311,
+      "skipped": 1,
+      "warnings": 1,
+      "pytest_seconds": 308.37,
+      "source_binding": "intermediate candidate; Python edits overlapped execution"
+    },
+    "packaged_controlled_cases": 94,
+    "native_execution_receipt_included": false,
+    "selected_jvm_cases": 14
+  },
+  "changes": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+      "change": "modify",
+      "r18_sha256": "5a993ebd885426f5ca29b76c040788775e7ce45d7cd5d0243b861e99f15dd580",
+      "r19_sha256": "05c7e959b22acccc32db7da72641f0ae32f8f55cad5b8f254162f915284aa4c2",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r18_sha256": "608e1f62079f6fb808e9216aafc7aff70373d461d89daa02657b6dd8c319b0c3",
+      "r19_sha256": "032ad9a90f8f374615d1eb54e3b51363ceebf12bfe7d0c363212fdf3b30f971b",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/BiliResultCardsTest.kt",
+      "change": "modify",
+      "r18_sha256": "465dfd67f201d310ae6f88af14499a05669237065ff1717d6880b5a84b126299",
+      "r19_sha256": "493b5d2a806d074e11ff928b938323dad0be489d6feadfec8549188e34a3fca6",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r18_sha256": "f7bcb6e222c0ed3213bdabb3ccc7ef0426b30b4ec96c86efa98384a960b9fb95",
+      "r19_sha256": "226bf1118fe30d4aa067ee177f0022a55b0806af5df55b2be2308dfbb1018bf0",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "r18_sha256": "a683f344fbb01be39120c23c8456ee6a61f1f459d6c13a538e8ffd65dbc83c56",
+      "r19_sha256": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/harness/nodes.py",
+      "change": "modify",
+      "r18_sha256": "ae74ca332c573116685c39ad5984acb45ea8aab4570396c7d833f3d2e6052f93",
+      "r19_sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/harness/video_results.py",
+      "change": "modify",
+      "r18_sha256": "f27845b1acd818594f969f0f9fdb35ddd14c0942f2076eb800554bd7807ceacb",
+      "r19_sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "tests/unit/test_app_context_runner.py",
+      "change": "modify",
+      "r18_sha256": "c7965ca377ec13e916dbb53f77e091dca9f409f8083b207516a538cc0fa7e0bf",
+      "r19_sha256": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_harness_nodes.py",
+      "change": "modify",
+      "r18_sha256": "6da028e83beeba376d70f576089bbe10766249ad442940aaecc874ca021ecb0f",
+      "r19_sha256": "562c45e5722d78065c0c7042a242c2346fe5dbddeb2f638523a0e09a3064e835",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    }
+  ],
+  "groups": [
+    {
+      "issue": 112,
+      "subject": "Default compact native-tree result classification and verified detail-header metadata",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/test/java/com/seetouch/app/device/BiliResultCardsTest.kt"
+      ]
+    },
+    {
+      "issue": 112,
+      "subject": "Validated detail wire contract, retained ranked-source chain and scoped full-title check",
+      "paths": [
+        "seetouch/harness/nodes.py",
+        "seetouch/harness/video_results.py",
+        "seetouch/core/runner.py",
+        "tests/unit/test_app_context_runner.py",
+        "tests/unit/test_harness_nodes.py"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [],
+  "recommended_commit": "fix(observation): classify compact search trees and retain ranked video detail titles (#112)",
+  "commit_strategy": "The native producer, Python parser/controller and runner consumer implement one interdependent wire contract. Publish these changes together with their tests and explicit coverage inventory; version belongs to the same candidate release.",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "Existing upstream implementation preserved; the original fix is not reattributed."
+  },
+  "real_task_acceptance": "Build and controlled checks do not establish an explicit OPEN probe, a real cross-application task or whole-package acceptance. Issue 110 body input remains unsupported.",
+  "candidate_acceptance": {
+    "status": "known_product_contract_failure",
+    "issue": 113,
+    "delivery_allowed": false,
+    "source_commit_can_record_candidate": true
+  },
+  "published_code_commit": "c3588c3f79c3d5a2e7621bed872b8cf101e3958a",
+  "initial_source_freeze_publication": {
+    "captured_at_utc": "2026-12-09T14:00:59.021620+00:00",
+    "publication_receipt_included": false,
+    "code_commit": null
+  },
+  "publication_metadata_added_at_utc": "2026-12-09T14:06:52.469175+00:00",
+  "test_source_archive": {
+    "path": "r19-test-sources.zip",
+    "members": 130,
+    "sha256": "aa312129a1f5c5fdd7f39dce4202924fe7ec09a6d8a8c86eef15dec3495c6298"
+  },
+  "reviewed_source_delta_archive": {
+    "path": "r19-reviewed-source-delta.zip",
+    "members": 9,
+    "sha256": "65ba057173bfc7e8a8ff1ae7bafad2f063aeb868a955c02e3c93f0d23b724cab"
+  }
+}

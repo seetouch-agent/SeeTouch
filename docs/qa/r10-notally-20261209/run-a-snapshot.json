@@ -1,0 +1,372 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T10:38:03.787636+00:00",
+  "record_type": "terminated_task_snapshot",
+  "environment": {
+    "android_api": 36,
+    "basis": "dedicated API36 test environment reported by the execution record"
+  },
+  "task_id": "task_1796811966_e388e3",
+  "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+  "instruction_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "9f0d097aabad5481a5a264a621e0933d285f9cc812069b171cd07d3370c3a33f",
+  "source_receipt_sha256_at_capture": "52e088486ba21c7fcfbe9b97da2cd00cdcf72976ecf657846ffe4563484fb21d",
+  "source_receipt_bytes": 9677,
+  "source_receipt_last_modified_utc": "2026-12-09T10:29:59.243286+00:00",
+  "source_operator_sha256_at_capture": "f2c8462973f83c7345a315255cebf91bb04196fee6cb6949c0e298b4fc41080d",
+  "source_operator_last_modified_utc": "2026-12-09T10:29:33.765169+00:00",
+  "captured_checkpoint": {
+    "task_id": "task_1796811966_e388e3",
+    "status": "ABORTED",
+    "reason": "user_denied",
+    "current_step": 8,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。"
+  },
+  "captured_summary": {
+    "task_id": "task_1796811966_e388e3",
+    "status": "STOPPED",
+    "completed": false,
+    "total_steps": 8,
+    "history_status": "saved",
+    "history_error": "",
+    "terminal_reason": "user_denied",
+    "aborted_reason": "user_denied",
+    "answer": "",
+    "model_id": "deepseek-flash"
+  },
+  "captured_steps": [
+    {
+      "step": 1,
+      "app": "桌面",
+      "action_type": "SCROLL",
+      "execution_success": true,
+      "screen_summary": "当前在系统桌面，可见的 Dock 图标只有电话、信息、Gmail、Chrome、相机，未看到哔哩哔哩。",
+      "action_summary": "从桌面底部上滑打开应用抽屉，查找哔哩哔哩。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.48s polls=4"
+      ],
+      "execution": {
+        "action_type": "SCROLL",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 537,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.google.android.apps.nexuslauncher",
+        "foreground_after": "com.google.android.apps.nexuslauncher"
+      }
+    },
+    {
+      "step": 2,
+      "app": "桌面",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "screen_summary": "当前在应用抽屉中，已找到哔哩哔哩图标。",
+      "action_summary": "点击哔哩哔哩启动应用，随后搜索“英伟达”。",
+      "notes": [],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 1028,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 3,
+      "app": "哔哩哔哩",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "screen_summary": "",
+      "action_summary": "等待开屏倒计时结束，再观察当前页面。",
+      "notes": [],
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 3392,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 4,
+      "app": "哔哩哔哩",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "已进入哔哩哔哩首页，顶部搜索栏可见，任务尚未开始搜索。",
+      "action_summary": "点击顶部搜索栏，准备输入关键词“英伟达”。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.61s polls=2"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 2034,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      }
+    },
+    {
+      "step": 5,
+      "app": "哔哩哔哩",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "screen_summary": "当前在哔哩哔哩搜索页，搜索输入框已聚焦，准备输入关键词。",
+      "action_summary": "在搜索框输入“英伟达”。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.14s polls=7"
+      ],
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 222,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 6,
+      "app": "哔哩哔哩",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在哔哩哔哩搜索页，搜索框已输入“英伟达”，下方显示搜索建议列表，尚未执行搜索。",
+      "action_summary": "点击右上角“搜索”按钮，执行“英伟达”搜索。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.85s polls=5"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 432,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      }
+    },
+    {
+      "step": 7,
+      "app": "哔哩哔哩",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "screen_summary": "当前在哔哩哔哩搜索页，已提交“英伟达”搜索，页面显示“正在加载数据...”，搜索结果尚未出现。",
+      "action_summary": "等待搜索结果加载完成。",
+      "notes": [],
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 2172,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 8,
+      "app": "哔哩哔哩",
+      "action_type": "OPEN",
+      "execution_success": null,
+      "screen_summary": "当前在哔哩哔哩“英伟达”的综合搜索结果页。官方账号卡片下方第一条独立视频标题为“英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析”。下一步将其保存到 Notally 新笔记。",
+      "action_summary": "打开 Notally 应用，准备新建笔记并保存完整标题。",
+      "notes": [
+        "user_denied_sensitive_action"
+      ],
+      "execution": null
+    }
+  ],
+  "captured_events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      }
+    },
+    {
+      "type": "confirmation",
+      "step": 1,
+      "category": "cross_app",
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      },
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili"
+    },
+    {
+      "type": "confirmation_invalidated",
+      "step": 1,
+      "reason": "target_ui_changed",
+      "executed": false
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "SCROLL",
+      "parameters": {
+        "start_point": [
+          500,
+          900
+        ],
+        "end_point": [
+          500,
+          300
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 2,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      }
+    },
+    {
+      "type": "confirmation",
+      "step": 2,
+      "category": "cross_app",
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      },
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili"
+    },
+    {
+      "type": "app_switch",
+      "step": 3
+    },
+    {
+      "type": "splash_countdown_wait",
+      "step": 3
+    },
+    {
+      "type": "model_decision",
+      "step": 4,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          458,
+          63
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 5,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 6,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          922,
+          67
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 7,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 2.0
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 8,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      }
+    },
+    {
+      "type": "confirmation",
+      "step": 8,
+      "category": "cross_app",
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      },
+      "source_app": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally"
+    }
+  ],
+  "operator_actions": [
+    {
+      "time": "2026-12-09T10:26:40Z",
+      "button": "allow_bilibili",
+      "point": [
+        317,
+        505
+      ]
+    },
+    {
+      "time": "2026-12-09T10:27:30Z",
+      "button": "allow_bilibili_drawer",
+      "point": [
+        317,
+        503
+      ]
+    },
+    {
+      "time": "2026-12-09T10:29:32Z",
+      "button": "allow_notally",
+      "point": [
+        316,
+        504
+      ]
+    }
+  ],
+  "operator_log_semantics": "The action label and point are recorded before the input command. The operator log alone does not establish that approval or continuation was accepted by the app.",
+  "http_statuses": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "acceptance": {
+    "fully_automatic_pass": false,
+    "saved_note_verified": false,
+    "root_cause": "not established by this snapshot"
+  },
+  "outcome_classification": "The framework recorded user_denied. This snapshot does not identify active refusal, confirmation timeout, or late or ineffective control input as the cause."
+}

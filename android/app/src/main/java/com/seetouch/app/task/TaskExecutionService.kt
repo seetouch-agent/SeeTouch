@@ -41,14 +41,16 @@ class TaskExecutionService : Service() {
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action?.startsWith("com.seetouch.app.") == true &&
-            intent.getLongExtra(GENERATION, -1) != TaskController.state.value.taskGeneration) {
+            !notificationActionIsCurrent(TaskController.state.value,
+                intent.getLongExtra(GENERATION, -1), intent.getLongExtra(CONFIRMATION_ID, -1))) {
             if (!workerStarted && !TaskController.isRunning) stopSelf()
             return START_NOT_STICKY
         }
         when (intent?.action) {
             ACTION_PAUSE -> TaskController.pause()
             ACTION_RESUME -> returnToTarget { TaskController.resume() }
-            ACTION_STOP -> TaskController.stop()
+            ACTION_STOP -> TaskController.stopFromNotification(
+                intent.getLongExtra(GENERATION, -1), intent.getLongExtra(CONFIRMATION_ID, -1))
             ACTION_TAKEOVER -> TaskController.requestTakeover()
             ACTION_ANSWER -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(REPLY_KEY)?.let {
                 val answer = it.toString()
@@ -88,6 +90,7 @@ class TaskExecutionService : Service() {
                         TaskController.state.value.result?.let { postResult(TaskController.state.value) }
                         workerStarted = false
                         manager.cancel(EVENT_ID)
+                        manager.cancel(CONFIRMATION_NOTICE_ID)
                         stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelf()
                     } }
@@ -98,6 +101,7 @@ class TaskExecutionService : Service() {
         return START_NOT_STICKY
     }
     override fun onDestroy() {
+        manager.cancel(CONFIRMATION_NOTICE_ID)
         unregisterScreenOffReceiver()
         interruptionMonitor?.close(); interruptionMonitor = null
         TaskController.stop(); scope.cancel(); super.onDestroy()
@@ -126,6 +130,15 @@ class TaskExecutionService : Service() {
 
     private fun renderNotifications(state: TaskUiState) {
         if (state.workerActive) notify(PROGRESS_ID, build(state, false))
+        if (state.workerActive && state.result == null && state.pendingConfirmation != null) {
+            // A previous heads-up event may still be animating out. Never change its
+            // notification key into the new approval, which must remain shade-only.
+            manager.cancel(EVENT_ID)
+            lastEvent = ""
+            notify(CONFIRMATION_NOTICE_ID, build(state, true))
+            return
+        }
+        manager.cancel(CONFIRMATION_NOTICE_ID)
         if (state.result != null) { manager.cancel(EVENT_ID); postResult(state); return }
         val content = NotificationContent.from(state)
         if (content.important && state.workerActive) {
@@ -150,6 +163,7 @@ class TaskExecutionService : Service() {
     }
     private fun action(state: TaskUiState, caption: String, command: String, answer: Boolean = false): Notification.Action {
         val intent = Intent(this, TaskExecutionService::class.java).setAction(command)
+            .setIdentifier("${state.taskGeneration}:${state.pendingQuestion?.id}:${state.pendingConfirmation?.id}")
             .putExtra(GENERATION, state.taskGeneration)
             .putExtra(QUESTION_ID, state.pendingQuestion?.id ?: -1)
             .putExtra(CONFIRMATION_ID, state.pendingConfirmation?.id ?: -1)
@@ -176,6 +190,15 @@ class TaskExecutionService : Service() {
             .setContentIntent(pending).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setOngoing(result == null).setAutoCancel(result != null).setOnlyAlertOnce(silentUpdate)
             .apply {
+                if (!important || state.pendingConfirmation != null) {
+                    // SystemUI suppresses the initial heads-up as well as later countdown
+                    // updates for a grouped child with summary-only alerts (API 26+). Keep
+                    // the progress slot quiet from creation so it cannot become an approval
+                    // while a prior progress banner is still visible.
+                    setGroup(QUIET_CONTROLS_GROUP)
+                    setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+                    setOnlyAlertOnce(true)
+                }
                 if (state.pendingConfirmation != null) setSubText(
                     "${ConfirmationGate.secondsRemaining(state.pendingConfirmation.deadlineNanos)} 秒后自动拒绝")
                 if (result == null && state.status != TaskStatus.STOPPED) {
@@ -203,6 +226,8 @@ class TaskExecutionService : Service() {
         private const val EVENT_CHANNEL = "seetouch_events_v2"
         private const val PROGRESS_ID = 1
         private const val EVENT_ID = 2
+        private const val CONFIRMATION_NOTICE_ID = 3
+        private const val QUIET_CONTROLS_GROUP = "seetouch_quiet_task_controls"
         private const val REPLY_KEY = "answer"
         private const val QUESTION_ID = "question_id"
         private const val CONFIRMATION_ID = "confirmation_id"

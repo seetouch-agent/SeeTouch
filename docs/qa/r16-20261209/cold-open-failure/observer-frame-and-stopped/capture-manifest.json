@@ -1,0 +1,44 @@
+{
+  "capture_started_utc": "2026-12-09T12:41:39.472399+00:00",
+  "capture_finished_utc": "2026-12-09T12:41:39.477977+00:00",
+  "task_id": "task_1796819805_0291a9",
+  "scope": "Disk-copy only. takeover.png captured before operator ended reproduced probe. Receipt is final STOPPED state; earlier TAKEOVER receipt is separately frozen.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/takeover.png",
+      "name": "takeover.png",
+      "bytes": 357445,
+      "sha256": "38b67637cb9a009a32d5d5928a8eeb92065c4fda96337dab2f3bfe5b4e2db297",
+      "source_mtime_ns": 1796819939358599000,
+      "source_mtime_utc": "2026-12-09T12:38:59.358599+00:00",
+      "copied_utc": "2026-12-09T12:41:39.474777+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/task.json",
+      "name": "task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a",
+      "source_mtime_ns": 1796819807773472800,
+      "source_mtime_utc": "2026-12-09T12:36:47.773473+00:00",
+      "copied_utc": "2026-12-09T12:41:39.475496+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/receipt.json",
+      "name": "receipt.json",
+      "bytes": 3677,
+      "sha256": "32b14e9b9e044434e11dd639b325727c793132328a1f5bd2e50b50d03bacd527",
+      "source_mtime_ns": 1796819968681269500,
+      "source_mtime_utc": "2026-12-09T12:39:28.681269+00:00",
+      "copied_utc": "2026-12-09T12:41:39.476238+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/operator.jsonl",
+      "name": "operator.jsonl",
+      "bytes": 173,
+      "sha256": "5aed3cb5c41faa7f37cf3c98e257e414334d70c5741881c42f2647a109d55567",
+      "source_mtime_ns": 1796819965064825000,
+      "source_mtime_utc": "2026-12-09T12:39:25.064825+00:00",
+      "copied_utc": "2026-12-09T12:41:39.476818+00:00"
+    }
+  ]
+}

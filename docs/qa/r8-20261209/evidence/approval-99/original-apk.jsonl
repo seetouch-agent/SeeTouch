@@ -1,0 +1,6 @@
+{"action": "OPEN", "case": "unchanged", "asks": 1, "takeovers": 1, "dispatches": 1, "completed": true, "reason": null, "passed": true}
+{"action": "OPEN", "case": "reworded", "asks": 2, "takeovers": 1, "dispatches": 0, "completed": false, "reason": "user_denied", "passed": true}
+{"action": "OPEN", "case": "changed_screen", "asks": 2, "takeovers": 1, "dispatches": 0, "completed": false, "reason": "user_denied", "passed": true}
+{"action": "CLICK", "case": "unchanged", "asks": 1, "takeovers": 1, "dispatches": 1, "completed": true, "reason": null, "passed": true}
+{"action": "CLICK", "case": "reworded", "asks": 2, "takeovers": 1, "dispatches": 0, "completed": false, "reason": "user_denied", "passed": true}
+{"action": "CLICK", "case": "changed_screen", "asks": 2, "takeovers": 1, "dispatches": 0, "completed": false, "reason": "user_denied", "passed": true}

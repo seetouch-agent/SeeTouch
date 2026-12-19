@@ -4,6 +4,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NotificationContentTest {
+    @Test fun actionsFromDismissedApprovalCannotAllowOrStopAnotherDecision() {
+        val first = TaskUiState(status = TaskStatus.RUNNING, taskGeneration = 7,
+            pendingConfirmation = PendingConfirmation("first", id = 41))
+        val resumed = first.copy(pendingConfirmation = null)
+        val second = first.copy(pendingConfirmation = PendingConfirmation("second", id = 42))
+        assertTrue(notificationActionIsCurrent(first, 7, 41))
+        assertFalse(notificationActionIsCurrent(resumed, 7, 41))
+        assertFalse(notificationActionIsCurrent(second, 7, 41))
+        assertTrue(notificationActionIsCurrent(second, 7, 42))
+        assertFalse(notificationActionIsCurrent(second.copy(taskGeneration = 8), 7, 42))
+        assertTrue(notificationActionIsCurrent(resumed, 7, -1))
+    }
+
     @Test fun recoveryNotificationNamesTheConditionAndRepairWithoutExposingProviderDetails() {
         val content = NotificationContent.from(TaskUiState(status = TaskStatus.PAUSED,
             recoveryCategory = "model_auth", controlReason = "private provider diagnostic canary",

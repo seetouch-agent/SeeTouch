@@ -1,0 +1,206 @@
+{
+  "recorded_date": "2026-12-09",
+  "baseline_snapshot": "dispatch-r12",
+  "published_r12_code_commit": "7293a7505a8990e8ea97719585a0ec62bd1a1334",
+  "source_snapshot": "dispatch-r13",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r13",
+    "version_code": "23",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+    "bytes": 118207610,
+    "zip_entries": 983
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 246,
+    "apk_provenance_inputs": 192,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 166,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "additional_regression_status": "scoped package and title tests passed; body unsupported; full-source counts are historical stages before final test extensions",
+    "packaged_controlled_cases": 82,
+    "packaged_cases_use_device_or_network": false,
+    "native_title": {
+      "api": 34,
+      "total": 1,
+      "passed": 1,
+      "same_apk_sha256": true
+    },
+    "source_test_stages": [
+      {
+        "stage": "intermediate-source",
+        "summary": "1282 passed, 1 skipped, 1 warning in 272.06s",
+        "original_stdout_sha256": "9ac3317171c3ff365a5554e61297c346766ab769d422bc0e7fd58db7b53cb98d",
+        "current_final_test_tree_pass_claim": false,
+        "receipt": "source-tests-intermediate-source.json"
+      },
+      {
+        "stage": "before-final-test-extension",
+        "summary": "1293 passed, 1 skipped, 1 warning in 304.53s",
+        "original_stdout_sha256": "9b92f60783a4383d83a9e542c5eae496e5f30141d4835b34601ec1f66504aa74",
+        "current_final_test_tree_pass_claim": false,
+        "receipt": "source-tests-before-final-test-extension.json"
+      }
+    ],
+    "current_test_tree_complete_source_run_claim": false
+  },
+  "changes": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NotallyBodyInputTest.kt",
+      "change": "delete",
+      "r12_sha256": "3cb95342c7240c16222225e81adb46a5b2f9f902e10cf0430d7a4ea4ff115482",
+      "r13_sha256": null,
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NotallyTitleInputTest.kt",
+      "change": "add",
+      "r12_sha256": null,
+      "r13_sha256": "6ba8be61036f4d399ba5189076ac3f2c1606ebb9f1532460a18bc7d116f99e72",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt",
+      "change": "delete",
+      "r12_sha256": "24575e9b1de7c9c813464429445d7d141912a37e8f9cfc9722ffded74ad4c2bc",
+      "r13_sha256": null,
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r12_sha256": "741ebae16884e1e191ffc5568c2ae7e4e969a6ecf3f15c0150796f2b131a9bcc",
+      "r13_sha256": "e797c4d7a728e4099f0f34c889dba80aee50f4ca35ea528708a6945383cf29e6",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r12_sha256": "478d177629d808a00eb57cbf7cb605031b5b800c54c5a9d834f23b38ba8c465d",
+      "r13_sha256": "da3683bed0864180e249e0ef16f97586b2b71d09b5a8c2a88ac151b0a49f5d1e",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/exceptions.py",
+      "change": "modify",
+      "r12_sha256": "018ca755f0e489d9b891d62054ef992dccf2040dd4037e3e127c5011dd36e9b7",
+      "r13_sha256": "c9769abaae659cc5efde4329569b610d248ea73f55f06b33af5cfd359c9520fc",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "change": "modify",
+      "r12_sha256": "77e319555a5fc1ad642e2cc19ff0b896f1e1f4def2ed94efd4771c35ee841e47",
+      "r13_sha256": "8f8ebe581982a521682784fe8ee18bd9d7d835fdaa24494a4d4f613dbe9fbffe",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/reasoning/prompts.py",
+      "change": "modify",
+      "r12_sha256": "5dde61d08ef65ce33a745ea4e0581cd8fe8f98a92c777623ee33b99e052e7ba4",
+      "r13_sha256": "d219d287a782a55b2365d1ae195a50c5a7533cbb2f501f52c13aa4eab72006bf",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "tests/unit/test_execution_result.py",
+      "change": "modify",
+      "r12_sha256": "f2ea4be08aee511aa831c1afe228f48a25e69eb413929f27bedc18f6b5ba0766",
+      "r13_sha256": "80af07849e936d2b9840fc835688b7d60eb1dbd27f3d650b21483ef94ffdb550",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_reasoner_entrypoints.py",
+      "change": "modify",
+      "r12_sha256": "433b4c0257e218f3e56ce02a26bedf09221957289704120318fa37d985744a0e",
+      "r13_sha256": "62e479acede1e329c191af011725bf356f7f9e0a4e83330da35cc312b1a4e01e",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    }
+  ],
+  "groups": [
+    {
+      "issue": null,
+      "subject": "Coverage inventory restored by removing the failed body adapter",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt"
+      ]
+    },
+    {
+      "issue": 110,
+      "subject": "Unsupported body feedback; remove the unverified transient-input route",
+      "paths": [
+        "android/app/src/androidTest/java/com/seetouch/app/NotallyBodyInputTest.kt",
+        "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "seetouch/core/exceptions.py",
+        "seetouch/device/android_native/controller.py",
+        "tests/unit/test_execution_result.py"
+      ]
+    },
+    {
+      "issue": 108,
+      "subject": "Empty title field and persistence verification for single-title note tasks",
+      "paths": [
+        "android/app/src/androidTest/java/com/seetouch/app/NotallyTitleInputTest.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "seetouch/reasoning/prompts.py",
+        "tests/unit/test_reasoner_entrypoints.py"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+    "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt"
+  ],
+  "recommended_commit": "fix(android): report unsupported note body input and preserve verified title notes (#108, #110)",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "existing upstream implementation preserved; r13 does not reattribute that original fix"
+  },
+  "real_task_acceptance": "The body remains unsupported and issue 110 stays open. Build and controlled receipts do not establish real cross-application task completion or title persistence; acceptance evidence is separate.",
+  "review_source_freeze_at_utc": "2026-12-09T11:32:04.602700+00:00",
+  "post_build_review_changes": {
+    "receipt": "post-build-review-change.json",
+    "changed_files": 1,
+    "production_input_mismatches": [],
+    "requires_apk_rebuild": false
+  },
+  "reviewed_source_delta_archive": {
+    "path": "r13-reviewed-source-delta.zip",
+    "members": 8,
+    "sha256": "b9d88351a2f220f5c5811a0adf49fcebc2106da432858c45f295b43f90241f34",
+    "deleted_files": [
+      "android/app/src/androidTest/java/com/seetouch/app/NotallyBodyInputTest.kt",
+      "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt"
+    ]
+  },
+  "published_code_commit": "480e921821336844c776613d8e02de61b98b4005"
+}

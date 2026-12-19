@@ -1,0 +1,137 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T12:53:51.545984+00:00",
+  "application_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "evidence_byte_archive": {
+    "path": "r17-evidence-bytes.zip",
+    "members": 17,
+    "sha256": "2365d2a0091b52ee29657539ee431cdd803efc0e500a8e42a5cb3f8182344992"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4765,
+      "sha256": "2f5a597d812e064498605e432c758b10145ee9916d0af6171f8e0464c7caeb50"
+    },
+    {
+      "path": "apk-package-receipt.json",
+      "bytes": 555,
+      "sha256": "2c9b2e642ef7490ebe76b306e0bb4cba6a6f1254fb7d67c8452a726497dd03dd"
+    },
+    {
+      "path": "approval-replay.jsonl",
+      "bytes": 847,
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4"
+    },
+    {
+      "path": "build-inputs.json",
+      "bytes": 40803,
+      "sha256": "db9aa82be402bc7c3c32b539f12b92cb971421141741bcc3fe4a28145eb90747"
+    },
+    {
+      "path": "build-provenance.json",
+      "bytes": 22425,
+      "sha256": "95118c205e677395f58f08b2b0659eaf045876659fe94c826df0f4c3f58d1c55"
+    },
+    {
+      "path": "build-status.json",
+      "bytes": 927,
+      "sha256": "79c3d48b2b791b8815f67cadd783e43ba4bac534db62e908b52ae988e1be32af"
+    },
+    {
+      "path": "checkpoint-label.json",
+      "bytes": 224,
+      "sha256": "b256ac2f9686a6a4be8f51d8e0a88e6eec13dc5a9bdc394c9efe64b8ecf08620"
+    },
+    {
+      "path": "interpretation-boundary.json",
+      "bytes": 1742,
+      "sha256": "9c271935505103aa8ca982ec4225143fe04e36c703eb50cd03433fde328457e5"
+    },
+    {
+      "path": "packaged-fixes.json",
+      "bytes": 51960,
+      "sha256": "b56bb18e46afbc9fc7ed75eccc86c9d6ddf540779c502a9f43d746af0198fd7e"
+    },
+    {
+      "path": "payload-byte-verification.json",
+      "bytes": 34976,
+      "sha256": "ae900943587dacb48f5090b4526b574f3bc6b0d1126691a6733bb70bbe3b7195"
+    },
+    {
+      "path": "r17-build-inputs.zip",
+      "bytes": 1530359,
+      "sha256": "3a86c44b889bafad06944295d52aef9af7b3d2ba733b9ad8a007e4746aaa92f0"
+    },
+    {
+      "path": "r17-evidence-bytes.zip",
+      "bytes": 75916,
+      "sha256": "2365d2a0091b52ee29657539ee431cdd803efc0e500a8e42a5cb3f8182344992"
+    },
+    {
+      "path": "r17-reviewed-source-delta.zip",
+      "bytes": 18188,
+      "sha256": "a52df0c3380a3d0fe7f3044714bcd80e17db204f250813286b9f3f8ffe8b37be"
+    },
+    {
+      "path": "r17-test-sources.zip",
+      "bytes": 265458,
+      "sha256": "5fe924c1fb45b844772d341f95f21e64d17af4844421b41ab160bfa0cfef2d9d"
+    },
+    {
+      "path": "regression-status.json",
+      "bytes": 1749,
+      "sha256": "3c7a5865a7107cfbd131050da61e3f7ec5e9ccf76633a279ac3ab5193b9fa10e"
+    },
+    {
+      "path": "selected-jvm-cases.json",
+      "bytes": 2567,
+      "sha256": "1477f99fc423f6a068759d68e5d034f1d501185599abe7ab875e46293264e7d4"
+    },
+    {
+      "path": "source-change-manifest.json",
+      "bytes": 5779,
+      "sha256": "d04d737d3f420e950415c1b759c6571cf729a42d26fecd20348878d306ad6df0"
+    },
+    {
+      "path": "source-inputs.json",
+      "bytes": 47136,
+      "sha256": "978cc233acfa0b3617b49a4677f4f53b6da5997a91d629f0015c5b233d61788b"
+    },
+    {
+      "path": "source-note.md",
+      "bytes": 2703,
+      "sha256": "925a219fa724d6816d9834424ff7362e117b99b9f0611dcb5374e8df850060b3"
+    },
+    {
+      "path": "source-publication-status.json",
+      "bytes": 2344,
+      "sha256": "0b1bb90eb70248c6c8a39d5288a5c0edfac6203bbde3a610c5e04c73de3b1922"
+    },
+    {
+      "path": "source-python-regression.json",
+      "bytes": 3248,
+      "sha256": "fa062044aa410c753e18507e79b660995c5539a28d4ae0965e5ec7d67d558a9e"
+    },
+    {
+      "path": "test-source-index.json",
+      "bytes": 33707,
+      "sha256": "606d85330a71d2a1bff97dd98c5ad4a5f4112ef949a95ba7f7b6bbab8862e477"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 892,
+      "sha256": "6837ee4a48dca9a9cefcbf1348c49b1d7ef7f2cb9e110a510170d88a2bba79a5"
+    }
+  ],
+  "publication_metadata_updated_at_utc": "2026-12-09T13:02:52.543569+00:00",
+  "initial_freeze": {
+    "captured_at_utc": "2026-12-09T12:53:51.545984+00:00",
+    "code_commit": null,
+    "publication_receipt_available": false,
+    "integrity_sha256": "a6708c659fb6331be4db7ae3c77ac8a6920429f9db4e2e8a0a9121829cc4d3a9",
+    "evidence_zip_sha256": "24ebaed0d05072b1c9316ec094b85ec3e2135259873f1aa8123a7f12fee46075",
+    "scope": "Initial source freeze had no publication receipt. Later readback metadata is added without claiming it existed at that time."
+  },
+  "apk_publication_added_at_utc": "2026-12-09T13:03:28.450878+00:00"
+}

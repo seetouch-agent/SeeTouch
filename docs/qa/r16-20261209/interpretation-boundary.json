@@ -1,0 +1,27 @@
+{
+  "record_type": "source behavior and candidate-explanation boundary; not a reconstruction of a missing historical trace",
+  "r15_service_sha256": "990ab11cb4b62d7be46e44c34b9070d97ab220426798b8c8cb525f1b90832f27",
+  "r15_routes_with_existing_launch_observation": [
+    {
+      "route": "ordinary approved OPEN",
+      "path": "launchApprovedApp -> startTracked -> observeLaunch"
+    },
+    {
+      "route": "bound HOME OPEN",
+      "path": "startHomeApp -> startTracked -> observeLaunch"
+    },
+    {
+      "route": "verified HOME coordinate tap",
+      "path": "dispatchUnobstructedGesture -> observeLaunch"
+    }
+  ],
+  "r16_changes_launch_wait_installation_sites": false,
+  "conditional_case": "An inspection begun under a valid launch scope returns after the deadline with a new exact destination identity whose tree has not been inspected; allow one immediate read of that window.",
+  "jvm_simulated_elapsed_ms": 11035,
+  "simulated_case_proves_r15_actual_unknownCause": false,
+  "real_task_scopes_separate": [
+    "the first r16 complex task started with CLICK",
+    "an additional explicit OPEN cold-start probe"
+  ],
+  "complex_task_pass_or_card_absence_claim": false
+}

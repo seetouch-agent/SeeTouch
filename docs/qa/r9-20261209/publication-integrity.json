@@ -1,0 +1,67 @@
+{
+  "recorded_date": "2026-12-09",
+  "files": [
+    {
+      "path": "approval-replay.jsonl",
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4",
+      "bytes": 847
+    },
+    {
+      "path": "build-inputs.json",
+      "sha256": "741af7dd4bbbe3efd9b03460c6c3a427e396e0dd060e47991091020d127c24c6",
+      "bytes": 40611
+    },
+    {
+      "path": "build-provenance.json",
+      "sha256": "ed19b0d185c9aabd102c349b98f2c8ee0277b8250c515aa765cd9eda815a23b5",
+      "bytes": 22424
+    },
+    {
+      "path": "checkpoint-label.json",
+      "sha256": "914ff39b6115b5b2fd08da92141bc3eb237cca1560e4a90c769955a147e4adda",
+      "bytes": 224
+    },
+    {
+      "path": "emulator.json",
+      "sha256": "cdb34c59a58aad2d0a7c5092e40940430a113f76bcc445fe7f75ce780e419d4d",
+      "bytes": 1729
+    },
+    {
+      "path": "r9-build-inputs.zip",
+      "sha256": "07cc3c641e24727aa154e63fa518ba15fb6788079c844291d0d75668ddafc476",
+      "bytes": 1512374
+    },
+    {
+      "path": "README.md",
+      "sha256": "0411364a167fa92381bbda91d1acd455b8031f7f9d66a388fc4e65dd964fbf45",
+      "bytes": 3058
+    },
+    {
+      "path": "real-task-stage.json",
+      "sha256": "710385cdd8d48a90f705834c35374d81c3bac75b2565c2a0766528620288f5f0",
+      "bytes": 4121
+    },
+    {
+      "path": "source-change-manifest.json",
+      "sha256": "3fd37cd6c371c851f0f11c7529baac5987103aeef24c5756d54100df79b74d64",
+      "bytes": 12574
+    },
+    {
+      "path": "source-inputs.json",
+      "sha256": "1df6f855b34dbb484f605219046c026d192ea149b5027a253177d8695df1a46e",
+      "bytes": 47170
+    },
+    {
+      "path": "source-note.md",
+      "sha256": "b5ffb453093599074ed19d1bb7aea9081ce6bc69297b60480952f72c6e324349",
+      "bytes": 4202
+    },
+    {
+      "path": "verification.json",
+      "sha256": "f43b8295287ddd517914024bce7eb89638766af09ed9895a268643134b94146d",
+      "bytes": 891
+    }
+  ],
+  "checked_new_text_for_local_paths_and_tool_references": true,
+  "scope": "prepared evidence files; original archived source bytes preserved"
+}

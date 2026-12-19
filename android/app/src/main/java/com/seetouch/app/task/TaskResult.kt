@@ -13,12 +13,15 @@ enum class FailureReason(val title: String, val suggestion: String) {
     RATE_LIMIT("模型请求过于频繁", "请稍后重试，或降低请求频率"),
     PERMISSION_MISSING("权限或模型访问权限缺失", "请检查无障碍服务、API Key 和模型访问权限"),
     APP_NOT_INSTALLED("未找到目标应用", "请先安装应用，并使用桌面显示的应用名称"),
+    TARGET_APP_UNAVAILABLE("目标应用没有可用的启动入口", "请检查目标应用能否从桌面打开"),
+    TARGET_APP_LAUNCH_UNCONFIRMED("已请求启动，未确认目标应用进入前台", "请检查目标应用能否正常打开"),
     TASK_PROHIBITED("该任务不允许自动执行", "请调整任务目标，确认符合允许范围"),
     BLACKLISTED_APP("目标应用在禁止访问名单中", "请在设置中检查应用访问范围"),
     MODEL_UNABLE("模型判断当前任务无法完成", "可换一种描述，或手动调整页面后重试"),
     USER_DENIED("未允许敏感操作", "任务已停止；超时未确认也会拒绝执行"),
     USER_STOPPED("你已终止任务", "需要继续时请重新发起任务"),
     DEVICE_ERROR("设备操作异常", "请检查无障碍服务和当前页面后重试"),
+    DISPATCH_UNRESOLVED("操作结果仍无法确认，任务已停止", "请先核对目标界面，避免重复操作"),
     SCREEN_SAFETY_UNAVAILABLE("连续三次无法核实界面安全", "请回到普通页面后重新发起任务"),
     SCREEN_SAFETY_UNRESOLVED("多次接管后界面仍未恢复", "请手动完成当前页面的操作，回到可操作页面后重新发起任务"),
     PROCESS_INTERRUPTED("执行已中断", "历史和恢复点已保留；请从中断任务恢复入口使用当前设置继续"),
@@ -44,9 +47,12 @@ enum class FailureReason(val title: String, val suggestion: String) {
                 "max_steps" in text -> MAX_STEPS
                 "stuck_loop" in text -> STUCK_LOOP
                 "app_not_installed" in text -> APP_NOT_INSTALLED
+                "target_app_unavailable" in text -> TARGET_APP_UNAVAILABLE
+                "target_app_launch_unconfirmed" in text -> TARGET_APP_LAUNCH_UNCONFIRMED
                 "target_app_load_failed" in text -> TARGET_APP_LOAD_FAILED
                 "screen_safety_unavailable" in text -> SCREEN_SAFETY_UNAVAILABLE
                 "screen_safety_unresolved" in text -> SCREEN_SAFETY_UNRESOLVED
+                "dispatch_unresolved" in text -> DISPATCH_UNRESOLVED
                 "policy_prohibited_task" in text -> TASK_PROHIBITED
                 "blacklist" in text || "blocked_app" in text -> BLACKLISTED_APP
                 "model_unable" in text || "interaction_unavailable" in text -> MODEL_UNABLE

@@ -1,0 +1,46 @@
+{
+  "archive": "raw-json-bytes.zip",
+  "archive_sha256": "6c90105387ffeb599d01e8b9ad139655e61e3551b1674ba4c95c10fcf7d5231b",
+  "members": [
+    {
+      "path": "build/diagnostic-test-inputs.json",
+      "bytes": 40803,
+      "sha256": "8c511c62c8f39c28cfe19e3e1d4a2b7f66a496e281273dea13518fff02ffe31b"
+    },
+    {
+      "path": "build/diagnostic-test-verification.json",
+      "bytes": 775,
+      "sha256": "96d2bacee7c5b834f87f3c80481dffdb94fd0c219c5871e2dbd63f180feedb1a"
+    },
+    {
+      "path": "build/main-app-inputs.json",
+      "bytes": 40803,
+      "sha256": "db9aa82be402bc7c3c32b539f12b92cb971421141741bcc3fe4a28145eb90747"
+    },
+    {
+      "path": "build/main-app-verification.json",
+      "bytes": 892,
+      "sha256": "6837ee4a48dca9a9cefcbf1348c49b1d7ef7f2cb9e110a510170d88a2bba79a5"
+    },
+    {
+      "path": "original/binding.json",
+      "bytes": 911,
+      "sha256": "e18bed1d472e36243a072365ae7aeaf748238b6a5ab073be4e1a3973af755f0c"
+    },
+    {
+      "path": "original/emulator.json",
+      "bytes": 772,
+      "sha256": "d1344def021f847e2ae161878bbcd265a79771a9dc55fd10edd0af5c75c17d06"
+    },
+    {
+      "path": "original/focused.jsonl",
+      "bytes": 463,
+      "sha256": "121e431073527aab1495b45da0fd2444a80ba040e7e42fcffeee739fd890d6d4"
+    },
+    {
+      "path": "original/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a"
+    }
+  ]
+}

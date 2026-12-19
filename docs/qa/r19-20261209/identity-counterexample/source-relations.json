@@ -1,0 +1,424 @@
+{
+  "recorded_at_utc": "2026-12-09T14:08:31.977902+00:00",
+  "original_evidence_set_files": 39,
+  "original_integrity_manifest_sha256": "07681a9b8100a1d8a8e797f00dffc505fcf1b2e1c222474b4b034a5c349a6586",
+  "original_json_archive_sha256": "ffe9d10b611130cbdd3f8b2984ad0217b04c4bb427d43e2102336290d666d679",
+  "original_local_set_left_unchanged": true,
+  "publication_policy": "Preserve technical observations, stdout, test source and fingerprints. Replace irrelevant absolute paths and comment attributions. Every derived copy is distinct from original bytes. Local duplicate databases and original packaging are not published.",
+  "path_placeholders": {
+    "${CANDIDATE_ROOT}": "matching source checkout root",
+    "${EVIDENCE_ROOT}": "this published evidence directory",
+    "${PYTHON}": "Python interpreter in the recorded test environment"
+  },
+  "runner_public_comment_cleanup_ast_equal": true,
+  "files": [
+    {
+      "original_path": "attempt-02/command-result.json",
+      "original_bytes": 1402,
+      "original_sha256": "a115753693a4b0aafb78a227dd4e12a4d1e8e59a3f84080a83a0040aa22dab93",
+      "publication_path": "attempt-02/command-result.json",
+      "publication_bytes": 817,
+      "publication_sha256": "81f33c04bbd6639524e3eca3a0f7333fb4327c2d78eca1de90b91c90cf0e786f",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "attempt-02/frozen-source-manifest.json",
+      "original_bytes": 1425,
+      "original_sha256": "010423e12f9f045d99ef63b1d6f30ef52bc254afc1dc1adddeb223452558e810",
+      "publication_path": "attempt-02/frozen-source-manifest.json",
+      "publication_bytes": 1060,
+      "publication_sha256": "6fe4dc3eebc3008c54e56b523a55fce0c8589f63cf41a2138a7faf519b666bb8",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "attempt-02/pytest.ini",
+      "original_bytes": 21,
+      "original_sha256": "bf86cec34582454295d6d58edcaa5238eb52160b89a3032263d679455e826480",
+      "publication_path": "attempt-02/pytest.ini",
+      "publication_bytes": 21,
+      "publication_sha256": "bf86cec34582454295d6d58edcaa5238eb52160b89a3032263d679455e826480",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/pytest.stdout.txt",
+      "original_bytes": 816,
+      "original_sha256": "24393b5080731a918fd36cafba0b0296e8a5fcb1661a528eda04cb5c89a1369b",
+      "publication_path": "attempt-02/pytest.stdout.txt",
+      "publication_bytes": 816,
+      "publication_sha256": "24393b5080731a918fd36cafba0b0296e8a5fcb1661a528eda04cb5c89a1369b",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/result.json",
+      "original_bytes": 21500,
+      "original_sha256": "244c24ac29efd062f57eb08341920fb2ef897b94f10446fdf87011c67a916427",
+      "publication_path": "attempt-02/result.json",
+      "publication_bytes": 17937,
+      "publication_sha256": "761ffe9757675d646933d70f2914baba70a26a2e7e01294dbb7d015f0725e697",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "attempt-02/runs/.history.sqlite3",
+      "original_bytes": 114688,
+      "original_sha256": "bf940eb60294c107410e0a39767c48b540708606bf8f3d88695855564c11d1e8",
+      "publication_path": null,
+      "relationship": "omitted",
+      "reason": "local history database duplicates the published trace/interactions and contains irrelevant machine metadata"
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/checkpoint.json",
+      "original_bytes": 539,
+      "original_sha256": "46625fa895a771f41d7c4de3fff0ba299e468c2de8959d4f51fe9bfeac6a1cff",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/checkpoint.json",
+      "publication_bytes": 539,
+      "publication_sha256": "46625fa895a771f41d7c4de3fff0ba299e468c2de8959d4f51fe9bfeac6a1cff",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/interactions.jsonl",
+      "original_bytes": 8960,
+      "original_sha256": "70080bd259047506933e349aba506cd30bd70bbb2ea266c72138c37b51845d93",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/interactions.jsonl",
+      "publication_bytes": 8370,
+      "publication_sha256": "0bd905cda2e776c7522da09be26b022e5a7a433bc493fa0432f5b77805a09451",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; event order and technical values retained"
+      ]
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/step_001.png",
+      "original_bytes": 138,
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/step_001.png",
+      "publication_bytes": 138,
+      "publication_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/step_002.png",
+      "original_bytes": 138,
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/step_002.png",
+      "publication_bytes": 138,
+      "publication_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/step_003.png",
+      "original_bytes": 138,
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/step_003.png",
+      "publication_bytes": 138,
+      "publication_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/step_004.png",
+      "original_bytes": 138,
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/step_004.png",
+      "publication_bytes": 138,
+      "publication_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/step_005.png",
+      "original_bytes": 138,
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/step_005.png",
+      "publication_bytes": 138,
+      "publication_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/summary.json",
+      "original_bytes": 1099,
+      "original_sha256": "9c720d04390aa86f682bdb3ad9d9daedd357690682b1cca7e73a67f8abafab44",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/summary.json",
+      "publication_bytes": 979,
+      "publication_sha256": "c12ae8708add03e103363d5a988cf698c5d9461734b9fe22e26a4764c26b549f",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "attempt-02/runs/offline-r19-identity-counterexample/trace.jsonl",
+      "original_bytes": 16929,
+      "original_sha256": "08b04ad6ded326694318718dc715a7a1c25f252a9c1ae7f7a1c2d49431f50640",
+      "publication_path": "attempt-02/runs/offline-r19-identity-counterexample/trace.jsonl",
+      "publication_bytes": 15923,
+      "publication_sha256": "82e52d8b02ccc43b8de1b1d6dad8f9e3cd75ed4d6645a58c652e435f0667e2f6",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; event order and technical values retained"
+      ]
+    },
+    {
+      "original_path": "attempt-02/test_identity_counterexample.py",
+      "original_bytes": 8706,
+      "original_sha256": "e520d533475338fcb201494f6e5f400ccb1ca85a1d12eb0c55c8d5056239f77d",
+      "publication_path": "attempt-02/test_identity_counterexample.py",
+      "publication_bytes": 8706,
+      "publication_sha256": "e520d533475338fcb201494f6e5f400ccb1ca85a1d12eb0c55c8d5056239f77d",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "attempts-and-scope.json",
+      "original_bytes": 1531,
+      "original_sha256": "2814da0711708a0ee823f884def64fc0e2524a0037ea048ddc97b2f8fcc2c1a1",
+      "publication_path": "attempts-and-scope.json",
+      "publication_bytes": 1511,
+      "publication_sha256": "a03abc87152ae832126520f0ad4eb5761fb5caf00ba93667559884df9c52123c",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "public initial-attempt path updated",
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "command-result.json",
+      "original_bytes": 1191,
+      "original_sha256": "10b7cdb4d52fcace2ec7d4a77170ec5813d6a0b12db5097c815612812bbe10d8",
+      "publication_path": "initial-attempt/command-result.json",
+      "publication_bytes": 693,
+      "publication_sha256": "3959e867549f10d8c920db95058f5676c3cd9504a0fb47fde36a4cef11f8c41f",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "evidence-integrity.json",
+      "original_bytes": 6987,
+      "original_sha256": "07681a9b8100a1d8a8e797f00dffc505fcf1b2e1c222474b4b034a5c349a6586",
+      "publication_path": null,
+      "relationship": "omitted",
+      "reason": "superseded by original-to-public relations and new integrity manifest"
+    },
+    {
+      "original_path": "frozen-source/seetouch/core/runner.py",
+      "original_bytes": 142444,
+      "original_sha256": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+      "publication_path": "frozen-source/seetouch/core/runner.py",
+      "publication_bytes": 142414,
+      "publication_sha256": "a3d4d0cdc5606caff952938155880622db97a1c79c1d7b015fcc70dc63870811",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "two irrelevant comment attributions removed; line count and Python AST unchanged"
+      ]
+    },
+    {
+      "original_path": "frozen-source/seetouch/harness/nodes.py",
+      "original_bytes": 15357,
+      "original_sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "publication_path": "frozen-source/seetouch/harness/nodes.py",
+      "publication_bytes": 15357,
+      "publication_sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "frozen-source/seetouch/harness/video_results.py",
+      "original_bytes": 3673,
+      "original_sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "publication_path": "frozen-source/seetouch/harness/video_results.py",
+      "publication_bytes": 3673,
+      "publication_sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "frozen-source/tests/unit/test_app_context_runner.py",
+      "original_bytes": 9255,
+      "original_sha256": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902",
+      "publication_path": "frozen-source/tests/unit/test_app_context_runner.py",
+      "publication_bytes": 9255,
+      "publication_sha256": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "frozen-source-manifest.json",
+      "original_bytes": 1425,
+      "original_sha256": "010423e12f9f045d99ef63b1d6f30ef52bc254afc1dc1adddeb223452558e810",
+      "publication_path": "initial-attempt/frozen-source-manifest.json",
+      "publication_bytes": 1060,
+      "publication_sha256": "6fe4dc3eebc3008c54e56b523a55fce0c8589f63cf41a2138a7faf519b666bb8",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "initial-stdout-decoded-utf8.txt",
+      "original_bytes": 6624,
+      "original_sha256": "19d00ebceeffaf18b1ef3a26a83d77bf706b3b1f40b35042f465ec77c82672ea",
+      "publication_path": null,
+      "relationship": "omitted",
+      "reason": "duplicate reading copy; public initial stdout is decoded and path-normalized directly from its original bytes"
+    },
+    {
+      "original_path": "pytest.ini",
+      "original_bytes": 21,
+      "original_sha256": "bf86cec34582454295d6d58edcaa5238eb52160b89a3032263d679455e826480",
+      "publication_path": "initial-attempt/pytest.ini",
+      "publication_bytes": 21,
+      "publication_sha256": "bf86cec34582454295d6d58edcaa5238eb52160b89a3032263d679455e826480",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "pytest.stdout.txt",
+      "original_bytes": 6462,
+      "original_sha256": "34bc1b304955671908e40d91e939cdd1dbffbef4f4aca95d7f06935515c9573e",
+      "publication_path": "initial-attempt/pytest.stdout.txt",
+      "publication_bytes": 6155,
+      "publication_sha256": "8d8392bdacaac13a1632fcb971cd9f41ee0b8a1750d116f9603501dbd13a420b",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "original console bytes decoded as GBK to UTF-8",
+        "machine paths replaced with explicit placeholders; traceback and diagnostic text retained"
+      ]
+    },
+    {
+      "original_path": "raw-json-bytes.zip",
+      "original_bytes": 26022,
+      "original_sha256": "ffe9d10b611130cbdd3f8b2984ad0217b04c4bb427d43e2102336290d666d679",
+      "publication_path": null,
+      "relationship": "omitted",
+      "reason": "original archive contains machine paths; replaced by published JSON copies archive"
+    },
+    {
+      "original_path": "raw-json-members.json",
+      "original_bytes": 2906,
+      "original_sha256": "b287a7fcd6affef731feb1bb07dc855e1c449415da53a445115cd445aad23bfd",
+      "publication_path": null,
+      "relationship": "omitted",
+      "reason": "superseded by original-to-public relations and publication archive members"
+    },
+    {
+      "original_path": "README.md",
+      "original_bytes": 3428,
+      "original_sha256": "2a8c84412f20bdf4606c5358edf90266f22151c92a3e48081b624eb75048e664",
+      "publication_path": null,
+      "relationship": "omitted",
+      "reason": "replaced by publication-specific explanation"
+    },
+    {
+      "original_path": "result.json",
+      "original_bytes": 17252,
+      "original_sha256": "db93fdb6beccc06f424d06b47215b87a7c19931049663debd754d3d39632baf0",
+      "publication_path": "initial-attempt/result.json",
+      "publication_bytes": 13771,
+      "publication_sha256": "a14c4927704c0c641e12e938c0a58a47dd5450663c686d8c97fcaa4012c23763",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "runs/.history.sqlite3",
+      "original_bytes": 94208,
+      "original_sha256": "e8a50e226559e7ce9365fca56f4e8e7ac25694fe9853b20794c1e6b7d5652cef",
+      "publication_path": null,
+      "relationship": "omitted",
+      "reason": "local history database duplicates the published trace/interactions and contains irrelevant machine metadata"
+    },
+    {
+      "original_path": "runs/offline-r19-identity-counterexample/checkpoint.json",
+      "original_bytes": 478,
+      "original_sha256": "0d574a8b2cea25765881972172fce57bc4a64ed23c3c7fb048e41f981894820f",
+      "publication_path": "initial-attempt/runs/offline-r19-identity-counterexample/checkpoint.json",
+      "publication_bytes": 478,
+      "publication_sha256": "0d574a8b2cea25765881972172fce57bc4a64ed23c3c7fb048e41f981894820f",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "runs/offline-r19-identity-counterexample/interactions.jsonl",
+      "original_bytes": 3542,
+      "original_sha256": "7421005bfcdcbf3cf42a0d756b7b9eb500c1fcad814054ef5814d690ad1daf80",
+      "publication_path": "initial-attempt/runs/offline-r19-identity-counterexample/interactions.jsonl",
+      "publication_bytes": 3375,
+      "publication_sha256": "f55a465e8113e97a2767eb0b0fbf799d1003879194045ee4798e35b57e467212",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; event order and technical values retained"
+      ]
+    },
+    {
+      "original_path": "runs/offline-r19-identity-counterexample/step_001.png",
+      "original_bytes": 138,
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "publication_path": "initial-attempt/runs/offline-r19-identity-counterexample/step_001.png",
+      "publication_bytes": 138,
+      "publication_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "runs/offline-r19-identity-counterexample/step_002.png",
+      "original_bytes": 138,
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "publication_path": "initial-attempt/runs/offline-r19-identity-counterexample/step_002.png",
+      "publication_bytes": 138,
+      "publication_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "relationship": "byte_identical",
+      "transformations": []
+    },
+    {
+      "original_path": "runs/offline-r19-identity-counterexample/summary.json",
+      "original_bytes": 1125,
+      "original_sha256": "4293c2dc0f19a1ea0b2634fef3ed016ecf30aef4d9f9e9bf524560389a322526",
+      "publication_path": "initial-attempt/runs/offline-r19-identity-counterexample/summary.json",
+      "publication_bytes": 1022,
+      "publication_sha256": "31e48e632e5e399cc40d859e16e0cc1ca0e29c6106e0270b12aca08ea9341b92",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; technical values retained"
+      ]
+    },
+    {
+      "original_path": "runs/offline-r19-identity-counterexample/trace.jsonl",
+      "original_bytes": 7552,
+      "original_sha256": "76ed5b10696e39c65ee564ec5d25c4c478d60b847e02705c1fe7d501373adb3a",
+      "publication_path": "initial-attempt/runs/offline-r19-identity-counterexample/trace.jsonl",
+      "publication_bytes": 7254,
+      "publication_sha256": "24af9fa91c60c892c11e05edfb478b797fdd19b17bb5cdea40e4ed52ccfbba09",
+      "relationship": "derived_public_copy",
+      "transformations": [
+        "machine paths replaced with explicit placeholders; event order and technical values retained"
+      ]
+    },
+    {
+      "original_path": "test_identity_counterexample.py",
+      "original_bytes": 8559,
+      "original_sha256": "ef2bc20e1cc7b4ab01f10c30a730899dbb564167a76dc27c9b76f34adf99a6ad",
+      "publication_path": "initial-attempt/test_identity_counterexample.py",
+      "publication_bytes": 8559,
+      "publication_sha256": "ef2bc20e1cc7b4ab01f10c30a730899dbb564167a76dc27c9b76f34adf99a6ad",
+      "relationship": "byte_identical",
+      "transformations": []
+    }
+  ]
+}

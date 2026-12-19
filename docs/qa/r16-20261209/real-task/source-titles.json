@@ -1,0 +1,57 @@
+{
+  "task": "task_1796818712_0c0fcd",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "package": "tv.danmaku.bili",
+  "search": "英伟达",
+  "timestamp": 1796819604.5517366,
+  "titles": [
+    {
+      "index": 101,
+      "text": "为什么黄仁勋必须回来？27 分钟讲透这 11 天的博弈！",
+      "bounds": "[505,1733][1048,1833]",
+      "pixels": [
+        505,
+        1733,
+        1048,
+        1833
+      ],
+      "id": "tv.danmaku.bili:id/title"
+    }
+  ],
+  "observation": "rechecked_clipped_raw_trace_and_exact_title_pixels",
+  "checkpoint_status_at_read": "COMPLETED",
+  "trace_step": 6,
+  "trace_screenshot": "step_006.png",
+  "trace_screenshot_sha256": "7ecf05e5968923ed64885006a66a2f854187851d272943f211f05ef3bd963a0d",
+  "trace_timestamp": 1796818776.4662635,
+  "raw_equals_trace": true,
+  "trace_title_line_truncated": true,
+  "trace_title_bounds_available": false,
+  "pixels_match": true,
+  "title_crop_bbox_720": [
+    337,
+    1155,
+    699,
+    1222
+  ],
+  "title_crop_rgb_sha256": "db7e4cb59e6a5aea0128beff03feb8bed9fac154384b44fa9455f3ffd13f625b",
+  "selected_uploader": "喵工智能KONG",
+  "preceding_items": [
+    {
+      "type": "official-account-with-three-recommendations",
+      "label": "英伟达GeForce"
+    },
+    {
+      "type": "livestream",
+      "badge_id": "tv.danmaku.bili:id/live_badge_title",
+      "index": 79
+    },
+    {
+      "type": "ad",
+      "frame_id": "tv.danmaku.bili:id/ad_tint_frame",
+      "ad_tag_id": "tv.danmaku.bili:id/ad_tag",
+      "index": 88
+    }
+  ]
+}

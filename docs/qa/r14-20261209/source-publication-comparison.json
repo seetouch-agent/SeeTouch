@@ -1,0 +1,87 @@
+{
+  "record_type": "local source compared with previously recorded GitLab readback hashes; no network request",
+  "code_commit": "b65177be3fb6dd7744a4334ea1b53b3b32a1cfb9",
+  "files": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+      "build_original_sha256": "4f50ceb619f318a151d2730f585910204410f782a203db7c78a54c40e7678250",
+      "recorded_gitlab_readback_sha256": "4f50ceb619f318a151d2730f585910204410f782a203db7c78a54c40e7678250",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "build_original_sha256": "ab939765bf99f85c3e2a5cbb4be7051166c632e0a17dcaa5b2ef795afbd6dd3e",
+      "recorded_gitlab_readback_sha256": "ab939765bf99f85c3e2a5cbb4be7051166c632e0a17dcaa5b2ef795afbd6dd3e",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "build_original_sha256": "55dfb91e826931ba35c2f334c4ecbc69f679d5c0bb37fec8f88f736eda2d5bb0",
+      "recorded_gitlab_readback_sha256": "55dfb91e826931ba35c2f334c4ecbc69f679d5c0bb37fec8f88f736eda2d5bb0",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "build_original_sha256": "990ab11cb4b62d7be46e44c34b9070d97ab220426798b8c8cb525f1b90832f27",
+      "recorded_gitlab_readback_sha256": "990ab11cb4b62d7be46e44c34b9070d97ab220426798b8c8cb525f1b90832f27",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "build_original_sha256": "dae61a7b8f6c81cb1a4e6b39f73675c1a4ff013d192db24325cd1003f84313af",
+      "recorded_gitlab_readback_sha256": "dae61a7b8f6c81cb1a4e6b39f73675c1a4ff013d192db24325cd1003f84313af",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "release/version.properties",
+      "build_original_sha256": "acdd4dac4c24a4417da48f608828e73534cd79d0ba1a67cd22da679df283160b",
+      "recorded_gitlab_readback_sha256": "acdd4dac4c24a4417da48f608828e73534cd79d0ba1a67cd22da679df283160b",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "build_original_sha256": "56c906185897de09f8a4b21f8c1f23c9c3b706a44097fd4c0c05ebc375c65700",
+      "recorded_gitlab_readback_sha256": "5e63c0a852b8bdd3a1b113b1a865e423dff3e686a8bcd8967392412facdbb34c",
+      "bytes_equal": false,
+      "only_crlf_to_lf": true,
+      "crlf_count": 2540
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "build_original_sha256": "9cbe2e4061355d909d9d8deb2d92a89aa040231397db9846d806d07438ddafb5",
+      "recorded_gitlab_readback_sha256": "9cbe2e4061355d909d9d8deb2d92a89aa040231397db9846d806d07438ddafb5",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "build_original_sha256": "e936cc4f6e8642a59f6275c7507aeb2d2a685633d7cc2219010b41175d1f2b86",
+      "recorded_gitlab_readback_sha256": "e936cc4f6e8642a59f6275c7507aeb2d2a685633d7cc2219010b41175d1f2b86",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    },
+    {
+      "path": "tests/unit/test_password_hard_protection.py",
+      "build_original_sha256": "c9f43039cf631b12cdc9e513e96673844e03b44b03a8bcb19c9470d453d050e2",
+      "recorded_gitlab_readback_sha256": "c9f43039cf631b12cdc9e513e96673844e03b44b03a8bcb19c9470d453d050e2",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false,
+      "crlf_count": 0
+    }
+  ],
+  "raw_build_bytes_in": "r14-build-inputs.zip"
+}

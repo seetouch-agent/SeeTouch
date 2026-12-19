@@ -1,0 +1,17 @@
+{
+  "started": "2026-12-09T20:02:49.5680029+08:00",
+  "finished": "2026-12-09T20:05:58.4927685+08:00",
+  "exit_code": 0,
+  "tasks": [
+    ":app:assembleDebugAndroidTest"
+  ],
+  "reference_app_build": "dispatch-r15",
+  "gradle_seconds": 172,
+  "build_wrapper_seconds": 188.924766,
+  "original_build_run_sha256": "1d0d369967326f44374342b35ecb79105056cbd3930708399a4eb19147d9612a",
+  "original_build_log_sha256": "0c375680139c6f804bfc161a5280ad467292ecd92fcc0d1a03603aa0fd7fedd6",
+  "redactions": [
+    "Machine source and temporary directory paths omitted"
+  ],
+  "scope": "Only instrumentation was assembled. Original application, JVM and Lint receipts are retained separately."
+}

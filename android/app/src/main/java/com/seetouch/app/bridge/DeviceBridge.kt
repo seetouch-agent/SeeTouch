@@ -90,6 +90,9 @@ object DeviceBridge {
     fun pressEnter(): Boolean = service().pressEnter()
 
     @JvmStatic
+    fun textDispatchStatus(text: String): String = service().textDispatchStatus(text)
+
+    @JvmStatic
     fun focusedText(): String? = service().focusedText()
 
     /** 软键盘(输入法)是否可见,供 Python 侧写入观测(#95)。 */
@@ -106,6 +109,17 @@ object DeviceBridge {
 
     @JvmStatic
     fun currentPackage(): String? = service().currentPackage()
+
+    @JvmStatic fun activeApplicationPackage(): String? = service().activeApplicationPackage()
+
+    @JvmStatic fun biliWindowMarker(): Array<String>? = service().biliWindowMarker()
+    @JvmStatic fun biliIntroTab(expected: String): IntArray? = service().biliIntroTab(expected)
+
+    @JvmStatic fun homeWindowToken(source: String): String? = service().homeWindowToken(source)
+    @JvmStatic fun checkHomeWindow(source: String, expected: String): String = service().checkHomeWindow(source, expected)
+    @JvmStatic fun homeLaunchComponent(target: String): String? = service().homeLaunchComponent(target)
+    @JvmStatic fun startHomeApp(source: String, token: String, target: String, component: String): String =
+        service().startHomeApp(source, token, target, component)
 
     @JvmStatic
     fun uiNodes(): Array<String> = service().uiNodes()
@@ -124,12 +138,15 @@ object DeviceBridge {
 
     /** 桌面可启动应用的完整索引(复用 helper 的 AppIndexProvider),
      *  供 Python 侧 AppIndex 做应用名精确/模糊匹配。
-     *  每行格式 "package\tlabel";返回数组:Chaquopy 对 java 数组有原生迭代支持。 */
+     *  每行含包名、当前显示名和可选的本地化显示名，以制表符分隔。 */
     @JvmStatic
     fun launchableApps(): Array<String> =
         PackageManagerAppIndexProvider(context())
             .queryLaunchableApps()
-            .map { "${it.packageName}\t${it.label}" }
+            .map { entry ->
+                (listOf(entry.packageName, entry.label) + entry.localizedLabels)
+                    .joinToString("\t") { it.replace('\t', ' ') }
+            }
             .toTypedArray()
 
     /** 通过 launcher intent 启动指定 package。 */
@@ -139,8 +156,7 @@ object DeviceBridge {
         val intent = ctx.packageManager.getLaunchIntentForPackage(packageName)
             ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        service().controlled { ctx.startActivity(intent) }
-        return true
+        return service().launchApprovedApp(packageName) { ctx.startActivity(intent) }
     }
 
     /** App 私有文件目录,Python 侧用作 runs/ 与 learned cache 的根目录。 */

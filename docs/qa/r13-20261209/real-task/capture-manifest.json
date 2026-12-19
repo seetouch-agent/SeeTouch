@@ -1,0 +1,136 @@
+{
+  "captured_at_utc": "2026-12-09T11:44:08.292609+00:00",
+  "task_id": "task_1796815998_fd49a9",
+  "apk_sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+  "record_type": "stable completed task evidence copied read-only; no new task or verification run",
+  "sources": [
+    {
+      "path": "receipt.json",
+      "source_filename": "receipt.json",
+      "source_modified_at_utc": "2026-12-09T11:36:30.839849+00:00",
+      "sha256": "80a1b55e99c35cd6dd72e62540337e690c2141ba1aae4883da7d5311490f610e",
+      "bytes": 17458,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "task.json",
+      "source_filename": "task.json",
+      "source_modified_at_utc": "2026-12-09T11:33:21.712045+00:00",
+      "sha256": "da4c429d08f192648c93197b3a7e3ff4bb0b4bbd87e0bd7e95ff53980d47ce68",
+      "bytes": 407,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "source-titles.json",
+      "source_filename": "source-titles.json",
+      "source_modified_at_utc": "2026-12-09T11:36:53.017767+00:00",
+      "sha256": "f4b838332d6a7949bc2b6340ebff095e5c87794a3818d58a7e35c0949d7d85ca",
+      "bytes": 947,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "note-acceptance.json",
+      "source_filename": "note-acceptance.json",
+      "source_modified_at_utc": "2026-12-09T11:38:04.573257+00:00",
+      "sha256": "71e232cd981ab21c57a6f1dc3b4e11c77dd12b997d41188882303b215a7e1f08",
+      "bytes": 1198,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "note-count-before.json",
+      "source_filename": "note-count-before.json",
+      "source_modified_at_utc": "2026-12-09T11:29:12.415662+00:00",
+      "sha256": "224efa7abc918a8b5d0bd08776848e4bcd3107bbb2ebb8129938b32e9c23bf7e",
+      "bytes": 333,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "note-count-after.json",
+      "source_filename": "note-count-after.json",
+      "source_modified_at_utc": "2026-12-09T11:37:13.583716+00:00",
+      "sha256": "6381622b114300f12247989de22a333356f58d424c3d3ebd290b213e54d80391",
+      "bytes": 369,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "cold-note.json",
+      "source_filename": "cold-note.json",
+      "source_modified_at_utc": "2026-12-09T11:37:12.312258+00:00",
+      "sha256": "eac7de746fee3f5e90c55ac6de1be4490a0ab948876a322897c6a271de211ec1",
+      "bytes": 374,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "operator.jsonl",
+      "source_filename": "operator.jsonl",
+      "source_modified_at_utc": "2026-12-09T11:39:27.525823+00:00",
+      "sha256": "cd5127a637c15dd8d3dc855ab3df3b1d1d39a17546e254a13e4628eef5cbd45b",
+      "bytes": 539,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "open-operator.jsonl",
+      "source_filename": "open-operator.jsonl",
+      "source_modified_at_utc": "2026-12-09T11:33:26.666988+00:00",
+      "sha256": "74b8c922391119b5a0e28a01fc95d5c196fcd2a6b3084d33c37184d360b739d8",
+      "bytes": 803,
+      "processing": "unchanged original bytes"
+    },
+    {
+      "path": "step_007.png",
+      "source_filename": "step_007.png",
+      "source_modified_at_utc": "2026-12-09T11:36:53.016774+00:00",
+      "sha256": "71642e71760b89784e72d6ebf2faa0e739b0767450579877943dcbfcf1cac887",
+      "bytes": 615033,
+      "processing": "unchanged original bytes",
+      "dimensions": [
+        720,
+        1280
+      ],
+      "inspection": "saved image visually checked before publication; no edits or reconstruction"
+    },
+    {
+      "path": "before-notes.png",
+      "source_filename": "before-notes.png",
+      "source_modified_at_utc": "2026-12-09T11:29:12.987949+00:00",
+      "sha256": "9d961587027071dc780614a5e0a35cfda7d9730260808931d0633fdde3aecc42",
+      "bytes": 35525,
+      "processing": "unchanged original bytes",
+      "dimensions": [
+        405,
+        720
+      ],
+      "inspection": "saved image visually checked before publication; no edits or reconstruction"
+    },
+    {
+      "path": "cold-list.png",
+      "source_filename": "cold-list.png",
+      "source_modified_at_utc": "2026-12-09T11:37:14.092439+00:00",
+      "sha256": "49ba3c4058c7e1fd9aed1f7ffde4dd7ec8b6b2e089a1ddb8a4e78486ad95516c",
+      "bytes": 41844,
+      "processing": "unchanged original bytes",
+      "dimensions": [
+        405,
+        720
+      ],
+      "inspection": "saved image visually checked before publication; no edits or reconstruction"
+    },
+    {
+      "path": "cold-detail-uncovered.png",
+      "source_filename": "cold-detail-uncovered.png",
+      "source_modified_at_utc": "2026-12-09T11:38:28.650951+00:00",
+      "sha256": "97fac77c1123ea50423134352eed832bfc56f8e934933aa701f6f3b75b07919d",
+      "bytes": 51390,
+      "processing": "unchanged original bytes",
+      "dimensions": [
+        405,
+        720
+      ],
+      "inspection": "saved image visually checked before publication; no edits or reconstruction"
+    }
+  ],
+  "observational_limits_receipt": "observed-gaps.json",
+  "title_hash_recomputed_from_utf8": true,
+  "source_image_hash_matches_task_trace_reference": true,
+  "main_dossier_29_files_changed": false
+}

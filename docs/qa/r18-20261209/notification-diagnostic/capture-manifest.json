@@ -1,0 +1,118 @@
+{
+  "recorded_at_utc": "2026-12-09T13:32:33.370529+00:00",
+  "stage": "build-only sources frozen; no execution receipt observed",
+  "sources": [
+    {
+      "path": "build-only/qa-notification-r18/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r18/build-inputs.json",
+      "bytes": 41326,
+      "sha256": "caeb2a1bbfa87a9087809b6f9bf679740a59eb76802c288a009ad169c0628c8b",
+      "source_modified_at_utc": "2026-12-09T13:21:03.099305+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "build-only/qa-notification-r18/build-run.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r18/build-run.json",
+      "bytes": 467,
+      "sha256": "dd1157e1d2b74e72e330db2ac2515feceefcf4e7279f9028a7adb2d2805ef058",
+      "source_modified_at_utc": "2026-12-09T13:23:55.738752+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "build-only/qa-notification-r18/gradle.log",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r18/gradle.log",
+      "bytes": 11131,
+      "sha256": "60d28e669b20f8034e12e22ec42def1f81aebb6726259aaf28604d9273c71e41",
+      "source_modified_at_utc": "2026-12-09T13:23:47.208107+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "build-only/qa-notification-r18/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r18/verification.json",
+      "bytes": 775,
+      "sha256": "56124ffad7aa0992e31c78acc887ab1fdd9926656eca6d0f32e5d3145e12c6df",
+      "source_modified_at_utc": "2026-12-09T13:24:11.286156+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "build-only/qa-notification-drawn-r18/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-drawn-r18/build-inputs.json",
+      "bytes": 41326,
+      "sha256": "ae6656820be2b5cdb5bb3656a6c641e3fb8ba4f0063f4230913baf2d4fae2a4b",
+      "source_modified_at_utc": "2026-12-09T13:23:58.076578+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "build-only/qa-notification-drawn-r18/build-run.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-drawn-r18/build-run.json",
+      "bytes": 466,
+      "sha256": "a96bdfbf675d399560eac844faa897da837af0d83bc483a857b736836cf9d340",
+      "source_modified_at_utc": "2026-12-09T13:27:07.225262+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "build-only/qa-notification-drawn-r18/gradle.log",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-drawn-r18/gradle.log",
+      "bytes": 11129,
+      "sha256": "2504acba9bcc5b5a57c860dfd72150af7d9f651dd13540b7e7b963d691bfa40a",
+      "source_modified_at_utc": "2026-12-09T13:26:51.532671+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "build-only/qa-notification-drawn-r18/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-drawn-r18/verification.json",
+      "bytes": 775,
+      "sha256": "2efb8505772dc527091c85997ff48f2c34ffc5651ecf93657517e1ce7b05064c",
+      "source_modified_at_utc": "2026-12-09T13:27:36.431721+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "main-app/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r18/verification.json",
+      "bytes": 892,
+      "sha256": "6b0fdb7562a00a3b358fb168d75291c84c8f3a84bc458ef47040dc5bce3b1533",
+      "source_modified_at_utc": "2026-12-09T13:20:59.374312+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "main-app/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r18/build-inputs.json",
+      "bytes": 41326,
+      "sha256": "754cf0687b2df432c6746f02d4b67638121b32114a6e310bc481e6bd9977c743",
+      "source_modified_at_utc": "2026-12-09T13:16:00.761934+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "source/main-build-NativePendingConfirmationInstrumentedTest.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r18/android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 19250,
+      "sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+      "source_modified_at_utc": "2026-12-09T11:58:25.690379+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "source/independent-observer-NativePendingConfirmationInstrumentedTest.kt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r18-api34/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 24115,
+      "sha256": "b6d130ea69c14a379f743b8639a6a56721392064504154f231f6e9e78985cad4",
+      "source_modified_at_utc": "2026-12-09T13:18:03.076502+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "source/drawn-shade-NativePendingConfirmationInstrumentedTest.kt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r18-api34/notification-laid-out/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 26462,
+      "sha256": "725205b9cb79fa5722ea5b8dbeaf55388dc15ca9780f1c5a6316e2151f7847b7",
+      "source_modified_at_utc": "2026-12-09T13:22:18.662230+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    },
+    {
+      "path": "harness/regress.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r18-api34/regress.py",
+      "bytes": 16005,
+      "sha256": "a4987f58ae1c6555d94817b223e35ccb59d6f474a012ac405bbf29dd88164d9b",
+      "source_modified_at_utc": "2026-12-09T13:22:30.545054+00:00",
+      "captured_at_utc": "2026-12-09T13:32:33.370529+00:00"
+    }
+  ]
+}

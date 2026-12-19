@@ -1,0 +1,44 @@
+INSTRUMENTATION_STATUS: class=com.seetouch.app.PasswordProtectionInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.seetouch.app.PasswordProtectionInstrumentedTest:
+INSTRUMENTATION_STATUS: test=visibleSearchHintIsNotInputAndTypeReplacesValue
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.seetouch.app.PasswordProtectionInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: fixture window not ready: normal
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.await(PasswordProtectionInstrumentedTest.kt:34)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.show(PasswordProtectionInstrumentedTest.kt:43)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.normalPage(PasswordProtectionInstrumentedTest.kt:54)
+
+INSTRUMENTATION_STATUS: stream=
+Error in visibleSearchHintIsNotInputAndTypeReplacesValue(com.seetouch.app.PasswordProtectionInstrumentedTest):
+java.lang.AssertionError: fixture window not ready: normal
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.await(PasswordProtectionInstrumentedTest.kt:34)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.show(PasswordProtectionInstrumentedTest.kt:43)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.normalPage(PasswordProtectionInstrumentedTest.kt:54)
+
+INSTRUMENTATION_STATUS: test=visibleSearchHintIsNotInputAndTypeReplacesValue
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 20.091
+There was 1 failure:
+1) visibleSearchHintIsNotInputAndTypeReplacesValue(com.seetouch.app.PasswordProtectionInstrumentedTest)
+java.lang.AssertionError: fixture window not ready: normal
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.await(PasswordProtectionInstrumentedTest.kt:34)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.show(PasswordProtectionInstrumentedTest.kt:43)
+	at com.seetouch.app.PasswordProtectionInstrumentedTest.normalPage(PasswordProtectionInstrumentedTest.kt:54)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

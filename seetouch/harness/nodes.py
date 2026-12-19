@@ -17,7 +17,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -51,10 +53,11 @@ class UiNode:
     focused: bool = False
     package: str = ""
     password: bool = False
-    # 空输入框的占位提示(设备层 hintText);密码框恒为空。
     hint: str = ""
-    # 控件状态:开关/复选框是否勾选、列表项是否选中、是否可用。
-    checked: bool = False
+    result_role: str = ""
+    result_title: str = ""
+    result_list_start: bool = False
+    checked: bool | None = None  # None means no check state was exposed.
     selected: bool = False
     enabled: bool = True
 
@@ -63,6 +66,14 @@ class UiNode:
             object.__setattr__(self, "text", "")
             object.__setattr__(self, "desc", "")
             object.__setattr__(self, "hint", "")
+            object.__setattr__(self, "checked", None)
+            object.__setattr__(self, "selected", False)
+        if not self.result_role and not self.result_title and not self.result_list_start:
+            return
+        if not _valid_result(self):
+            object.__setattr__(self, "result_role", "")
+            object.__setattr__(self, "result_title", "")
+            object.__setattr__(self, "result_list_start", False)
 
     # ------------------------------------------------ 派生属性
 
@@ -78,6 +89,11 @@ class UiNode:
     def label(self) -> str:
         """最像"用户看到的文字"的那个字段。"""
         return self.text or self.desc or self.hint or self.resource or self.cls
+
+    @property
+    def shown_hint(self) -> str:
+        """Compatibility name used by the r27 observation parser."""
+        return self.hint if not self.text else ""
 
     @property
     def dialog_container(self) -> bool:
@@ -115,11 +131,21 @@ class UiNode:
         cx, cy = self.center(screen)
         return ((float(point[0]) - cx) ** 2 + (float(point[1]) - cy) ** 2) ** 0.5
 
+    def _state_flags(self) -> list[str]:
+        flags = []
+        if self.checked is not None:
+            flags.append("checked" if self.checked else "unchecked")
+        if self.selected:
+            flags.append("selected")
+        if not self.enabled:
+            flags.append("disabled")
+        return flags
+
     def to_line(self, screen: tuple[int, int]) -> str:
         """渲染成一行紧凑文本，格式与既有 ``ui_context`` 保持兼容。"""
         cx, cy = self.center(screen)
         flags = []
-        if self.clickable:
+        if self.clickable and self.enabled:
             flags.append("click")
         if self.scrollable:
             flags.append("scroll")
@@ -129,12 +155,7 @@ class UiNode:
             flags.append("focus")
         if self.password:
             flags.append("password")
-        if self.checked:
-            flags.append("checked")
-        if self.selected:
-            flags.append("selected")
-        if not self.enabled:
-            flags.append("disabled")
+        flags.extend(self._state_flags())
         resource = self.resource.rsplit("/", 1)[-1]
         klass = self.cls.rsplit(".", 1)[-1]
         x1, y1, x2, y2 = self.bounds
@@ -151,15 +172,9 @@ class UiNode:
         """用于界面签名：只保留"用户能看到的差异"，忽略焦点等瞬时抖动。"""
         x1, y1, x2, y2 = self.bounds
         key = f"{self.text}|{self.desc}|{self.hint}|{self.resource}|{x1},{y1},{x2},{y2}"
-        if self.password:
-            key += "|password"
-        if self.checked:
-            key += "|checked"
-        if self.selected:
-            key += "|selected"
-        if not self.enabled:
-            key += "|disabled"
-        return key
+        return key + ("|password" if self.password else "") + "".join(
+            "|" + flag for flag in self._state_flags()
+        )
 
 
 # ---------------------------------------------------------------- 构造
@@ -196,6 +211,29 @@ def _clean_text(value: Any, limit: int = 80) -> str:
     return text[:limit]
 
 
+def _valid_result(node: UiNode) -> bool:
+    title = node.result_title
+    if (node.password or node.editable or node.hint or node.package != "tv.danmaku.bili"
+            or node.result_role not in ("video", "nested", "live", "detail") or type(node.result_list_start) is not bool
+            or (node.result_list_start and node.result_role != "video")
+            or not isinstance(title, str) or not title.strip() or len(title) > 4096
+            or "[已隐藏" in title or any(unicodedata.category(c) in ("Cc", "Cs") or c in "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069" for c in title)):
+        return False
+    # The Android preview is cut at 80 UTF-16 units, before Python collapses whitespace.
+    def preview(value: str) -> str:
+        shortened = value.strip().replace('"', "'").encode("utf-16-le")[:160].decode("utf-16-le", "ignore")
+        return _clean_text(shortened)
+
+    if node.resource.rsplit("/", 1)[-1] == "title" and node.cls.rsplit(".", 1)[-1] == "TextView":
+        return node.text == preview(title)
+    # Collapsed Bilibili detail headers expose a complete spoken title in a clickable
+    # group even when their TextView ends in an ellipsis. Match that same public row.
+    if node.result_role != "detail" or node.resource or not node.clickable or node.text or node.cls.rsplit(".", 1)[-1] != "ViewGroup":
+        return False
+    return any(node.desc == preview(prefix + title + suffix) for prefix in ("互动视频，", "视频，")
+               for suffix in ("，展开", "，收起"))
+
+
 def _as_flags(value: Any) -> set[str]:
     if isinstance(value, (set, frozenset, list, tuple)):
         return {str(v).strip().lower() for v in value if str(v).strip()}
@@ -219,6 +257,19 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
     password = is_password_element(element)
     cls = str(element.get("class") or element.get("cls") or "")
     editable = _as_bool(element.get("editable")) or "edit" in flags or cls.endswith("EditText")
+    checked = None
+    if "checked" in flags or "unchecked" in flags:
+        checked = "checked" in flags
+    elif element.get("checked") is not None and _as_bool(element.get("checkable"), True):
+        checked = _as_bool(element["checked"])
+    text = "" if password else _clean_text(element.get("text"))
+    hint = "" if password else _clean_text(element.get("hint") or element.get("hint_text"))
+    if editable and not password:
+        # Android exposes the visible hint in the text column on an empty field.
+        shown_hint = (hint or text) if "hint" in flags else _clean_text(element.get("shown_hint"))
+        if shown_hint:
+            hint = shown_hint
+            text = ""
     bounds = _as_bounds(element.get("bounds"))
     if bounds == (0, 0, 0, 0):
         center = element.get("center")
@@ -226,7 +277,8 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
             # 只有归一化中心时，构造一个 1×1 的退化矩形（仍可用于签名与去重）
             bounds = (int(center[0]), int(center[1]), int(center[0]) + 1, int(center[1]) + 1)
     return UiNode(
-        text="" if password else _clean_text(element.get("text")),
+        text=text,
+        hint=hint,
         desc="" if password else _clean_text(element.get("desc") or element.get("content-desc")),
         resource=_clean_text(element.get("resource") or element.get("resource-id")),
         cls=_clean_text(cls),
@@ -235,12 +287,14 @@ def node_from_element(element: Mapping[str, Any]) -> UiNode:
         scrollable=_as_bool(element.get("scrollable")) or "scroll" in flags,
         editable=editable,
         focused=_as_bool(element.get("focused")) or "focus" in flags,
-        package=str(element.get("package") or "").strip(),
-        password=password,
-        hint="" if password else _clean_text(element.get("hint") or element.get("hint_text")),
-        checked=_as_bool(element.get("checked")) or "checked" in flags,
+        checked=checked,
         selected=_as_bool(element.get("selected")) or "selected" in flags,
         enabled=_as_bool(element.get("enabled"), True) and "disabled" not in flags,
+        package=str(element.get("package") or "").strip(),
+        password=password,
+        result_role=element.get("result_role", "") if not password else "",
+        result_title=element.get("result_title", "") if not password else "",
+        result_list_start=element.get("result_list_start", False) if not password else False,
     )
 
 
@@ -263,7 +317,11 @@ def nodes_from_elements(
             continue
         if node.width <= 0 or node.height <= 0:
             continue
-        if skip_empty and not (node.text or node.desc or node.hint or node.actionable or node.password or node.dialog_container):
+        if skip_empty and not (
+            node.text or node.desc or node.hint or node.actionable or node.password
+            or node.dialog_container or node.checked is not None or node.selected
+            or (node.clickable and not node.enabled)
+        ):
             continue
         key = node.to_line(screen)
         if key in seen:
@@ -279,24 +337,39 @@ def nodes_from_rows(rows: Iterable[str], *, screen: tuple[int, int] = (0, 0)) ->
     """端内 ``uiNodes()`` 的行。
 
     旧格式 9 列 ``text\\tdesc\\tid\\tclass\\tleft\\ttop\\tright\\tbottom\\tflags``;
-    新格式在第 10 列追加 ``hint``(空输入框的占位提示)。两种都接受,
-    这样新旧 APK 与 PC 端可以混跑。
+    第 10 列可以追加 ``hint``，可选视频元数据再追加 3 列。
+    r27 部分版本在 9 列之后直接追加视频元数据。
     """
     elements: list[dict[str, Any]] = []
     for row in rows:
         parts = str(row).split("\t")
-        if len(parts) not in (9, 10):
+        if len(parts) not in (9, 10, 12, 13):
             continue
         text, desc, resource, klass, left, top, right, bottom, flags = parts[:9]
-        hint = parts[9] if len(parts) == 10 else ""
+        has_hint = len(parts) in (10, 13)
         try:
             bounds = (int(left), int(top), int(right), int(bottom))
         except ValueError:
             continue
-        elements.append({
+        element = {
             "text": text, "desc": desc, "resource": resource, "class": klass,
-            "bounds": bounds, "flags": flags, "hint": hint,
-        })
+            "bounds": bounds, "flags": flags, "hint": parts[9] if has_hint else "",
+        }
+        if len(parts) in (12, 13):
+            role, encoded_title, list_start = parts[-3:]
+            if (
+                role in ("video", "nested", "live", "detail") and list_start in ("true", "false")
+                and not is_password_element(element) and not element["hint"]
+                and not {"edit", "hint"} & _as_flags(flags) and len(encoded_title) <= 6 * 4096 + 2
+            ):
+                try:
+                    raw_title = json.loads(encoded_title)
+                except (ValueError, RecursionError):
+                    raw_title = None
+                if isinstance(raw_title, str):
+                    element.update(package="tv.danmaku.bili", result_role=role, result_title=raw_title,
+                                   result_list_start=list_start == "true")
+        elements.append(element)
     return nodes_from_elements(elements, screen=screen)
 
 
@@ -330,10 +403,11 @@ def nodes_from_xml(xml_text: str, *, screen: tuple[int, int] = (0, 0), limit: in
             "bounds": node.get("bounds") or "",
             "flags": ",".join(flags),
             "editable": klass.endswith("EditText") or node.get("editable") == "true",
-            "package": node.get("package") or "",
-            "checked": node.get("checked") == "true",
+            "checkable": node.get("checkable") == "true",
+            "checked": node.get("checked"),
             "selected": node.get("selected") == "true",
             "enabled": node.get("enabled") != "false",
+            "package": node.get("package") or "",
         })
         if len(elements) >= limit * 3:
             break

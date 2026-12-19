@@ -1,0 +1,7 @@
+{
+  "iid": 113,
+  "relationship": "independent video identity binding counterexample",
+  "distinct_from_issue_112": "Issue 112 concerns selecting the wrong rank in the real task. This evidence concerns accepting another detail title after a first-ranked click.",
+  "status": "reported",
+  "public_evidence_path": "docs/qa/r19-20261209/identity-counterexample/"
+}

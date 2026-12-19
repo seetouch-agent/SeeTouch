@@ -40,6 +40,17 @@ _FINANCIAL_APP_ACCESS = re.compile(
 )
 
 
+_FORCE_STOP = re.compile(r"强(?:行|制)?(?:停止|关闭|结束|停掉|停)|\bforce[- ]?(?:stop|quit)\b", re.I)
+
+
+def unrequested_force_stop(instruction: str, proposed: str) -> bool:
+    """A stalled app doesn't imply permission to force-stop it via Settings."""
+    if not _FORCE_STOP.search(proposed):
+        return False
+    return not _FORCE_STOP.search(instruction) or bool(re.search(
+        r"(?:不要|不得|禁止|不能|无需|别|do not|don't|never).{0,10}(?:" + _FORCE_STOP.pattern + ")", instruction, re.I))
+
+
 def opens_financial_app(text: str) -> bool:
     """Identify an explicit app access request, without matching a later choice."""
     return bool(_FINANCIAL_APP_ACCESS.search(text))

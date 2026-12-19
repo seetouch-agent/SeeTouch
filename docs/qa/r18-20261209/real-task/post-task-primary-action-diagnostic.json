@@ -1,0 +1,25 @@
+{
+  "record_type": "Later independent manual target diagnostic recorded after the completed task, not an action of the original task",
+  "task_context": "task_1796822553_0f62e1",
+  "list_label": "喷嘴航母H3C，拓竹三代机，多头打印完全体",
+  "visible_detail_title": "喷嘴航母！拓竹H3C，三代机！多头打印完全体",
+  "detail_image": "diag-title-detail-intro.png",
+  "detail_image_sha256": "a26cacf8f82bce56809872260da198111cfc47c7f4b6afca93dc31b500cd0ff5",
+  "visually_confirmed": {
+    "normal_video_detail": true,
+    "uploader": "工匠YiBox",
+    "playback_and_interaction_controls": true,
+    "purchase_is_attached_card": true
+  },
+  "list_and_detail_wording_differ": true,
+  "supports_original_contract_based_wrong_rank_verdict": true,
+  "original_task_opened_this_h3c": false,
+  "later_list_order_reconstructs_original_order": false,
+  "separate_end_to_end_task": false,
+  "click_sequence_standalone_raw_log_included": false,
+  "scope": "Post-task diag-list order is different from original step7; do not use it to determine original first rank. It supports target qualification. Preserve original task/image and list/detail identity boundary.",
+  "structured_click_summary": "title-destination-proof.json",
+  "separate_search_again": true,
+  "opened_by_title_only": true,
+  "destination_activity_as_recorded": "topResumedActivity=ActivityRecord{9e84e9 u0 tv.danmaku.bili/com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity t62}"
+}

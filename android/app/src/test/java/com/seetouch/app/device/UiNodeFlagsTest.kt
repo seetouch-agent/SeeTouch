@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class UiNodeFlagsTest {
+    @Test fun checkboxSelectionAndDisabledFlagsAreExplicit() {
+        assertEquals("unchecked", UiNodeFlags.encode(false, false, false, false, false, checked = false))
+        assertEquals("click,checked,selected",
+            UiNodeFlags.encode(true, false, false, false, false, checked = true, selected = true))
+        assertEquals("click,disabled", UiNodeFlags.encode(true, false, false, false, false, enabled = false))
+    }
+
     @Test fun passwordOnlyNodeRetainsItsSemanticFlag() {
         assertEquals("password", UiNodeFlags.encode(false, false, false, false, true))
         assertNotNull(SensitiveScreenDetector.reason(listOf(

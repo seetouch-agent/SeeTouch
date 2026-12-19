@@ -1,0 +1,23 @@
+[
+  {
+    "type": "model_decision",
+    "action": "TYPE",
+    "category": null,
+    "dispatch_unknown": null,
+    "reason": null
+  },
+  {
+    "type": "device_recovery_attempt",
+    "action": null,
+    "category": "gesture_failed",
+    "dispatch_unknown": true,
+    "reason": null
+  },
+  {
+    "type": "recovery_pause",
+    "action": null,
+    "category": "gesture_failed",
+    "dispatch_unknown": true,
+    "reason": "操作结果尚未确认，请手动检查当前界面后继续；不会重放该操作。"
+  }
+]

@@ -128,6 +128,19 @@ def test_redaction_is_independent_of_field_order():
     assert safe["raw_output"] == "[已隐藏]"
 
 
+def test_settings_label_and_short_credential_leave_checkpoint_addressable(tmp_path):
+    session = Session(Task("查看 Android 版本"), tmp_path)
+    label = "Passwords & accounts"
+    assert session.privacy.text(label) == label
+    assert session.privacy.text("task_settings") == "task_settings"
+    session.privacy.text("password=s")
+    assert session.privacy.text("s") == "[已隐藏]"
+    assert session.checkpoint("PAUSED", "s")
+    checkpoint = json.loads((session.dir / "checkpoint.json").read_text(encoding="utf-8"))
+    assert checkpoint["task_id"] == session.task.task_id
+    assert checkpoint["status"] == "PAUSED" and checkpoint["reason"] == "[已隐藏]"
+
+
 def test_output_collects_all_fields_before_exposing_raw_text():
     out = ActionOutput(Action("WAIT"), raw_output="PromptSecret", prompt_text="password: PromptSecret")
     assert CredentialRedactor().output(out).raw_output == "[已隐藏]"
@@ -168,6 +181,22 @@ def test_device_credential_detection_returns_no_field_values(node):
 def test_browsing_is_not_credential_screen():
     assert credential_screen_reason([{"text": "搜索教程", "class": "android.widget.EditText"}]) is None
     assert CredentialRedactor().text("任务 123456 完成") == "任务 123456 完成"
+
+
+def test_qr_login_requires_takeover_before_any_input():
+    code = {"content-desc": "二维码"}
+    for alternative in ("其他方式登录", "其他登录方式", "切换登录方式"):
+        assert credential_screen_reason([code, {"text": alternative}]) == "需要用户完成登录"
+    assert credential_screen_reason([{"text": "扫码登录", "hint": "其他登录方式"}]) == "需要用户完成登录"
+    for prompt in ("请扫码登录", "请使用手机淘宝扫描二维码登录。"):
+        assert credential_screen_reason([{"text": prompt}]) == "需要用户完成登录"
+    assert credential_screen_reason([code, {"text": "其他方式登录"}, {"password": "true"}]) == "检测到密码输入，请手动完成"
+
+
+def test_ordinary_qr_code_login_links_and_articles_do_not_trigger_takeover():
+    for labels in (("二维码",), ("二维码", "登录"), ("扫码登录",),
+                   ("如何扫码登录", "其他登录方式"), ("二维码", "切换登录方式教程"), ("请扫码登录的常见问题",)):
+        assert credential_screen_reason([{"text": label} for label in labels]) is None
 
 
 @pytest.mark.parametrize("label", ["生物识别和密码", "指纹解锁", "面容识别", "使用指纹验证设置",

@@ -1,0 +1,21 @@
+{
+  "record_type": "Source contract and acceptance scope; no task execution or universal root-cause proof",
+  "prior_observed_selection_failure": {
+    "task_id": "task_1796821124_4360bf",
+    "step": 7,
+    "frame_relative_path": "../r17-20261209/real-task/selection-failure/step_007.png",
+    "frame_sha256": "31c7b433e53888f811993ed9d4199efe6690f58db33f53da8fa8971497fa4999",
+    "model_claimed_account_skipped_but_selected_nested_video": true
+  },
+  "baseline_mechanism": "r17 native rows and structured UiNode fields did not retain card membership. That is a verified contract gap and a possible contributing mechanism, not proof of the sole cause of the model error.",
+  "scope": [
+    "Specialized to the known Bilibili native result_container/recycler_view parent layout; internal parent structure produces role/title/list_start labels, not a universal parent_index tree for every application.",
+    "Recognized roles are account-card nested video, live result, and independent video. Primary external-link/download CTA cards are excluded; a search_sub_card shopping attachment does not reclassify its parent video, and ad_tint_frame/ad_tag alone does not exclude a structurally valid independent video.",
+    "Incomplete/untrusted/unknown prior cards can prevent a list-top first-video assertion. Unknown layout falls back to ordinary visual/node observation rather than a guessed first title.",
+    "Native 12-part labeled rows coexist with legacy 9-part rows. The Python contract validates source package, title id/class, non-password/non-edit state, title preview and exact original title before retaining labels.",
+    "Runner retains observed membership across app switches and injects it into current task context. The TYPE mismatch check rejects any text unequal to the verified first original title, but only for a recognized exact-copy-to-one-note instruction at an empty focused non-password Notally EnterTitle. Extra transform/translation requirements, nonempty title/body/other fields, another app, unexpected foreground or missing verified first title do not use this guard.",
+    "Unit/static/source evidence does not establish real task content accuracy, general layout compatibility, device/notification acceptance or the removal of all model selection errors."
+  ],
+  "real_cross_app_task_pass_claim": false,
+  "whole_package_accepted": false
+}

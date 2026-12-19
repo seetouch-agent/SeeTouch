@@ -1,0 +1,44 @@
+{
+  "recorded_at_utc": "2026-12-09T13:18:41.648640+00:00",
+  "images_actually_opened_and_visually_inspected": true,
+  "frames": [
+    {
+      "path": "original/fixture-frame-0.png",
+      "sha256": "948920cd2bd4e7343a42a4e45bdabc71b1e60cd6bab41619b351f3a0bc9556f1",
+      "dimensions": [
+        540,
+        960
+      ],
+      "observer_timestamp_epoch": 1796821868.662948,
+      "observer_timestamp_utc": "2026-12-09T13:11:08.662948+00:00",
+      "focused_window": "mCurrentFocus=Window{7f81a85 u0 SeeTouch progress}",
+      "resumed_activity": "topResumedActivity=ActivityRecord{7033432 u0 com.seetouch.app.test/com.seetouch.fixture.PendingConfirmationFixtureActivity t56}",
+      "visual_observation": "expanded system quick settings/notification shade is visible behind SeeTouch waiting-confirmation overlay; a lower quiet confirmation notification is visible",
+      "not_proven": [
+        "not the exact first post-approval screenshot measured by frame_changed_fraction",
+        "pending id at image capture not separately exported",
+        "no SystemUI accessibility node tree at capture"
+      ]
+    },
+    {
+      "path": "original/fixture-frame-1.png",
+      "sha256": "232edcb276ca81d99eab8246b9e62f022a8792066a1948314b40d218bf4d1a4a",
+      "dimensions": [
+        540,
+        960
+      ],
+      "observer_timestamp_epoch": 1796821874.5212219,
+      "observer_timestamp_utc": "2026-12-09T13:11:14.521222+00:00",
+      "focused_window": "mCurrentFocus=Window{7f81a85 u0 SeeTouch progress}",
+      "resumed_activity": "topResumedActivity=ActivityRecord{7033432 u0 com.seetouch.app.test/com.seetouch.fixture.PendingConfirmationFixtureActivity t56}",
+      "visual_observation": "expanded system quick settings/notification shade is visible behind SeeTouch waiting-confirmation overlay; a lower quiet confirmation notification is visible",
+      "not_proven": [
+        "not the exact first post-approval screenshot measured by frame_changed_fraction",
+        "pending id at image capture not separately exported",
+        "no SystemUI accessibility node tree at capture"
+      ]
+    }
+  ],
+  "focus_clue_not_root_cause": true,
+  "exact_title_predicate_still_unknown": true
+}

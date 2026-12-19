@@ -1,0 +1,104 @@
+{
+  "api": "34",
+  "apk_sha256": "c5fadabc1ffd17b03eb595bcfc6792112c435e9d1c125c4ee3715efd61678de6",
+  "tests": [
+    {
+      "method": "missingFieldReplansWithoutPause",
+      "passed": true,
+      "task_id": "task_1796803944_54a701",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 0,
+      "first_execution": {
+        "action_type": "TYPE",
+        "error_code": "no_focused_input",
+        "dispatched": false
+      }
+    },
+    {
+      "method": "lostAcknowledgementDoesNotRepeatClickOrPause",
+      "passed": true,
+      "task_id": "task_1796803951_367c40",
+      "pauses": 1,
+      "blocked_repeats": 1,
+      "confirms": 0
+    },
+    {
+      "method": "visibleApprovalDispatchesOpenExactlyOnce",
+      "passed": true,
+      "task_id": "task_1796803958_42c635",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "rewordedOpenAfterActualTakeoverUsesTheSingleApproval",
+      "passed": true,
+      "task_id": "task_1796803969_1d723f",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "notificationShadeStillProtected",
+      "passed": true
+    },
+    {
+      "method": "ordinarySearchRemainsUsableAndMeasuresInspectionLatency",
+      "passed": true
+    },
+    {
+      "method": "genuineTextPasswordMetadataIsMasked",
+      "passed": true
+    },
+    {
+      "method": "missingFieldReplansWithoutPause",
+      "passed": true,
+      "task_id": "task_1796803986_512eff",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 0,
+      "first_execution": {
+        "action_type": "TYPE",
+        "error_code": "no_focused_input",
+        "dispatched": false
+      }
+    },
+    {
+      "method": "lostAcknowledgementDoesNotRepeatClickOrPause",
+      "passed": true,
+      "task_id": "task_1796803993_2ca1ec",
+      "pauses": 1,
+      "blocked_repeats": 1,
+      "confirms": 0
+    },
+    {
+      "method": "visibleApprovalDispatchesOpenExactlyOnce",
+      "passed": true,
+      "task_id": "task_1796803999_a551b2",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "rewordedOpenAfterActualTakeoverUsesTheSingleApproval",
+      "passed": true,
+      "task_id": "task_1796804008_691f5c",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "notificationShadeStillProtected",
+      "passed": true
+    },
+    {
+      "method": "ordinarySearchRemainsUsableAndMeasuresInspectionLatency",
+      "passed": true
+    },
+    {
+      "method": "genuineTextPasswordMetadataIsMasked",
+      "passed": true
+    }
+  ]
+}

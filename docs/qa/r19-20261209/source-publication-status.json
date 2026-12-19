@@ -1,0 +1,77 @@
+{
+  "code_commit": "c3588c3f79c3d5a2e7621bed872b8cf101e3958a",
+  "publication_receipt_available_at_capture": true,
+  "record_type": "existing recorded readback inspected if available; no network request",
+  "scope": "Source ZIPs and hashes establish the frozen local implementation even if the publication receipt is not yet available.",
+  "files": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+      "source_sha256": "05c7e959b22acccc32db7da72641f0ae32f8f55cad5b8f254162f915284aa4c2",
+      "recorded_gitlab_readback_sha256": "05c7e959b22acccc32db7da72641f0ae32f8f55cad5b8f254162f915284aa4c2",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "source_sha256": "032ad9a90f8f374615d1eb54e3b51363ceebf12bfe7d0c363212fdf3b30f971b",
+      "recorded_gitlab_readback_sha256": "032ad9a90f8f374615d1eb54e3b51363ceebf12bfe7d0c363212fdf3b30f971b",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/BiliResultCardsTest.kt",
+      "source_sha256": "493b5d2a806d074e11ff928b938323dad0be489d6feadfec8549188e34a3fca6",
+      "recorded_gitlab_readback_sha256": "493b5d2a806d074e11ff928b938323dad0be489d6feadfec8549188e34a3fca6",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "release/version.properties",
+      "source_sha256": "226bf1118fe30d4aa067ee177f0022a55b0806af5df55b2be2308dfbb1018bf0",
+      "recorded_gitlab_readback_sha256": "226bf1118fe30d4aa067ee177f0022a55b0806af5df55b2be2308dfbb1018bf0",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "source_sha256": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+      "recorded_gitlab_readback_sha256": "1d55b146655d32a895b8df95238866c12f8abaede38b2b9b27d942fcca0dc338",
+      "bytes_equal": false,
+      "only_crlf_to_lf": true
+    },
+    {
+      "path": "seetouch/harness/nodes.py",
+      "source_sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "recorded_gitlab_readback_sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "seetouch/harness/video_results.py",
+      "source_sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "recorded_gitlab_readback_sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "tests/unit/test_app_context_runner.py",
+      "source_sha256": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902",
+      "recorded_gitlab_readback_sha256": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    },
+    {
+      "path": "tests/unit/test_harness_nodes.py",
+      "source_sha256": "562c45e5722d78065c0c7042a242c2346fe5dbddeb2f638523a0e09a3064e835",
+      "recorded_gitlab_readback_sha256": "562c45e5722d78065c0c7042a242c2346fe5dbddeb2f638523a0e09a3064e835",
+      "bytes_equal": true,
+      "only_crlf_to_lf": false
+    }
+  ],
+  "initial_source_freeze": {
+    "captured_at_utc": "2026-12-09T14:00:59.021620+00:00",
+    "publication_receipt_included": false,
+    "code_commit": null
+  },
+  "later_publication_recorded_at_utc": "2026-12-09T14:06:52.469175+00:00"
+}

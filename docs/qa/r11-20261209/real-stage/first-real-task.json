@@ -1,0 +1,102 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T10:52:05.676538+00:00",
+  "task_id": "task_1796813160_4f926e",
+  "apk_sha256": "0dc646863afe1f16e8488c6596520088d9ffe389331912c27231582c4228b4be",
+  "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+  "source_receipt_sha256": "53180ee0dd277f14fbcfaa9a7a647cf716a9f181c26591f9db4fd93d320e705c",
+  "source_confirmation_observations_sha256": "a33a7a62a154e5e6594493fdd3592cae98c55941c98abe83b0e309178e39fab3",
+  "source_control_log_sha256": "465a370d5847b25fac8b1d5d3a0c666d30ef369f490c856537f3b803516faa6e",
+  "cached_checkpoint": {
+    "task_id": "task_1796813160_4f926e",
+    "status": "TAKEOVER",
+    "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。",
+    "current_step": 1,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。"
+  },
+  "cached_summary": {},
+  "steps": [
+    {
+      "step": 1,
+      "action_type": "OPEN",
+      "execution_success": false,
+      "action_summary": "启动哔哩哔哩应用。",
+      "notes": [
+        "已确认的目标不可用，未切换候选或执行视觉兜底"
+      ],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "failed",
+        "dispatched": false,
+        "effect": "not_checked",
+        "latency_ms": 3313,
+        "error_code": "app_not_installed",
+        "detail": "已确认的目标不可用，未切换候选或执行视觉兜底",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      }
+    },
+    {
+      "type": "home_open_scope",
+      "step": 1
+    },
+    {
+      "type": "confirmation",
+      "step": 1,
+      "category": "cross_app",
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      },
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili"
+    },
+    {
+      "type": "home_open_check",
+      "step": 1
+    },
+    {
+      "type": "sensitive_screen",
+      "status": "unknown",
+      "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
+    },
+    {
+      "type": "takeover_start",
+      "step": 2,
+      "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
+    }
+  ],
+  "operator_actions": [
+    {
+      "time": "2026-12-09T10:48:44Z",
+      "button": "stop_bili_startup_anr",
+      "point": [
+        316,
+        323
+      ]
+    }
+  ],
+  "latest_status": "STOPPED",
+  "latest_status_basis": "last finished event in confirmation-observations.jsonl",
+  "cached_receipt_is_later_status": false,
+  "acceptance": {
+    "complete": false,
+    "title_obtained": false,
+    "notally_reached": false,
+    "note_saved": false
+  }
+}

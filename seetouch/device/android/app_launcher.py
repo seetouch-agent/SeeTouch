@@ -118,7 +118,7 @@ class AppLauncher:
                 return entry.package
         return request if is_package_like(request) and request in installed else None
 
-    def open_resolved(self, package: str) -> None:
+    def open_resolved(self, package: str) -> str | None:
         """Dispatch only the approved package; never fall back to another target."""
         installed = self._get_installed_packages()
         if package not in installed:
@@ -126,8 +126,10 @@ class AppLauncher:
                 # 实时包列表非空且不含该包 -> 确认未安装(区别于启动失败)
                 raise OpenAppNotInstalled(package, package)
             raise OpenAppNotFound(package, [])
-        if not self._try_launch("approved", package, package):
-            raise OpenAppNotFound(package, [])
+        self._start_app(package)
+        if self._verify is not None and not self._verify(package):
+            return "started"  # The request was accepted; the target window has not been observed yet.
+        return None
 
     def open(self, name_or_package: str) -> str:
         """启动 app,返回实际使用的 package。

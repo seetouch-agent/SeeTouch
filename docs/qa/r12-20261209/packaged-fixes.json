@@ -1,0 +1,207 @@
+{
+  "apk_sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+  "source_provenance_and_inner_bytecode": {
+    "seetouch.core.exceptions": {
+      "source_sha256": "018ca755f0e489d9b891d62054ef992dccf2040dd4037e3e127c5011dd36e9b7",
+      "payload_member": "seetouch/core/exceptions.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "73d7435fa1dd303069b2c5a00fcc5935b2d947b2337f0fa4e12925029238aad8"
+    },
+    "seetouch.core.outcome": {
+      "source_sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a",
+      "payload_member": "seetouch/core/outcome.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "1b3d3a2c32b2da28784fc486b04bd771fc6fb0228b744f8900884bc9f31044f7"
+    },
+    "seetouch.core.runner": {
+      "source_sha256": "fc120c3ba33bbbe656e914af831c0f6837a225c4d4dc7a0e8679ae0f14d4191b",
+      "payload_member": "seetouch/core/runner.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "120632e002e0d92293df997b166f56fc414e6912ac8786065b63a1de956256b5"
+    },
+    "seetouch.device.android.app_launcher": {
+      "source_sha256": "31d82deff8fe433634be35f7de7b5671a5221b2612d142fc7fd4fd3714babecd",
+      "payload_member": "seetouch/device/android/app_launcher.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "722cd5b2e89742308461b8292b39699f4c076b943aed2f69a43afe7024503889"
+    },
+    "seetouch.device.android.controller": {
+      "source_sha256": "7c025ce14c060425ad6c854a4d879266193177f32761a560d661b00c85da73fa",
+      "payload_member": "seetouch/device/android/controller.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "da728d26226fef3450b7d968f6df8fe55ec6abb4b5ccc57e289e6a9ffc772247"
+    },
+    "seetouch.device.android_native.controller": {
+      "source_sha256": "77e319555a5fc1ad642e2cc19ff0b896f1e1f4def2ed94efd4771c35ee841e47",
+      "payload_member": "seetouch/device/android_native/controller.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "9774f5cac3bc21886129d066ef990b987c5ed8572cebe7e4b638712f0f7e8529"
+    },
+    "seetouch.harness.context": {
+      "source_sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4",
+      "payload_member": "seetouch/harness/context.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "97d2ad08b5e29a161a5f346f778df56b8a8fab32a957de82e02f6d49a20c52dc"
+    },
+    "seetouch.reasoning.prompts": {
+      "source_sha256": "5dde61d08ef65ce33a745ea4e0581cd8fe8f98a92c777623ee33b99e052e7ba4",
+      "payload_member": "seetouch/reasoning/prompts.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "b2aafff49bbb5447d5bece910e49c3772b3521724d7ed104afff51fa8eccd363"
+    },
+    "seetouch.safety.action_context": {
+      "source_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+      "payload_member": "seetouch/safety/action_context.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "3a03da1a20c671814b6e2c63b4ad704e282a00b16561927bcee391dc73b865b0"
+    },
+    "seetouch.safety.screen": {
+      "source_sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f",
+      "payload_member": "seetouch/safety/screen.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "8f3436dba692d4bea5aeea20e7e3e89bb19be89a04e044f2ba4cbcdd51366387"
+    },
+    "seetouchapp.task_entry": {
+      "source_sha256": "678c179927d6082e80094382624eacd5117a1329450305b9299c945ff9a26168",
+      "payload_member": "seetouchapp/task_entry.pyc",
+      "compiled_code_equals_source": true,
+      "bytecode_sha256": "795b7a0ebe6160e178504b40d455a6e702a482c65ab8d9016cef94526b031543"
+    }
+  },
+  "native_provenance": {
+    "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt": "4a91df875257151065c2b2bd595fcf12f272691db9ad242ceb2753c99e9d5de1",
+    "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt": "24575e9b1de7c9c813464429445d7d141912a37e8f9cfc9722ffded74ad4c2bc",
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt": "741ebae16884e1e191ffc5568c2ae7e4e969a6ecf3f15c0150796f2b131a9bcc",
+    "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt": "2ec2a4dbfc65d8744a561bc269d438864e123c3ac6e17de97cadc219f539cfbb"
+  },
+  "dex_symbols_present": {
+    "activeApplicationPackage": true,
+    "startHomeApp": true,
+    "NoteBodyInput": true,
+    "note_body_not_empty": true,
+    "note_write_unverified": true
+  },
+  "packaged_python_cases": {
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[slow-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[slow-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[timeout-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[timeout-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[detached-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[detached-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[unavailable-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[unavailable-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[stop-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[stop-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[manual_pause-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_accepted_open_tracks_delivery_and_foreground[manual_pause-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[widget]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[lost_window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[target]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[component]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[non_home]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[no_component]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[extra]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[click]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_target]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_sensitive]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_unknown]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_home_window_change_while_observing_discards_prediction_before_asking": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[audience-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[recipient-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[send_button-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[viewer_clickable-False]": "passed",
+    "tests/unit/test_open_not_installed.py::test_not_installed_feedback_reaches_trace_and_next_prompt": "passed",
+    "tests/unit/test_open_not_installed.py::test_generic_open_failure_does_not_fall_back": "passed",
+    "tests/unit/test_app_launcher.py::test_open_resolved_reports_not_installed": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-\\u66f4\\u591a\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-\\u66f4\\u591a\\u9009\\u62e9]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-\\u5b89\\u5168\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u70b9\\u51fb\\u6b63\\u6587\\u8f93\\u5165\\u6846-More options]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-\\u66f4\\u591a\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-\\u66f4\\u591a\\u9009\\u62e9]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-\\u5b89\\u5168\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[TYPE-\\u8f93\\u5165\\u6807\\u9898-More options]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-\\u66f4\\u591a\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-\\u66f4\\u591a\\u9009\\u62e9]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-\\u5b89\\u5168\\u9009\\u9879]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_menu_is_not_a_recipient_selection[CLICK-\\u53d1\\u9001-More options]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u591a\\u9009]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u5168\\u9009]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u9009\\u62e9\\u8054\\u7cfb\\u4eba\\uff0c\\u6309\\u94ae]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[\\u591a\\u9009\\u6a21\\u5f0f]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_actual_recipient_controls_still_require_count[Select all]": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_setting_note_text_does_not_send_to_a_selection": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_final_post_action_read_refusal_preserves_dispatch_and_requests_takeover": "passed",
+    "tests/unit/test_context_compression.py::test_transcribed_title_survives_summary_parsing_and_history_compaction": "passed"
+  },
+  "note_bridge_cases": {
+    "completed": {
+      "action_type": "TYPE",
+      "status": "ok",
+      "dispatched": true,
+      "effect": "verified",
+      "latency_ms": 26,
+      "error_code": null,
+      "detail": "",
+      "foreground_before": null,
+      "foreground_after": null
+    },
+    "already_equal": {
+      "action_type": "TYPE",
+      "status": "skipped",
+      "dispatched": false,
+      "effect": "verified",
+      "latency_ms": 29,
+      "error_code": null,
+      "detail": "已核实目标输入框原文逐字相同，未重复写入。",
+      "foreground_before": null,
+      "foreground_after": null
+    },
+    "note_body_not_empty": {
+      "action_type": "TYPE",
+      "status": "failed",
+      "dispatched": false,
+      "effect": "not_checked",
+      "latency_ms": 26,
+      "error_code": "no_focused_input",
+      "detail": "未写入：笔记正文已有不同内容（note_body_not_empty）。",
+      "foreground_before": null,
+      "foreground_after": null
+    },
+    "note_field_id_mismatch": {
+      "action_type": "TYPE",
+      "status": "failed",
+      "dispatched": false,
+      "effect": "not_checked",
+      "latency_ms": 20,
+      "error_code": "no_focused_input",
+      "detail": "未写入：输入连接的包或字段与可见正文不符（note_field_id_mismatch）。",
+      "foreground_before": null,
+      "foreground_after": null
+    },
+    "unverified": {
+      "code": "text_write_unverified",
+      "dispatched": true
+    },
+    "sensitive": {
+      "protected": true
+    }
+  },
+  "native_factory_prompt_cases_passed": [
+    "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+    "打开哔哩哔哩，把第一个视频作为视频卡片分享给微信文件传输助手"
+  ],
+  "device_or_network_used": false
+}

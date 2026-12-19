@@ -1,0 +1,12 @@
+{
+  "apk_sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+  "record_type": "existing JVM XML receipt inspected without rerun",
+  "cases": [
+    {
+      "name": "approvalHandoffWaitsForAnExternalActiveWindow",
+      "class": "com.seetouch.app.task.MemberCSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "5e7694189e4f53319aa6da7e5fba87e53d53f4252f884f9564085f6447654e16"
+    }
+  ]
+}

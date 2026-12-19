@@ -1,0 +1,70 @@
+{
+  "task": "task_1796808554_6cc4c7",
+  "goal": "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+  "since": "12-09 09:29:14.000",
+  "apk_sha256": "c5fadabc1ffd17b03eb595bcfc6792112c435e9d1c125c4ee3715efd61678de6",
+  "steps": [
+    {
+      "step": 1,
+      "app": "桌面",
+      "screen_summary": "当前在系统桌面，任务尚未开始，需要启动哔哩哔哩。",
+      "action_summary": "打开哔哩哔哩应用。",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 1003,
+        "error_code": null,
+        "detail": "已派发；暂停或接管期间不读取执行后的界面",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": []
+    }
+  ],
+  "events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      }
+    },
+    {
+      "type": "confirmation",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      },
+      "category": "cross_app",
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili"
+    },
+    {
+      "type": "takeover_start",
+      "step": 1,
+      "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
+    }
+  ],
+  "checkpoint": {
+    "task_id": "task_1796808554_6cc4c7",
+    "status": "TAKEOVER",
+    "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。",
+    "current_step": 1,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手"
+  },
+  "summary": {},
+  "http": [
+    "200"
+  ],
+  "foreground": "topResumedActivity=ActivityRecord{63b61ca u0 tv.danmaku.bili/.MainActivityV2 t10}"
+}

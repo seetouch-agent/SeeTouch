@@ -1,0 +1,36 @@
+{
+  "capture_started_utc": "2026-12-09T12:38:37.729876+00:00",
+  "capture_finished_utc": "2026-12-09T12:38:37.738021+00:00",
+  "task_id": "task_1796819805_0291a9",
+  "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "scope": "Independent cold OPEN supplemental run. Existing disk receipt shows TAKEOVER after accepted OPEN; no failure-state screenshot existed in directory at capture. Pending-open.png is pre-approval context and is not presented as failure image. No device calls.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/task.json",
+      "name": "task.json",
+      "bytes": 380,
+      "sha256": "670e6f2a458b68d801c0d42a843f722b9d03a4733b636af61f5e757d6a95836a",
+      "source_mtime_ns": 1796819807773472800,
+      "source_mtime_utc": "2026-12-09T12:36:47.773473+00:00",
+      "copied_utc": "2026-12-09T12:38:37.730997+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/receipt.json",
+      "name": "receipt.json",
+      "bytes": 3085,
+      "sha256": "4d791da0224bbc67a6d9482aa16f69267526af2a5fce5094fe2e6a2094b13581",
+      "source_mtime_ns": 1796819879649737700,
+      "source_mtime_utc": "2026-12-09T12:37:59.649738+00:00",
+      "copied_utc": "2026-12-09T12:38:37.731751+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34-cold-open/operator.jsonl",
+      "name": "operator.jsonl",
+      "bytes": 84,
+      "sha256": "060ffd5cccbb31d60cfc505ec728bfeee0fbeade001ce413cf07bf2076a12c9a",
+      "source_mtime_ns": 1796819838685409800,
+      "source_mtime_utc": "2026-12-09T12:37:18.685410+00:00",
+      "copied_utc": "2026-12-09T12:38:37.737743+00:00"
+    }
+  ]
+}

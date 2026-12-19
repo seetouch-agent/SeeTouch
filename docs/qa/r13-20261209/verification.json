@@ -1,0 +1,31 @@
+{
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r13",
+    "version_code": "23",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+    "bytes": 118207610,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "d0a9ee9099ac6c0afa39e48b62d857cbdc63eaced368066ebf91c9e0e622a63b",
+    "bytes": 1653257,
+    "zip_entries": 45
+  },
+  "build_inputs": 246,
+  "verified_provenance_inputs": 192,
+  "jvm": {
+    "tests": 166,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "lint": {
+    "Warning": 50
+  }
+}

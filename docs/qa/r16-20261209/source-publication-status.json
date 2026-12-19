@@ -1,0 +1,32 @@
+{
+  "code_commit": "99af222b2adb9cd1f617ecf280eefdba3d682611",
+  "publication_receipt_available_at_capture": true,
+  "record_type": "existing recorded readback inspected if available; no network request",
+  "scope": "Source ZIPs and hashes establish the frozen local implementation even if the publication receipt is not yet available.",
+  "files": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "source_sha256": "62a5591ffcbf602ba349209b2c7a8f72227af96b5477ad9c45604f7c5fd762da",
+      "recorded_gitlab_readback_sha256": "62a5591ffcbf602ba349209b2c7a8f72227af96b5477ad9c45604f7c5fd762da",
+      "bytes_equal": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "source_sha256": "301863a0ac29649efb9e3ef7b405bcf703448acd19dcbf439a8b329f7706993a",
+      "recorded_gitlab_readback_sha256": "301863a0ac29649efb9e3ef7b405bcf703448acd19dcbf439a8b329f7706993a",
+      "bytes_equal": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "source_sha256": "63771e29755299aa8802f660b2338e8dcbb6ec68950aa5af68ae2b658a997754",
+      "recorded_gitlab_readback_sha256": "63771e29755299aa8802f660b2338e8dcbb6ec68950aa5af68ae2b658a997754",
+      "bytes_equal": true
+    },
+    {
+      "path": "release/version.properties",
+      "source_sha256": "02003f8190a43052da1cf19e91ce1b05a7d8573a84ad92f7520f4bb70cb8f9db",
+      "recorded_gitlab_readback_sha256": "02003f8190a43052da1cf19e91ce1b05a7d8573a84ad92f7520f4bb70cb8f9db",
+      "bytes_equal": true
+    }
+  ]
+}

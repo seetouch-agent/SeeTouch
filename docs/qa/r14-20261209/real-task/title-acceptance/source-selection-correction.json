@@ -1,0 +1,19 @@
+{
+  "task_id": "task_1796817022_92ab15",
+  "initial": {
+    "artifact": "initial-source-titles.json",
+    "source_index": 58,
+    "text": "《无限大》游戏内容介绍",
+    "finding": "This node is inside the account horizontal-card group; it is not the first independent video."
+  },
+  "corrected": {
+    "artifact": "source-titles.json",
+    "source_index": 76,
+    "text": "为什么黄仁勋必须回来？27 分钟讲透这 11 天的博弈！",
+    "finding": "First independent video card below the account group, visually checked against step_007.png."
+  },
+  "shared_trace_step": 7,
+  "trace_screenshot_sha256": "64eee1410ba58efc262eabd6bbe4ac5e20d8f1a361061854f1653210012c9b13",
+  "meaning_of_raw_equals_trace_and_same_pixels": "These fields tie the scene to the task observation; they do not establish that the initially selected node was the correct video.",
+  "previous_round_title_or_index_reused": false
+}

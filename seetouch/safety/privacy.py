@@ -15,9 +15,13 @@ from typing import Any
 
 from ..core.action import Action
 
-LABEL = r"(?:支付密码|登录密码|密码|验证码|动态口令|password|passcode|otp|api[_ -]?key|access[_ -]?token)"
+CN_LABEL = r"(?:支付密码|登录密码|密码|验证码|动态口令)"
+EN_LABEL = r"(?:password|passcode|otp|api[_ -]?key|access[_ -]?token)"
+LABEL = rf"(?:{CN_LABEL}|{EN_LABEL})"
 LABELLED = re.compile(
-    rf'({LABEL}(?:[\s"\']*[:：=是为][\s"\']*|[\s"\']+|(?=[A-Za-z0-9])))([^\s,，。;；"\'<>}}{{]+)', re.I)
+    rf'((?:{CN_LABEL}|(?<![A-Za-z]){EN_LABEL}(?![A-Za-z]))'
+    r'(?:[\s"\x27]*[:：=是为][\s"\x27]*|\s+is\s+|[\s"\x27]+|(?=[A-Za-z0-9])))'
+    r'([^\s,，。;；"\x27<>{}]+)', re.I)
 KEY = re.compile(r'\b(?:sk-[A-Za-z0-9_-]{12,}|glpat-[A-Za-z0-9_-]{10,})\b')
 CREDENTIAL_INPUT = re.compile(r"密码|验证码|口令|凭据|password|passcode|\botp\b", re.I)
 SECRET_FIELD = re.compile(rf"(?:{LABEL}|payment_password|verification_code|pin)", re.I)
@@ -180,6 +184,18 @@ _BIOMETRIC_PROMPTS = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     r"(?:please )?(?:touch (?:the |your )?fingerprint sensor|place your finger on (?:the )?(?:fingerprint )?sensor|look at (?:the|your) (?:screen|camera) to (?:verify your identity|unlock))",
 ))
 _CREDENTIAL_LABEL_FIELDS = ("text", "content-desc", "hint")
+_QR_LABELS = {"二维码", "登录二维码", "二维码登录", "扫码登录", "扫一扫登录", "扫描二维码登录"}
+_LOGIN_ALTERNATIVES = {"其他方式登录", "其他登录方式", "切换登录方式"}
+_QR_INSTRUCTION = re.compile(
+    r"(?:请|(?:请)?(?:使用|用|打开)(?:手机淘宝|淘宝(?:App|客户端)?|手机|微信|支付宝)[，, ]?)"
+    r"(?:扫码|扫一扫|扫描(?:下方|上方|此|该)?二维码)(?:以|完成)?登录", re.IGNORECASE)
+
+
+def _is_qr_login_screen(labels: list[str]) -> bool:
+    # Ordinary product/share codes need a separate login control to qualify.
+    normalized = {label.strip().rstrip(".!。！") for label in labels}
+    return (bool(normalized & _QR_LABELS and normalized & _LOGIN_ALTERNATIVES) or
+            any(_QR_INSTRUCTION.fullmatch(label) for label in normalized))
 
 
 def _is_biometric_prompt(label: str) -> bool:
@@ -206,6 +222,8 @@ def credential_screen_reason(nodes: list[dict]) -> str | None:
     ):
         if any(word in text for word in words):
             return reason
+    if _is_qr_login_screen(labels):
+        return "需要用户完成登录"
     editable = any(node.get("editable") == "true" or node.get("class", "").endswith("EditText") for node in nodes)
     if editable and any(word in text for word in ("登录", "登陆", "sign in", "log in")) and (
             any(word in text for word in ("手机号", "用户名", "账号", "邮箱", "email", "username")) or

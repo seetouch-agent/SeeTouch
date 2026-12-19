@@ -1,0 +1,157 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T11:54:43.463231+00:00",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "evidence_byte_archive": {
+    "path": "r14-evidence-bytes.zip",
+    "members": 24,
+    "sha256": "56ff5eb0f46a34f44d41223934cebdf8a21d088584b440631e98c378fe4d6a14"
+  },
+  "files": [
+    {
+      "path": "apk-package-receipt.json",
+      "bytes": 555,
+      "sha256": "0e84075b14dda4e38b5333505d9faefb4bbb62c10172ebdfaaa14335cedf3ec1"
+    },
+    {
+      "path": "approval-replay.jsonl",
+      "bytes": 847,
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4"
+    },
+    {
+      "path": "attempt-1-failed/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "932391fe4a39412328caba29b712a508ec545510097600e8e3646ba5b315e65a"
+    },
+    {
+      "path": "attempt-1-failed/build-status.json",
+      "bytes": 1787,
+      "sha256": "5dce008e0fc9243cec8d0c5558079bd06ab0362ecb4381faab5b7642b8a2ddfb"
+    },
+    {
+      "path": "attempt-1-failed/gradle-paths-redacted.log",
+      "bytes": 32861,
+      "sha256": "5a3d4a168917271617840a30cb800832863acb60727eb3e020130092ad2336df"
+    },
+    {
+      "path": "build-attempt-comparison.json",
+      "bytes": 692,
+      "sha256": "bc56125f436148b61dcf3cc337ee7af981969546df5c215a4fb6489688632f7f"
+    },
+    {
+      "path": "build-inputs.json",
+      "bytes": 40803,
+      "sha256": "ed6c4a5f07a611ebc7fda91759648cbeb421d243dc544cf4914fc7b34ab23d72"
+    },
+    {
+      "path": "build-provenance.json",
+      "bytes": 22425,
+      "sha256": "b2dad7899a3457a7e589a6093533753a43f86ec04267475869b0b2862849b146"
+    },
+    {
+      "path": "build-status.json",
+      "bytes": 948,
+      "sha256": "3454b531a7ca086e0a8abfbb0530b753025d8d96f51769c04385b86577449bfd"
+    },
+    {
+      "path": "checkpoint-label.json",
+      "bytes": 224,
+      "sha256": "2e6784688951a2a2126483b9d071c774fed8a6094d8a70a0c5e085c9e8d35518"
+    },
+    {
+      "path": "native-title/capture.json",
+      "bytes": 731,
+      "sha256": "5dfb7acefea5057a8ffcf33861f4cb14978167016de3178e7962345771b0dd9e"
+    },
+    {
+      "path": "native-title/instrument.txt",
+      "bytes": 895,
+      "sha256": "0cc772a7fe4ccdd33a5877d1139924705abd4627df5025de1ca693e2904d82b4"
+    },
+    {
+      "path": "native-title/result.json",
+      "bytes": 373,
+      "sha256": "12224737c5fc76eed73a9108ebbff52edec36ded74480ff8282d62b6953cbec5"
+    },
+    {
+      "path": "packaged-fixes.json",
+      "bytes": 46215,
+      "sha256": "ed23b4f3670b640aa4f8dedeab52c65544f729589e5ddcef40e854c1071c8f9e"
+    },
+    {
+      "path": "payload-byte-verification.json",
+      "bytes": 34851,
+      "sha256": "cf23aabf4233ef752a24388d13e747d5a30a26000d795fef387188ce1afb44f8"
+    },
+    {
+      "path": "r14-build-inputs.zip",
+      "bytes": 1525047,
+      "sha256": "f22af3851507bbe63bb9db4ac383ab50159350bb9e2295f8d6c38dde9189a58e"
+    },
+    {
+      "path": "r14-evidence-bytes.zip",
+      "bytes": 87392,
+      "sha256": "56ff5eb0f46a34f44d41223934cebdf8a21d088584b440631e98c378fe4d6a14"
+    },
+    {
+      "path": "r14-reviewed-source-delta.zip",
+      "bytes": 70853,
+      "sha256": "adced5997e9108974faf5d6cc87e609b3719064c2df2b4d6fc298d060831ded9"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4908,
+      "sha256": "f5a5b59acc6dc81efc57c597a58f3ecc219c947a49aa2af01a980a148e3583d0"
+    },
+    {
+      "path": "regression-status.json",
+      "bytes": 1867,
+      "sha256": "7ad63f40ab689da4155b7e3970b0ae0fa2670da95e2a97f3305ea74f887b5e5a"
+    },
+    {
+      "path": "selected-jvm-cases.json",
+      "bytes": 925,
+      "sha256": "deeacf4e99e201754aa71aaf76e62cf395288ed23c7f79c231531278666925b5"
+    },
+    {
+      "path": "source-change-manifest.json",
+      "bytes": 7558,
+      "sha256": "9260c4c4b803e44affd9f9a3a7bcd5e62d102145c180198161292e123a165a5f"
+    },
+    {
+      "path": "source-inputs.json",
+      "bytes": 47135,
+      "sha256": "c803c73b10b04b29997fa942359e359d22d5f13fc1c1e0b2d475ed711d3d3972"
+    },
+    {
+      "path": "source-note.md",
+      "bytes": 4483,
+      "sha256": "b2c2b1835fef387437705aac3dca8041427b6a1a77afc29597b1bd55e12217a5"
+    },
+    {
+      "path": "source-publication-comparison.json",
+      "bytes": 4065,
+      "sha256": "93f6b7962817dd58ba09c402b0ec01b3dbd6abc2610314530be52ec782c84e51"
+    },
+    {
+      "path": "source-python-regression.json",
+      "bytes": 3305,
+      "sha256": "a01c3e83c8c07d5c8a91161762b8d1aed1c199c9d8a142482424734dfa5d20e4"
+    },
+    {
+      "path": "targeted-regression/cold-click-jvm.txt",
+      "bytes": 73,
+      "sha256": "8c2716f714962fa745d23c7465489447fa1192207ec6ea0bb4e8a2987b9743f5"
+    },
+    {
+      "path": "targeted-regression/cold-click-python.txt",
+      "bytes": 102,
+      "sha256": "388588b7d62cfaf9c63d06ed2144251ff5706bd245d82658de6ea280d53deee2"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 892,
+      "sha256": "753641f1da8a38438db3151688f22c86940df13bed2f06fb6297e57f3e7e6759"
+    }
+  ]
+}

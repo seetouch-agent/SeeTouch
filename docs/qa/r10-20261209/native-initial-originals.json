@@ -1,0 +1,46 @@
+{
+  "archive": "native-initial-originals.zip",
+  "sha256": "ac5f9bdb98b76b68b9d01198f783f56dc77167cf0e3e149fccf60f2269d74cf1",
+  "files": [
+    {
+      "path": "native-initial-failures/1-missingFieldReplansWithoutPause.txt",
+      "sha256": "2c01f8473581866f0884e4ad0fc39dcb02a18982b09c860bbd84ac0bd14ae225"
+    },
+    {
+      "path": "native-initial-failures/2-lostAcknowledgementDoesNotRepeatClickOrPause.txt",
+      "sha256": "c88648d844dbac4daeba968c0a70a318c0c37e20cab9f52e87dd8bcb56ea8350"
+    },
+    {
+      "path": "native-initial-failures/3-visibleApprovalDispatchesOpenExactlyOnce.txt",
+      "sha256": "fdbcd9e41fa31dc52054058e1ede5595ddf56a54f4c755a889eddddc5ba3e506"
+    },
+    {
+      "path": "native-initial-failures/4-rewordedOpenAfterActualTakeoverUsesTheSingleApproval.txt",
+      "sha256": "552631baad065f34795735289d0efdbda1b2c7050368bf8151e1090f806b12f0"
+    },
+    {
+      "path": "native-initial-failures/5-notificationShadeStillProtected.txt",
+      "sha256": "2df8f0fbc2176e9a6832acb81eb936afd05cba01407da1d39f615ece9144f2ed"
+    },
+    {
+      "path": "native-initial-failures/6-ordinarySearchRemainsUsableAndMeasuresInspectionLatency.txt",
+      "sha256": "f2b9ff574580086e31fe2f7a86ab751954d2e4291746fb60f29b16fa4bb08c5a"
+    },
+    {
+      "path": "native-initial-failures/7-genuineTextPasswordMetadataIsMasked.txt",
+      "sha256": "296d03832cad5e63bd86bfacf080cb0a9a9abc8cfe6cba0d0542f36e9f55ce04"
+    },
+    {
+      "path": "native-initial-failures/8-visibleSearchHintIsNotInputAndTypeReplacesValue.txt",
+      "sha256": "41a1d33a6b17fa93e66a1358463dfbf39363ac2fad3cff5efbc9abdd73d15ecc"
+    },
+    {
+      "path": "native-initial-failures/9-localizedSettingsUsesOneApproval.txt",
+      "sha256": "f87af1592a114371336db8475da59829e80c264d39b1f6a75d3e3eb0eddae6ac"
+    },
+    {
+      "path": "native-initial-failures/emulator.json",
+      "sha256": "c2198a15e8d9361bcfc54fc1c41d14c74c8123af8f7b56a01d48e27fab3655ed"
+    }
+  ]
+}

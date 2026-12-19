@@ -1,0 +1,23 @@
+{
+  "record_type": "Source behavior and candidate explanation; historical scan order was not reconstructed",
+  "prior_observed_evidence": {
+    "relative_path": "../r16-20261209/cold-open-failure/takeover-log.json",
+    "sha256": "022b14de4fc43f11319b08ec75d5fecfde6394e49bebea45ad43aff6f294946b",
+    "task_id": "task_1796819805_0291a9",
+    "application_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+    "scan_first": "no_root",
+    "scan_final": "unknown",
+    "scan_final_cause": "missing_child",
+    "scan_elapsed_ms": 7498,
+    "scan_order_tickets_available": false
+  },
+  "candidate_race": "An older asynchronous unknown may finish after a newer complete clear in the same launch scope and exact target window; r17 guards that report ordering.",
+  "race_proven_in_prior_run": false,
+  "scope": [
+    "Explicit target retry budget is 18000ms; unlabeled target budget remains 6000ms. These are retry deadlines, not hard upper bounds for blocking tree reads or the existing immediate late-window read.",
+    "Within explicit-target settled calls, result.window transitions reject revisits and a fourth distinct destination; this is not a global history of all inspectedWindow values and does not add the same count limit to target-null calls.",
+    "LaunchReadOrder only suppresses an older asynchronous unknown report after a later full clear in the identical scope object and live exact target window. Mandatory reads still inspect current UI; sensitive is never suppressed.",
+    "Dispatched ordinary gestures, document activation, text input, BACK and HOME clear launch scope; early returns before dispatch need not clear it."
+  ],
+  "real_task_or_open_probe_pass_claim": false
+}

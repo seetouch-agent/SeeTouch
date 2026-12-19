@@ -1,0 +1,41 @@
+{
+  "task": "task_1796818712_0c0fcd",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "epoch": "c95ea69f100947b79765640aa3ac88cf",
+  "transitions": [
+    {
+      "open_step": 6,
+      "confirmation_event": "5daaa068ec314d87a60b9dd41834052c",
+      "source_package": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally",
+      "observations": [
+        {
+          "step": 7,
+          "app": "Notally",
+          "trace_frame": "step_007.png",
+          "images_sha256": {
+            "step_007.png": "d8a8f519e5c8e203a26288f25239a4e6a6b26e4cae064bdf43758551bb1a4bc7"
+          },
+          "screen_summary": "Notally 笔记列表界面，当前没有与哔哩哔哩标题匹配的笔记，需要新建一条。",
+          "action_summary": "点击右下角“记笔记”按钮，新建笔记。",
+          "trace_action": "CLICK",
+          "execution_success": true,
+          "model_decisions": [
+            {
+              "event_id": "064575b13cef466cb9d0f04bcdc182b9",
+              "action": "CLICK",
+              "parameters": {
+                "point": [
+                  893,
+                  940
+                ]
+              },
+              "frame": "step_007.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

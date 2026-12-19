@@ -1,0 +1,247 @@
+[
+  {
+    "timestamp": 1796808555.692547,
+    "event_id": "95a33662faa14e7dbeaf520845d98364",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 5.062
+  },
+  {
+    "timestamp": 1796808555.72044,
+    "event_id": "21a6ed2aeee445cebc741051e516926e",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 6.962
+  },
+  {
+    "timestamp": 1796808556.373478,
+    "event_id": "3a5f19f65cb348d89e7c236d2cdc1395",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 7.326
+  },
+  {
+    "timestamp": 1796808556.6418655,
+    "event_id": "5fc46a59056f406aa132bf5aefa005e5",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 4.766
+  },
+  {
+    "timestamp": 1796808558.347234,
+    "event_id": "b8652af267984dcaa716edcb1a1193c5",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 4.899
+  },
+  {
+    "timestamp": 1796808577.9149246,
+    "event_id": "21d75c47de494c4083f569901cdbe186",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 18.014
+  },
+  {
+    "timestamp": 1796808577.9545543,
+    "event_id": "20346afed97848748e85ab11cdc8afd5",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 13.269
+  },
+  {
+    "timestamp": 1796808579.673,
+    "event_id": "23197913402345b08780adaecf640f71",
+    "step": 1,
+    "type": "takeover_start",
+    "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
+  },
+  {
+    "timestamp": 1796808634.611,
+    "event_id": "df9892a8f1d64bdd9edd6f70d7723a0c",
+    "step": 2,
+    "type": "takeover_end",
+    "reason": ""
+  },
+  {
+    "timestamp": 1796808634.6969523,
+    "event_id": "29d276a768aa411183ebe517bbbc5874",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 41.554
+  },
+  {
+    "timestamp": 1796808634.7510462,
+    "event_id": "0a94587d93c641c3bbc794a140adcfe6",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 19.247
+  },
+  {
+    "timestamp": 1796808635.2408345,
+    "event_id": "9e03df3726dd4f97b4e3d7e489cfa308",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 8.239
+  },
+  {
+    "timestamp": 1796808635.3830516,
+    "event_id": "7ac628283abd4fc2ac731a99b90639c7",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 9.128
+  },
+  {
+    "timestamp": 1796808637.9162912,
+    "event_id": "7d474f2434b140509a242ba6ae468584",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 12.614
+  },
+  {
+    "timestamp": 1796808637.9385135,
+    "event_id": "129ba1737c4040d28af5f90cf2cc6f88",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 11.223
+  },
+  {
+    "timestamp": 1796808637.9822001,
+    "event_id": "b1d4b84a272c47259218d49b4f74bed5",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 16.998
+  },
+  {
+    "timestamp": 1796808638.9905708,
+    "event_id": "d4ec1bf7444e43f69e68123f827d21f8",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 3.218
+  },
+  {
+    "timestamp": 1796808639.0111017,
+    "event_id": "0ff2dfc672494725b21ba2e7c9e2fba6",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 2.619
+  },
+  {
+    "timestamp": 1796808639.4146924,
+    "event_id": "eda0ca5bb93a472b87306f5602aa485a",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 2.313
+  },
+  {
+    "timestamp": 1796808639.546871,
+    "event_id": "25fe9665753b4883a19e4fe7275f881d",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 2.195
+  },
+  {
+    "timestamp": 1796808641.190379,
+    "event_id": "466c71a366934b6ca360fc1b3543ee56",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 2.278
+  },
+  {
+    "timestamp": 1796808641.2040827,
+    "event_id": "dee9c5b047e048669e7e6395a1608ffd",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 3.722
+  },
+  {
+    "timestamp": 1796808641.2268038,
+    "event_id": "14a6e27f772f4827ac7b6ae51c3bf96b",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 3.223
+  },
+  {
+    "timestamp": 1796808647.6409755,
+    "event_id": "338b83e26dbc489aa99ce749f9d77f72",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 22.167
+  },
+  {
+    "timestamp": 1796808647.9133446,
+    "event_id": "62a138fea9b24ea7aa895ac110d2d5c6",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 72.157
+  },
+  {
+    "timestamp": 1796808648.673588,
+    "event_id": "c4574d9d0af240ddbd49a8b28eb1b361",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 64.407
+  },
+  {
+    "timestamp": 1796808648.8427582,
+    "event_id": "8c2bf12f01e64601b1c805db1e451230",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 25.13
+  },
+  {
+    "timestamp": 1796808650.4469466,
+    "event_id": "392e8fe4aa1e426aa423d81e03cb4b9a",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 18.619
+  },
+  {
+    "timestamp": 1796808650.499088,
+    "event_id": "23d6f5cf1f29408696fe0b7cf5686ae7",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 19.254
+  },
+  {
+    "timestamp": 1796808650.6026757,
+    "event_id": "ff78dc14147f4261bd84d4ba2a61a37f",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 21.173
+  },
+  {
+    "timestamp": 1796808651.709764,
+    "event_id": "6913b56c62e040cca1004252147f7dc7",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 13.739
+  },
+  {
+    "timestamp": 1796808651.8058856,
+    "event_id": "3d15078b6b4649e1bbabbc4f4ea7b2a3",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 24.683
+  },
+  {
+    "timestamp": 1796808652.969375,
+    "event_id": "44ee4bc2a6ed45e1a50c04b9821235aa",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 638.4
+  },
+  {
+    "timestamp": 1796808653.1892743,
+    "event_id": "a600eeb6b869429ea8cbadd42663af85",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 44.461
+  },
+  {
+    "timestamp": 1796808654.9374273,
+    "event_id": "4a0a7367d24249a181196040d928804f",
+    "type": "screen_safety_check",
+    "status": "clear",
+    "latency_ms": 42.084
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "archive": "raw-json-bytes.zip",
+  "sha256": "f9f02261379ea6c944a14844c7b9d8ad8fc6d8abb2907c5c802bbafdf76dcd08",
+  "bytes": 9958,
+  "members": [
+    {
+      "path": "task.json",
+      "bytes": 407,
+      "sha256": "25b058716a321d14a0626e7e2f968a6c959a99e8bb0910336734bc3e04f9bb84"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 17394,
+      "sha256": "47f494979d6eba59c365e477dcc2a766711a824e7f1a4533cc77e3575e4ce6db"
+    },
+    {
+      "path": "input/verified-draft.json",
+      "bytes": 417,
+      "sha256": "b85856277aabae77dfdaafeef9f1d1c1ee5f2511a1f440fc3544ab84d83dff56"
+    },
+    {
+      "path": "source-titles.json",
+      "bytes": 962,
+      "sha256": "bc853b0b24073ef08f309490b11a96035aadfdbcfa03f0d66c651ce1cd29de56"
+    },
+    {
+      "path": "initial-source-titles.json",
+      "bytes": 919,
+      "sha256": "eca5c43e4296d2093a3735de66f319b8ae28f9f326e4e6c79bacd74970857a38"
+    },
+    {
+      "path": "cold-note.json",
+      "bytes": 375,
+      "sha256": "e7592c0156b01a8f309ad64dfab992626126d52c58b655d8e816b577f6e92308"
+    },
+    {
+      "path": "initial-cold-note.json",
+      "bytes": 375,
+      "sha256": "200cdf8297d1c231d6b21123cc242868f2e2ea1f808649261c86d1cf22226a6e"
+    },
+    {
+      "path": "note-count-before.json",
+      "bytes": 334,
+      "sha256": "6e19086082df453d27c07e2977f3048e5961978a3723eeb660fb880c5ee140cf"
+    },
+    {
+      "path": "note-count-after.json",
+      "bytes": 370,
+      "sha256": "bf0ead885297a30df7024ef2d3de59bd77f44103bc56b5ad0c49f78f52b33fc9"
+    },
+    {
+      "path": "initial-note-count-after.json",
+      "bytes": 370,
+      "sha256": "34a6bd99bd5334caa37728b86354c834f3a9e6200a6553befe96bf22d084e3ee"
+    },
+    {
+      "path": "note-acceptance.json",
+      "bytes": 1212,
+      "sha256": "a1a76d9ce8489385afe151a351decafe4458e6fb4398ae09dcb1d1403d416184"
+    },
+    {
+      "path": "archive-receipt.json",
+      "bytes": 372,
+      "sha256": "080a00809812af18f1ff629ed09531984787392050bfd8924632a1ea0f908222"
+    },
+    {
+      "path": "open-operator.jsonl",
+      "bytes": 1139,
+      "sha256": "7b93e4094c25f05e9a20975cf8e6dab5e37784229ed4f5d2e805c14fa9eb24d2"
+    },
+    {
+      "path": "operator.jsonl",
+      "bytes": 93,
+      "sha256": "1f707d3b03017b8415d618ae9aeb12d47b777ea6fdfcfc45af9d8a08982a159f"
+    },
+    {
+      "path": "r14-observed-missing-window.json",
+      "bytes": 1080,
+      "sha256": "dbc022cf286d288de02e11b3e092192eba1972cb89181f1a2f528f6df21687fa"
+    }
+  ],
+  "all_member_bytes_equal_captured_sources": true
+}

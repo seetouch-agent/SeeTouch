@@ -1,0 +1,140 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T12:52:18.114468+00:00",
+  "baseline_snapshot": "dispatch-r16",
+  "published_r16_code_commit": "99af222b2adb9cd1f617ecf280eefdba3d682611",
+  "source_snapshot": "dispatch-r17",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r17",
+    "version_code": "27",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+    "bytes": 118223886,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "bytes": 1672353,
+    "zip_entries": 45
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 246,
+    "apk_provenance_inputs": 192,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 174,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "additional_regression_status": "frozen build and controlled checks recorded; native/real-task outcomes separate",
+    "source_python_suite": {
+      "passed": 1307,
+      "skipped": 1,
+      "warnings": 1,
+      "pytest_seconds": 317.61
+    },
+    "packaged_controlled_cases": 94,
+    "native_execution_receipt_included": false,
+    "selected_jvm_cases": 9
+  },
+  "changes": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "change": "modify",
+      "r16_sha256": "62a5591ffcbf602ba349209b2c7a8f72227af96b5477ad9c45604f7c5fd762da",
+      "r17_sha256": "2b84d9f70e5a1bc72ec94f0f0d1ce0c54bda2eb6765a968d40a12d9960bcae95",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r16_sha256": "301863a0ac29649efb9e3ef7b405bcf703448acd19dcbf439a8b329f7706993a",
+      "r17_sha256": "671868d15c8d62ce12ef2487ffea54bcbf0d2ce7b007bf58112266f6cabbb57f",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "change": "modify",
+      "r16_sha256": "63771e29755299aa8802f660b2338e8dcbb6ec68950aa5af68ae2b658a997754",
+      "r17_sha256": "487bf58f7868890b242018081d5b952b880b5d2c4933fdf771ef28fa00d016ef",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r16_sha256": "02003f8190a43052da1cf19e91ce1b05a7d8573a84ad92f7520f4bb70cb8f9db",
+      "r17_sha256": "c8ab9cece5a577c52a36e9555bdb1a5112c2c079577db5f6f0215ff51e54b229",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    }
+  ],
+  "groups": [
+    {
+      "issue": 102,
+      "subject": "Explicit-target launch retry budget, bounded target-window sequence and asynchronous read publication order",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [],
+  "recommended_commit": "fix(android): bound target launch checks and order asynchronous scan reports (#102)",
+  "commit_strategy": "The three runtime/test files implement interdependent launch semantics and should be one integrated implementation commit, with the version change in the same candidate release.",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "Existing upstream implementation preserved; the original fix is not reattributed."
+  },
+  "real_task_acceptance": "Build and controlled checks do not establish an explicit OPEN probe, a real cross-application task or whole-package acceptance. Issue 110 body input remains unsupported.",
+  "published_code_commit": "0f5d0ae967665780f133389f7af9eaf467260b3a",
+  "test_source_archive": {
+    "path": "r17-test-sources.zip",
+    "members": 129,
+    "sha256": "5fe924c1fb45b844772d341f95f21e64d17af4844421b41ab160bfa0cfef2d9d"
+  },
+  "reviewed_source_delta_archive": {
+    "path": "r17-reviewed-source-delta.zip",
+    "members": 4,
+    "sha256": "a52df0c3380a3d0fe7f3044714bcd80e17db204f250813286b9f3f8ffe8b37be"
+  },
+  "publication_history": [
+    {
+      "captured_at_utc": "2026-12-09T12:53:51.545984+00:00",
+      "code_commit": null,
+      "publication_receipt_available": false,
+      "integrity_sha256": "a6708c659fb6331be4db7ae3c77ac8a6920429f9db4e2e8a0a9121829cc4d3a9",
+      "evidence_zip_sha256": "24ebaed0d05072b1c9316ec094b85ec3e2135259873f1aa8123a7f12fee46075",
+      "scope": "Initial source freeze had no publication receipt. Later readback metadata is added without claiming it existed at that time."
+    },
+    {
+      "recorded_at_utc": "2026-12-09T13:02:52.543569+00:00",
+      "code_commit": "0f5d0ae967665780f133389f7af9eaf467260b3a",
+      "record_type": "existing recorded four-file GitLab readback",
+      "receipt_sha256": "31f4c51a4a88c83ad62fb0b4cd6ed5d13515a181deb748c7fb6f0b4849265815"
+    }
+  ]
+}
