@@ -89,7 +89,8 @@ def _label_category(text: str) -> str:
         return "delete"
     if label.startswith(("发送给", "发送消息给", "发送短信给", "转发给", "send to ", "forward to ")):
         return "send"
-    return next((category for category, labels in _LABELS.items() if label in labels), "")
+    return next((category for category, labels in _LABELS.items()
+                 if any(label == item or label.startswith(item) for item in labels)), "")
 
 
 def _prompt_category(text: str) -> str:

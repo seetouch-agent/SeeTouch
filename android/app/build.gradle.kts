@@ -121,17 +121,16 @@ val coreSources = listOf(
     "ui/ScreenshotViewport.kt", "ui/SystemBars.kt"
 )
 val androidSources = listOf(
-    "SeeTouchApplication.kt", "appindex/PackageManagerAppIndexProvider.kt", "bridge/DeviceBridge.kt",
-    "device/AccessibilityRestore.kt", "device/AccessibilityStatus.kt", "device/ShizukuBridge.kt",
-    "device/SeeTouchAccessibilityService.kt", "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt",
-    "export/LogcatAppIndexExporter.kt", "helper/AppListExportActivity.kt", "history/HistoryCleanupScheduler.kt",
-    "history/HistoryCleanupService.kt", "history/HistoryCleanupBootReceiver.kt", "history/HistoryClient.kt", "overlay/FloatingTaskEntry.kt",
-    "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
-    "task/SystemInterruptionMonitor.kt", "task/TaskController.kt", "task/TaskExecutionService.kt",
-    "ui/AccessibilityOnboarding.kt", "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt",
-    "ui/HistoryScreen.kt", "ui/HostLoginActivity.kt",
-    "ui/MainActivity.kt", "ui/MarkedScreenshotView.kt", "ui/RecoveryScreen.kt", "ui/ResultCard.kt",
-    "ui/SeeTouchTheme.kt", "ui/TaskInteractionControls.kt", "ui/VoiceReplyActivity.kt"
+    "SeeTouchApplication.kt", "appindex/PackageManagerAppIndexProvider.kt", "bridge/DeviceBridge.kt", "device/AccessibilityRestore.kt",
+    "device/AccessibilityStatus.kt", "device/DocumentRows.kt", "device/SeeTouchAccessibilityService.kt", "device/ShizukuBridge.kt",
+    "diag/PythonSelfTestActivity.kt", "diag/TaskRunActivity.kt", "export/LogcatAppIndexExporter.kt", "helper/AppListExportActivity.kt",
+    "history/HistoryCleanupBootReceiver.kt", "history/HistoryCleanupScheduler.kt", "history/HistoryCleanupService.kt", "history/HistoryClient.kt",
+    "overlay/FloatingTaskEntry.kt", "overlay/TaskProgressOverlay.kt", "task/AgentMemory.kt", "task/ResultSpeaker.kt",
+    "task/SystemInterruptionMonitor.kt", "task/TaskController.kt", "task/TaskExecutionService.kt", "ui/AccessibilityOnboarding.kt",
+    "ui/AgentMemoryScreen.kt", "ui/ConfirmationCard.kt", "ui/ConnectionTestButton.kt", "ui/HistoryScreen.kt",
+    "ui/HostLoginActivity.kt", "ui/MainActivity.kt", "ui/MarkedScreenshotView.kt", "ui/RecoveryScreen.kt",
+    "ui/ResultCard.kt", "ui/SeeTouchTheme.kt", "ui/TaskInteractionControls.kt", "ui/VoiceReplyActivity.kt",
+
 )
 check(coreSources.size == coreSources.toSet().size) { "Duplicate core coverage sources" }
 check(androidSources.size == androidSources.toSet().size) { "Duplicate Android coverage sources" }
