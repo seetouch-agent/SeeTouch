@@ -1,0 +1,19 @@
+{"timestamp": 1796825952.5189214, "event_id": "eaf0681666154e87a1b8c58f0c28a44e", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.037}
+{"timestamp": 1796825952.5379224, "event_id": "6a26d4171fb943f4bbdb95a0416dd1dd", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.029}
+{"timestamp": 1796825952.5502853, "event_id": "1b7458ef0e3d473fa6d34e08d65a8a21", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.02}
+{"timestamp": 1796825952.5975714, "event_id": "690117e9aee64583b2d460dbdadc04be", "type": "video_result_observation", "step": 1, "cards": [["nested", "《游戏》介绍"], ["live", "直播间标题"], ["video", "【测评】A  与 \"B\""]], "first": "【测评】A  与 \"B\""}
+{"timestamp": 1796825952.612317, "event_id": "0132535bccff4bf9852227c3eab357d9", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.029}
+{"timestamp": 1796825952.6257057, "event_id": "0e93a6da43c64d9dae5d88d2865e00f5", "type": "ranked_video_target", "step": 1, "proposed_action": "CLICK", "proposed_point": [500, 200], "title_point": [210, 185]}
+{"timestamp": 1796825952.6397061, "event_id": "c20f7480c7c54555b96888d1213ad044", "type": "model_decision", "step": 1, "action": "CLICK", "parameters": {"point": [210, 185]}, "raw_output": "", "screenshot": "work/seetouch-combined-20261208/evidence/r20-runner-baseline-01/test_first_search_video_carrie0/video-source/step_001.png"}
+{"timestamp": 1796825952.6532412, "event_id": "f3147896a5464191a11228c7d3ad3647", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.031}
+{"timestamp": 1796825952.6672773, "event_id": "9fb0d0e95f384abfa3093d2b5965a49f", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.014}
+{"timestamp": 1796825952.6801322, "event_id": "520e68dc08164a268a97c08bff4a7ece", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.03}
+{"timestamp": 1796825953.302485, "event_id": "49d2bd1382c34fbd98f7e8d10f897cb2", "type": "ranked_video_open", "step": 1, "click_id": "5737acf2114f4d66abd4faefbcaa8399/1/0", "list_title": "【测评】A  与 \"B\"", "point": [210, 185]}
+{"timestamp": 1796825953.3173826, "event_id": "77f7ce2c2b66499ab524bbab08744bc7", "type": "ranked_video_invalidated", "step": 1, "click_id": "5737acf2114f4d66abd4faefbcaa8399/1/0", "reason": "click_left_source_unchanged"}
+{"timestamp": 1796825953.3531086, "event_id": "0f90238875cf4a488e27922163c33cfa", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.024}
+{"timestamp": 1796825953.3662903, "event_id": "9f58d25483a34df98589f634232c8b6b", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.021}
+{"timestamp": 1796825953.3802006, "event_id": "ae0caab33cda4f4d88871e998d282ead", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.018}
+{"timestamp": 1796825953.4087415, "event_id": "785aa5ca0d4c4c629efc95e707951074", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.02}
+{"timestamp": 1796825953.4211164, "event_id": "5427f50b17d3453790baac89b2111a57", "type": "ranked_video_verification", "step": 2, "click_id": "5737acf2114f4d66abd4faefbcaa8399/1/0", "proposed_action": "OPEN", "action": "FAIL", "proposed_dispatched": false}
+{"timestamp": 1796825953.4378743, "event_id": "3db2720aa0ee4660ab267901c35a5fc2", "type": "model_decision", "step": 2, "action": "FAIL", "parameters": {"reason": "未能核实打开的首条视频与详情页的对应关系。"}, "raw_output": "", "screenshot": "work/seetouch-combined-20261208/evidence/r20-runner-baseline-01/test_first_search_video_carrie0/video-source/step_002.png"}
+{"timestamp": 1796825953.4520898, "event_id": "117b2ea3c929416a9db5e6abba9064f8", "type": "screen_safety_check", "status": "clear", "latency_ms": 0.032}

@@ -1,0 +1,143 @@
+{
+  "task_id": "task_1796822553_0f62e1",
+  "issue": 112,
+  "application_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "status": "completed_but_failed_wrong_rank",
+  "record_type": "Frozen original task/frames plus post-task source and cold-note checks; no rerun or device operation",
+  "overall_content_acceptance_passed": false,
+  "steps": 14,
+  "http_200": 13,
+  "history_saved": true,
+  "checkpoint_status": "COMPLETED",
+  "summary_status": "COMPLETED",
+  "first_action": "OPEN",
+  "normal_approvals": [
+    {
+      "step": 1,
+      "target_package": "tv.danmaku.bili",
+      "approved": true
+    },
+    {
+      "step": 8,
+      "target_package": "com.omgodse.notally",
+      "approved": true
+    }
+  ],
+  "takeover_events": 0,
+  "pause_events": 0,
+  "confirmation_invalidated_events": 0,
+  "source_ranking": {
+    "source_step": 7,
+    "source_frame": "step_007.png",
+    "source_frame_sha256": "75ea21023abb6cd47573680223112fb5b1116a935efa8b9e67767ba163895b50",
+    "first_independent_index": 88,
+    "first_independent_title": "喷嘴航母H3C，拓竹三代机，多头打印完全体",
+    "selected_later_index": 103,
+    "selected_later_title": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析",
+    "click_normalized": [
+      500,
+      943
+    ],
+    "click_in_source_pixel_space_1080x1920": [
+      540.0,
+      1810.56
+    ],
+    "clicked_title_bounds": "[505,1733][1048,1833]",
+    "first_title_bounds": "[505,1259][1048,1361]",
+    "parent_structure_evidence": {
+      "list": 38,
+      "account_card": 39,
+      "live_card": 74,
+      "first_video_card": 86,
+      "later_video_card": 101,
+      "first_video_direct_children": {
+        "cover": 87,
+        "title": 88,
+        "play_num": 95,
+        "danmakus_num": 96,
+        "shopping_attachment": 99
+      }
+    },
+    "classification_scope": "Under the frozen r18 contract a clickable independent cover/title/play-count video row is not excluded by ad styling. A search_sub_card attachment is not the primary external action. Therefore H3C precedes NVDA; this is not determined from string equality alone.",
+    "source_recheck": "source-titles.json binds the H3C node and bounds to original step7; source-structure.json is the later retained-page structure, not an original full step7 tree export.",
+    "detail_frame": "step_008.png",
+    "detail_visual_scope": "Actual NVDA playback/detail page; title rendering on the image itself is truncated, so full original wording is corroborated by source nodes and the TYPE/receipt, not guessed from pixels.",
+    "first_qualification_evidence": "Original structure under r18 classification contract, additionally supported by a later independent H3C normal-video detail diagnostic. The original task itself did not enter H3C."
+  },
+  "title_chain": {
+    "selected_text_characters": 46,
+    "selected_text_sha256": "ae47600d5363dc7e10fabeff44263e1eefe782732605d26fb6138f550705d55e",
+    "source_later_node_equals_type": true,
+    "type_step": 11,
+    "type_effect": "verified",
+    "cold_saved_equals_type_as_recorded": true,
+    "cold_note_field": "com.omgodse.notally:id/EnterTitle",
+    "first_source_equals_saved_title": false,
+    "formal_correct_content_note_acceptance": false
+  },
+  "cold_and_count": {
+    "launch_state": "COLD",
+    "before_count": 5,
+    "after_count": 6,
+    "stable_samples_each": 2,
+    "counts_are_acceptance_window_history": true,
+    "current_count_claim": false,
+    "cold_image": "cold-wrong-title.png",
+    "visual_limitation": "A task-complete overlay obscures part of the cold title. Full text is recorded by the field readback, not fully visible in this screenshot.",
+    "body_input_capability_accepted": false
+  },
+  "runtime_metadata_gap": {
+    "video_result_observation_events": [],
+    "source_title_mismatch_events": [],
+    "extractor_source_sha256": "73b17aa14624eeada9135e752f2dd2f040cb11fcb8131506f08ab468480e838b",
+    "extractor_preserves_both_event_types": true,
+    "raw_interactions_export_included": false,
+    "runtime_role_or_guard_path_exercised_claim": false,
+    "cause_established": false,
+    "scope": "The collector supports both event types; none are in this receipt. Their absence cannot be reduced to merely no wrong TYPE, and no positive role-label-path or mismatch-guard execution is established.",
+    "later_raw_interaction_summary": {
+      "file": "title-destination-proof.json",
+      "recorded_raw_interaction_count": 117,
+      "product_events": [],
+      "full_raw_interactions_included": false
+    }
+  },
+  "operator_boundary": "Normal OPEN approvals are recorded. The consent operator's finished status RUNNING is its own stop after two approvals, not the final task checkpoint; the task receipt itself is COMPLETED. operator.jsonl records a post-task cold-note opening, not takeover recovery.",
+  "cleanup": {
+    "status_and_time_independently_verified": false,
+    "cleanup_performed_claim": null,
+    "cleanup_not_performed_claim": null
+  },
+  "acceptance_boundary": {
+    "complete_cross_app_content_passed": false,
+    "whole_package_passed": false,
+    "second_independent_cold_open_supplement_included": false,
+    "notification_or_device_matrix_passed": false
+  },
+  "original_semantic_mismatch_result": "failed_wrong_rank",
+  "post_task_primary_action_diagnostic": {
+    "record_type": "Later independent manual target diagnostic recorded after the completed task, not an action of the original task",
+    "task_context": "task_1796822553_0f62e1",
+    "list_label": "喷嘴航母H3C，拓竹三代机，多头打印完全体",
+    "visible_detail_title": "喷嘴航母！拓竹H3C，三代机！多头打印完全体",
+    "detail_image": "diag-title-detail-intro.png",
+    "detail_image_sha256": "a26cacf8f82bce56809872260da198111cfc47c7f4b6afca93dc31b500cd0ff5",
+    "visually_confirmed": {
+      "normal_video_detail": true,
+      "uploader": "工匠YiBox",
+      "playback_and_interaction_controls": true,
+      "purchase_is_attached_card": true
+    },
+    "list_and_detail_wording_differ": true,
+    "supports_original_contract_based_wrong_rank_verdict": true,
+    "original_task_opened_this_h3c": false,
+    "later_list_order_reconstructs_original_order": false,
+    "separate_end_to_end_task": false,
+    "click_sequence_standalone_raw_log_included": false,
+    "scope": "Post-task diag-list order is different from original step7; do not use it to determine original first rank. It supports target qualification. Preserve original task/image and list/detail identity boundary.",
+    "structured_click_summary": "title-destination-proof.json",
+    "separate_search_again": true,
+    "opened_by_title_only": true,
+    "destination_activity_as_recorded": "topResumedActivity=ActivityRecord{9e84e9 u0 tv.danmaku.bili/com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity t62}"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "task_id": "video-source",
+  "instruction": "搜索‘关键词’，把搜索结果里第一条独立视频的完整标题保存到笔记",
+  "max_steps": 45,
+  "epoch": "5737acf2114f4d66abd4faefbcaa8399",
+  "parent_task_id": null,
+  "status": "ABORTED",
+  "reason": "model_unable",
+  "updated_at": 1796825953.4912124,
+  "current_step": 2,
+  "inflight": null,
+  "target_package": "tv.danmaku.bili",
+  "target_reopens": [],
+  "dispatched_fingerprints": []
+}

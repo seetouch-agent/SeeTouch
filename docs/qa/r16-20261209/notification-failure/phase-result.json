@@ -1,0 +1,37 @@
+{
+  "status": "executed_failed",
+  "suite": "native_notification",
+  "api": 34,
+  "avd": "seetouch_bili_wechat_r8",
+  "app_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "instrumentation_sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+  "native_source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+  "tests_executed": 1,
+  "tests_failed": 1,
+  "tests_passed": 0,
+  "instrument_reported_seconds": 18.233,
+  "failure_method": "approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest",
+  "failing_source_line": 210,
+  "failure_message": "no distinct second confirmation after first screenshot and gesture",
+  "await_condition": "pendingConfirmation.id != first && clicks() == 1",
+  "failed_conjunction_does_not_identify_which_term_failed": true,
+  "fixture_preparation_reached_live_first_pending": true,
+  "service_preflight_bound": true,
+  "restoration": {
+    "restored": true,
+    "bound": false,
+    "configured": false,
+    "crashed": false
+  },
+  "late_assertions_not_reached": [
+    "frame_changed_fraction bound",
+    "fresh notification PendingIntent inequality",
+    "stale allow/stop controls replay",
+    "actual shade current confirmation denial",
+    "final single click count"
+  ],
+  "approval_reuse_bug_confirmed": false,
+  "old_approval_covering_new_operation_confirmed": false,
+  "full_111_native_fixture_pass": false,
+  "whole_apk_accepted": false
+}

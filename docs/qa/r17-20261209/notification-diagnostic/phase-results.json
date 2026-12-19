@@ -1,0 +1,75 @@
+{
+  "basis": "Both instrument logs fail at source line 255. Earlier unconditional assertions completed without failure. Runtime metadata independently reports pending=2 and second_requested.",
+  "passed_before_failure": [
+    {
+      "source_lines": "176-195",
+      "result": "isolated AVD, notifications enabled, no concurrent real task, first pending foreground worker, visible in-app allow button and published allow notification actions"
+    },
+    {
+      "source_lines": "202-209",
+      "result": "for each sampled HIGH-or-higher channel notification, group and quiet alert behavior assertion completed",
+      "boundary": "actual channel importance and loop branch values were not exported"
+    },
+    {
+      "source_lines": "214-219",
+      "result": "native automation attempt on its own approval button failed, first pending unchanged, fixture clicks=0"
+    },
+    {
+      "source_lines": "225-240",
+      "result": "current real overlay button ACTION_CLICK accepted, first pending released, distinct second pending reached, fixture clicks=1"
+    },
+    {
+      "source_lines": "241-243",
+      "result": "first post-approval top-of-fixture crop changed fraction=0.0, within 0.0..0.04",
+      "boundary": "one sampled crop and time point, not complete screen history or all heads-up behavior"
+    },
+    {
+      "source_lines": "244-247",
+      "result": "fresh notification allow PendingIntent different from oldAllow published"
+    },
+    {
+      "source_lines": "248-253",
+      "result": "sending captured old allow and old stop left second pending unchanged and fixture clicks=1",
+      "boundary": "CanceledException is accepted by fixture, so per-intent cancellation vs service rejection is not distinguished"
+    }
+  ],
+  "failed_observation": {
+    "source_lines": "254-256",
+    "result": "after cmd statusbar expand-notifications no visible SystemUI node with exact expected title was found within the 15-second await window"
+  },
+  "not_executed_after_failure": [
+    {
+      "source_lines": "258-264",
+      "result": "select and send current notification denial, require USER_DENIED completion"
+    },
+    {
+      "source_lines": "265-271",
+      "result": "collapse shade, final clicks=1 and second_denied assertions, success metadata publication"
+    }
+  ],
+  "clicks_minus_one": {
+    "source_lines": "68-81",
+    "meaning": "fixture counter node not readable, fallback sentinel -1, not a negative dispatched-click count"
+  },
+  "execution_model": "deterministic native fixture injects entry.run_task and directly invokes production confirmation callbacks, screenshots, gestures and foreground notification service; no DeepSeek HTTP task or Runner/Guard approval reuse path tested",
+  "diagnostic_root_cause": "unknown",
+  "possible_observation_mechanisms": [
+    {
+      "source_lines": "diagnostic test 183-186, 255-256",
+      "condition": "exact text, isVisibleToUser, SystemUI owner root; grouped or collapsed presentation and accessibility exposure may fail this predicate without proving publication absence"
+    },
+    {
+      "source_lines": "TaskExecutionService.kt:131-139, 193-200",
+      "condition": "pending updates publish separate progress and confirmation slots in the same quiet group; no runtime SystemUI tree was captured for these two runs"
+    },
+    {
+      "source_lines": "TaskProgressOverlay.kt:107-110, 168-169, 194-196",
+      "condition": "pending confirmation keeps an accessibility overlay and makes it focusable; interaction with shade visibility/accessibility is unmeasured"
+    }
+  ],
+  "evidence_gaps": [
+    "No actual shade screenshot, full SystemUI accessibility tree, active-notification dump at failure, or shell expansion outcome was captured in these two runs.",
+    "A later notification-shade-window run was observed after these two failures and is outside this two-run freeze. Its images must not be represented as either earlier scene.",
+    "The earlier r16 compound-wait failure remains distinct and its cause is unknown. Reacquiring the button in this test-only source does not establish the old bounds hypothesis."
+  ]
+}

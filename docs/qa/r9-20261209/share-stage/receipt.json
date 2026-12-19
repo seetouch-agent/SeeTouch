@@ -1,0 +1,639 @@
+{
+  "task": "task_1796809474_5d2ae0",
+  "goal": "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+  "since": "12-09 09:44:34.000",
+  "apk_sha256": "2630e82b8db18e64a3f86e7bf33d88f3314367716f9eea8c8c430b9bf49b77e7",
+  "steps": [
+    {
+      "step": 1,
+      "app": "桌面",
+      "screen_summary": "当前在系统桌面，已显示常用应用和搜索栏，哔哩哔哩图标不在当前可见区域。",
+      "action_summary": "启动哔哩哔哩应用。",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 999,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": []
+    },
+    {
+      "step": 2,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩启动开屏广告页面，右下角有跳过按钮。",
+      "action_summary": "点击“跳过4”按钮跳过开屏广告。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 4323,
+        "error_code": null,
+        "detail": "已派发；界面需人工检查，未回读",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=4.25s polls=1"
+      ]
+    },
+    {
+      "step": 3,
+      "app": "哔哩哔哩",
+      "screen_summary": "已进入哔哩哔哩首页推荐页，顶部有搜索栏。",
+      "action_summary": "点击顶部搜索栏，准备搜索“英伟达”。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 302,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.45s polls=1"
+      ]
+    },
+    {
+      "step": 4,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前在哔哩哔哩搜索页，搜索框已聚焦并弹出键盘，等待输入关键词。",
+      "action_summary": "在搜索框中输入“英伟达”。",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 156,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.98s polls=7"
+      ]
+    },
+    {
+      "step": 5,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前在哔哩哔哩搜索页，搜索框已输入“英伟达”，下方显示搜索建议列表，键盘弹出。",
+      "action_summary": "点击右上角“搜索”按钮执行搜索。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 273,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.71s polls=5"
+      ]
+    },
+    {
+      "step": 6,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索页已提交“英伟达”关键词，当前页面显示“正在加载数据…”，搜索结果尚未出现。",
+      "action_summary": "等待搜索结果加载完成。",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 1517,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": []
+    },
+    {
+      "step": 7,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索页已提交“英伟达”关键词，但页面仍停留在“正在加载数据…”，上次等待未生效。",
+      "action_summary": "再次点击右上角“搜索”按钮，重试加载搜索结果。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 236,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.52s polls=4",
+        "点击 [922, 67] 后界面无变化,可能点错位置或控件未响应;下一步请重新观察界面控件,不要重复同一点击。",
+        "界面已连续 2 步未变化"
+      ]
+    },
+    {
+      "step": 8,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索页已提交“英伟达”，但页面持续显示“正在加载数据…”，可能是网络加载延迟。",
+      "action_summary": "再等待一段时间，让搜索结果完成加载。",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 3014,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "界面已连续 3 步未变化"
+      ]
+    },
+    {
+      "step": 9,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索“英伟达”后长时间停留在“正在加载数据…”，加载已连续多步无变化，需要换路径重新触发搜索。",
+      "action_summary": "按返回键回到上一层的搜索建议页，再改用点击搜索建议的方式重新发起搜索。",
+      "action_type": "BACK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "BACK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 149,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.97s polls=6",
+        "界面已连续 4 步未变化"
+      ]
+    },
+    {
+      "step": 10,
+      "app": "哔哩哔哩",
+      "screen_summary": "已返回哔哩哔哩搜索建议页，搜索框处于聚焦状态，键盘已弹出，准备重新输入关键词。",
+      "action_summary": "在搜索框中输入“英伟达”。",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 184,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.63s polls=5"
+      ]
+    },
+    {
+      "step": 11,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索建议页，搜索框已输入“英伟达”，键盘弹出，之前点右上角搜索曾卡在加载中。",
+      "action_summary": "点击键盘右下角的搜索键重新发起搜索。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 271,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "click_off_target: [865,913] 附近没有可点控件",
+        "action_diagnostic: click_on_empty_area",
+        "settle: stable mode=ui elapsed=0.83s polls=6"
+      ]
+    },
+    {
+      "step": 12,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前在哔哩哔哩搜索建议页，搜索框已输入“英伟”，下方首条建议为“英伟达”；此前点击右上角搜索按钮曾卡在加载中。",
+      "action_summary": "点击建议列表首条“英伟达”，用该建议词发起搜索。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 252,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.73s polls=5"
+      ]
+    },
+    {
+      "step": 13,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索页已提交“英伟达”搜索结果页面，当前显示“正在加载数据…”。",
+      "action_summary": "等待搜索结果加载完成。",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 3014,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": []
+    },
+    {
+      "step": 14,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索结果页已加载完成，关键词“英伟达”的结果已显示。综合结果中排名第一的视频是“一口气了解英伟达，芯片新王凭什么是他？”，作者为小Lin说。",
+      "action_summary": "点击第一个视频，进入详情页确认完整标题。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 272,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.56s polls=1"
+      ]
+    },
+    {
+      "step": 15,
+      "app": "哔哩哔哩",
+      "screen_summary": "已进入第一个视频的详情页，完整标题可见为“一口气了解英伟达，芯片新王凭什么是他？”，作者小Lin说。",
+      "action_summary": "点击分享按钮，准备把视频分享到微信。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 379,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.33s polls=8"
+      ]
+    },
+    {
+      "step": 16,
+      "app": "哔哩哔哩",
+      "screen_summary": "已进入哔哩哔哩视频详情页并打开分享面板，视频完整标题为“一口气了解英伟达，芯片新王凭什么是他？”。",
+      "action_summary": "点击分享面板中的“微信”，准备将该视频分享到微信文件传输助手。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 333,
+        "error_code": null,
+        "detail": "已派发；界面需人工检查，未回读",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.46s polls=1"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      }
+    },
+    {
+      "type": "confirmation",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      },
+      "category": "cross_app",
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili"
+    },
+    {
+      "type": "app_switch",
+      "step": 2
+    },
+    {
+      "type": "model_decision",
+      "step": 2,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          862,
+          938
+        ]
+      }
+    },
+    {
+      "type": "post_action_read_blocked",
+      "status": "sensitive"
+    },
+    {
+      "type": "takeover_start",
+      "step": 3,
+      "reason": "需要用户在目标应用完成登录"
+    },
+    {
+      "type": "takeover_end",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "running",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "sensitive_screen",
+      "status": "sensitive",
+      "reason": "需要用户在目标应用完成登录"
+    },
+    {
+      "type": "takeover_start",
+      "step": 3,
+      "reason": "需要用户在目标应用完成登录"
+    },
+    {
+      "type": "takeover_end",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "running",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "model_decision",
+      "step": 3,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          458,
+          63
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 4,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 5,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          932,
+          71
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 6,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 7,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          922,
+          67
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 8,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 3.0
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 9,
+      "action": "BACK",
+      "parameters": {}
+    },
+    {
+      "type": "model_decision",
+      "step": 10,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 11,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          865,
+          913
+        ]
+      }
+    },
+    {
+      "type": "parse_retry",
+      "step": 12
+    },
+    {
+      "type": "model_decision",
+      "step": 12,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          133
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 13,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 3.0
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 14,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          719,
+          516
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 15,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "微信"
+      }
+    },
+    {
+      "type": "confirmation",
+      "step": 15,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "微信"
+      },
+      "category": "cross_app",
+      "source_app": "tv.danmaku.bili",
+      "target_package": "com.tencent.mm"
+    },
+    {
+      "type": "confirmation_invalidated",
+      "step": 15,
+      "reason": "target_ui_changed",
+      "executed": false
+    },
+    {
+      "type": "model_decision",
+      "step": 15,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          876,
+          604
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 16,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          110,
+          771
+        ]
+      }
+    },
+    {
+      "type": "post_action_read_blocked",
+      "status": "sensitive"
+    },
+    {
+      "type": "paused",
+      "step": 16,
+      "reason": "目标应用出现崩溃或无响应提示，已暂停。请关闭提示并恢复目标应用后再继续。"
+    }
+  ],
+  "checkpoint": {
+    "task_id": "task_1796809474_5d2ae0",
+    "status": "PAUSED",
+    "reason": "目标应用出现崩溃或无响应提示，已暂停。请关闭提示并恢复目标应用后再继续。",
+    "current_step": 16,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手"
+  },
+  "summary": {},
+  "http": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "foreground": "topResumedActivity=ActivityRecord{de818ff u0 tv.danmaku.bili/kntr.common.share.common.handler.wx.WeChatShareActivity t18}"
+}

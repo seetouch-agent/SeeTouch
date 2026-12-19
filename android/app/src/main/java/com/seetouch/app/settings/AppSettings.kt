@@ -12,6 +12,36 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         context.getSharedPreferences("seetouch_settings", Context.MODE_PRIVATE),
     )
 
+    var onboardingComplete: Boolean
+        get() = prefs.getBoolean("onboarding_complete", false)
+        set(value) = prefs.edit().putBoolean("onboarding_complete", value).apply()
+
+    var privacyAccepted: Boolean
+        get() {
+            migrateLegacyPrivacyConsent()
+            return prefs.getInt("privacy_notice_version", 0) == PRIVACY_NOTICE_VERSION
+        }
+        set(value) {
+            val editor = prefs.edit().putBoolean("privacy_accepted", value)
+            if (value) {
+                editor.putInt("privacy_notice_version", PRIVACY_NOTICE_VERSION)
+                    .putLong("privacy_accepted_at", System.currentTimeMillis())
+            } else {
+                editor.putInt("privacy_notice_version", 0).putLong("privacy_accepted_at", 0L)
+            }
+            editor.apply()
+        }
+
+    val privacyAcceptedAtMillis: Long
+        get() { migrateLegacyPrivacyConsent(); return prefs.getLong("privacy_accepted_at", 0L) }
+
+    private fun migrateLegacyPrivacyConsent() {
+        if (!prefs.contains("privacy_notice_version") && prefs.getBoolean("privacy_accepted", false)) {
+            prefs.edit().putInt("privacy_notice_version", PRIVACY_NOTICE_VERSION)
+                .putLong("privacy_accepted_at", 0L).apply()
+        }
+    }
+
     var reasoner: String
         get() = prefs.getString("reasoner", null)
             ?: if (listOf("doubao_api_key", "doubao_model_id", "doubao_base_url", "thinking_mode")
@@ -71,7 +101,7 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         mode: String, timeout: Int, thinking: String, effort: String, steps: Int,
     ) {
         require(validateConnection(provider, key, url, model, mode, timeout) == null)
-        require(steps in 1..200)
+        require(steps in 10..60)
         require(if (provider == "doubao") thinking in setOf("enabled", "disabled", "auto")
             else effort in setOf("", "none", "minimal", "low", "medium", "high", "xhigh"))
         val editor = prefs.edit()
@@ -91,12 +121,16 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
     }
 
     var maxSteps: Int
-        get() = prefs.getInt("max_steps", 45)
-        set(value) = prefs.edit().putInt("max_steps", value).apply()
+        get() = prefs.getInt("max_steps", 30)
+        set(value) { require(value in 10..60); prefs.edit().putInt("max_steps", value).apply() }
+
+    var taskTimeoutMinutes: Int
+        get() = prefs.getInt("task_timeout_minutes", 10)
+        set(value) { require(value in 3..30); prefs.edit().putInt("task_timeout_minutes", value).apply() }
 
     var confirmationTimeout: Int
-        get() = prefs.getInt("confirmation_timeout", 60).coerceIn(10, 600)
-        set(value) { require(value in 10..600); prefs.edit().putInt("confirmation_timeout", value).apply() }
+        get() = com.seetouch.app.task.ConfirmationPolicy.normalize(prefs.getInt("confirmation_timeout", 60))
+        set(value) { require(value in 30..300); prefs.edit().putInt("confirmation_timeout", value).apply() }
     var speakResults: Boolean
         get() = prefs.getBoolean("speak_results", false)
         set(value) = prefs.edit().putBoolean("speak_results", value).apply()
@@ -106,11 +140,11 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
 
     fun recentInstructions(): List<String> = runCatching {
         val a = JSONArray(prefs.getString("recent_instructions", "[]"))
-        (0 until a.length()).map { a.getString(it) }
+        (0 until a.length()).map { com.seetouch.app.task.CredentialPrivacy().redact(a.getString(it)) }
     }.getOrDefault(emptyList())
     fun rememberInstruction(instruction: String) {
         prefs.edit().putString("recent_instructions", JSONArray(
-            (listOf(instruction) + recentInstructions()).distinct().take(3)).toString()).apply()
+            (listOf(com.seetouch.app.task.CredentialPrivacy().redact(instruction)) + recentInstructions()).distinct().take(3)).toString()).apply()
     }
 
     fun toTaskConfigJson(): String = JSONObject()
@@ -118,6 +152,7 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
         .put("api_key", apiKey)
         .put("model_id", modelId)
         .put("max_steps", maxSteps)
+        .put("task_timeout_seconds", taskTimeoutMinutes * 60)
         .put("confirmation_timeout", confirmationTimeout)
         .apply {
             if (reasoner == "doubao") {
@@ -131,7 +166,70 @@ class AppSettings internal constructor(private val prefs: SharedPreferences) {
             }
         }.toString()
 
+
+    // ---- 托管账号（Gradence / SeeTouch 应用）----
+    var hostToken: String
+        get() = prefs.getString("host_token", "").orEmpty()
+        set(value) = prefs.edit().putString("host_token", value).apply()
+
+    var hostRefreshToken: String
+        get() = prefs.getString("host_refresh_token", "").orEmpty()
+        set(value) = prefs.edit().putString("host_refresh_token", value).apply()
+
+    var hostEmail: String
+        get() = prefs.getString("host_email", "").orEmpty()
+        set(value) = prefs.edit().putString("host_email", value).apply()
+
+    var hostPlan: String
+        get() = prefs.getString("host_plan", "").orEmpty()
+        set(value) = prefs.edit().putString("host_plan", value).apply()
+
+    var hostRemainingTokens: Long
+        get() = prefs.getLong("host_remaining_tokens", -1L)
+        set(value) = prefs.edit().putLong("host_remaining_tokens", value).apply()
+
+    var hostedMode: Boolean
+        get() = prefs.getBoolean("hosted_mode", false) && hostToken.isNotBlank()
+        set(value) = prefs.edit().putBoolean("hosted_mode", value).apply()
+
+    fun applyHostSession(token: String, refreshToken: String, email: String) {
+        hostToken = token
+        hostRefreshToken = refreshToken
+        hostEmail = email
+        hostedMode = true
+        reasoner = "openai"
+        saveConnection(
+            "openai", token, HostAccount.BASE_URL, HostAccount.MODEL_ID,
+            "chat_completions", timeoutSeconds, "", "", maxSteps,
+        )
+    }
+
+    /** 自动刷新后原地更新 token，不重建会话，也不重置用户已选的模型参数。 */
+    fun updateHostTokens(accessToken: String, refreshToken: String) {
+        val previous = hostToken
+        val editor = prefs.edit().putString("host_token", accessToken)
+        if (refreshToken.isNotBlank()) editor.putString("host_refresh_token", refreshToken)
+        // 托管模式下 openai_api_key 就是 access token，必须同步，避免下一次任务仍用旧 token。
+        if (apiKeyFor("openai") == previous && baseUrlFor("openai") == HostAccount.BASE_URL) {
+            editor.putString("openai_api_key", accessToken)
+        }
+        editor.apply()
+    }
+
+    fun clearHostSession() {
+        val hostedCredential = hostToken
+        val editor = prefs.edit().remove("host_token").remove("host_refresh_token")
+            .remove("host_email").remove("host_plan").remove("host_remaining_tokens")
+            .putBoolean("hosted_mode", false)
+        if (apiKeyFor("openai") == hostedCredential && baseUrlFor("openai") == HostAccount.BASE_URL) {
+            editor.remove("openai_api_key").remove("openai_base_url").remove("openai_model_id")
+        }
+        editor.apply()
+    }
+
     companion object {
+        const val PRIVACY_NOTICE_VERSION = 1
+
         fun connectionConfigJson(provider: String, key: String, url: String, model: String,
             mode: String, timeout: Int, thinking: String, effort: String): String = JSONObject()
             .put("reasoner", provider).put("api_key", key.trim()).put("model_id", model.trim())

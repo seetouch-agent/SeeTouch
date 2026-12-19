@@ -1,0 +1,44 @@
+{
+  "captured_at_utc": "2026-12-09T14:21:19.130305+00:00",
+  "mode": "stable disk copies/read-only comparisons; no database files or device interaction",
+  "task_id": "task_1796824972_89c348",
+  "application_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "initial_capture": "initial-capture.json",
+  "additional_files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/new-same-title-note.json",
+      "path": "new-same-title-note.json",
+      "bytes": 1326,
+      "sha256": "80b9961e44dbbcc89f545b64054a6f84701aea85bf7a2f08263ea977e335caba",
+      "source_modified_at_utc": "2026-12-09T14:15:45.799597+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/note-acceptance.json",
+      "path": "note-acceptance.json",
+      "bytes": 1916,
+      "sha256": "e8a1c646948f15025a9e9906907f9c0c9705f9caaf3cad9790c30b59cfa21410",
+      "source_modified_at_utc": "2026-12-09T14:16:09.869261+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/note-count-after.json",
+      "path": "note-count-after.json",
+      "bytes": 559,
+      "sha256": "f0a173062569dc98bca406e7e87ff6a4f753c72e0b01433880c3ec495ef525d4",
+      "source_modified_at_utc": "2026-12-09T14:14:24.030750+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/verified-new-note.png",
+      "path": "verified-new-note.png",
+      "bytes": 28569,
+      "sha256": "aeefe7272b8a065cfae9bb0dd2a495d81a15a352cf932d7f41446902b9d8ae37",
+      "source_modified_at_utc": "2026-12-09T14:15:46.378779+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/notes-after-cold-final.png",
+      "path": "notes-after-cold-final.png",
+      "bytes": 62688,
+      "sha256": "685de0ac57e40dc6b75ee9e9f5af9a30450c3694be22c12ff1e16f7c170806e0",
+      "source_modified_at_utc": "2026-12-09T14:14:25.114602+00:00"
+    }
+  ]
+}

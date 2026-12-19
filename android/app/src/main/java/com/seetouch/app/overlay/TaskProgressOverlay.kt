@@ -8,6 +8,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -20,6 +22,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.doOnLayout
 import com.seetouch.app.task.*
 import com.seetouch.app.ui.MainActivity
@@ -33,12 +36,14 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
     private val wm = service.getSystemService(WindowManager::class.java)
     private val visibility = OverlayVisibility()
     private var added = false
+    private var overlayFailureNoticeAt = 0L
     private var closed = false
     private var expanded = false
     private var positioned = false
     private var imeBottom = 0
     private var lastState = TaskUiState()
     private var confirmationId: Long? = null
+    private var releasingConfirmation = false
     private var questionId: Long? = null
     private var voiceRevision = -1L
     private val accent = Color.rgb(89, 215, 194)
@@ -86,7 +91,7 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         lastState.pendingConfirmation?.let { TaskController.respondToConfirmation(false, it.id) }
     }.apply { isFocusableInTouchMode = true }
     private val allow = button("允许本次") {
-        lastState.pendingConfirmation?.let { pending -> returnToTarget { TaskController.respondToConfirmation(true, pending.id) } }
+        lastState.pendingConfirmation?.let(::approveAfterWindowReturn)
     }
     private val confirmationActions = row(reject, allow)
     private val open = button("回到应用") { openApp() }
@@ -129,11 +134,13 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
     }
     fun render(state: TaskUiState) {
         if (closed) return
-        if (lastState.taskGeneration != state.taskGeneration) expanded = false
+        val sameTask = lastState.taskGeneration == state.taskGeneration
+        if (!sameTask) expanded = false
         lastState = state
         handler.removeCallbacks(finishHide); handler.removeCallbacks(tick)
         if (state.status == TaskStatus.IDLE || (state.taskGeneration == 0L && !state.workerActive)) { hide(); return }
         val display = TaskProgressDisplay.from(state)
+        if (!visibility.acceptsProgress(display.active, sameTask)) { hide(); return }
         val pending = display.confirmation
         val question = state.pendingQuestion
         title.text = display.title
@@ -182,8 +189,8 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         if (!visibility.visible) { detach(); return }
         if (!added) {
             updatePosition()
-            if (runCatching { wm.addView(root, params) }.isFailure) return
-            added = true
+            if (runCatching { wm.addView(root, params) }.isSuccess) added = true
+            else { notifyOverlayUnavailable(); return }
         }
         applyVisibility()
         if (pending?.id != confirmationId) {
@@ -192,6 +199,16 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         }
         root.doOnLayout { updatePosition() }
         if (!display.active) handler.postDelayed(finishHide, 6000)
+    }
+    /** addView 失败不能静默：提示用户如何继续，并在下一次 render 时自动重试。 */
+    private fun notifyOverlayUnavailable() {
+        val now = SystemClock.uptimeMillis()
+        if (now - overlayFailureNoticeAt < 10_000L) return
+        overlayFailureNoticeAt = now
+        Log.w("TaskProgressOverlay", "addView failed: control overlay unavailable")
+        runCatching {
+            Toast.makeText(service, "任务控制浮层无法显示：请打开 SeeTouch 查看任务，或到权限中心重新开启无障碍服务。", Toast.LENGTH_LONG).show()
+        }
     }
     private fun resize() {
         val metrics = wm.currentWindowMetrics
@@ -233,6 +250,34 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
         VoiceReplyActivity.closeForResume()
         handler.postDelayed({ if (TaskController.state.value.taskGeneration == generation) action() }, 250)
     }
+
+    private fun approveAfterWindowReturn(pending: PendingConfirmation) {
+        if (closed || releasingConfirmation || System.nanoTime() >= pending.deadlineNanos) return
+        val generation = lastState.taskGeneration
+        val deadline = minOf(pending.deadlineNanos, System.nanoTime() + 1_000_000_000L)
+        releasingConfirmation = true
+        val detached = suppressForOperation()
+        MainActivity.hideIfVisible()
+        VoiceReplyActivity.closeForResume()
+        handler.post(object : Runnable {
+            override fun run() {
+                val state = TaskController.state.value
+                val current = detached && !closed && state.taskGeneration == generation &&
+                    state.status == TaskStatus.RUNNING && state.pendingConfirmation?.id == pending.id
+                if (current && System.nanoTime() < deadline) {
+                    val activePackage = runCatching { service.rootInActiveWindow?.packageName?.toString() }.getOrNull()
+                    if (!AutomationSurfacePolicy.targetWindowReady(activePackage, service.packageName)) {
+                        handler.postDelayed(this, 40)
+                        return
+                    }
+                    TaskController.respondToConfirmation(true, pending.id)
+                }
+                releasingConfirmation = false
+                visibility.endOperation()
+                render(TaskController.state.value)
+            }
+        })
+    }
     private fun updatePosition() {
         val m = wm.currentWindowMetrics
         val bars = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -271,7 +316,7 @@ class TaskProgressOverlay(private val service: AccessibilityService) {
     }
     private fun dp(value: Int) = (value * service.resources.displayMetrics.density).toInt()
     private fun actionLabel(action: String) = when (action) {
-        "CLICK" -> "点击"; "TYPE" -> "输入文字"; "SCROLL" -> "滑动"; "OPEN" -> "打开应用"
+        "CLICK" -> "点击"; "LONG_PRESS" -> "长按"; "TYPE" -> "输入文字"; "SCROLL" -> "滑动"; "OPEN" -> "打开应用"
         "BACK" -> "返回"; "WAIT" -> "等待"; "ASK_USER" -> "追问"; "TAKE_OVER" -> "人工接管"
         "ANSWER" -> "给出答案"; "COMPLETE" -> "结束"; else -> "操作"
     }

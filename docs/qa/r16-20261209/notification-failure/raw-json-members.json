@@ -1,0 +1,39 @@
+{
+  "archive": "notification-failure-json-bytes.zip",
+  "sha256": "107c6da1aa6b9f65f77b9955e92111618b84646cf6daa580f8c75fb4eea22369",
+  "bytes": 15134,
+  "members": [
+    {
+      "path": "binding.json",
+      "bytes": 1058,
+      "sha256": "9dbeb636639fce109ce6684189ad3c639fd7f54951b18d0efcf09030f450ca17"
+    },
+    {
+      "path": "emulator.json",
+      "bytes": 469,
+      "sha256": "341f418a77612f5b24f6db352bbb2153298d08a68c32c98f6d2bbc9a503de2b0"
+    },
+    {
+      "path": "restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a"
+    },
+    {
+      "path": "independent-freeze/capture-manifest.json",
+      "bytes": 1721,
+      "sha256": "fadd98a9fa42a1469da79b176426eddf246d3320176178e6357f956ddbcbfa5e"
+    },
+    {
+      "path": "build/verification.json",
+      "bytes": 892,
+      "sha256": "2c87ac1ac52c971904ad283f1711996eb278f74e44c3940ec0b99f863f374c32"
+    },
+    {
+      "path": "build/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "f6083939d2528167043cf274d1f31301bc770127f4cf9131b40f50ae3090e701"
+    }
+  ],
+  "all_member_bytes_equal_captured_sources": true,
+  "instrument_log_is_separately_preserved_byte_for_byte": "1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt"
+}

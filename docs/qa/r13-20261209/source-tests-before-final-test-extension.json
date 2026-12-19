@@ -1,0 +1,18 @@
+{
+  "record_type": "existing completed stdout file captured after execution; not a rerun",
+  "stage": "before-final-test-extension",
+  "original_stdout_sha256": "9b92f60783a4383d83a9e542c5eae496e5f30141d4835b34601ec1f66504aa74",
+  "original_stdout_bytes": 2425,
+  "source_modified_at_utc": "2026-12-09T11:29:44.679235+00:00",
+  "summary": "1293 passed, 1 skipped, 1 warning in 304.53s",
+  "passed": 1293,
+  "skipped": 1,
+  "warnings": 1,
+  "pytest_seconds": 304.53,
+  "shell_exit_code": "not recorded in this stdout file",
+  "current_final_test_tree_pass_claim": false,
+  "redactions": [
+    "Local Python installation path omitted"
+  ],
+  "output": "........................................................................ [  5%]\r\n........................................................................ [ 11%]\r\n........................................................................ [ 16%]\r\n........................................................................ [ 22%]\r\n........................................................................ [ 27%]\r\n........................................................................ [ 33%]\r\n........................................................................ [ 38%]\r\n........................................................................ [ 44%]\r\n........................................................................ [ 50%]\r\n........................................................................ [ 55%]\r\n...........................................................s............ [ 61%]\r\n........................................................................ [ 66%]\r\n........................................................................ [ 72%]\r\n........................................................................ [ 77%]\r\n........................................................................ [ 83%]\r\n........................................................................ [ 89%]\r\n........................................................................ [ 94%]\r\n......................................................................   [100%]\r\n============================== warnings summary ===============================\r\ntests/test_gemini_reasoner.py::test_api_failure_raises_instead_of_reporting_complete\r\n  [本机路径已省略]:90: FutureWarning: \r\n  \r\n  All support for the `google.generativeai` package has ended. It will no longer be receiving \r\n  updates or bug fixes. Please switch to the `google.genai` package as soon as possible.\r\n  See README for more details:\r\n  \r\n  https://github.com/google-gemini/deprecated-generative-ai-python/blob/main/README.md\r\n  \r\n    return _bootstrap._gcd_import(name[level:], package, level)\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n=========================== short test summary info ===========================\r\nSKIPPED [1] tests\\unit\\test_history_store.py:597: This Windows account cannot create symbolic links\r\n1293 passed, 1 skipped, 1 warning in 304.53s (0:05:04)\r\n"
+}

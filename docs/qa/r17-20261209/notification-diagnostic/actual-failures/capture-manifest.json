@@ -1,0 +1,96 @@
+{
+  "captured_at_utc": "2026-12-09T13:12:24.674569+00:00",
+  "stage": "two actual runtime failures frozen separately from initial awaiting status",
+  "sources": [
+    {
+      "path": "actual-failures/notification-test-only/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-test-only/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "bytes": 3135,
+      "sha256": "e1bd545fdbb996e58618c7e7fc1818fa88a803ee4fcd2b7001e301843cf5a280",
+      "source_modified_at_utc": "2026-12-09T13:08:54.817056+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "actual-failures/notification-test-only/emulator.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-test-only/emulator.json",
+      "bytes": 772,
+      "sha256": "d1344def021f847e2ae161878bbcd265a79771a9dc55fd10edd0af5c75c17d06",
+      "source_modified_at_utc": "2026-12-09T13:08:54.817056+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "actual-failures/notification-test-only/binding.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-test-only/binding.json",
+      "bytes": 1210,
+      "sha256": "eec42d235cd44e701b623b4fca876c1a3916fab495fc7d9279f2ef0528d0bfd6",
+      "source_modified_at_utc": "2026-12-09T13:08:55.604755+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "actual-failures/notification-test-only/restoration.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-test-only/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a",
+      "source_modified_at_utc": "2026-12-09T13:08:55.719118+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "actual-failures/notification-shade-observation/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-observation/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "bytes": 3136,
+      "sha256": "3bf8027c50ac6e5beccc42395f33414c90e026eed21f902a68db565c59e90c5c",
+      "source_modified_at_utc": "2026-12-09T13:10:15.955522+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "actual-failures/notification-shade-observation/emulator.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-observation/emulator.json",
+      "bytes": 772,
+      "sha256": "d1344def021f847e2ae161878bbcd265a79771a9dc55fd10edd0af5c75c17d06",
+      "source_modified_at_utc": "2026-12-09T13:10:15.957525+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "actual-failures/notification-shade-observation/binding.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-observation/binding.json",
+      "bytes": 912,
+      "sha256": "9de69eff559d25a61a9a0c546c9c45dd28f0651971a54360f5e0228872832bd3",
+      "source_modified_at_utc": "2026-12-09T13:10:16.963760+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "actual-failures/notification-shade-observation/restoration.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-observation/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a",
+      "source_modified_at_utc": "2026-12-09T13:10:17.048406+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    }
+  ],
+  "initial_awaiting_state_copies": [
+    {
+      "path": "initial-awaiting-execution/capture-manifest.json",
+      "source": "work/seetouch-gitlab-record-20261209/publish/docs/qa/r17-20261209/notification-diagnostic/capture-manifest.json",
+      "bytes": 3595,
+      "sha256": "365fcd8d8cc5cd06ab9e975dab6e5829f0315d26ee9ccb7bcd4ae222a2391053",
+      "source_modified_at_utc": "2026-12-09T13:06:40.669330+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "initial-awaiting-execution/execution-status.json",
+      "source": "work/seetouch-gitlab-record-20261209/publish/docs/qa/r17-20261209/notification-diagnostic/execution-status.json",
+      "bytes": 404,
+      "sha256": "ce9feabe0d879c68040df133775bcf13d0ef45c5abfc7f7aee8b09922b823856",
+      "source_modified_at_utc": "2026-12-09T13:06:40.670832+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    },
+    {
+      "path": "initial-awaiting-execution/package-source-binding.json",
+      "source": "work/seetouch-gitlab-record-20261209/publish/docs/qa/r17-20261209/notification-diagnostic/package-source-binding.json",
+      "bytes": 972,
+      "sha256": "2d6eb8c0f98e18413273162ae77fb26c73877af465c71c67347c3c0bee7c1d43",
+      "source_modified_at_utc": "2026-12-09T13:06:40.670832+00:00",
+      "captured_at_utc": "2026-12-09T13:12:24.674569+00:00"
+    }
+  ]
+}

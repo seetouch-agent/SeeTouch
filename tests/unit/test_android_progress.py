@@ -70,6 +70,20 @@ def test_api_failure_does_not_report_execution_or_completion(entry, monkeypatch)
     device.click.assert_not_called()
 
 
+def test_unexpected_callback_failure_releases_history_protection(entry, monkeypatch, tmp_path):
+    from seetouch.history import HistoryStore
+    module, _ = entry
+    monkeypatch.setattr(module, "_create_reasoner", lambda _: SimpleNamespace(
+        predict=lambda *_: ActionOutput(Action("COMPLETE"))))
+    def broken_callback(_):
+        raise RuntimeError("display callback failed")
+    result = json.loads(module.run_task("测试", '{"task_id":"task_failed_callback"}', broken_callback))
+    assert result["status"] == "error"
+    store = HistoryStore(tmp_path / "runs")
+    assert store.get_detail("task_failed_callback")["task"]["active"] is False
+    assert store.delete_task("task_failed_callback")["ok"] is True
+
+
 @pytest.mark.parametrize("with_progress", [False, True])
 def test_missing_or_broken_progress_observer_does_not_change_task(entry, monkeypatch, with_progress):
     module, _ = entry
@@ -89,7 +103,7 @@ def test_confirmation_happens_before_any_device_action(entry, monkeypatch, appro
     module, device = entry
     events = []
     outputs = iter([
-        ActionOutput(Action("CLICK", {"point": [500, 300]}), action_summary="确认发送"),
+        ActionOutput(Action("CLICK", {"point": [500, 300]}), action_summary="确认发送", risk="high"),
         ActionOutput(Action("COMPLETE")),
     ])
     monkeypatch.setattr(module, "_create_reasoner", lambda _: SimpleNamespace(
@@ -152,7 +166,7 @@ def test_floating_entry_preserves_current_app_and_returns_answer_source(entry, m
 def test_native_confirmation_timeout_json_is_denied_in_python(entry, monkeypatch):
     module, device = entry
     monkeypatch.setattr(module, "_create_reasoner", lambda _: SimpleNamespace(predict=lambda *_: ActionOutput(
-        Action("CLICK", {"point": [500, 300]}), action_summary="确认发送消息")))
+        Action("CLICK", {"point": [500, 300]}), action_summary="确认发送消息", risk="high")))
     result = json.loads(module.run_task("发送消息", "{}", None,
         lambda _: '{"approved":false,"choice":"timeout"}'))
     assert not result["completed"] and result["reason_code"] == "user_denied"

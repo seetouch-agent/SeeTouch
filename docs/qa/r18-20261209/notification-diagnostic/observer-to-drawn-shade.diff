@@ -1,0 +1,60 @@
+--- independent-observer-NativePendingConfirmationInstrumentedTest.kt
++++ drawn-shade-NativePendingConfirmationInstrumentedTest.kt
+@@ -253,6 +253,21 @@
+         Thread.sleep(650) // returnToTarget enqueues approval after dismissing the shade.
+         assertEquals(second, pending().id)
+         assertEquals(1, clicks())
++        // Capture a physical reference to the deliberately stable test fixture.
++        // The left side of this reference is outside the QA approval overlay.
++        fun panelSamples(image: android.graphics.Bitmap): IntArray {
++            val pixels = if (image.config == android.graphics.Bitmap.Config.HARDWARE)
++                requireNotNull(image.copy(android.graphics.Bitmap.Config.ARGB_8888, false)) else image
++            return try {
++                IntArray(18 * 14) { i ->
++                    val x = (pixels.width * (0.02 + 0.18 * (i % 18 + 0.5) / 18)).toInt()
++                    val y = (pixels.height * (0.06 + 0.16 * (i / 18 + 0.5) / 14)).toInt()
++                    pixels.getPixel(x, y)
++                }
++            } finally { if (pixels !== image) pixels.recycle() }
++        }
++        val preShade = requireNotNull(automation.takeScreenshot())
++        val reference = try { panelSamples(preShade) } finally { preShade.recycle() }
+         shell("cmd statusbar expand-notifications")
+         // SystemUI can combine a title, separator and countdown into one logical
+         // node. The app overlay also keeps focus while the shade is physically
+@@ -276,7 +291,26 @@
+             }
+             if (matches == 0) Thread.sleep(100)
+         }
+-        val image = requireNotNull(automation.takeScreenshot())
++        // SystemUI may expose accessible notification nodes before its expansion
++        // animation draws. Only keep a frame with an actually drawn shade.
++        var drawn: android.graphics.Bitmap? = null
++        var panelFraction = 0.0
++        var consecutive = 0
++        val drawUntil = android.os.SystemClock.elapsedRealtime() + 4_000
++        while (drawn == null && android.os.SystemClock.elapsedRealtime() < drawUntil) {
++            val frame = requireNotNull(automation.takeScreenshot())
++            val actual = panelSamples(frame)
++            val changed = actual.indices.count { i ->
++                val a = actual[i]; val b = reference[i]
++                maxOf(kotlin.math.abs(android.graphics.Color.red(a) - android.graphics.Color.red(b)),
++                    kotlin.math.abs(android.graphics.Color.green(a) - android.graphics.Color.green(b)),
++                    kotlin.math.abs(android.graphics.Color.blue(a) - android.graphics.Color.blue(b))) > 32
++            }
++            panelFraction = changed.toDouble() / actual.size
++            consecutive = if (panelFraction >= 0.35) consecutive + 1 else 0
++            if (consecutive >= 2) drawn = frame else { frame.recycle(); Thread.sleep(150) }
++        }
++        val image = requireNotNull(drawn) { "SystemUI exposed titles before its panel rendered (changed=$panelFraction)" }
+         val witness = java.io.File(instrumentation.targetContext.cacheDir,
+             "qa-notification-shade-" + java.util.UUID.randomUUID() + ".png")
+         try {
+@@ -286,6 +320,7 @@
+             putString("qa_systemui_windows", systemWindows.toString())
+             putString("qa_shade_title_matches", matches.toString())
+             putString("qa_shade_capture", witness.name)
++            putString("qa_shade_panel_changed_fraction", panelFraction.toString())
+         })
+         val current = publications().first { n ->
+             n.actions.orEmpty().any { it.title.toString() == "允许本次" && it.actionIntent != oldAllow }

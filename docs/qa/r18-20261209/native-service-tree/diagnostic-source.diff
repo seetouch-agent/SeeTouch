@@ -1,0 +1,23 @@
+--- earlier-37024-source.kt
++++ actual-3b9a-source.kt
+@@ -109,9 +109,17 @@
+             android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().use { r -> r.readText().trim() }
+         }
+         assertEquals("seetouch_bili_wechat_r8",avd)
+-        val deadline = SystemClock.elapsedRealtime() + 20_000
+-        while (SeeTouchAccessibilityService.instance == null && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(100)
+-        val service = requireNotNull(SeeTouchAccessibilityService.instance) { "production service unbound" }
++        val deadline = SystemClock.elapsedRealtime() + 30_000
++        fun ready() = SeeTouchAccessibilityService.instance?.takeIf {
++            runCatching { it.serviceInfo != null && it.rootInActiveWindow?.packageName?.toString() == app }
++                .getOrDefault(false)
++        }
++        var bound = ready()
++        while (bound == null && SystemClock.elapsedRealtime() < deadline) {
++            SystemClock.sleep(100)
++            bound = ready()
++        }
++        val service = requireNotNull(bound) { "production service never bound on expected foreground" }
+         assertFalse(TaskController.isRunning)
+         val original = service.serviceInfo.flags
+         val include = AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS

@@ -1,0 +1,123 @@
+{
+  "archive": "real-task-evidence-bytes.zip",
+  "sha256": "898af407c5dba5e694753d4815425f9e9165a0642cb4080ad73e4a72124777d7",
+  "bytes": 20690,
+  "members": [
+    {
+      "path": "task.json",
+      "bytes": 407,
+      "sha256": "50419933c48e1ac37c405650c3c77721bdd7cfbc0a715622665866ab4c2e17b4"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 14563,
+      "sha256": "648334660ccb6cd97ab4e7340056ae13ed591c1a78009db6bd9be04e22c057b1"
+    },
+    {
+      "path": "input/verified-draft.json",
+      "bytes": 417,
+      "sha256": "1a686f47b3d959980bda5acc12528409837d463b9c0e43f8a97c9dc08307606c"
+    },
+    {
+      "path": "source-titles.json",
+      "bytes": 950,
+      "sha256": "0ebdb6d0d27987fb68922f48dfd7bdabfd86de626e28619eda0bce7579c44fad"
+    },
+    {
+      "path": "cold-note.json",
+      "bytes": 375,
+      "sha256": "6f6c90710abd4f46baf234a6a318f5bf45c944e798dd32447daf4ca01ae27dcb"
+    },
+    {
+      "path": "note-count-before.json",
+      "bytes": 334,
+      "sha256": "38ad505026b3f9a00840db6b4c4c79b6865d971ba87d50ff201ebd3335524e89"
+    },
+    {
+      "path": "note-count-after.json",
+      "bytes": 370,
+      "sha256": "f3317e8c7832c0da8528415a7af2c3ddc0ed454b981a0965477518aaac5f26b3"
+    },
+    {
+      "path": "note-acceptance.json",
+      "bytes": 1199,
+      "sha256": "6d48244264bfc5b5eeac8d141b610d6964fb58ccfeb67a569f4cbfe47b52cc2a"
+    },
+    {
+      "path": "archive-receipt.json",
+      "bytes": 371,
+      "sha256": "1d608286183591eef78027c4e3c6d62ee9539162d6ac6a220c45d2819f000898"
+    },
+    {
+      "path": "after-open-notally.json",
+      "bytes": 1442,
+      "sha256": "37de5c7abc0a29a56cd7a224457f5255fb153fc1c1a9de82e6e899fa98470a5d"
+    },
+    {
+      "path": "open-operator.jsonl",
+      "bytes": 1683,
+      "sha256": "38dc2f08a997a3db16a09cbf5a5279e7ccf4adf5bddce98f4bdcea10ea80a9b6"
+    },
+    {
+      "path": "operator.jsonl",
+      "bytes": 94,
+      "sha256": "491b852c08185fbb6f3ece6b7d4203e8dc344d2488772804acad0fe5b503176c"
+    },
+    {
+      "path": "notally-first-model-frame/capture-manifest.json",
+      "bytes": 2542,
+      "sha256": "af0f52953368837361c164d12aa3d6cd7bffd5d448bf83250f80c7300e0ed965"
+    },
+    {
+      "path": "notally-first-model-frame/open-operator.jsonl",
+      "bytes": 1683,
+      "sha256": "38dc2f08a997a3db16a09cbf5a5279e7ccf4adf5bddce98f4bdcea10ea80a9b6"
+    },
+    {
+      "path": "notally-first-model-frame/operator.jsonl",
+      "bytes": 94,
+      "sha256": "491b852c08185fbb6f3ece6b7d4203e8dc344d2488772804acad0fe5b503176c"
+    },
+    {
+      "path": "notally-first-model-frame/receipt.json",
+      "bytes": 14563,
+      "sha256": "648334660ccb6cd97ab4e7340056ae13ed591c1a78009db6bd9be04e22c057b1"
+    },
+    {
+      "path": "notally-first-model-frame/task.json",
+      "bytes": 407,
+      "sha256": "50419933c48e1ac37c405650c3c77721bdd7cfbc0a715622665866ab4c2e17b4"
+    },
+    {
+      "path": "observer-after-notally-open/capture-manifest.json",
+      "bytes": 2549,
+      "sha256": "866205a485b210476aaa9fcaf2b98be3c4746b39f213a7c6930a9ffe2b84b484"
+    },
+    {
+      "path": "observer-after-notally-open/open-operator.jsonl",
+      "bytes": 1683,
+      "sha256": "38dc2f08a997a3db16a09cbf5a5279e7ccf4adf5bddce98f4bdcea10ea80a9b6"
+    },
+    {
+      "path": "observer-after-notally-open/operator.jsonl",
+      "bytes": 94,
+      "sha256": "491b852c08185fbb6f3ece6b7d4203e8dc344d2488772804acad0fe5b503176c"
+    },
+    {
+      "path": "observer-after-notally-open/receipt.json",
+      "bytes": 14563,
+      "sha256": "648334660ccb6cd97ab4e7340056ae13ed591c1a78009db6bd9be04e22c057b1"
+    },
+    {
+      "path": "observer-after-notally-open/task.json",
+      "bytes": 407,
+      "sha256": "50419933c48e1ac37c405650c3c77721bdd7cfbc0a715622665866ab4c2e17b4"
+    },
+    {
+      "path": "context/regression-status-at-freeze.json",
+      "bytes": 1664,
+      "sha256": "3d50db589861548eb8dbfbae7e773ac413e40b564e08e818868e8a22b5c45612"
+    }
+  ],
+  "all_member_bytes_equal_captured_sources": true
+}

@@ -1,0 +1,198 @@
+{
+  "recorded_date": "2026-12-09",
+  "baseline_snapshot": "dispatch-r14",
+  "published_r14_code_commit": "b65177be3fb6dd7744a4334ea1b53b3b32a1cfb9",
+  "review_source_snapshot": "dispatch-r15",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r15",
+    "version_code": "25",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+    "bytes": 118207922,
+    "zip_entries": 983
+  },
+  "initial_instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "eeaed11c3a90145f791cb0955463bb633bb134fdd9766e9556d2d3588a846b8f",
+    "bytes": 1671973,
+    "zip_entries": 45
+  },
+  "verification": {
+    "original_build_exit_code": 0,
+    "original_build_input_count": 246,
+    "original_build_input_bytes_recovered_and_verified": 246,
+    "current_source_matches_original_build_inputs": 245,
+    "current_source_build_input_drift": [
+      "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt"
+    ],
+    "application_provenance_count": 192,
+    "application_provenance_mismatches": [],
+    "jvm": {
+      "tests": 169,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "current_instrumentation_source_in_initial_test_apk": false,
+    "later_test_rebuild_status": "build_successful_execution_receipt_pending",
+    "test_rebuild_current_build_input_mismatches": [],
+    "test_rebuild_input_count": 246,
+    "matching_noninstrumentation_inputs_with_original_app": 231,
+    "current_instrumentation_source_in_rebuilt_test_apk": true,
+    "packaged_controlled_cases": 94,
+    "source_python_suite": {
+      "passed": 1307,
+      "skipped": 1,
+      "warnings": 1,
+      "pytest_seconds": 320.04
+    },
+    "rebuilt_instrumentation_execution_receipt_included": false,
+    "additional_regression_status": "App and separate test builds successful; original JVM/Python/package checks passed; rebuilt native execution not claimed"
+  },
+  "changes": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "change": "modify",
+      "r14_sha256": "297b4462751f48962b0c1560c5fd8b604dc942600476ca37ad9c58ca7bfa5bcf",
+      "r15_review_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+      "original_app_build_input_sha256": "2db128a3cd1377fadf610b920bb47a198295cd5b082924b01e1f32f6bb91ee08",
+      "review_matches_original_build_input": false,
+      "in_application_provenance": false,
+      "r15_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/NotificationContent.kt",
+      "change": "modify",
+      "r14_sha256": "d8fc1211912c3a3c64669c60c944dd3d1d7c91a1eff7803ec6dc57774cc41b31",
+      "r15_review_sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93",
+      "original_app_build_input_sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93",
+      "review_matches_original_build_input": true,
+      "in_application_provenance": true,
+      "r15_sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+      "change": "modify",
+      "r14_sha256": "c3538bb426e5623280e2c3cbbdf2cda4a7bce32bc9b58f6f46880e16bd86c766",
+      "r15_review_sha256": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b",
+      "original_app_build_input_sha256": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b",
+      "review_matches_original_build_input": true,
+      "in_application_provenance": true,
+      "r15_sha256": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskExecutionService.kt",
+      "change": "modify",
+      "r14_sha256": "cb9960cf7c946336463e8727c4d656366873125cd3191767af40197284e3c876",
+      "r15_review_sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51",
+      "original_app_build_input_sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51",
+      "review_matches_original_build_input": true,
+      "in_application_provenance": true,
+      "r15_sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51"
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/NotificationContentTest.kt",
+      "change": "modify",
+      "r14_sha256": "a50ad4eba41c42bdbb08440c8310aff7a77b459eb2bf5e7bb9ed271fc98f7692",
+      "r15_review_sha256": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056",
+      "original_app_build_input_sha256": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056",
+      "review_matches_original_build_input": true,
+      "in_application_provenance": false,
+      "r15_sha256": "23010dede9c4b97340f5790402545b37b004e0a2a62f8033aa170404d61fe056"
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r14_sha256": "acdd4dac4c24a4417da48f608828e73534cd79d0ba1a67cd22da679df283160b",
+      "r15_review_sha256": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1",
+      "original_app_build_input_sha256": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1",
+      "review_matches_original_build_input": true,
+      "in_application_provenance": true,
+      "r15_sha256": "b2c478ff88e51b14fcf62aaf4ca3444147ceba0dc11bf3334ff8061d59cc16a1"
+    }
+  ],
+  "groups": [
+    {
+      "issue": 111,
+      "subject": "Separate confirmation notification identity, quiet heads-up and bind stale controls to their request",
+      "production_paths": [
+        "android/app/src/main/java/com/seetouch/app/task/NotificationContent.kt",
+        "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+        "android/app/src/main/java/com/seetouch/app/task/TaskExecutionService.kt"
+      ],
+      "test_paths": [
+        "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+        "android/app/src/test/java/com/seetouch/app/task/NotificationContentTest.kt"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "recommended_commit": "fix(android): keep confirmation notices quiet and bind controls to their request (#111)",
+  "test_source_drift_receipt": "test-source-drift.json",
+  "original_build_input_archive": {
+    "path": "r15-app-build-inputs.zip",
+    "members": 246,
+    "sha256": "1f5fc8c9e5b4c0d83a3f0deb1412d996f35733d5c90469a2f4e230154f780e98"
+  },
+  "reviewed_source_delta_archive": {
+    "path": "r15-reviewed-source-delta.zip",
+    "members": 6,
+    "sha256": "c25e99dfdef7a81ea8ca0085ef6b2e1e5acb3b8bea9a685da0cd04e2e667ab3b"
+  },
+  "inherited_attribution": {
+    "issue": 90,
+    "original_author": "Yohan Wei",
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "scope": "original upstream fix retained, not reattributed"
+  },
+  "real_task_acceptance": "No real task pass or removal of all confirmation/notification interference is established by the application build and source snapshot. Body input remains unsupported.",
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "bytes": 1672353,
+    "zip_entries": 45
+  },
+  "test_rebuild": {
+    "source_sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+    "instrumentation": {
+      "package": "com.seetouch.app.test",
+      "version_name": "",
+      "version_code": "",
+      "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+      "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+      "bytes": 1672353,
+      "zip_entries": 45
+    },
+    "application_reference": {
+      "package": "com.seetouch.app",
+      "version_name": "1.8.0-qa.90.99.r15",
+      "version_code": "25",
+      "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+      "sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+      "bytes": 118207922,
+      "zip_entries": 983
+    },
+    "verification_receipt": "test-rebuild/verification.json",
+    "input_archive": "r15-test-rebuild-inputs.zip",
+    "input_archive_sha256": "280d00e3321d7d8662e2245eb40db0ae973a0f58fce5eccc6ee214bdc9f0cc37",
+    "added_assertion_literal_present_in_new_dex": "another real task is active",
+    "execution_pass_claim": false
+  },
+  "published_code_commit": "6515b958125b4be5caa4cf4b0fb7e5a1fe553aad"
+}

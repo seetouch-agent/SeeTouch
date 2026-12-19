@@ -9,23 +9,28 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 
-ActionType = Literal["CLICK", "TYPE", "SCROLL", "OPEN", "BACK", "WAIT", "COMPLETE", "ASK_USER", "TAKE_OVER", "ANSWER"]
+ActionType = Literal["CLICK", "LONG_PRESS", "TYPE", "ENTER", "SCROLL", "OPEN", "BACK", "HOME", "WAIT", "COMPLETE", "FAIL", "ASK_USER", "TAKE_OVER", "ANSWER"]
 
 
 ACTION_CLICK: ActionType = "CLICK"
+ACTION_LONG_PRESS: ActionType = "LONG_PRESS"
 ACTION_TYPE: ActionType = "TYPE"
+ACTION_ENTER: ActionType = "ENTER"
 ACTION_SCROLL: ActionType = "SCROLL"
 ACTION_OPEN: ActionType = "OPEN"
 ACTION_BACK: ActionType = "BACK"
+ACTION_HOME: ActionType = "HOME"
 ACTION_WAIT: ActionType = "WAIT"
 ACTION_COMPLETE: ActionType = "COMPLETE"
+ACTION_FAIL: ActionType = "FAIL"
 ACTION_ASK_USER: ActionType = "ASK_USER"
 ACTION_TAKE_OVER: ActionType = "TAKE_OVER"
 ACTION_ANSWER: ActionType = "ANSWER"
 
 VALID_ACTIONS: frozenset[str] = frozenset(
-    {ACTION_CLICK, ACTION_TYPE, ACTION_SCROLL, ACTION_OPEN, ACTION_BACK, ACTION_WAIT,
-     ACTION_COMPLETE, ACTION_ASK_USER, ACTION_TAKE_OVER, ACTION_ANSWER}
+    {ACTION_CLICK, ACTION_LONG_PRESS, ACTION_TYPE, ACTION_ENTER, ACTION_SCROLL, ACTION_OPEN,
+     ACTION_BACK, ACTION_HOME, ACTION_WAIT, ACTION_COMPLETE, ACTION_FAIL, ACTION_ASK_USER,
+     ACTION_TAKE_OVER, ACTION_ANSWER}
 )
 
 
@@ -35,12 +40,16 @@ class Action:
 
     parameters 形状(归一化坐标 0-1000):
         CLICK:    {"point": [x, y]}
+        LONG_PRESS: {"point": [x, y]}     # 长按,用于唤出上下文菜单/应用信息等
         TYPE:     {"text": "..."}
+        ENTER:    {}                       # 在焦点输入框提交:软键盘回车 / 搜索键
         SCROLL:   {"start_point": [x, y], "end_point": [x, y]}
         OPEN:     {"app_name": "..."}    # 中文名 或 Android package
         BACK:     {}                       # 系统返回键:回上一层 / 关弹窗
+        HOME:     {}                       # 系统桌面键:回到手机主屏幕
         WAIT:     {} 或 {"seconds": float}  # 等待界面加载 / 动画 / 弹窗消失
         COMPLETE: {}
+        FAIL:     {"reason": "..."}        # 模型判断任务无法完成,主动结束
     """
 
     type: ActionType
@@ -50,10 +59,12 @@ class Action:
         if self.type not in VALID_ACTIONS:
             raise ValueError(f"Invalid action type: {self.type!r}")
 
-        if self.type == ACTION_CLICK:
+        if self.type in (ACTION_CLICK, ACTION_LONG_PRESS):
             point = self.parameters.get("point")
             if not (isinstance(point, (list, tuple)) and len(point) == 2):
-                raise ValueError(f"CLICK requires parameters.point [x,y], got {point!r}")
+                raise ValueError(
+                    f"{self.type} requires parameters.point [x,y], got {point!r}"
+                )
         elif self.type == ACTION_TYPE:
             if not isinstance(self.parameters.get("text"), str):
                 raise ValueError("TYPE requires parameters.text (str)")
@@ -80,6 +91,10 @@ class Action:
             reason = self.parameters.get("reason")
             if not isinstance(reason, str) or not reason.strip():
                 raise ValueError("TAKE_OVER requires a nonempty reason")
+        elif self.type == ACTION_FAIL:
+            reason = self.parameters.get("reason")
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError("FAIL requires a nonempty reason")
         elif self.type in (ACTION_COMPLETE, ACTION_ANSWER):
             answer = self.parameters.get("answer", self.parameters.get("text"))
             if self.type == ACTION_ANSWER and (not isinstance(answer, str) or not answer.strip()):
@@ -117,4 +132,6 @@ class ActionOutput:
     usage: dict[str, Any] | None = None
     prompt_text: str = ""
     reasoning_content: str = ""
-
+    parse_error: bool = False
+    risk: str = "medium"
+    risk_reason: str = ""

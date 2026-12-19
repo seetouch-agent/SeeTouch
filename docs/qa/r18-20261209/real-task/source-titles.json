@@ -1,0 +1,31 @@
+{
+  "task": "task_1796822553_0f62e1",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "package": "tv.danmaku.bili",
+  "search": "英伟达",
+  "timestamp": 1796822776.0414994,
+  "titles": [
+    {
+      "index": 88,
+      "text": "喷嘴航母H3C，拓竹三代机，多头打印完全体",
+      "bounds": "[505,1259][1048,1361]",
+      "id": "tv.danmaku.bili:id/title",
+      "pixels": [
+        505,
+        1259,
+        1048,
+        1361
+      ]
+    }
+  ],
+  "observation": "rechecked_against_task_trace",
+  "checkpoint_status_at_read": "COMPLETED",
+  "trace_step": 7,
+  "trace_screenshot": "step_007.png",
+  "trace_screenshot_sha256": "75ea21023abb6cd47573680223112fb5b1116a935efa8b9e67767ba163895b50",
+  "trace_timestamp": 1796822638.389602,
+  "raw_equals_trace": true,
+  "trace_title_bounds_available": true,
+  "same_pixels": true
+}

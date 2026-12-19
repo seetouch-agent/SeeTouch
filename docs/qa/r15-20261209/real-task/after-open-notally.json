@@ -1,0 +1,41 @@
+{
+  "task": "task_1796817906_71d760",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+  "epoch": "366ac9a15c6e4094b765493590065b3a",
+  "transitions": [
+    {
+      "open_step": 6,
+      "confirmation_event": "17209e2c314d4577b76f1cef7ac7a811",
+      "source_package": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally",
+      "observations": [
+        {
+          "step": 7,
+          "app": "Notally",
+          "trace_frame": "step_007.png",
+          "images_sha256": {
+            "step_007.png": "a449c89a8b69ad87cc37a204597fff0360d556d7a08620488b1798e2dd797a7c"
+          },
+          "screen_summary": "当前在 Notally 笔记列表页，已准备好新建笔记，哔哩哔哩第一条独立视频标题已取得。",
+          "action_summary": "点击右下角“记笔记”按钮，新建一条空白笔记。",
+          "trace_action": "CLICK",
+          "execution_success": true,
+          "model_decisions": [
+            {
+              "event_id": "6b073490adb94156b3f8e55030db795d",
+              "action": "CLICK",
+              "parameters": {
+                "point": [
+                  893,
+                  940
+                ]
+              },
+              "frame": "step_007.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

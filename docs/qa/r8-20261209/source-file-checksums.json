@@ -1,0 +1,173 @@
+{
+  "baseline_commit": "6d85864d6c5d28c2004a63ac96d25995b3eb5b34",
+  "apk_sha256": "c5fadabc1ffd17b03eb595bcfc6792112c435e9d1c125c4ee3715efd61678de6",
+  "changes": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ApprovalReuseAfterTakeoverTest.kt",
+      "change": "add",
+      "verified_input_sha256": "2fc4f6b277b8156614cb65ea6b318424d76d56dc94a542dd67d1a8cd8aa5b056"
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/ConfirmationOverlayOpenTest.kt",
+      "change": "add",
+      "verified_input_sha256": "5ba45ec4d82bf6e026d611e0f941083943df110be19a86d6b7722a6438dc3c19"
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "change": "modify",
+      "verified_input_sha256": "297b4462751f48962b0c1560c5fd8b604dc942600476ca37ad9c58ca7bfa5bcf"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/appindex/AppEntry.kt",
+      "change": "modify",
+      "verified_input_sha256": "35977e3d073678fb482d93d2fb330c41a4f21a10123b01a45f938ca53a6be2f1"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/appindex/PackageManagerAppIndexProvider.kt",
+      "change": "modify",
+      "verified_input_sha256": "82f07651c8ebb5eca201e872c8730858ad7da34536ffe11ed62c1c000c02cd45"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "change": "modify",
+      "verified_input_sha256": "aca4e0bbddb61791e42c351d7027f404b435eaeee6d417d6a85d26a7fbb59006"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "change": "modify",
+      "verified_input_sha256": "4577ef741207f20784a57cc4bfaed50241c33d9ec80a6eb12f1b1f2db7688b1b"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "verified_input_sha256": "5e933c9f2f546c28590c19e07e00e9a50b12337e46b6aa53a3cedcc9917a221f"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/overlay/TaskProgressOverlay.kt",
+      "change": "modify",
+      "verified_input_sha256": "e1687286393a729dc621c4eb802d5b425b72a65d610bd09d55d8515824ce3045"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/CredentialPrivacy.kt",
+      "change": "modify",
+      "verified_input_sha256": "f77caf43081649c1acadf0b2a924acea0a9d79cbfdec7e753b006dfcf11b3f08"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+      "change": "modify",
+      "verified_input_sha256": "c3538bb426e5623280e2c3cbbdf2cda4a7bce32bc9b58f6f46880e16bd86c766"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt",
+      "change": "modify",
+      "verified_input_sha256": "18ec4b73c560176f4c7c8262b0f191a5db82631d590a0396eb6370bdfdc54e6b"
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "change": "modify",
+      "verified_input_sha256": "905adccab5d69727be720f2cfd659ef2d0224c14d9a1502ee7ba033b441579a8"
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/MemberCSafetyTest.kt",
+      "change": "modify",
+      "verified_input_sha256": "00afb4dd57f83fde01b704f435893289933e9072ea7ce32434850a8638b739d1"
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/SettingsLabelPrivacyTest.kt",
+      "change": "add",
+      "verified_input_sha256": "084bfaebdbacbafd227c630e628142d39170259ff710a2a115d99656bedbdc2f"
+    },
+    {
+      "path": "docs/android-interactions.md",
+      "change": "modify",
+      "verified_input_sha256": "19a29fb400f6502d6f49956468b18f81a4c77a67d06f3222bf2d0fb465e51cb7"
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "verified_input_sha256": "fde2cc568b72e0b6f346e3dc2e6db6814ccf747907ac0d5a234823715c43379f"
+    },
+    {
+      "path": "seetouch/core/exceptions.py",
+      "change": "modify",
+      "verified_input_sha256": "67d7e127b7e46ba6cac6735499e600a70e29761015e1facd6dca69ac1adcd757"
+    },
+    {
+      "path": "seetouch/core/outcome.py",
+      "change": "modify",
+      "verified_input_sha256": "b798a06a64d18d6b9a9265e723d3d63fe9ab88543a284fadb5c9fced99d880da"
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "verified_input_sha256": "57d4030caf0d3575702b1a332f1ed9b7c5b74f62930019bda7613d255d4eeef0"
+    },
+    {
+      "path": "seetouch/core/session.py",
+      "change": "modify",
+      "verified_input_sha256": "e632b90a0044ba98068e2fda8c9c23c530b1d72f3cc4980e402f8ecfbc497149"
+    },
+    {
+      "path": "seetouch/device/android/app_index.py",
+      "change": "modify",
+      "verified_input_sha256": "38ed9d7b95f5a845c28563672f9586beac86b72944fdbf3028067c075c72a0e0"
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "change": "modify",
+      "verified_input_sha256": "c997e9284b503d39bd82df0dc755826b47aa54abd84c90ee0cc94bf2b37e2153"
+    },
+    {
+      "path": "seetouch/harness/stopwatch.py",
+      "change": "add",
+      "verified_input_sha256": "16a25dd582c36daec422dd1533b33c115995d9bfcdd7c5a79befd4bf3d708d6e"
+    },
+    {
+      "path": "seetouch/reasoning/prompts.py",
+      "change": "modify",
+      "verified_input_sha256": "8bd8bc4208253575803aab61d539483a5a47bd896229f8866f5915210b522c0b"
+    },
+    {
+      "path": "seetouch/safety/guard.py",
+      "change": "modify",
+      "verified_input_sha256": "5631c0b834373cc6246190490114da35566cc34bbd24e4359378a44f3696afd0"
+    },
+    {
+      "path": "seetouch/safety/privacy.py",
+      "change": "modify",
+      "verified_input_sha256": "911b89f138f379c5f011284cfc41deea7e4a0cd6298e1417bdbe2e6637f1dfb3"
+    },
+    {
+      "path": "tests/unit/test_app_index.py",
+      "change": "modify",
+      "verified_input_sha256": "e32fe1fe4de00a095d9aa423be259774c2b2d494d8e066c50b8803abaae95e06"
+    },
+    {
+      "path": "tests/unit/test_c_safety_regression.py",
+      "change": "modify",
+      "verified_input_sha256": "224cb05a2985776729eca4dc14b006c02c100a6ed3ce43e9b5d52c32736c24e9"
+    },
+    {
+      "path": "tests/unit/test_confirmation_reuse.py",
+      "change": "modify",
+      "verified_input_sha256": "c2093c5f92a5b6eaf220984410d8cd309b38557c199f6d79f9ee08962f135569"
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "change": "modify",
+      "verified_input_sha256": "696f7f81ce64ab4d56d24c887e71b8e2a1a6940df1278d9d5ea5962359241a37"
+    },
+    {
+      "path": "tests/unit/test_dispatch_pause.py",
+      "change": "add",
+      "verified_input_sha256": "005df98db07d9604929b5dc438e5b7463cd852094748216191f3494486d745af"
+    },
+    {
+      "path": "tests/unit/test_stopwatch_retention.py",
+      "change": "add",
+      "verified_input_sha256": "d8b3b6cac0e7a9992c792f7f602190be5770ef48aac4ab5d92641a40d89b40ba"
+    }
+  ],
+  "build_inputs": 245,
+  "apk_provenance_inputs": 192
+}

@@ -1,0 +1,42 @@
+{
+  "api": "34",
+  "apk_sha256": "9f0d097aabad5481a5a264a621e0933d285f9cc812069b171cd07d3370c3a33f",
+  "tests": [
+    {
+      "method": "missingFieldReplansWithoutPause",
+      "passed": false
+    },
+    {
+      "method": "lostAcknowledgementDoesNotRepeatClickOrPause",
+      "passed": false
+    },
+    {
+      "method": "visibleApprovalDispatchesOpenExactlyOnce",
+      "passed": false
+    },
+    {
+      "method": "rewordedOpenAfterActualTakeoverUsesTheSingleApproval",
+      "passed": false
+    },
+    {
+      "method": "notificationShadeStillProtected",
+      "passed": false
+    },
+    {
+      "method": "ordinarySearchRemainsUsableAndMeasuresInspectionLatency",
+      "passed": false
+    },
+    {
+      "method": "genuineTextPasswordMetadataIsMasked",
+      "passed": false
+    },
+    {
+      "method": "visibleSearchHintIsNotInputAndTypeReplacesValue",
+      "passed": false
+    },
+    {
+      "method": "localizedSettingsUsesOneApproval",
+      "passed": false
+    }
+  ]
+}

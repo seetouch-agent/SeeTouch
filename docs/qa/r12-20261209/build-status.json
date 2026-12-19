@@ -1,0 +1,21 @@
+{
+  "started": "2026-12-09T19:05:29.6283307+08:00",
+  "finished": "2026-12-09T19:10:23.3032831+08:00",
+  "exit_code": 0,
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:lintDebug",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "gradle_seconds": 276,
+  "build_wrapper_seconds": 293.674953,
+  "stage": "build_complete; packaged_checks_passed; source_scope_and_native_note_input_failed",
+  "original_build_run_sha256": "b12999b8703dd3e8e3e2acabd6c95cee9d3655d67213d09353f9d354fe4687c2",
+  "original_build_log_sha256": "dec0b83588df5a5f6f35eec0d3127ba18ab5362cc3786cb1315f78a068b6c9ae",
+  "redactions": [
+    "Build source and temporary filesystem paths are omitted; timing, tasks, exit code and source hashes are retained."
+  ],
+  "stage_at_build_capture": "build_and_source_verification_complete_additional_tests_pending",
+  "regression_receipt": "regression-status.json"
+}

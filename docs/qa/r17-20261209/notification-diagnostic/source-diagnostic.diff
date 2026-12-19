@@ -1,0 +1,134 @@
+--- original-NativePendingConfirmationInstrumentedTest.kt
++++ diagnostic-NativePendingConfirmationInstrumentedTest.kt
+@@ -8,6 +8,7 @@
+ import android.content.Intent
+ import android.graphics.Rect
+ import android.os.Build
++import android.os.Bundle
+ import android.util.Log
+ import android.view.accessibility.AccessibilityNodeInfo
+ import androidx.test.ext.junit.runners.AndroidJUnit4
+@@ -29,6 +30,7 @@
+ import java.util.concurrent.Executors
+ import java.util.concurrent.Future
+ import java.util.concurrent.TimeUnit
++import java.util.concurrent.atomic.AtomicReference
+ 
+ /** Actual awaitConfirmation owner + actual native gesture; no fake ExecutionControl. */
+ @RunWith(AndroidJUnit4::class)
+@@ -43,6 +45,7 @@
+     private var targetX = 0
+     private var targetY = 0
+     private var foregroundProbe = false
++    private val probeStage = AtomicReference("not_injected")
+     private fun ownerLock(): Any = TaskController::class.java.getDeclaredField("control").apply { isAccessible = true }.get(null)
+     private fun liveDetails(): String {
+         val state = TaskController.state.value
+@@ -60,7 +63,7 @@
+     private fun await(message: String, condition: () -> Boolean) {
+         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
+         while (System.nanoTime() < deadline) { if (condition()) return; Thread.sleep(50) }
+-        fail(message)
++        fail("$message; probe=${probeStage.get()} ${liveDetails()} clicks=${clicks()}")
+     }
+     private fun fixtureNodes(): List<AccessibilityNodeInfo> {
+         val found = mutableListOf<AccessibilityNodeInfo>()
+@@ -102,6 +105,7 @@
+         val python = Python.getInstance()
+         val namespace = python.getModule("builtins").callAttr("dict"); globals = namespace
+         namespace.callAttr("__setitem__", "probe_mode", mode)
++        namespace.callAttr("__setitem__", "stage", probeStage)
+         namespace.callAttr("__setitem__", "probe_x", targetX)
+         namespace.callAttr("__setitem__", "probe_y", targetY)
+         val code = """
+@@ -125,7 +129,9 @@
+     request = json.dumps({'description':'发送消息确认测试','action':'CLICK','parameters':{},'consequences':'合成测试操作',
+                           'repeat_warning':'此前已执行过类似操作，请先检查是否已经发送','repeated_sensitive_action':True})
+     baseline = top_of_fixture() if probe_mode == 'foreground' else None
++    stage.set('first_requested')
+     replies = [json.loads(str(confirm_callback.invoke(request)))]
++    stage.set('first_approved' if replies[0]['approved'] else 'first_denied')
+     if replies[0]['approved']:
+         if baseline is not None:
+             # First production screenshot after approval, before any gesture or second card.
+@@ -133,9 +139,13 @@
+             pixels = list(zip(baseline.getdata(), observed.getdata()))
+             frame_changed_fraction = sum(max(abs(a-b) for a,b in zip(first, second)) > 24
+                                          for first, second in pixels) / len(pixels)
++            stage.set('first_frame_measured')
+         assert DeviceBridge.click(probe_x, probe_y)
++        stage.set('first_gesture_returned')
+         if probe_mode in ('two', 'foreground'):
++            stage.set('second_requested')
+             replies.append(json.loads(str(confirm_callback.invoke(request))))
++            stage.set('second_approved' if replies[-1]['approved'] else 'second_denied')
+             if replies[-1]['approved']:
+                 assert DeviceBridge.click(probe_x, probe_y)
+     probe_result = json.dumps({'replies':replies})
+@@ -179,6 +189,7 @@
+             requireNotNull(notification.actions.orEmpty().single { it.title.toString() == label }.actionIntent)
+         start("foreground")
+         val first = pending().id
++        assertEquals("real foreground worker did not enter the injected confirmation request", "first_requested", probeStage.get())
+         await("visible confirmation and real notification actions") {
+             appButton() != null && publications().any { n -> n.actions.orEmpty().any { it.title.toString() == "允许本次" } }
+         }
+@@ -206,12 +217,30 @@
+         }.isFailure)
+         assertEquals(first, pending().id)
+         assertEquals(0, clicks())
+-        shell("input tap ${button.centerX()} ${button.centerY()}")
+-        await("no distinct second confirmation after first screenshot and gesture") {
+-            TaskController.state.value.pendingConfirmation?.id?.let { it != first } == true && clicks() == 1
+-        }
++        // DeviceBridge's negative test hides/removes both overlays and restores
++        // them afterward. The bounds acquired before it may refer to a detached
++        // window. Invoke the real Android button on its current node and never
++        // retry a click after Android has accepted it.
++        var currentButton: AccessibilityNodeInfo? = null
++        await("first real overlay button was not actionable after the blocked automation attempt") {
++            val live = appButton()
++            if (TaskController.state.value.pendingConfirmation?.id == first && live != null &&
++                live.refresh() && live.isEnabled && live.isVisibleToUser && live.isClickable) currentButton = live
++            currentButton != null
++        }
++        assertTrue("real first allow button rejected ACTION_CLICK",
++            requireNotNull(currentButton).performAction(AccessibilityNodeInfo.ACTION_CLICK))
++        await("first overlay approval did not release its original confirmation") {
++            TaskController.state.value.pendingConfirmation?.id != first
++        }
++        await("real worker did not publish its distinct second confirmation") {
++            probeStage.get() == "second_requested" &&
++                TaskController.state.value.pendingConfirmation?.id?.let { it != first } == true
++        }
++        await("first native gesture did not increment the fixture control exactly once") { clicks() == 1 }
+         val changed = globals!!.callAttr("__getitem__", "frame_changed_fraction").toString().toDouble()
+         assertTrue("first frame still covered: changed fraction=$changed", changed in 0.0..0.04)
++        instrumentation.addResults(Bundle().apply { putString("qa_first_frame_changed_fraction", changed.toString()) })
+         val second = pending().id
+         await("fresh notification actions not published") {
+             publications().any { n -> n.actions.orEmpty().any { it.title.toString() == "允许本次" && it.actionIntent != oldAllow } }
+@@ -235,6 +264,12 @@
+         }
+         shell("cmd statusbar collapse")
+         await("stale controls or denial dispatched extra gestures") { clicks() == 1 }
++        assertEquals("second_denied", probeStage.get())
++        instrumentation.addResults(Bundle().apply {
++            putString("qa_distinct_requests", (first != second).toString())
++            putString("qa_native_clicks", clicks().toString())
++            putString("qa_worker_stage", probeStage.get())
++        })
+     }
+     private fun assertNativeBlockedWhilePending() = synchronized(ownerLock()) {
+         // Hold the actual owner monitor, so an asynchronous takeover cannot
+@@ -312,6 +347,10 @@
+ 
+     @After fun restore() {
+         if (::automation.isInitialized) {
++            if (foregroundProbe) instrumentation.addResults(Bundle().apply {
++                putString("qa_stage_before_cleanup", probeStage.get())
++                putString("qa_control_before_cleanup", liveDetails())
++            })
+             TaskController.stop()
+             worker?.get(10, TimeUnit.SECONDS)
+             if (foregroundProbe) {

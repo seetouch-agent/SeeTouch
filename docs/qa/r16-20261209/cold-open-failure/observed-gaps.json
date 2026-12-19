@@ -1,0 +1,32 @@
+{
+  "failure": "accepted cold OPEN followed by unknown takeover",
+  "evidence_supported": {
+    "actual_start_issued": true,
+    "system_displayed_target": true,
+    "scan_incomplete_at_takeover": true,
+    "final_unknown_cause": "missing_child",
+    "failure_state_image_retained": true
+  },
+  "remaining_unknown": {
+    "why_child_was_missing": "not established",
+    "whether_more_wait_would_recover": "not established",
+    "which_internal_scan_call_emitted_line": "not established by the selected log line"
+  },
+  "timing": {
+    "device_log_and_event_epochs": "timestamps preserved in takeover-log.json",
+    "approval_image": "pending-open.png is before approval, not the failure image",
+    "early_observer_capture": "2026-12-09T12:38:37.729876+00:00; no failure image had been frozen there",
+    "failure_image_file_time": "2026-12-09T12:38:59.358599+00:00",
+    "manual_stop": "2026-12-09T12:39:23Z",
+    "later_observer_capture": "2026-12-09T12:41:39.472399+00:00; retains earlier failure frame together with final stopped receipt"
+  },
+  "state_boundaries": {
+    "TAKEOVER_receipt": "reproduced-receipt.json",
+    "STOPPED_receipt": "receipt.json",
+    "final_stop_is_operator_action": true,
+    "stopped_receipt_is_not_the_initial_failure_state": true
+  },
+  "log_scope": "Four selected lines preserved verbatim in a JSON observation record; no claim of complete system logging.",
+  "primary_task_boundary": "12-step CLICK-entry task is a distinct task. Its completion does not establish this cold OPEN passed.",
+  "scope": "Only this cold-open-failure publication subdirectory was written; source, runtime, parent stage and ledgers were read."
+}

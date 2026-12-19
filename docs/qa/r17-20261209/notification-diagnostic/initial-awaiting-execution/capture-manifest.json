@@ -1,0 +1,76 @@
+{
+  "captured_at_utc": "2026-12-09T13:06:40.668330+00:00",
+  "stage": "build sources frozen; runtime receipt pending",
+  "sources": [
+    {
+      "path": "build-only/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r17/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "8c511c62c8f39c28cfe19e3e1d4a2b7f66a496e281273dea13518fff02ffe31b",
+      "source_modified_at_utc": "2026-12-09T12:54:15.032284+00:00"
+    },
+    {
+      "path": "build-only/build-run.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r17/build-run.json",
+      "bytes": 467,
+      "sha256": "fb2ce35f415a47bd1229e2a4b7aa318bc05703e1908118fdafe2f5b93fa9b7b5",
+      "source_modified_at_utc": "2026-12-09T12:57:23.067101+00:00"
+    },
+    {
+      "path": "build-only/gradle.log",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r17/gradle.log",
+      "bytes": 11131,
+      "sha256": "9e7e045e09f6bddc62b6e7eb3a9d175ec41b81e414aeff4775b9857678038fa0",
+      "source_modified_at_utc": "2026-12-09T12:57:11.973716+00:00"
+    },
+    {
+      "path": "build-only/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r17/verification.json",
+      "bytes": 775,
+      "sha256": "96d2bacee7c5b834f87f3c80481dffdb94fd0c219c5871e2dbd63f180feedb1a",
+      "source_modified_at_utc": "2026-12-09T12:57:34.305811+00:00"
+    },
+    {
+      "path": "main-app/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/verification.json",
+      "bytes": 892,
+      "sha256": "6837ee4a48dca9a9cefcbf1348c49b1d7ef7f2cb9e110a510170d88a2bba79a5",
+      "source_modified_at_utc": "2026-12-09T12:51:07.684665+00:00"
+    },
+    {
+      "path": "main-app/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "db9aa82be402bc7c3c32b539f12b92cb971421141741bcc3fe4a28145eb90747",
+      "source_modified_at_utc": "2026-12-09T12:46:25.856800+00:00"
+    },
+    {
+      "path": "source/original-NativePendingConfirmationInstrumentedTest.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r17/android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 19250,
+      "sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+      "source_modified_at_utc": "2026-12-09T11:58:25.690379+00:00"
+    },
+    {
+      "path": "source/diagnostic-NativePendingConfirmationInstrumentedTest.kt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r17-api34/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 21836,
+      "sha256": "d296fff0d9001ea20c8e01f8daaaa9d7fe329fe9c043169d2882ef8e99a6ff27",
+      "source_modified_at_utc": "2026-12-09T12:53:47.914784+00:00"
+    },
+    {
+      "path": "harness/regress.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r17-api34/regress.py",
+      "bytes": 14133,
+      "sha256": "5df20b46daf48b8fdf95218abcfb44e235fa927a15a85754861a1a9547c009ff",
+      "source_modified_at_utc": "2026-12-09T12:54:47.249180+00:00"
+    },
+    {
+      "path": "harness/goal_file.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r17-api34/goal_file.py",
+      "bytes": 3355,
+      "sha256": "5c59234363d6ebed9549c0b8c41928e1548ea085e2a14121def1fd14b40b4084",
+      "source_modified_at_utc": "2026-12-09T12:45:14.206440+00:00"
+    }
+  ]
+}

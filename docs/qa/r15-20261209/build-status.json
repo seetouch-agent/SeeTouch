@@ -1,0 +1,19 @@
+{
+  "started": "2026-12-09T19:58:02.7877618+08:00",
+  "finished": "2026-12-09T20:02:45.2827836+08:00",
+  "exit_code": 0,
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:lintDebug",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "gradle_seconds": 261,
+  "build_wrapper_seconds": 282.495022,
+  "original_build_run_sha256": "1b44360d2d73cb3dde0cc2bb5bae43f231ed845b5ca9b20ed189bd401d14fdb2",
+  "original_build_log_sha256": "a66dc0ba0af01f663384803a430f747ff20b99824ba2081b572ba1dc37851ba5",
+  "redactions": [
+    "Machine source and temporary filesystem paths omitted"
+  ],
+  "scope": "Initial App and instrumentation build. The later current instrumentation source is distinct."
+}

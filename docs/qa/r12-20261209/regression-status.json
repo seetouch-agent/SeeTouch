@@ -1,0 +1,73 @@
+{
+  "captured_at_utc": "2026-12-09T11:17:11.524584+00:00",
+  "apk_sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+  "packaged_python_cases": {
+    "total": 63,
+    "passed": 63,
+    "device_or_network_used": false
+  },
+  "note_bridge_cases": {
+    "total": 6,
+    "scope": "controlled bridge statuses and execution-result mapping; not a real input-session test"
+  },
+  "factory_prompt_cases": {
+    "total": 2,
+    "scope": "prompt/configuration construction only; no model service or device"
+  },
+  "approval_replay": {
+    "total": 6,
+    "passed": 6
+  },
+  "checkpoint_label": {
+    "apk_sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+    "settings_label": "preserved",
+    "dispatch_checkpoint": "saved",
+    "single_character_secret": "masked",
+    "task_id": "preserved"
+  },
+  "native_regression": {
+    "receipt_available_at_capture": false,
+    "passed": null,
+    "total": null
+  },
+  "source_pytest": {
+    "exit_code": 1,
+    "failed": 1,
+    "passed": 1281,
+    "skipped": 1,
+    "warnings": 1,
+    "test_seconds": 320.66,
+    "wrapper_duration_ms": 323632,
+    "record_type": "observed original command result, not a separately saved stdout file or a new rerun",
+    "failure": "new NoteBodyInput.kt absent from declared coverage scope"
+  },
+  "notally_native_input": {
+    "api": 34,
+    "total": 1,
+    "passed": 0,
+    "failures": 1,
+    "same_apk_sha256": true,
+    "expected": "completed",
+    "actual": "note_write_unverified",
+    "later_assertions_reached": false
+  },
+  "overall_acceptance": "not_passed; source coverage-scope gate and native Notally input test failed",
+  "real_task_acceptance": {
+    "included_in_this_stage": false,
+    "end_to_end_pass_claim": false,
+    "explanation": "Real tasks are recorded as separate stages. This archive does not certify title selection, successful note saving or delivery."
+  },
+  "menu_classifier_replay": {
+    "receipt": "more-options-classifier-replay.json",
+    "sha256": "9319e01630fcfaf0af4986cfc5d81fa205f02ff01478b64ebdf0fb47c5b10c58",
+    "classifier_source_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+    "matches_frozen_apk_provenance": true,
+    "same_saved_inputs_as_r11": true,
+    "r11_result": "bulk_send; unknown recipient count",
+    "r12_result": "no bulk context",
+    "positive_control": "Changing only the More options label to a real multi-select label still requires recipient count",
+    "network_or_device_used": false,
+    "limitations": "Source-classifier replay only. Inputs are full saved step-7 UI and step-8 CLICK summary; complete live step-8 UI is unavailable. Does not verify input writing or saved-note acceptance."
+  },
+  "additional_evidence_frozen_at_utc": "2026-12-09T11:19:13.526285+00:00"
+}

@@ -1,0 +1,59 @@
+{
+  "record_type": "Existing first failure files copied; no rerun",
+  "files": [
+    {
+      "path": "test_first_search_video_carrie0/video-source/checkpoint.json",
+      "original_sha256": "af65e820887529c687c74cf54e55ba131e93ea170064f47307092e428c511cab",
+      "published_sha256": "4d679136983500f695c0adb3080bebcc9d0e12cc4e00e4744f0c34591faf1866",
+      "bytes_equal": false,
+      "transformation": "workspace paths made relative; UTF-8 JSON reserialized"
+    },
+    {
+      "path": "test_first_search_video_carrie0/video-source/interactions.jsonl",
+      "original_sha256": "ac74a39fe50d430a0badc4bb8f36a15ec64a512021362342967e8d4c02eefe67",
+      "published_sha256": "cd64efd117d9a323c393a8edd320d84a3164af923b45251b00fb56e8608ea43e",
+      "bytes_equal": false,
+      "transformation": "workspace paths made relative; UTF-8 JSON reserialized"
+    },
+    {
+      "path": "test_first_search_video_carrie0/video-source/step_001.png",
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "published_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "bytes_equal": true,
+      "transformation": "none"
+    },
+    {
+      "path": "test_first_search_video_carrie0/video-source/step_002.png",
+      "original_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "published_sha256": "54e85d0494317ee68183127f91eba7322b0847dcd6f6b1e8781e670c471df665",
+      "bytes_equal": true,
+      "transformation": "none"
+    },
+    {
+      "path": "test_first_search_video_carrie0/video-source/summary.json",
+      "original_sha256": "1c4dffcad4a4620b6a71fbec087661003a1d7658240f9c18d1ae51ed6b42b45b",
+      "published_sha256": "65219a44efeeccc7aaa4afdaa7e2177a5b07d1d2b24efccd95e04030ba7b981c",
+      "bytes_equal": false,
+      "transformation": "workspace paths made relative; UTF-8 JSON reserialized"
+    },
+    {
+      "path": "test_first_search_video_carrie0/video-source/trace.jsonl",
+      "original_sha256": "c7f44ca456fa6bf23be9c46e20a104b73229e7472c02efa2d46ae73bd1ad6939",
+      "published_sha256": "740800f797f9482b00c0c9fb2e0d9ab6086d9edc743805ae95ea37be209a5525",
+      "bytes_equal": false,
+      "transformation": "workspace paths made relative; UTF-8 JSON reserialized"
+    }
+  ],
+  "database_files_read_or_copied": false,
+  "excluded": [
+    "test_first_search_video_carrie0/.history.sqlite3"
+  ],
+  "synthetic_fixture_pngs_are_device_screenshots": false,
+  "observed_result": {
+    "steps": 2,
+    "status": "ABORTED",
+    "terminal_reason": "model_unable",
+    "invalidation": "click_left_source_unchanged"
+  },
+  "product_regression_or_fixture_root_cause_established": false
+}

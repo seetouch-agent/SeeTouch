@@ -1,0 +1,5 @@
+{"timestamp": 1796815788.2236626, "event": "ready", "release": "r13", "avd": "seetouch_bili_wechat_r8"}
+{"timestamp": 1796816001.9278872, "event": "bound", "task": "task_1796815998_fd49a9", "apk_sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d"}
+{"timestamp": 1796816005.7466834, "event": "checking_card", "task": "task_1796815998_fd49a9", "step": 1, "target": "tv.danmaku.bili", "model_event": "e051dc0c9c8348dfb8c903855de7dbd0"}
+{"timestamp": 1796816006.1901097, "event": "button_result", "task": "task_1796815998_fd49a9", "step": 1, "target": "tv.danmaku.bili", "result": "button_acknowledged", "seconds": 180, "window_id": 21}
+{"timestamp": 1796816006.6659887, "event": "product_confirmation", "task": "task_1796815998_fd49a9", "step": 1, "target": "tv.danmaku.bili"}

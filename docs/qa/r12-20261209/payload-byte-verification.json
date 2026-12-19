@@ -1,0 +1,118 @@
+{
+  "record_type": "read-only hash and DEX symbol check of the frozen APK against packaged-fixes.json; no execution",
+  "apk_sha256": "035078a5037189413c97d2dd87c58ca437a07b6135736f48fbf7e45481613889",
+  "modules": [
+    {
+      "module": "seetouch.core.exceptions",
+      "source_path": "seetouch/core/exceptions.py",
+      "source_sha256": "018ca755f0e489d9b891d62054ef992dccf2040dd4037e3e127c5011dd36e9b7",
+      "payload_member": "seetouch/core/exceptions.pyc",
+      "payload_sha256": "73d7435fa1dd303069b2c5a00fcc5935b2d947b2337f0fa4e12925029238aad8",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.core.outcome",
+      "source_path": "seetouch/core/outcome.py",
+      "source_sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a",
+      "payload_member": "seetouch/core/outcome.pyc",
+      "payload_sha256": "1b3d3a2c32b2da28784fc486b04bd771fc6fb0228b744f8900884bc9f31044f7",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.core.runner",
+      "source_path": "seetouch/core/runner.py",
+      "source_sha256": "fc120c3ba33bbbe656e914af831c0f6837a225c4d4dc7a0e8679ae0f14d4191b",
+      "payload_member": "seetouch/core/runner.pyc",
+      "payload_sha256": "120632e002e0d92293df997b166f56fc414e6912ac8786065b63a1de956256b5",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.device.android.app_launcher",
+      "source_path": "seetouch/device/android/app_launcher.py",
+      "source_sha256": "31d82deff8fe433634be35f7de7b5671a5221b2612d142fc7fd4fd3714babecd",
+      "payload_member": "seetouch/device/android/app_launcher.pyc",
+      "payload_sha256": "722cd5b2e89742308461b8292b39699f4c076b943aed2f69a43afe7024503889",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.device.android.controller",
+      "source_path": "seetouch/device/android/controller.py",
+      "source_sha256": "7c025ce14c060425ad6c854a4d879266193177f32761a560d661b00c85da73fa",
+      "payload_member": "seetouch/device/android/controller.pyc",
+      "payload_sha256": "da728d26226fef3450b7d968f6df8fe55ec6abb4b5ccc57e289e6a9ffc772247",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.device.android_native.controller",
+      "source_path": "seetouch/device/android_native/controller.py",
+      "source_sha256": "77e319555a5fc1ad642e2cc19ff0b896f1e1f4def2ed94efd4771c35ee841e47",
+      "payload_member": "seetouch/device/android_native/controller.pyc",
+      "payload_sha256": "9774f5cac3bc21886129d066ef990b987c5ed8572cebe7e4b638712f0f7e8529",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.harness.context",
+      "source_path": "seetouch/harness/context.py",
+      "source_sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4",
+      "payload_member": "seetouch/harness/context.pyc",
+      "payload_sha256": "97d2ad08b5e29a161a5f346f778df56b8a8fab32a957de82e02f6d49a20c52dc",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.reasoning.prompts",
+      "source_path": "seetouch/reasoning/prompts.py",
+      "source_sha256": "5dde61d08ef65ce33a745ea4e0581cd8fe8f98a92c777623ee33b99e052e7ba4",
+      "payload_member": "seetouch/reasoning/prompts.pyc",
+      "payload_sha256": "b2aafff49bbb5447d5bece910e49c3772b3521724d7ed104afff51fa8eccd363",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.safety.action_context",
+      "source_path": "seetouch/safety/action_context.py",
+      "source_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+      "payload_member": "seetouch/safety/action_context.pyc",
+      "payload_sha256": "3a03da1a20c671814b6e2c63b4ad704e282a00b16561927bcee391dc73b865b0",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouch.safety.screen",
+      "source_path": "seetouch/safety/screen.py",
+      "source_sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f",
+      "payload_member": "seetouch/safety/screen.pyc",
+      "payload_sha256": "8f3436dba692d4bea5aeea20e7e3e89bb19be89a04e044f2ba4cbcdd51366387",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    },
+    {
+      "module": "seetouchapp.task_entry",
+      "source_path": "android/app/src/main/python/seetouchapp/task_entry.py",
+      "source_sha256": "678c179927d6082e80094382624eacd5117a1329450305b9299c945ff9a26168",
+      "payload_member": "seetouchapp/task_entry.pyc",
+      "payload_sha256": "795b7a0ebe6160e178504b40d455a6e702a482c65ab8d9016cef94526b031543",
+      "source_and_payload_hashes_match_receipt": true,
+      "compiled_code_equals_source_as_recorded_in_receipt": true
+    }
+  ],
+  "native_provenance": {
+    "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt": "4a91df875257151065c2b2bd595fcf12f272691db9ad242ceb2753c99e9d5de1",
+    "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt": "24575e9b1de7c9c813464429445d7d141912a37e8f9cfc9722ffded74ad4c2bc",
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt": "741ebae16884e1e191ffc5568c2ae7e4e969a6ecf3f15c0150796f2b131a9bcc",
+    "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt": "2ec2a4dbfc65d8744a561bc269d438864e123c3ac6e17de97cadc219f539cfbb"
+  },
+  "dex_symbols_present": {
+    "activeApplicationPackage": true,
+    "startHomeApp": true,
+    "NoteBodyInput": true,
+    "note_body_not_empty": true,
+    "note_write_unverified": true
+  }
+}

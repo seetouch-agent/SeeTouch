@@ -1,0 +1,43 @@
+{
+  "recorded_date": "2026-12-09",
+  "record_type": "redacted_stage_snapshots_and_stable_screenshots",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "a4a832e02aaabb913843c20a692fe235beb81b5aad2c59baba88ceb2e915ee12",
+      "bytes": 3403
+    },
+    {
+      "path": "run-a-before-notally-step-008.png",
+      "sha256": "b55d21da992dc0e03adcfcbf80d30194712afd242c05ed5bde08410b71bf144c",
+      "bytes": 609009
+    },
+    {
+      "path": "run-a-snapshot.json",
+      "sha256": "2a321d7094ea8d1a01f988a946a8f1bae5e6b93a2b010b19e354864a87418a6c",
+      "bytes": 11058
+    },
+    {
+      "path": "run-b-cold-click-takeover.png",
+      "sha256": "1faa5b3ce8188b72f88b2382f91b63d23f47c906716882d6c7cc182cda1494de",
+      "bytes": 324332
+    },
+    {
+      "path": "run-b-note-before-type-step-009.png",
+      "sha256": "126f727a981e96e198aa86315d53716af09836f85c427ad70f4811af9b3f3dff",
+      "bytes": 53561
+    },
+    {
+      "path": "run-b-snapshot.json",
+      "sha256": "11c5689097ac4f37d639f9c3dbc098c3895a7e5beab4ac142b60b855f6fbdf2d",
+      "bytes": 12018
+    },
+    {
+      "path": "snapshot-index.json",
+      "sha256": "68e3c3f4f116cb48d049effe3fe07f0067b4fbd31e3cea6496fbf7a45bad8f66",
+      "bytes": 2072
+    }
+  ],
+  "local_paths_and_credentials_scan": "clear",
+  "overall_acceptance": "not_passed"
+}

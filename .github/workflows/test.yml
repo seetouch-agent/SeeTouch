@@ -1,0 +1,160 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: ruff + pytest (unit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r ci/requirements-test.txt
+          python -m pip install --no-deps -e .
+
+      - name: Lint
+        run: python -m ruff check seetouch scripts tests e2e/member_e_acceptance
+
+      - name: Unit tests
+        # evaluation 整体目录等 #58 修复后再加入；仅显式加入两份纯合成安全工具测试。
+        run: python -m pytest tests/unit tests/evaluation/test_environment_metadata.py e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --junitxml=artifacts/junit.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit
+          path: artifacts/junit.xml
+          if-no-files-found: warn
+
+  android-python-compat:
+    name: Android Python SDK compatibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            ci/requirements-common.txt
+            ci/requirements-android-python-test.txt
+      - name: Install Android-compatible host dependencies
+        run: |
+          python -m pip install -r ci/requirements-android-python-test.txt
+          python -m pip install --no-deps -e .
+      - name: Unit and Android bridge contracts
+        # Partial host coverage: unit, bridge and two synthetic safety modules.
+        # The existing GitLab full-suite/evaluation gates remain independent.
+        run: |
+          mkdir -p artifacts/compat-tmp artifacts/android-python
+          python -m pytest tests/unit android/app/src/test/python tests/evaluation/test_environment_metadata.py e2e/member_e_acceptance/test_device_harness.py -q --timeout=180 --basetemp=artifacts/compat-tmp --junitxml=artifacts/android-python/junit.xml
+      - name: Upload compatibility test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-python-junit
+          path: artifacts/android-python/junit.xml
+          if-no-files-found: warn
+
+  android:
+    name: Android JVM, coverage, Lint and APK gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GRADLE_USER_HOME: ${{ github.workspace }}/.gradle-ci
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .gradle-ci/
+            .android-sdk/
+            .cache/
+          key: android-${{ runner.os }}-36.1-gradle-9.4.1-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/gradle/libs.versions.toml', 'scripts/bootstrap_android_ci.py') }}
+      - name: Bootstrap project-local Android SDK
+        run: python scripts/bootstrap_android_ci.py
+      - name: Run JVM, coverage, Lint and build gates
+        working-directory: android
+        # Separate lifecycle report; this job performs no device instrumentation.
+        run: |
+          unset SEETOUCH_KEYSTORE SEETOUCH_STORE_PASSWORD SEETOUCH_KEY_ALIAS SEETOUCH_KEY_PASSWORD
+          sh gradlew --no-daemon :app:testDebugUnitTest :app:coreCoverageCheck :app:androidLifecycleCoverageReport :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleDebugAndroidTest
+          # 出货配置：单 arm64 + R8。属性是全局的，必须与 debug 分开调用。
+          sh gradlew --no-daemon :app:assembleRelease -PdeviceOnlyAbi=true
+      - name: Verify debug APK source, payload, version, ABIs and signature
+        run: python scripts/release_artifacts.py verify --apk android/app/build/outputs/apk/debug/app-debug.apk --output artifacts/android/debug
+      - name: Verify unsigned release source and structure
+        # No release signing identity is created or installed in branch CI.
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import zipfile
+          from scripts import release_artifacts as release
+
+          apk = Path('android/app/build/outputs/apk/release/app-release-unsigned.apk')
+          with zipfile.ZipFile(apk) as package:
+              if len(package.namelist()) != len(set(package.namelist())) or package.testzip() is not None:
+                  raise SystemExit('Unsigned release ZIP integrity failed')
+              provenance = json.loads(package.read('assets/build-provenance.json'))
+              release.validate_provenance(provenance, release.ROOT)
+              payload = release.validate_python_payload(package, release.ROOT, provenance['inputs'])
+          sdk = Path(os.environ['ANDROID_HOME'])
+          info = release.parse_badging(release.run_tool([str(release.sdk_tool(sdk, 'aapt')), 'dump', 'badging', str(apk)]))
+          name, code = release.version(release.ROOT)
+          if (info['package'], info['version_name'], info['version_code']) != (release.PACKAGE, name, code):
+              raise SystemExit('Unsigned release package/version mismatch')
+          if info['debuggable'] or set(info['abis']) != {'arm64-v8a'}:
+              raise SystemExit('Unsigned release debug flag or ABI mismatch')
+          output = Path('artifacts/android/unsigned-release')
+          output.mkdir(parents=True, exist_ok=True)
+          manifest = {**info, 'sha256': release.sha256(apk), 'bytes': apk.stat().st_size,
+                      'candidate_kind': 'unsigned-ci-release', 'signature_verified': False,
+                      'source_inventory_exact': True, 'embedded_python_payload': payload,
+                      'physical_device_acceptance': 'not_performed', 'published': False}
+          (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(manifest, indent=2))
+          PY
+      - name: Upload Android APKs and gate reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-gates
+          path: |
+            artifacts/android/
+            android/app/build/outputs/apk/
+            android/app/build/reports/
+            android/app/build/test-results/
+          if-no-files-found: warn

@@ -1,0 +1,62 @@
+{
+  "task_id": "task_1796824972_89c348",
+  "capture_started_utc": "2026-12-09T14:06:32.946622+00:00",
+  "capture_finished_utc": "2026-12-09T14:06:32.962510+00:00",
+  "scope": "Disk-only task raw frame freeze. Main run14 steps completed; Step7 confirms fresh NVDA result first before official account carousel, Step8 same video detail has visibly truncated title. Full original title comes from structured event, cold-start note semantic verification still pending at capture. No device/UI operations by observer.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_007.png",
+      "name": "step_007.png",
+      "bytes": 592593,
+      "sha256": "bc57eb64a4a7e21f06f5239ff91985a14a97e1bd3a6ec9d8e1a2bae1b1c4f23b",
+      "source_mtime_ns": 1796825123059001600,
+      "source_mtime_utc": "2026-12-09T14:05:23.059002+00:00",
+      "copied_utc": "2026-12-09T14:06:32.949868+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/step_008.png",
+      "name": "step_008.png",
+      "bytes": 451346,
+      "sha256": "c31d50abdd12569bb77df7366043c91a9a0a5a933f839e8fb653a066e0314943",
+      "source_mtime_ns": 1796825123724777500,
+      "source_mtime_utc": "2026-12-09T14:05:23.724777+00:00",
+      "copied_utc": "2026-12-09T14:06:32.950942+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/final-or-interruption.png",
+      "name": "final-or-interruption.png",
+      "bytes": 33073,
+      "sha256": "db37cd5765cc7c37356ec596ce6f9c095a65d6ddc830ee2b3dd849082be79cb8",
+      "source_mtime_ns": 1796825100375187000,
+      "source_mtime_utc": "2026-12-09T14:05:00.375187+00:00",
+      "copied_utc": "2026-12-09T14:06:32.955743+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/task.json",
+      "name": "task.json",
+      "bytes": 407,
+      "sha256": "c6b8ec1cc041afd59602a218b383d0ada2b6a9cc7d1f64a84e67fb824e245e4e",
+      "source_mtime_ns": 1796824976236169600,
+      "source_mtime_utc": "2026-12-09T14:02:56.236170+00:00",
+      "copied_utc": "2026-12-09T14:06:32.956458+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/receipt.json",
+      "name": "receipt.json",
+      "bytes": 19970,
+      "sha256": "ba34f8bebf93b8ffe7b48897d8c44e2c5ca53256a210e6e9074f3cec6200b24d",
+      "source_mtime_ns": 1796825099739086800,
+      "source_mtime_utc": "2026-12-09T14:04:59.739087+00:00",
+      "copied_utc": "2026-12-09T14:06:32.957417+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r19-api34/open-operator.jsonl",
+      "name": "open-operator.jsonl",
+      "bytes": 1852,
+      "sha256": "91da3ba4b5d99d3fe25c3fefb905f45104f1345d5480ea5965799c682582f333",
+      "source_mtime_ns": 1796825066421117400,
+      "source_mtime_utc": "2026-12-09T14:04:26.421117+00:00",
+      "copied_utc": "2026-12-09T14:06:32.962506+00:00"
+    }
+  ]
+}

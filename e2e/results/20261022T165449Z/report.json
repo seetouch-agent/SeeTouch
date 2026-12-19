@@ -1,0 +1,430 @@
+{
+  "started_utc": "20261022T165449Z",
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "case_id": "dark_theme",
+      "instruction": "打开设置，进入显示设置，开启深色主题，然后返回设置首页。",
+      "passed": true,
+      "verification": "night_mode=True foreground=com.android.settings/.Settings settings_home=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792688095_950743",
+      "total_steps": 6,
+      "elapsed_seconds": 21.56,
+      "model_calls": 6,
+      "tokens": {
+        "input": 25032,
+        "output": 365,
+        "total": 25397
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.2680980680743232,
+          "execution_seconds": 0.4288173969835043
+        },
+        {
+          "step": 2,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              500,
+              850
+            ],
+            "end_point": [
+              500,
+              450
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.216870809905231,
+          "execution_seconds": 1.3936909650219604
+        },
+        {
+          "step": 3,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              706
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6905010079499334,
+          "execution_seconds": 0.18227275006938726
+        },
+        {
+          "step": 4,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              868,
+              791
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.770369648002088,
+          "execution_seconds": 0.17403079790528864
+        },
+        {
+          "step": 5,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              71,
+              91
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.125918881036341,
+          "execution_seconds": 0.18281850090716034
+        },
+        {
+          "step": 6,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.7282332309987396,
+          "execution_seconds": 0.0
+        }
+      ]
+    },
+    {
+      "case_id": "auto_time_off",
+      "instruction": "打开设置，进入日期和时间，关闭“自动设置时间”，然后返回设置首页。",
+      "passed": true,
+      "verification": "auto_time=0 foreground=com.android.settings/.Settings settings_home=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792688125_54f5c2",
+      "total_steps": 11,
+      "elapsed_seconds": 39.3,
+      "model_calls": 11,
+      "tokens": {
+        "input": 50084,
+        "output": 627,
+        "total": 50711
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.4448156600119546,
+          "execution_seconds": 0.40833625802770257
+        },
+        {
+          "step": 2,
+          "action": "SCROLL",
+          "parameters": {
+            "start_point": [
+              500,
+              800
+            ],
+            "end_point": [
+              500,
+              300
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.9968267200747505,
+          "execution_seconds": 1.4024726391071454
+        },
+        {
+          "step": 3,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              107
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.7818320490187034,
+          "execution_seconds": 0.18842325697187334
+        },
+        {
+          "step": 4,
+          "action": "TYPE",
+          "parameters": {
+            "text": "日期和时间"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 3.034580297069624,
+          "execution_seconds": 0.15798079001251608
+        },
+        {
+          "step": 5,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              315,
+              186
+            ]
+          },
+          "success": true,
+          "notes": [
+            "界面已连续 2 步未变化"
+          ],
+          "reasoning_seconds": 1.9213050190592185,
+          "execution_seconds": 0.18521250900812447
+        },
+        {
+          "step": 6,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              311,
+              618
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.7561094559496269,
+          "execution_seconds": 0.18832005898002535
+        },
+        {
+          "step": 7,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              890,
+              304
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.0221532660070807,
+          "execution_seconds": 0.1769898779457435
+        },
+        {
+          "step": 8,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              71,
+              91
+            ]
+          },
+          "success": true,
+          "notes": [
+            "界面已连续 2 步未变化"
+          ],
+          "reasoning_seconds": 1.9855021230177954,
+          "execution_seconds": 0.175736014964059
+        },
+        {
+          "step": 9,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              71,
+              91
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.194303242955357,
+          "execution_seconds": 0.1724782130913809
+        },
+        {
+          "step": 10,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              61,
+              96
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.583271553972736,
+          "execution_seconds": 0.1819677579915151
+        },
+        {
+          "step": 11,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.8982004469726235,
+          "execution_seconds": 0.0
+        }
+      ]
+    },
+    {
+      "case_id": "chrome_app_info",
+      "instruction": "打开设置，进入应用，找到 Chrome 并打开它的应用信息页面。",
+      "passed": true,
+      "verification": "foreground=com.android.settings/.spa.SpaActivity app_info_activity=True target_chrome=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792688172_fe422b",
+      "total_steps": 7,
+      "elapsed_seconds": 23.68,
+      "model_calls": 7,
+      "tokens": {
+        "input": 31933,
+        "output": 397,
+        "total": 32330
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".spa.SpaActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.6210347410524264,
+          "execution_seconds": 0.41571109695360065
+        },
+        {
+          "step": 2,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              234,
+              596
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.7533564310288057,
+          "execution_seconds": 0.18562080094125122
+        },
+        {
+          "step": 3,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              461
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.674027151078917,
+          "execution_seconds": 0.1807706910185516
+        },
+        {
+          "step": 4,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              806,
+              91
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6526682110270485,
+          "execution_seconds": 0.19822251598816365
+        },
+        {
+          "step": 5,
+          "action": "TYPE",
+          "parameters": {
+            "text": "Chrome"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.8812648759922013,
+          "execution_seconds": 0.14878480008337647
+        },
+        {
+          "step": 6,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              276,
+              159
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.227857689023949,
+          "execution_seconds": 0.18238597898744047
+        },
+        {
+          "step": 7,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.8965928939869627,
+          "execution_seconds": 0.0
+        }
+      ]
+    }
+  ]
+}

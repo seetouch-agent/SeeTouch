@@ -1,0 +1,71 @@
+{
+  "task_id": "task_1796822553_0f62e1",
+  "capture_started_utc": "2026-12-09T13:29:46.009206+00:00",
+  "capture_finished_utc": "2026-12-09T13:29:46.019239+00:00",
+  "scope": "Disk-only existing raw image/task/log freeze. r18 semantic-mismatch result is failed_wrong_rank; step8 shows chosen later NVDA detail and cold wrong title image has completion overlay. Semantic JSON/structure remain original referenced files, not copied. No device/UI state changed.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/step_007.png",
+      "name": "step_007.png",
+      "bytes": 661865,
+      "sha256": "75ea21023abb6cd47573680223112fb5b1116a935efa8b9e67767ba163895b50",
+      "source_mtime_ns": 1796822660201500600,
+      "source_mtime_utc": "2026-12-09T13:24:20.201501+00:00",
+      "copied_utc": "2026-12-09T13:29:46.011924+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/step_008.png",
+      "name": "step_008.png",
+      "bytes": 402771,
+      "sha256": "f7b8b239e99a78b746c308956cccdae658b5944f660e5b500ae4853e215e113e",
+      "source_mtime_ns": 1796822778831237600,
+      "source_mtime_utc": "2026-12-09T13:26:18.831238+00:00",
+      "copied_utc": "2026-12-09T13:29:46.014200+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/cold-wrong-title.png",
+      "name": "cold-wrong-title.png",
+      "bytes": 41762,
+      "sha256": "95c3ff26ce92ff41da552c4332b2c6ece8d74e98576650aeb5a3f5281c3e1c5f",
+      "source_mtime_ns": 1796822821882884700,
+      "source_mtime_utc": "2026-12-09T13:27:01.882885+00:00",
+      "copied_utc": "2026-12-09T13:29:46.015429+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/task.json",
+      "name": "task.json",
+      "bytes": 407,
+      "sha256": "48cb5def239d3226c885c853dc4ced53b67c1af9339a1367965713dd99667359",
+      "source_mtime_ns": 1796822556536084000,
+      "source_mtime_utc": "2026-12-09T13:22:36.536084+00:00",
+      "copied_utc": "2026-12-09T13:29:46.016256+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/receipt.json",
+      "name": "receipt.json",
+      "bytes": 17887,
+      "sha256": "b19344148f597b1a57deed143422e913e2cee1516cc425f6ec3d9976993bbfa4",
+      "source_mtime_ns": 1796822687455269500,
+      "source_mtime_utc": "2026-12-09T13:24:47.455270+00:00",
+      "copied_utc": "2026-12-09T13:29:46.017349+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/operator.jsonl",
+      "name": "operator.jsonl",
+      "bytes": 96,
+      "sha256": "d124dae7787589d4e0ddf13c618196892d3717e92c1fbb1b1261fbb8223939c8",
+      "source_mtime_ns": 1796822818409958600,
+      "source_mtime_utc": "2026-12-09T13:26:58.409959+00:00",
+      "copied_utc": "2026-12-09T13:29:46.018440+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r18-api34/open-operator.jsonl",
+      "name": "open-operator.jsonl",
+      "bytes": 1687,
+      "sha256": "a1e1fcecbbc7265ce8811879c1d25ee8a450e94e2c666e37332a9f8ee54e7836",
+      "source_mtime_ns": 1796822654470980800,
+      "source_mtime_utc": "2026-12-09T13:24:14.470981+00:00",
+      "copied_utc": "2026-12-09T13:29:46.019234+00:00"
+    }
+  ]
+}

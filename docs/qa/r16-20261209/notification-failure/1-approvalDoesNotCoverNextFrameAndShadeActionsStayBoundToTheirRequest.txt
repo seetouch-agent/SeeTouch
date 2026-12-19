@@ -1,0 +1,41 @@
+INSTRUMENTATION_STATUS: class=com.seetouch.app.NativePendingConfirmationInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.seetouch.app.NativePendingConfirmationInstrumentedTest:
+INSTRUMENTATION_STATUS: test=approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.seetouch.app.NativePendingConfirmationInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: no distinct second confirmation after first screenshot and gesture
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.await(NativePendingConfirmationInstrumentedTest.kt:63)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(NativePendingConfirmationInstrumentedTest.kt:210)
+
+INSTRUMENTATION_STATUS: stream=
+Error in approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(com.seetouch.app.NativePendingConfirmationInstrumentedTest):
+java.lang.AssertionError: no distinct second confirmation after first screenshot and gesture
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.await(NativePendingConfirmationInstrumentedTest.kt:63)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(NativePendingConfirmationInstrumentedTest.kt:210)
+
+INSTRUMENTATION_STATUS: test=approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 18.233
+There was 1 failure:
+1) approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(com.seetouch.app.NativePendingConfirmationInstrumentedTest)
+java.lang.AssertionError: no distinct second confirmation after first screenshot and gesture
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.await(NativePendingConfirmationInstrumentedTest.kt:63)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(NativePendingConfirmationInstrumentedTest.kt:210)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

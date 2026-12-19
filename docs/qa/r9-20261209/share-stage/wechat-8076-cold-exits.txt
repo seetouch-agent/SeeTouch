@@ -1,0 +1,16 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-09 09:28:57.882
+  package: com.tencent.mm
+    Historical Process Exit for uid=10194
+        ApplicationExitInfo #0:
+          timestamp=2026-12-09 09:43:18.726 pid=12341 realUid=10194 packageUid=10194 definingUid=10194 user=0
+          process=com.tencent.mm reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-09 09:35:01.374 pid=10440 realUid=10194 packageUid=10194 definingUid=10194 user=0
+          process=com.tencent.mm reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-09 09:33:53.480 pid=10028 realUid=10194 packageUid=10194 definingUid=10194 user=0
+          process=com.tencent.mm reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null

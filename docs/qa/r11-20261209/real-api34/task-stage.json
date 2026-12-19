@@ -1,0 +1,308 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T11:00:21.644442+00:00",
+  "record_type": "cached_real_task_stage_snapshot",
+  "environment_android_api": 34,
+  "task_id": "task_1796813582_2d6a51",
+  "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+  "instruction_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "0dc646863afe1f16e8488c6596520088d9ffe389331912c27231582c4228b4be",
+  "source_receipt_sha256": "adb1706fc627ecae5c6e7dd496ab3c81687c2c5b830ed0db4ed757013356469d",
+  "source_receipt_last_modified_utc": "2026-12-09T10:55:13.740492+00:00",
+  "source_operator_sha256": "91c7c840311789207d47c8a234ee0f4c070af93f8958b5752b7c9f142b2b72ba",
+  "source_operator_last_modified_utc": "2026-12-09T10:57:09.874615+00:00",
+  "cached_checkpoint": {
+    "task_id": "task_1796813582_2d6a51",
+    "status": "RUNNING",
+    "reason": "",
+    "current_step": 7,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。"
+  },
+  "cached_summary": {},
+  "steps": [
+    {
+      "step": 1,
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在系统桌面，哔哩哔哩图标可见，任务尚未开始。",
+      "action_summary": "点击哔哩哔哩图标启动应用。",
+      "notes": [
+        "settle: unsupported mode=ui elapsed=0.78s polls=5"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 309,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.google.android.apps.nexuslauncher",
+        "foreground_after": "tv.danmaku.bili"
+      }
+    },
+    {
+      "step": 2,
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "已打开哔哩哔哩首页，顶部搜索栏显示“英伟达”，其下方是推荐视频流，任务尚未开始搜索。",
+      "action_summary": "点击顶部搜索栏，进入搜索输入界面。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.69s polls=1"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 302,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      }
+    },
+    {
+      "step": 3,
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在哔哩哔哩搜索输入界面，搜索框已聚焦且内容为“英伟达”，键盘已弹出。",
+      "action_summary": "点击“搜索”按钮执行搜索。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.81s polls=5"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 275,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      }
+    },
+    {
+      "step": 4,
+      "action_type": "WAIT",
+      "execution_success": true,
+      "screen_summary": "哔哩哔哩搜索结果页正在加载，显示“正在加载数据...”，搜索词为“英伟达”。",
+      "action_summary": "等待搜索结果加载完成。",
+      "notes": [],
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 2087,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 5,
+      "action_type": "OPEN",
+      "execution_success": true,
+      "screen_summary": "哔哩哔哩搜索结果页已加载，搜索词“英伟达”。顶部是英伟达GeForce官方账号卡片及其视频卡片组，其下第一条独立视频搜索结果是“一口气了解英伟达，芯片新王凭什么是他？”，再往下是广告条目。任务进度：已完成搜索，待记录第一条视频的完整标题。",
+      "action_summary": "切换到 Notally，准备新建笔记保存视频标题。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.99s polls=7"
+      ],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 864,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 6,
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前在 Notally 首页，暂无笔记内容，右下角有“记笔记”按钮。哔哩哔哩搜索已完成，第一条独立视频标题为“一口气了解英伟达，芯片新王凭什么是他？”，待保存到新笔记。",
+      "action_summary": "点击右下角“记笔记”按钮，新建一条笔记。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.54s polls=9"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 294,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.omgodse.notally",
+        "foreground_after": "com.omgodse.notally"
+      }
+    },
+    {
+      "step": 7,
+      "action_type": "TYPE",
+      "execution_success": true,
+      "screen_summary": "当前已在 Notally 新建笔记页面，笔记正文输入框已聚焦并弹出键盘；哔哩哔哩第一条独立视频的完整标题已从历史结果中读取，尚未写入笔记。",
+      "action_summary": "将完整视频标题输入笔记正文。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.54s polls=4",
+        "输入后未在焦点输入框读到目标文本,可能焦点不在输入框;下一步先点击输入框再输入。"
+      ],
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 151,
+        "error_code": null,
+        "detail": "输入框内容为 '',未包含目标文本",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          782
+        ]
+      }
+    },
+    {
+      "type": "app_switch",
+      "step": 2
+    },
+    {
+      "type": "model_decision",
+      "step": 2,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          458,
+          63
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 3,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          922,
+          67
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 4,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 2.0
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 5,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      }
+    },
+    {
+      "type": "home_open_scope",
+      "step": 5
+    },
+    {
+      "type": "confirmation",
+      "step": 5,
+      "category": "cross_app",
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      },
+      "source_app": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally",
+      "approved": true,
+      "choice": "allow"
+    },
+    {
+      "type": "app_switch",
+      "step": 6
+    },
+    {
+      "type": "model_decision",
+      "step": 6,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          893,
+          940
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 7,
+      "action": "TYPE",
+      "parameters": {
+        "text": "一口气了解英伟达，芯片新王凭什么是他？"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 8,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          500,
+          271
+        ]
+      }
+    },
+    {
+      "type": "sensitive_screen",
+      "status": "unknown_recipient_count",
+      "reason": "无法从实际界面确定发送对象数量，请手动核对并完成发送"
+    }
+  ],
+  "operator_actions": [
+    {
+      "time": "2026-12-09T10:54:43Z",
+      "button": "allow_notally",
+      "point": [
+        320,
+        505
+      ]
+    },
+    {
+      "time": "2026-12-09T10:57:08Z",
+      "button": "end_false_more_options",
+      "point": [
+        320,
+        322
+      ]
+    }
+  ],
+  "status_basis": "The checkpoint and summary reflect the saved receipt at its own modification time. Operator events are separately timestamped and do not by themselves establish the final runtime state.",
+  "acceptance": {
+    "saved_note_verified": false,
+    "complete_automatic_pass": false
+  }
+}

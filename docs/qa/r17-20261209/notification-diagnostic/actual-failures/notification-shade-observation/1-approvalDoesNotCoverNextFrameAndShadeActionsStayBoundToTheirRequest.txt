@@ -1,0 +1,44 @@
+INSTRUMENTATION_STATUS: class=com.seetouch.app.NativePendingConfirmationInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.seetouch.app.NativePendingConfirmationInstrumentedTest:
+INSTRUMENTATION_STATUS: test=approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.seetouch.app.NativePendingConfirmationInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: current confirmation not visible in the real shade; probe=second_requested active=true worker=true status=RUNNING generation=1 pending=2 reason=none clicks=-1
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.await(NativePendingConfirmationInstrumentedTest.kt:66)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(NativePendingConfirmationInstrumentedTest.kt:255)
+
+INSTRUMENTATION_STATUS: stream=
+Error in approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(com.seetouch.app.NativePendingConfirmationInstrumentedTest):
+java.lang.AssertionError: current confirmation not visible in the real shade; probe=second_requested active=true worker=true status=RUNNING generation=1 pending=2 reason=none clicks=-1
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.await(NativePendingConfirmationInstrumentedTest.kt:66)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(NativePendingConfirmationInstrumentedTest.kt:255)
+
+INSTRUMENTATION_STATUS: test=approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: qa_control_before_cleanup=active=true worker=true status=RUNNING generation=1 pending=2 reason=none
+INSTRUMENTATION_RESULT: qa_first_frame_changed_fraction=0.0
+INSTRUMENTATION_RESULT: qa_stage_before_cleanup=second_requested
+INSTRUMENTATION_RESULT: stream=
+
+Time: 18.914
+There was 1 failure:
+1) approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(com.seetouch.app.NativePendingConfirmationInstrumentedTest)
+java.lang.AssertionError: current confirmation not visible in the real shade; probe=second_requested active=true worker=true status=RUNNING generation=1 pending=2 reason=none clicks=-1
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.await(NativePendingConfirmationInstrumentedTest.kt:66)
+	at com.seetouch.app.NativePendingConfirmationInstrumentedTest.approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest(NativePendingConfirmationInstrumentedTest.kt:255)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

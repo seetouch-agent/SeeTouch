@@ -1,0 +1,90 @@
+{
+  "captured_at_utc": "2026-12-09T11:44:08.292609+00:00",
+  "task_id": "task_1796815998_fd49a9",
+  "apk_sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+  "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+  "instruction_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "android_api": 34,
+  "model_id_as_recorded": "deepseek-flash",
+  "reported_task_result": {
+    "status": "COMPLETED",
+    "steps": 13,
+    "http_status_200_count": 14,
+    "history_status": "saved"
+  },
+  "manual_takeover": {
+    "count": 1,
+    "trigger_step": 2,
+    "status": "unknown",
+    "resume_action": {
+      "time": "2026-12-09T11:35:14Z",
+      "button": "checked_normal_home_resume",
+      "point": [
+        172,
+        322
+      ]
+    },
+    "resume_confirmed_by_trace": "takeover_end and running at step 3",
+    "ordinary_home_visual_basis": "reported contemporaneous inspection; stable original image unavailable"
+  },
+  "initial_open": {
+    "event_step": 1,
+    "confirmation_invalidated": "home_binding_changed",
+    "executed": false,
+    "followup": "A separate CLICK was then predicted and recorded as step 1; the initially approved OPEN was not recorded as executed."
+  },
+  "normal_cross_app_confirmations": [
+    {
+      "step": 1,
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili",
+      "approved": true
+    },
+    {
+      "step": 7,
+      "source_app": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally",
+      "approved": true
+    }
+  ],
+  "saved_title_acceptance": {
+    "source_step": 7,
+    "source_index": 41,
+    "title": "一口气了解英伟达，芯片新王凭什么是他？",
+    "characters": 19,
+    "utf8_sha256": "874ea7c22987427d582726c182b40c819dd61eb13b51349ce5c44ea74cbff21c",
+    "field": "EnterTitle",
+    "cold_launch": true,
+    "exact_equal": true,
+    "body_empty": true,
+    "count_before": 3,
+    "count_after": 4
+  },
+  "cleanup_after_acceptance": {
+    "action": {
+      "time": "2026-12-09T11:39:25Z",
+      "button": "archive_verified_r13_fixture",
+      "point": [
+        241,
+        341
+      ]
+    },
+    "scope": "The verified test fixture was archived after cold-read acceptance. Counts 3 to 4 are historical acceptance-window counts, not the current list count."
+  },
+  "conclusion": {
+    "title_saved_after_manual_recovery": true,
+    "fully_automatic_pass": false,
+    "whole_apk_accepted": false,
+    "body_input_supported": false,
+    "open_findings": [
+      "ordinary-home unknown takeover still occurred",
+      "initial HOME-binding invalidation requires separate interpretation",
+      "body automation remains unsupported"
+    ],
+    "evidence_gaps": [
+      "step2 original image not retained",
+      "step1 original image not retained",
+      "JSONDecodeError stdout not retained"
+    ]
+  }
+}

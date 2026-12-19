@@ -1,0 +1,85 @@
+{
+  "captured_at_utc": "2026-12-09T14:06:52.469175+00:00",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r19",
+    "version_code": "29",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+    "bytes": 118273090,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "bytes": 1672353,
+    "zip_entries": 45
+  },
+  "build_input_count": 249,
+  "build_input_mismatches": [],
+  "application_provenance_inputs": 194,
+  "application_provenance_mismatches": [],
+  "jvm": {
+    "tests": 179,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "lint": {
+    "Warning": 50
+  },
+  "python_suite": {
+    "passed": 1311,
+    "skipped": 1,
+    "warnings": 1,
+    "pytest_seconds": 308.37,
+    "source_binding": "intermediate candidate; Python edits overlapped execution"
+  },
+  "python_source_timing": {
+    "stdout_file_created_at_utc": "2026-12-09T13:41:46.520997+00:00",
+    "stdout_file_last_modified_at_utc": "2026-12-09T13:46:55.547285+00:00",
+    "python_source_modified_during_run": true,
+    "source_edit_observed_at_utc": "2026-12-09T13:44:01Z",
+    "affected_paths": [
+      "seetouch/core/runner.py",
+      "seetouch/harness/video_results.py"
+    ],
+    "final_frozen_tree_claim": false
+  },
+  "packaged_python_cases": {
+    "total": 94,
+    "passed": 94,
+    "device_or_network_used": false
+  },
+  "approval_replay": {
+    "total": 6,
+    "passed": 6
+  },
+  "configuration_cases": {
+    "total": 5,
+    "uses_model_service": false
+  },
+  "current_test_archive_members": 130,
+  "native_execution_receipt_included": false,
+  "real_task_acceptance": {
+    "included_in_this_stage": false,
+    "complex_task_fully_passed": false,
+    "explicit_open_cold_probe_merged_into_complex_task": false,
+    "no_card_recurrence_claim": false,
+    "whole_apk_accepted": false
+  },
+  "known_product_contract_failure": {
+    "issue": 113,
+    "source": "identity-counterexample-summary.json",
+    "counterexample_reproduced": true,
+    "product_contract_satisfied": false,
+    "candidate_deliverable": false,
+    "offline_actual_runner_execution": true,
+    "emulator_native_encoder_execution": false
+  },
+  "final_modified_python_path_retests_included": false,
+  "candidate_status": "not_deliverable_known_product_contract_failure"
+}

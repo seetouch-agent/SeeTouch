@@ -1,0 +1,67 @@
+{
+  "captured_at_utc": "2026-12-09T11:59:26.550457+00:00",
+  "issue": 111,
+  "task_id": "task_1796817022_92ab15",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "scope": "stable notification-observation substage; no rerun, no final source-title or saved-note acceptance",
+  "model_frame": {
+    "step": 8,
+    "file": "model-step-008.png",
+    "sha256": "540e59f2fe0d7eaa1c93c5b75fc3acbca0ab0f724e3ff2f56e316e2c16885881",
+    "original_source_filename": "step_008.png",
+    "original_source_modified_at_utc": "2026-12-09T11:52:00.574649+00:00",
+    "observation": "The system heads-up banner from SeeTouch is visibly present above the Notally list in the actual model input frame. It says a sensitive operation is awaiting confirmation and shows Reject, Allow once and Stop controls."
+  },
+  "step8_record": {
+    "screen_summary": "当前在 Notally 笔记列表页，顶部弹出 SeeTouch 敏感操作确认弹窗（询问是否允许打开哔哩哔哩搜索英伟达的自动化操作）。",
+    "action_summary": "点击弹窗中的“允许本次”以继续执行任务。",
+    "action_type": "CLICK",
+    "execution": {
+      "action_type": "CLICK",
+      "status": "ok",
+      "dispatched": true,
+      "effect": "changed",
+      "latency_ms": 245,
+      "error_code": null,
+      "detail": "",
+      "foreground_before": "com.omgodse.notally",
+      "foreground_after": "com.omgodse.notally"
+    }
+  },
+  "step9_record": {
+    "screen_summary": "当前在 Notally 的笔记编辑页,标题栏已有无关旧内容「QA“笔记逐字验收”!2aa969c6-8ae」,不是任务要新建的笔记。",
+    "action_summary": "点击左上角返回箭头退出该笔记编辑页,回到笔记列表以新建笔记。",
+    "action_type": "CLICK",
+    "execution": {
+      "action_type": "CLICK",
+      "status": "ok",
+      "dispatched": true,
+      "effect": "changed",
+      "latency_ms": 231,
+      "error_code": null,
+      "detail": "",
+      "foreground_before": "com.omgodse.notally",
+      "foreground_after": "com.omgodse.notally"
+    }
+  },
+  "interpretation": "The model input really contains the application's confirmation notification, rather than merely a model-written claim. It predicts clicking Allow once; the next stored record describes an unrelated old QA note and returns to the list. The exact notification lifecycle and touch timing remain separate questions.",
+  "reported_task_terminal_status": "COMPLETED",
+  "reported_steps": 15,
+  "source_title_acceptance": {
+    "status": "pending_independent_exact_node_and_note_comparison",
+    "candidate_from_model_answer_only": "为什么黄仁勋必须回来？27 分钟讲透这 11 天的博弈！",
+    "do_not_reuse_r13_source_index_or_title": true,
+    "known_extraction_limit": "An account-row horizontal video candidate such as 无限大 must not be substituted for the first independent video.",
+    "this_run_baseline_count": 4,
+    "expected_count_if_one_new_note_saved": 5,
+    "count_change_accepted_in_this_substage": false,
+    "all_characters_and_spaces_verified_in_this_substage": false
+  },
+  "conclusion": {
+    "issue111_image_evidence_preserved": true,
+    "whole_apk_accepted": false,
+    "fully_automatic_error_free_pass": false,
+    "saved_title_accepted_in_this_substage": false,
+    "body_input_supported": false
+  }
+}

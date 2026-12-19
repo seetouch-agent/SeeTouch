@@ -1,0 +1,36 @@
+{
+  "status": "same_window_native_flag_comparison_passed",
+  "actual_test_count": 1,
+  "instrument_duration_seconds": 1.856,
+  "full_real_task_passed": false,
+  "real_task_reference": "task_1796822553_0f62e1",
+  "real_task_status": "earlier 14-step task completed but saved wrong rank, independently retained as failed_wrong_rank",
+  "directly_exercised": [
+    "installed production SeeTouchAccessibilityService.uiNodes encoder",
+    "installed DeviceBridge.uiNodes forwarding",
+    "live production service root tree with original/include/restored flags",
+    "same-window before and after checks",
+    "original service flags restored in finally and re-measured"
+  ],
+  "not_exercised": [
+    "Python nodes_from_rows and controller serialization in this diagnostic",
+    "VideoResults interpretation or persistence",
+    "Runner prompt injection or wrong-title TYPE guard",
+    "Notally title saving or ranking end-to-end",
+    "nested and live classification cases"
+  ],
+  "restoration": {
+    "flags_restored_instrument_result": true,
+    "restored_phase_flags": 81,
+    "restored_phase_equal_original_including_tree": true,
+    "accessibility_settings_restored_outer_result": true,
+    "separate_settings_before_after_raw_values_saved": false
+  },
+  "supported_conclusion": "in the same observed Bilibili window, adding FLAG_INCLUDE_NOT_IMPORTANT_VIEWS exposed the structural container/cover ancestors needed by the production classifier, producing three video metadata rows; restoring original flags removed those roles again",
+  "limits": [
+    "This diagnostic ran after the earlier task, on a separate live window; it supports a mechanism, not a raw replay of every earlier task frame.",
+    "Output contains actual Native row counts and fixed structural edges, not complete tab-separated row text.",
+    "No production APK setting change or full cross-app retest is established by this one diagnostic."
+  ],
+  "repair_choice_boundary": "This diagnostic does not require permanent inclusion of non-important views. A candidate may instead support the compact default tree. No final candidate APK outcome is established here."
+}

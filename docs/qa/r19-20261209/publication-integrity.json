@@ -1,0 +1,133 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T14:06:52.469175+00:00",
+  "application_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "evidence_byte_archive": {
+    "path": "r19-evidence-bytes.zip",
+    "members": 18,
+    "sha256": "58c7a986e8c88a557ecd2759cb2ea3e216b55896d1939929d5db7ffb9e7961ac"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5269,
+      "sha256": "7d0cc7ea8421ae967ca664a30494006814a5c6b98ee10cf263ebef5b44843d06"
+    },
+    {
+      "path": "apk-package-receipt.json",
+      "bytes": 555,
+      "sha256": "2480bdb26673ac09f35a557a704b3d80617e1d8dc941ce8909ec419acad5a195"
+    },
+    {
+      "path": "approval-replay.jsonl",
+      "bytes": 847,
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4"
+    },
+    {
+      "path": "build-inputs.json",
+      "bytes": 41326,
+      "sha256": "d11331e7c2ad4100a173ad36440d388b78704876fe6fcb2df9044ba5b6ef4501"
+    },
+    {
+      "path": "build-provenance.json",
+      "bytes": 22666,
+      "sha256": "112f739b56b158575ea7a97312760f73e053c1823e82836de4ef22977991b2d9"
+    },
+    {
+      "path": "build-status.json",
+      "bytes": 1040,
+      "sha256": "bdbfad9db74bb2dd315cc311b4b4f94dae09be0cb882f75873febf8279a4fe31"
+    },
+    {
+      "path": "checkpoint-label.json",
+      "bytes": 208,
+      "sha256": "50e490748a29d9f1d856c5a26802770575cdf57229d1d598ea32ba2b18e8b6e2"
+    },
+    {
+      "path": "identity-counterexample-summary.json",
+      "bytes": 3952,
+      "sha256": "50b28117948ed813844614e46df003b3c3d4b1ee0e3b48c1eb746e1368c0319e"
+    },
+    {
+      "path": "interpretation-boundary.json",
+      "bytes": 3506,
+      "sha256": "0de558b1a24c16b672a7d73ff73b907781dc7c0796c8f7d042e0f5c530e92342"
+    },
+    {
+      "path": "packaged-fixes.json",
+      "bytes": 62555,
+      "sha256": "d68a0360bc163ccde868aa0d2a54b68fb1829034e1965e0c31027bc81d60b7f2"
+    },
+    {
+      "path": "payload-byte-verification.json",
+      "bytes": 35390,
+      "sha256": "31487001bbbd756fce7473f20b8d7b7a3d302767adbf5cd9beea8eee7d7ba9df"
+    },
+    {
+      "path": "r19-build-inputs.zip",
+      "bytes": 1540355,
+      "sha256": "1ba165dd536f7c0c024b24aac7b4fb52b2c1f19571dc4fcd96d62c8a26f3af7f"
+    },
+    {
+      "path": "r19-evidence-bytes.zip",
+      "bytes": 83657,
+      "sha256": "58c7a986e8c88a557ecd2759cb2ea3e216b55896d1939929d5db7ffb9e7961ac"
+    },
+    {
+      "path": "r19-reviewed-source-delta.zip",
+      "bytes": 62247,
+      "sha256": "65ba057173bfc7e8a8ff1ae7bafad2f063aeb868a955c02e3c93f0d23b724cab"
+    },
+    {
+      "path": "r19-test-sources.zip",
+      "bytes": 269725,
+      "sha256": "aa312129a1f5c5fdd7f39dce4202924fe7ec09a6d8a8c86eef15dec3495c6298"
+    },
+    {
+      "path": "regression-status.json",
+      "bytes": 2734,
+      "sha256": "d495a137d32330b3c0e6b6872dc91f5d4ab21b1261ba8f1cee2f2dea1ed94855"
+    },
+    {
+      "path": "selected-jvm-cases.json",
+      "bytes": 3976,
+      "sha256": "c328504cbedc81f264d3811786682140d023acc1184a5bbc63d2c1f2505b1e0c"
+    },
+    {
+      "path": "source-change-manifest.json",
+      "bytes": 7983,
+      "sha256": "23a9a293f65388c4a672f400976878766919c8059c4c977c678d255892616748"
+    },
+    {
+      "path": "source-inputs.json",
+      "bytes": 47729,
+      "sha256": "2128078d830b79a6e0d0501f3819da3398524d6dfd9985423200666c51d241fd"
+    },
+    {
+      "path": "source-note.md",
+      "bytes": 3420,
+      "sha256": "eb5fd25bc807e91ba4cb25b865d1d42c342e523ea1975e6beeed01bd873bb39d"
+    },
+    {
+      "path": "source-publication-status.json",
+      "bytes": 3666,
+      "sha256": "8e40fdc5005cf11ac56c9bc3b20054d9bda4c9974a9a083c973085caa9cb7a79"
+    },
+    {
+      "path": "source-python-regression.json",
+      "bytes": 3160,
+      "sha256": "4759038820a1c339bc9f21c15fc00bc8fbecaaa614b818c975fd31279c6def5d"
+    },
+    {
+      "path": "test-source-index.json",
+      "bytes": 33987,
+      "sha256": "9edbfccd47391654fbef62c212cb52405b8039af4aeb8a9ee9c5fb39abadfa3d"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 892,
+      "sha256": "3a6a0f32a890a54cc557c02d59f4e977c4c036c6b67d9b8cd6371c875ce132e1"
+    }
+  ],
+  "apk_publication_added_at_utc": "2026-12-09T14:08:49.818746+00:00"
+}

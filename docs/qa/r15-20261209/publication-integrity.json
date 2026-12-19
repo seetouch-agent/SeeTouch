@@ -1,0 +1,152 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T12:13:49.915538+00:00",
+  "application_sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+  "evidence_byte_archive": {
+    "path": "r15-evidence-bytes.zip",
+    "members": 22,
+    "sha256": "17ab2fae9eed9a27f2c8f93a81e6212046d9b2106837c13768923367b749b771"
+  },
+  "files": [
+    {
+      "path": "approval-replay.jsonl",
+      "bytes": 847,
+      "sha256": "3aab8c72ace09af19732b8a200c70880f4c0ea10d34cd0bf012b7d4be32f0bf4"
+    },
+    {
+      "path": "build-inputs.json",
+      "bytes": 40803,
+      "sha256": "3be427b13d893d617d285bad7dea2f3f1b3a36ef48646019379a96f872e17fb4"
+    },
+    {
+      "path": "build-provenance.json",
+      "bytes": 22425,
+      "sha256": "d596e1bb6e949d424f32ead1eaead8ec65d11a922b517ad95ba8e32d9a06fa59"
+    },
+    {
+      "path": "build-status.json",
+      "bytes": 725,
+      "sha256": "c5a6cd2ab62e8e2f8faab536ac81e84fa17be40478907260c1af12157ee72918"
+    },
+    {
+      "path": "checkpoint-label.json",
+      "bytes": 224,
+      "sha256": "9ed285e4f4f1be15f54930eeec530f474f2995432783106a7a6c636a6f17963d"
+    },
+    {
+      "path": "packaged-fixes.json",
+      "bytes": 49002,
+      "sha256": "04f7a8e756256b9771fb4114b9e63cca151f62250e0077ea3603a2f5c5daf61e"
+    },
+    {
+      "path": "payload-byte-verification.json",
+      "bytes": 35147,
+      "sha256": "2f2b8b25114c9efc6b21e63225c70495c3f97c940119373e0cb1b8fc0f162c1a"
+    },
+    {
+      "path": "r15-app-build-inputs.zip",
+      "bytes": 1527596,
+      "sha256": "1f5fc8c9e5b4c0d83a3f0deb1412d996f35733d5c90469a2f4e230154f780e98"
+    },
+    {
+      "path": "r15-evidence-bytes.zip",
+      "bytes": 96907,
+      "sha256": "17ab2fae9eed9a27f2c8f93a81e6212046d9b2106837c13768923367b749b771"
+    },
+    {
+      "path": "r15-reviewed-source-delta.zip",
+      "bytes": 19602,
+      "sha256": "c25e99dfdef7a81ea8ca0085ef6b2e1e5acb3b8bea9a685da0cd04e2e667ab3b"
+    },
+    {
+      "path": "r15-test-rebuild-inputs.zip",
+      "bytes": 1527764,
+      "sha256": "280d00e3321d7d8662e2245eb40db0ae973a0f58fce5eccc6ee214bdc9f0cc37"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4741,
+      "sha256": "38bb50ef4767e2dd4c67e23cd0e813453d74be0f0ba705cfdd9ee84a84e88e52"
+    },
+    {
+      "path": "regression-status.json",
+      "bytes": 1664,
+      "sha256": "3d50db589861548eb8dbfbae7e773ac413e40b564e08e818868e8a22b5c45612"
+    },
+    {
+      "path": "selected-jvm-cases.json",
+      "bytes": 1188,
+      "sha256": "804b3c1ec661379bd580851d57499dc6beeb15cc30d172aa19ab616728d4f25f"
+    },
+    {
+      "path": "source-change-manifest-before-test-rebuild.json",
+      "bytes": 6546,
+      "sha256": "12e47e966ec6f7d26f091571f7f4d03a1b79698ac522f6898de793cf8149b48f"
+    },
+    {
+      "path": "source-change-manifest.json",
+      "bytes": 9332,
+      "sha256": "0cf8638c65a643233d655a12816acf7f9aba10eed3bd40bd3b43a909863876fc"
+    },
+    {
+      "path": "source-inputs.json",
+      "bytes": 65162,
+      "sha256": "0dd0b8b19895b009c785015071f03ba5ac462f4b0d364cb78276b7bccd9ce59b"
+    },
+    {
+      "path": "source-note.md",
+      "bytes": 4480,
+      "sha256": "1b36b6e3befcd8468b211f9f23d664972043099b35a70ced72a5ca0f7682699c"
+    },
+    {
+      "path": "source-publication-comparison.json",
+      "bytes": 2408,
+      "sha256": "bc392145ce640fa1fee31c50126d19295217fe69e8ec42c3b0218431f511cf07"
+    },
+    {
+      "path": "source-python-regression.json",
+      "bytes": 3068,
+      "sha256": "d98daa90f573d3ea97522588dbae91518096b8513f17dfc4d45d953a4ebfdf89"
+    },
+    {
+      "path": "test-rebuild/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "860d13cc5d180ac92b5bc6b0d5e4a3f8d2c34d9a76113f95a18659ed98f02757"
+    },
+    {
+      "path": "test-rebuild/build-status.json",
+      "bytes": 697,
+      "sha256": "e73d8cdf694f09dbce2320e863912f8845a172caf468088d63bbf2b4f757d3f0"
+    },
+    {
+      "path": "test-rebuild/verification.json",
+      "bytes": 777,
+      "sha256": "310b098c06193f34285910011f610c27cd5f73a0554b09b731e0861d65559d6b"
+    },
+    {
+      "path": "test-source-drift.json",
+      "bytes": 3255,
+      "sha256": "e06a9c936fa62f2b43351ae96d2e55d0ebf5f66085f9e4f89f326ce37d3a0296"
+    },
+    {
+      "path": "test-source-versions/app-build-snapshot/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 18804,
+      "sha256": "2db128a3cd1377fadf610b920bb47a198295cd5b082924b01e1f32f6bb91ee08"
+    },
+    {
+      "path": "test-source-versions/review-current/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 19250,
+      "sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff"
+    },
+    {
+      "path": "test-source-versions/snapshot-to-review.patch",
+      "bytes": 2885,
+      "sha256": "0be053ce13779d5cfffe8148ef3287d46d10b2da0b9bee109b70c8588ae0ac8d"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 892,
+      "sha256": "3218807db2a659eedd7c46c4a3496910a3514757f5bf48aa2dc61fb6150fd46f"
+    }
+  ]
+}

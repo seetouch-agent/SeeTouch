@@ -1,0 +1,285 @@
+{
+  "recorded_date": "2026-12-09",
+  "baseline_snapshot": "dispatch-r8",
+  "published_r8_branch": "fix/2454266-r8-task-recovery-20261209",
+  "published_r8_reference": "7f42d0321182dae2795bcc72b8ff988286a075bc",
+  "comparison_basis": "Local tested r8 snapshot plus existing remote text verification. Some published r8 files differ only in line endings; per-file records preserve that distinction.",
+  "source_snapshot": "dispatch-r9",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r9",
+    "version_code": "19",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "2630e82b8db18e64a3f86e7bf33d88f3314367716f9eea8c8c430b9bf49b77e7",
+    "bytes": 118175074,
+    "zip_entries": 983
+  },
+  "verification": {
+    "staged_build_inputs": 245,
+    "embedded_provenance_inputs": 192,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "apk_sha256_matches_verification": true,
+    "jvm": {
+      "tests": 163,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "device_regression_count": 9,
+    "device_regression_passed": 9
+  },
+  "changes": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/PasswordProtectionInstrumentedTest.kt",
+      "change": "modify",
+      "r8_sha256": "cc50b2cc8dae7a431a339e26ae61e898a8d06c8b8d4bf2f28141c18e2c999575",
+      "r9_sha256": "8bafb225d36bfe92738723a41db891629169d1fed2246626f77afb8c972ea9fc",
+      "r8_remote_record": null,
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": false,
+      "apk_provenance_matches_r9": null
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "change": "modify",
+      "r8_sha256": "aca4e0bbddb61791e42c351d7027f404b435eaeee6d417d6a85d26a7fbb59006",
+      "r9_sha256": "a8f49950a764622663f1d7e6d058f1c03050e3db7f7961398341cdc1c14027cf",
+      "r8_remote_record": {
+        "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+        "repository_sha256": "aca4e0bbddb61791e42c351d7027f404b435eaeee6d417d6a85d26a7fbb59006",
+        "verified_input_sha256": "aca4e0bbddb61791e42c351d7027f404b435eaeee6d417d6a85d26a7fbb59006",
+        "bytes_match": true,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+      "change": "modify",
+      "r8_sha256": "4577ef741207f20784a57cc4bfaed50241c33d9ec80a6eb12f1b1f2db7688b1b",
+      "r9_sha256": "3b2f4de4987eaacbc3deca60452bad1dd4354a319b3fab67aea7676a7a5ff9bd",
+      "r8_remote_record": {
+        "path": "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+        "repository_sha256": "4577ef741207f20784a57cc4bfaed50241c33d9ec80a6eb12f1b1f2db7688b1b",
+        "verified_input_sha256": "4577ef741207f20784a57cc4bfaed50241c33d9ec80a6eb12f1b1f2db7688b1b",
+        "bytes_match": true,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r8_sha256": "5e933c9f2f546c28590c19e07e00e9a50b12337e46b6aa53a3cedcc9917a221f",
+      "r9_sha256": "24471b6fd465cbeb300cf6b3879994152609c18932bbf80070391b7d7215e1c1",
+      "r8_remote_record": {
+        "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "repository_sha256": "5e933c9f2f546c28590c19e07e00e9a50b12337e46b6aa53a3cedcc9917a221f",
+        "verified_input_sha256": "5e933c9f2f546c28590c19e07e00e9a50b12337e46b6aa53a3cedcc9917a221f",
+        "bytes_match": true,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/UiNodeFlags.kt",
+      "change": "modify",
+      "r8_sha256": "dcc5f3e87c70b0e8a2568ebcc2a7a387c512c6aed4ff6d28a967cc4a72d0c0bd",
+      "r9_sha256": "93df4b206cfa3fbc5666a7e01ca1d0f60625e9c7ceb3cb880a86347ee6958f7e",
+      "r8_remote_record": null,
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+      "change": "modify",
+      "r8_sha256": "905adccab5d69727be720f2cfd659ef2d0224c14d9a1502ee7ba033b441579a8",
+      "r9_sha256": "79de78fa9654fec36d97f4279fce1641ee37c46973a856ae3c5e78a06b45c7e2",
+      "r8_remote_record": {
+        "path": "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt",
+        "repository_sha256": "905adccab5d69727be720f2cfd659ef2d0224c14d9a1502ee7ba033b441579a8",
+        "verified_input_sha256": "905adccab5d69727be720f2cfd659ef2d0224c14d9a1502ee7ba033b441579a8",
+        "bytes_match": true,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": false,
+      "apk_provenance_matches_r9": null
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r8_sha256": "fde2cc568b72e0b6f346e3dc2e6db6814ccf747907ac0d5a234823715c43379f",
+      "r9_sha256": "2ce548c6bd6c24168a07e8ecce8a77adf210135367e047344776a74bde4e4d50",
+      "r8_remote_record": {
+        "path": "release/version.properties",
+        "repository_sha256": "fde2cc568b72e0b6f346e3dc2e6db6814ccf747907ac0d5a234823715c43379f",
+        "verified_input_sha256": "fde2cc568b72e0b6f346e3dc2e6db6814ccf747907ac0d5a234823715c43379f",
+        "bytes_match": true,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "seetouch/core/popups.py",
+      "change": "modify",
+      "r8_sha256": "084c73dbf289dd664ab021eda6215e2d0b2c4629e71236bec61ca915668c339e",
+      "r9_sha256": "022fc8ad233a17f745637d195c99a26969e76a21bb8128a7e3aad4deedf14690",
+      "r8_remote_record": null,
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "r8_sha256": "57d4030caf0d3575702b1a332f1ed9b7c5b74f62930019bda7613d255d4eeef0",
+      "r9_sha256": "8689846f202950cf6549efb3bc843888fac01cbdd7e399a2834809b09efe929d",
+      "r8_remote_record": {
+        "path": "seetouch/core/runner.py",
+        "repository_sha256": "8db286479b1dadef23de6bebabc03a265aad36c89186d20480b0e2ab5d45e159",
+        "verified_input_sha256": "57d4030caf0d3575702b1a332f1ed9b7c5b74f62930019bda7613d255d4eeef0",
+        "bytes_match": false,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "change": "modify",
+      "r8_sha256": "c997e9284b503d39bd82df0dc755826b47aa54abd84c90ee0cc94bf2b37e2153",
+      "r9_sha256": "42a813d0deed63ca31c5f2b9151c910d8dfd9742b1c97d6fb5f628a706e65aaf",
+      "r8_remote_record": {
+        "path": "seetouch/device/android_native/controller.py",
+        "repository_sha256": "c997e9284b503d39bd82df0dc755826b47aa54abd84c90ee0cc94bf2b37e2153",
+        "verified_input_sha256": "c997e9284b503d39bd82df0dc755826b47aa54abd84c90ee0cc94bf2b37e2153",
+        "bytes_match": true,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "seetouch/harness/nodes.py",
+      "change": "modify",
+      "r8_sha256": "5fb0ccf0137208c7f87eb9c5ab1e9b2ee049e9c8dae909c758f60a497213d101",
+      "r9_sha256": "dc369d28a1c2bbca81fe55ae9f5bd7f1bc558a38a191be6a4ee92e1b59a865da",
+      "r8_remote_record": null,
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "seetouch/reasoning/prompts.py",
+      "change": "modify",
+      "r8_sha256": "8bd8bc4208253575803aab61d539483a5a47bd896229f8866f5915210b522c0b",
+      "r9_sha256": "1e3f77263d60a2bfdbd2656ccedc52b2941ea30d910ee637d6c45458980f3d56",
+      "r8_remote_record": {
+        "path": "seetouch/reasoning/prompts.py",
+        "repository_sha256": "8bd8bc4208253575803aab61d539483a5a47bd896229f8866f5915210b522c0b",
+        "verified_input_sha256": "8bd8bc4208253575803aab61d539483a5a47bd896229f8866f5915210b522c0b",
+        "bytes_match": true,
+        "text_matches": true
+      },
+      "in_staged_build_inputs": true,
+      "staged_matches_r9": true,
+      "in_apk_provenance": true,
+      "apk_provenance_matches_r9": true
+    },
+    {
+      "path": "tests/unit/test_execution_result.py",
+      "change": "modify",
+      "r8_sha256": "525f48c3d9224c1e5b412c26bf8426e57d3362b612ef7634953b604e47342ffa",
+      "r9_sha256": "f2ea4be08aee511aa831c1afe228f48a25e69eb413929f27bedc18f6b5ba0766",
+      "r8_remote_record": null,
+      "in_staged_build_inputs": false,
+      "staged_matches_r9": null,
+      "in_apk_provenance": false,
+      "apk_provenance_matches_r9": null
+    },
+    {
+      "path": "tests/unit/test_harness_nodes.py",
+      "change": "modify",
+      "r8_sha256": "cbeaba56521ddb7215363a8941a9539960d19ac767a702dda698b39d666b91bb",
+      "r9_sha256": "625b13645c378140ebc82f73d2464d25496c10dee3837bbb808b66df84ea5c4d",
+      "r8_remote_record": null,
+      "in_staged_build_inputs": false,
+      "staged_matches_r9": null,
+      "in_apk_provenance": false,
+      "apk_provenance_matches_r9": null
+    }
+  ],
+  "groups": [
+    {
+      "issue": 102,
+      "subject": "窗口扫描结果与当前窗口一致性及批准启动的冷启动等待",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+        "android/app/src/test/java/com/seetouch/app/device/ScreenSafetyTest.kt"
+      ]
+    },
+    {
+      "issue": 96,
+      "subject": "区分占位提示与实际输入并引导整框文本替换",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/main/java/com/seetouch/app/device/UiNodeFlags.kt",
+        "android/app/src/androidTest/java/com/seetouch/app/PasswordProtectionInstrumentedTest.kt",
+        "seetouch/harness/nodes.py",
+        "seetouch/reasoning/prompts.py",
+        "seetouch/core/runner.py",
+        "seetouch/core/popups.py",
+        "seetouch/device/android_native/controller.py",
+        "tests/unit/test_harness_nodes.py",
+        "tests/unit/test_execution_result.py"
+      ]
+    },
+    {
+      "issue": 67,
+      "subject": "确认规则相关观察与关联验证",
+      "paths": [],
+      "status": "No confirmation-rule source change between r8 and r9. The model guidance avoids manual backspace when full-field TYPE replacement suffices. Do not claim the confirmation rules were fixed or their real-task path was accepted."
+    },
+    {
+      "issue": null,
+      "subject": "r9 候选包版本标识",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt"
+  ],
+  "recommended_commit": "fix(android): keep launch scans on the current window and distinguish search hints (#102, #96)",
+  "acceptance_limit": "The Bilibili to WeChat online task is incomplete and has no end-to-end pass conclusion in this record."
+}

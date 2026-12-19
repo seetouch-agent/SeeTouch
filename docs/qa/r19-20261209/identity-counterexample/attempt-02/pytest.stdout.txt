@@ -1,0 +1,3 @@
+{"counterexample_reproduced": true, "completed": true, "candidate_source_unchanged": true, "runner_action_types": ["CLICK", "CLICK", "OPEN", "TYPE", "COMPLETE"], "first_list_title": "首项视频的列表标题", "other_detail_title": "另一视频的完整标题", "actually_written": "另一视频的完整标题", "ranked_video_open": [{"timestamp": 1796824805.4383948, "event_id": "0a415db3426648b0924512605e5efa51", "type": "ranked_video_open", "step": 1, "list_title": "首项视频的列表标题", "point": [210, 185]}], "ranked_video_detail": [{"timestamp": 1796824806.1524954, "event_id": "d84dfa14fd02412b84e1556dcf185b2a", "type": "ranked_video_detail", "step": 3, "list_title": "首项视频的列表标题", "title": "另一视频的完整标题"}], "source_title_mismatch": []}
+.
+1 passed in 3.15s

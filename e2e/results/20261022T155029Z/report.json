@@ -1,0 +1,108 @@
+{
+  "started_utc": "20261022T155029Z",
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "case_id": "bluetooth_on",
+      "instruction": "打开系统设置，找到蓝牙相关设置并打开蓝牙，然后返回设置首页。",
+      "passed": true,
+      "verification": "bluetooth_enabled=True foreground=com.android.settings/.Settings settings_home=True",
+      "agent_exit_code": 0,
+      "agent_claimed_completed": true,
+      "task_id": "task_1792684274_d9bf70",
+      "total_steps": 6,
+      "elapsed_seconds": 60.25,
+      "model_calls": 6,
+      "tokens": {
+        "input": 18631,
+        "output": 318,
+        "total": 18949
+      },
+      "aborted_reason": null,
+      "reason_code": null,
+      "before": {
+        "package": "com.google.android.apps.nexuslauncher",
+        "activity": ".NexusLauncherActivity",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "0",
+        "bluetooth_enabled": false
+      },
+      "after": {
+        "package": "com.android.settings",
+        "activity": ".Settings",
+        "ui_contains_about_phone": false,
+        "bluetooth_on": "1",
+        "bluetooth_enabled": true
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "OPEN",
+          "parameters": {
+            "app_name": "设置"
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.843315006000921,
+          "execution_seconds": 0.4204683260759339
+        },
+        {
+          "step": 2,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              500,
+              500
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.6551750869257376,
+          "execution_seconds": 0.25154305493924767
+        },
+        {
+          "step": 3,
+          "action": "CLICK",
+          "parameters": {
+            "point": [
+              350,
+              315
+            ]
+          },
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 2.0316552750300616,
+          "execution_seconds": 0.17856980802025646
+        },
+        {
+          "step": 4,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.9098841430386528,
+          "execution_seconds": 0.6082297080429271
+        },
+        {
+          "step": 5,
+          "action": "BACK",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.9311119080521166,
+          "execution_seconds": 0.589521364076063
+        },
+        {
+          "step": 6,
+          "action": "COMPLETE",
+          "parameters": {},
+          "success": true,
+          "notes": [],
+          "reasoning_seconds": 1.6913160911062732,
+          "execution_seconds": 0.0
+        }
+      ]
+    }
+  ]
+}

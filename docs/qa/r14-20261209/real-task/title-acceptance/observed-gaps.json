@@ -1,0 +1,37 @@
+{
+  "task_id": "task_1796817022_92ab15",
+  "proof_sampling_failures": {
+    "artifact": "r14-observed-missing-window.json",
+    "attempts": 2,
+    "exit_codes": [
+      1,
+      1
+    ],
+    "observation": "missing-window",
+    "record_type": "observed command outputs retained on 2026-12-09",
+    "original_stdout_separately_saved": false,
+    "exact_single_attempt_times_known": false,
+    "first_output_encoding": "mojibake retained byte-for-byte in the captured observation record",
+    "conclusion_at_failed_attempts": "inconclusive",
+    "subsequent_evidence": "note-acceptance.json records a later successful cold-launch exact comparison"
+  },
+  "source_selection": {
+    "initial_artifact": "initial-source-titles.json",
+    "initial_index": 58,
+    "corrected_index": 76,
+    "correction_artifact": "source-selection-correction.json"
+  },
+  "field_scope": {
+    "saved_field": "title",
+    "body_empty": true,
+    "task_did_not_specify_title_or_body": true,
+    "body_automation_issue_110": "outside the successful title-field path; not resolved by this acceptance"
+  },
+  "behavior_observation": {
+    "issue": 111,
+    "step": 8,
+    "evidence": "../heads-up-observation/README.md",
+    "full_package_pass_claimed": false
+  },
+  "file_scope": "Only this title-acceptance subdirectory was written. Existing parent stages and runtime records were read."
+}

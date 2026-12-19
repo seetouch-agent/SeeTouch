@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 
 from ..config import AppSettings, load_env
 from ..core.runner import Runner
+from ..core.control import ExecutionControl
+from .interaction import ConsoleInteraction
 from ..core.task import Task
 from ..device.android.controller import AndroidController
 from ..logging_config import configure_logging
@@ -95,16 +98,53 @@ def _cmd_run(args: argparse.Namespace, settings: AppSettings) -> int:
         print(f"[ERROR] init reasoner failed: {exc}", file=sys.stderr)
         return 1
 
+    control = ExecutionControl()
+    interaction = ConsoleInteraction(control)
     runner = Runner(
         device=device,
         reasoner=reasoner,
-        guard=Guard(),
+        guard=Guard(request_fn=interaction.request),
+        control=control,
+        interaction=interaction.request,
         runs_dir=runs_dir,
         memory_store=None if args.no_memory else MemoryStore(Path.home() / ".seetouch" / "agent_memory.json"),
+        max_consecutive_failures=int(os.environ.get("SEETOUCH_MAX_CONSECUTIVE_FAILURES", "2")),
+        max_consecutive_identical_actions=int(
+            os.environ.get("SEETOUCH_MAX_CONSECUTIVE_IDENTICAL_ACTIONS", "5")
+        ),
+        max_open_misses=int(os.environ.get("SEETOUCH_MAX_OPEN_MISSES", "3")),
+        action_settle_seconds=float(os.environ.get("SEETOUCH_ACTION_SETTLE_SECONDS", "1.0")),
+        task_timeout_seconds=(
+            float(os.environ["SEETOUCH_TASK_TIMEOUT"])
+            if float(os.environ.get("SEETOUCH_TASK_TIMEOUT", "0")) > 0 else None
+        ),
+        max_model_retries=int(os.environ.get("SEETOUCH_MAX_MODEL_RETRIES", "1")),
+        # harness 升级项（见 docs/harness-design.md）
+        max_idle_steps=int(os.environ.get("SEETOUCH_MAX_IDLE_STEPS", "8")),
+        enable_click_grounding=os.environ.get("SEETOUCH_CLICK_GROUNDING", "1") not in ("0", "false", "no"),
+        click_grounding_radius=float(os.environ.get("SEETOUCH_CLICK_GROUNDING_RADIUS", "60")),
+        max_tokens=(
+            int(os.environ["SEETOUCH_MAX_TOKENS"])
+            if int(os.environ.get("SEETOUCH_MAX_TOKENS", "0")) > 0 else None
+        ),
+        validate_effects=os.environ.get("SEETOUCH_VALIDATE_EFFECTS", "1").strip().lower()
+        not in ("0", "false", "no", "off"),
+        handle_popups=os.environ.get("SEETOUCH_POPUP_HANDLING", "1").strip().lower()
+        not in ("0", "false", "no", "off"),
+        track_apps=os.environ.get("SEETOUCH_APP_CONTEXT", "1").strip().lower()
+        not in ("0", "false", "no", "off"),
     )
 
     task = Task(instruction=args.instruction, max_steps=max_steps)
-    result = runner.run(task)
+    try:
+        result = runner.run(task)
+    except KeyboardInterrupt:
+        control.set_mode("stopped")
+        if runner.session is not None:
+            runner.step()  # Use the existing stop checkpoint; never dispatch another action.
+            runner.session.summarize()
+        print("任务已终止。", file=sys.stderr)
+        return 130
 
     print()
     print("============== 任务结果 ==============")

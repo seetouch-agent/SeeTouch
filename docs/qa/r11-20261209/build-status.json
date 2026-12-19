@@ -1,0 +1,14 @@
+{
+  "started": "2026-12-09T18:39:42.4089674+08:00",
+  "finished": "2026-12-09T18:45:14.3791742+08:00",
+  "exit_code": 0,
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:lintDebug",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "gradle_seconds": 307,
+  "build_wrapper_seconds": 331.970207,
+  "stage": "build_and_source_verification_complete_additional_tests_pending"
+}

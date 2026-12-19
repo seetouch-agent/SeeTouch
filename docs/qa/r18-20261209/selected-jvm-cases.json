@@ -1,0 +1,77 @@
+{
+  "record_type": "successful-build JVM XML inspected without rerun",
+  "cases": [
+    {
+      "name": "attachedShoppingLinksPreservePublishedVideoButTheMainExternalActionDoesNot",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b369e57baec69e3be8d8ecb234652968d8300914e1072fd6ced22ab797698fb7"
+    },
+    {
+      "name": "requireIndependentTitleAndPositiveListStartEvidence",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b369e57baec69e3be8d8ecb234652968d8300914e1072fd6ced22ab797698fb7"
+    },
+    {
+      "name": "sameResourceIdInAccountLiveAndMainCardGetsThreeDistinctRoles",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b369e57baec69e3be8d8ecb234652968d8300914e1072fd6ced22ab797698fb7"
+    },
+    {
+      "name": "lateLaunchRecheckKeepsPasswordUnknownAnrAndControlBoundaries",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "90b32c6a4a5b491a855ad706f46e898fa448290ea6aab6328f66330ca40f08b6"
+    },
+    {
+      "name": "coldTargetCanFinishARealTreeAfterTheOriginalSixSecondBudget",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "90b32c6a4a5b491a855ad706f46e898fa448290ea6aab6328f66330ca40f08b6"
+    },
+    {
+      "name": "samePackageCannotCycleThroughWindowsOrCrossIntoAnotherOwner",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "90b32c6a4a5b491a855ad706f46e898fa448290ea6aab6328f66330ca40f08b6"
+    },
+    {
+      "name": "ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "90b32c6a4a5b491a855ad706f46e898fa448290ea6aab6328f66330ca40f08b6"
+    },
+    {
+      "name": "slowOpenAndHomeTapReadTheNewTargetBeforeRequestingTakeover",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "90b32c6a4a5b491a855ad706f46e898fa448290ea6aab6328f66330ca40f08b6"
+    },
+    {
+      "name": "ordinaryHomeTapPreservesSensitivePersistentAndChangedDestinations",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "90b32c6a4a5b491a855ad706f46e898fa448290ea6aab6328f66330ca40f08b6"
+    },
+    {
+      "name": "aLateBackgroundUnknownCannotOverrideANewerCompleteReadOfTheSameLaunchWindow",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "90b32c6a4a5b491a855ad706f46e898fa448290ea6aab6328f66330ca40f08b6"
+    },
+    {
+      "name": "approvalHandoffWaitsForAnExternalActiveWindow",
+      "class": "com.seetouch.app.task.MemberCSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "403989d9ff354bdbce05641f07ce352967fa0492545be3c0c86fa642c86de5c4"
+    },
+    {
+      "name": "actionsFromDismissedApprovalCannotAllowOrStopAnotherDecision",
+      "class": "com.seetouch.app.task.NotificationContentTest",
+      "passed": true,
+      "original_xml_sha256": "55e530bd05caf1337a720cfab8278254e9fa1489c19da6a9573f4e1a79c7db19"
+    }
+  ]
+}

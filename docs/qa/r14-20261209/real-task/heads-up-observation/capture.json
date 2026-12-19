@@ -1,0 +1,10 @@
+{
+  "captured_at_utc": "2026-12-09T11:53:51.249554+00:00",
+  "task": "task_1796817022_92ab15",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "model_step": 8,
+  "image_sha256": "540e59f2fe0d7eaa1c93c5b75fc3acbca0ab0f724e3ff2f56e316e2c16885881",
+  "source_filename": "step_008.png",
+  "source_modified_at_utc": "2026-12-09T11:52:00.574649+00:00",
+  "processing": "Copied original model frame without editing after visual inspection; stable snapshot"
+}

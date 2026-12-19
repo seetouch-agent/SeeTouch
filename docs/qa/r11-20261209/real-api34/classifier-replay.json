@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-09",
+  "source_snapshot": "dispatch-r11",
+  "classifier_sha256": "e5733ed458b3a5a4df6f6cbffac23284cc77258c8214b83c4a0fe83ea7f934bf",
+  "evidence_type": "controlled classifier replay using observed step-7 UI and step-8 action summary; not a new device run",
+  "task_id_for_inputs": "task_1796813582_2d6a51",
+  "action": "CLICK",
+  "summary": "点击正文输入框确保获得焦点，下一步再重新输入标题文本。",
+  "original_ui": "- text=\"\" desc=\"\" id=\"\" class=\"ImageButton\" center=[68,71] bounds=[0,63,147,210] flags=click\n- text=\"\" desc=\"置于顶部\" id=\"\" class=\"TextView\" center=[726,71] bounds=[721,73,848,199] flags=click\n- text=\"\" desc=\"分享\" id=\"\" class=\"TextView\" center=[844,71] bounds=[848,73,975,199] flags=click\n- text=\"\" desc=\"更多选项\" id=\"\" class=\"ImageView\" center=[951,71] bounds=[975,73,1080,199] flags=click\n- text=\"\" desc=\"\" id=\"EnterTitle\" class=\"EditText\" center=[500,140] bounds=[0,210,1080,328] hint=\"标题\" flags=click,edit\n- text=\"2026年12月9日星期三\" desc=\"\" id=\"DateCreated\" class=\"TextView\" center=[500,207] bounds=[0,328,1080,465] flags=-\n- text=\"\" desc=\"\" id=\"EnterBody\" class=\"EditText\" center=[500,271] bounds=[0,468,1080,572] hint=\"笔记\" flags=click,edit,focus",
+  "more_options_matches_bulk_intent": true,
+  "original_result": {
+    "category": "bulk_send",
+    "recipient_count": null,
+    "count_source": "unknown",
+    "selection_fingerprint": "a7effa59ccb6ffd5fcc84b9d9d903859f47f4f4592f8e38ec19e6d75bf8a4fd2"
+  },
+  "control_change": "Only desc=\"更多选项\" changed to desc=\"菜单\"",
+  "control_result": {},
+  "network_or_device_used": false,
+  "scope": "Proves this substring is sufficient for the observed UI/action inputs. The complete step-8 classification UI was not independently saved."
+}

@@ -1,0 +1,67 @@
+{
+  "task_id": "task_1796825548_6fead1",
+  "application_sha256": "50c8a9c69dd3982147ca92aa9bebae26764e5161c07866d0913815b705b8e6c1",
+  "record_type": "Frozen completed explicit OPEN/search/scroll supplement; no rerun or device operation during dossier preparation",
+  "status": "supplemental_cold_open_and_scroll_passed",
+  "cold_before_process_absent": true,
+  "cold_precondition_evidence_scope": "cold-before.json is the existing recorded process_absent=true check; no original pid command output or complete system launch trace is available in this supplement. Capture time is not execution time.",
+  "goal_binding": {
+    "goal_sha256": "a86b529b423e051cb44b85a9d9173e7c291045be465682bec304afc311a326c9",
+    "file": "goal.txt",
+    "file_sha256": "5f67b63e85879e5ec4dba2b18d045d99a15b77edb402a1830818cc3711e8e427",
+    "hash_semantics": "UTF-8 goal text removing one final LF, matching the existing input; raw file bytes preserved."
+  },
+  "first_action": "OPEN",
+  "open_execution_latency_field_ms": 6002,
+  "home_window_bound": true,
+  "component_bound": true,
+  "approved_once": true,
+  "dispatch_accepted": true,
+  "subsequent_independent_action": {
+    "step": 3,
+    "action": "CLICK",
+    "effect": "changed",
+    "foreground_before": "tv.danmaku.bili",
+    "foreground_after": "tv.danmaku.bili"
+  },
+  "splash_wait": {
+    "step": 2,
+    "action": "WAIT",
+    "latency_ms": 3346
+  },
+  "steps": 7,
+  "http_200": 6,
+  "checkpoint_status": "COMPLETED",
+  "summary_status": "COMPLETED",
+  "history_saved": true,
+  "takeover_events": 0,
+  "pause_events": 0,
+  "confirmation_invalidated_events": 0,
+  "operator_boundary": {
+    "setup_return_to_task_entry": "2026-12-09T14:11:55Z",
+    "normal_open_approval": "2026-12-09T14:12:58Z",
+    "unexpected_takeover_recovery_present": false,
+    "zero_human_input_claim": false
+  },
+  "frame_observation": {
+    "inspection": "existing unedited images visually inspected",
+    "approval": "approval-candidate.png shows pending HOME-to-Bilibili OPEN confirmation before execution, not a failure or recurring takeover",
+    "before_scroll": "step_006.png shows top comprehensive search results: NVDA video, GeForce account carousel, and 18kW power-reference video",
+    "after_scroll": "step_007.png shows account carousel mostly above viewport and the 18kW result near top, with lower article/classroom/video items visible",
+    "image_loading_also_changed": true,
+    "both_scroll_frames_no_takeover_card_visible": true,
+    "before_sha256": "a08c327449bae2220b074a61d6b316f0cee5fbad0ef85ec4c91ba086caf5abdf",
+    "after_sha256": "79a51e0c803c3fa81a6e520f125270bf60b0f1d9273caf8fdf4283483eecdb50",
+    "scroll_step": 6,
+    "scroll_effect": "changed",
+    "scroll_latency_ms": 551
+  },
+  "acceptance_boundary": {
+    "second_complete_cross_app_scenario": false,
+    "notally_persistence_test": false,
+    "notification_or_device_matrix_pass": false,
+    "whole_package_pass": false,
+    "issue_113_fixed_or_invalidated": false,
+    "issue_113_scope": "The separate reproduced r19 identity counterexample remains valid; this branch supplement does not cover it."
+  }
+}

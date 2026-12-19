@@ -36,17 +36,18 @@ fun ResultCard(result: TaskResult) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(result.statusLabel, style = MaterialTheme.typography.titleLarge)
             Text(result.instruction)
+            if (result.historyStatus != "saved") Text(
+                "本次历史记录未完整保存。执行结果不变，可在历史页刷新重试同步。",
+                color = MaterialTheme.colorScheme.error,
+            )
             result.reason?.let { Text(it.title); Text("建议：${it.suggestion}") }
             Text("共 ${result.totalSteps} 步 · 用时 ${"%.1f".format(result.elapsedSeconds)} 秒")
-            Text("模型用量：输入 ${result.inputUsage}，输出 ${result.outputUsage}")
-            Text("实际扣费额度：服务商未返回，请以服务商账单为准", style = MaterialTheme.typography.bodySmall)
             MemoryResultSection(result)
             if (result.answer.isNotBlank()) {
-                Text("查询答案", style = MaterialTheme.typography.titleMedium)
+                Text("执行结果", style = MaterialTheme.typography.titleMedium)
                 Text(result.answer)
                 if (MarkedScreenshotView.privateImage(context, result.sourceScreenshot) != null)
                     OutlinedButton(onClick = { sourceOpen = true }) { Text("查看来源截图（第 ${result.sourceStep} 步）") }
-                else Text("模型未提供有效的来源截图，请核对答案")
             }
             Row {
                 FilterChip(selected = positive == true, onClick = { positive = true; saved = false }, label = { Text("完成得好") })

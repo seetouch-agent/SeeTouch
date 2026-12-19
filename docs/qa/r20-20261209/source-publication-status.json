@@ -1,0 +1,84 @@
+{
+  "record_type": "Existing recorded readback if available, no network call",
+  "code_commit": "2bf8ccd8c3a7fc2131bbcf6a0133634a759f6f72",
+  "receipt_included_at_dossier_capture": true,
+  "initial_source_freeze": {
+    "captured_at_utc": "2026-12-09T14:33:15.010519+00:00",
+    "publication_receipt_included": false,
+    "code_commit": null
+  },
+  "later_recorded_at_utc": "2026-12-09T14:36:34.802053+00:00",
+  "files": [
+    {
+      "path": "android/app/build.gradle.kts",
+      "source_sha256": "233bfa1923f668c1d23b34a5401b774907c40e29d08ef0a7fa11b477fedbfd8e",
+      "recorded_gitlab_readback_sha256": "233bfa1923f668c1d23b34a5401b774907c40e29d08ef0a7fa11b477fedbfd8e",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "source_sha256": "3b72c93ead9a9100e87e3e2aea106f4ae61b3c74eb2e1ef072e9c6e62727f6c9",
+      "recorded_gitlab_readback_sha256": "3b72c93ead9a9100e87e3e2aea106f4ae61b3c74eb2e1ef072e9c6e62727f6c9",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/BiliWindowTrail.kt",
+      "source_sha256": "9c3034f02b174ead8fad96a0f4e8740facaab3379b2982c4538f567f29ae29c5",
+      "recorded_gitlab_readback_sha256": "9c3034f02b174ead8fad96a0f4e8740facaab3379b2982c4538f567f29ae29c5",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "source_sha256": "d66d1af37f07a3b1ea9ca74cfa66a25357782ad9d203d612c25a64c67ab402ff",
+      "recorded_gitlab_readback_sha256": "d66d1af37f07a3b1ea9ca74cfa66a25357782ad9d203d612c25a64c67ab402ff",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/BiliWindowTrailTest.kt",
+      "source_sha256": "a986136774374ba10e1c89cf489b955e59adeb8f8f516115cd78a9173ce1071b",
+      "recorded_gitlab_readback_sha256": "a986136774374ba10e1c89cf489b955e59adeb8f8f516115cd78a9173ce1071b",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "release/version.properties",
+      "source_sha256": "4074abaa7e4bfd7c9514b6d51d3ed077f38f9cc8f3365be24c27f3eb8cb27d45",
+      "recorded_gitlab_readback_sha256": "4074abaa7e4bfd7c9514b6d51d3ed077f38f9cc8f3365be24c27f3eb8cb27d45",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "source_sha256": "f1cdc85590b58b2ee3331d70e2df3cb7da53aba3695d85ff89cc4691bf609cf6",
+      "recorded_gitlab_readback_sha256": "c46fd94a45bf869b818c2ae177ae42d4d46b8e6ab4244048281b9afa07e36187",
+      "bytes_equal": false,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "source_sha256": "085a7531a53e2993fa191500e76bbc39a2267046b59b71e9f3c8aa11e3f13d6b",
+      "recorded_gitlab_readback_sha256": "085a7531a53e2993fa191500e76bbc39a2267046b59b71e9f3c8aa11e3f13d6b",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "tests/unit/test_ranked_video_identity.py",
+      "source_sha256": "05187ceecaa9766f22747dd316f811d799387f8a51ca29de6b8832a5464c5a56",
+      "recorded_gitlab_readback_sha256": "05187ceecaa9766f22747dd316f811d799387f8a51ca29de6b8832a5464c5a56",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    },
+    {
+      "path": "tests/unit/test_ui_context.py",
+      "source_sha256": "714d8e2c11d62acfcf9dee6d375b6335ae907156760c1d97c952f61e1504ac00",
+      "recorded_gitlab_readback_sha256": "714d8e2c11d62acfcf9dee6d375b6335ae907156760c1d97c952f61e1504ac00",
+      "bytes_equal": true,
+      "scope": "Existing root-verified file readback; original build bytes retained in input ZIP"
+    }
+  ],
+  "later_publication_added_at_utc": "2026-12-09T14:37:23.188528+00:00"
+}

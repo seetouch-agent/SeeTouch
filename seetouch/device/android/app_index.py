@@ -47,6 +47,7 @@ class AppIndexEntry:
 
     label: str
     package: str
+    localized_labels: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -155,17 +156,40 @@ class AppIndex:
         scored.sort(key=lambda s: s.score, reverse=True)
         return scored[:limit]
 
+    def label_for(self, package: str) -> str | None:
+        """包名反查显示名(跨应用上下文用)。未收录时返回 None。"""
+        wanted = (package or "").strip()
+        if not wanted:
+            return None
+        for entry in self._entries():
+            if entry.package == wanted:
+                return entry.label
+        return None
+
     def resolve(self, query: str) -> tuple[AppIndexEntry | None, list[ScoredEntry]]:
         """一次性解析:返回 (可直接启动的高置信条目, 候选列表)。
 
         高置信 = 归一化精确匹配,或唯一的子串命中。
         其余情况返回 (None, candidates),由上层把候选反馈给模型。
         """
-        entry = self.exact(query)
-        if entry is not None:
-            return entry, []
+        wanted = normalize_label(query)
+        matches = {entry.package: entry for entry in self._entries() if wanted and any(
+            normalize_label(label) == wanted for label in (entry.label, *entry.localized_labels)
+        )}
+        if len(matches) == 1:
+            return next(iter(matches.values())), []
+        if matches:
+            return None, [ScoredEntry(entry, 1.0, True) for entry in matches.values()]
         candidates = self.search(query)
         substrings = [c for c in candidates if c.substring]
+        # A localized launcher label can be "Files" while the request uses
+        # the generic Chinese name. Never infer a target from a package alone.
+        if not substrings and wanted in {"文件管理器", "文件管理", "文件", "filemanager", "files"}:
+            files = {entry.package: entry for entry in self._entries()
+                     if any(normalize_label(name) in {"文件", "files", "文件管理器", "filemanager"}
+                            for name in (entry.label, *entry.localized_labels))}
+            if len(files) == 1 and next(iter(files)) in {"com.android.documentsui", "com.google.android.documentsui"}:
+                return next(iter(files.values())), candidates
         if len(substrings) == 1:
             return substrings[0].entry, candidates
         return None, candidates

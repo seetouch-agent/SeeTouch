@@ -1,9 +1,7 @@
 """环境自检:检查 adb / 设备 / uiautomator2 / VLM API key 是否到位。
 
 用法:
-    python -m seetouch.scripts.doctor
-或者:
-    python seetouch/scripts/doctor.py
+    python scripts/doctor.py
 """
 
 from __future__ import annotations
@@ -85,11 +83,10 @@ def check_api_key() -> bool:
     if not key:
         _fail("未设置 VLM_API_KEY (或 DOUBAO_API_KEY)。请在 .env 或环境变量里配置")
         return False
-    _ok(f"API key 已设置 (前 6 位: {key[:6]}...)")
-    api_url = os.environ.get("DOUBAO_API_URL", "https://ark.cn-beijing.volces.com/api/v3")
-    model_id = os.environ.get("DOUBAO_MODEL_ID", "doubao-seed-1-6-vision-250815")
-    _ok(f"API URL:  {api_url}")
-    _ok(f"Model ID: {model_id}")
+    _ok("API key 已设置（不显示密钥内容）")
+    # Custom endpoints/model IDs may contain credentials too. Report presence only.
+    _ok("API URL: " + ("已配置" if os.environ.get("DOUBAO_API_URL") else "使用默认值"))
+    _ok("Model ID: " + ("已配置" if os.environ.get("DOUBAO_MODEL_ID") else "使用默认值"))
     return True
 
 

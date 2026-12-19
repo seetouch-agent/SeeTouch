@@ -1,0 +1,80 @@
+{
+  "derived_from": "original/result.json",
+  "instrument_payloads_equal_result_json": true,
+  "rows": [
+    {
+      "phase": "original",
+      "flags": 81,
+      "window": 1126,
+      "tree_visited": 85,
+      "rows": 53,
+      "field_counts": {
+        "9": 53
+      },
+      "roles": {},
+      "known_h3c_legacy_title_rows": 1,
+      "known_h3c_tagged_rows": 0,
+      "same_window_after": true,
+      "service_and_bridge_statistics_equal": true
+    },
+    {
+      "phase": "without_nonimportant",
+      "flags": 81,
+      "window": 1126,
+      "tree_visited": 85,
+      "rows": 53,
+      "field_counts": {
+        "9": 53
+      },
+      "roles": {},
+      "known_h3c_legacy_title_rows": 1,
+      "known_h3c_tagged_rows": 0,
+      "same_window_after": true,
+      "service_and_bridge_statistics_equal": true
+    },
+    {
+      "phase": "with_nonimportant",
+      "flags": 83,
+      "window": 1126,
+      "tree_visited": 158,
+      "rows": 53,
+      "field_counts": {
+        "9": 50,
+        "12": 3
+      },
+      "roles": {
+        "video": 3
+      },
+      "known_h3c_legacy_title_rows": 1,
+      "known_h3c_tagged_rows": 1,
+      "same_window_after": true,
+      "service_and_bridge_statistics_equal": true
+    },
+    {
+      "phase": "restored",
+      "flags": 81,
+      "window": 1126,
+      "tree_visited": 85,
+      "rows": 53,
+      "field_counts": {
+        "9": 53
+      },
+      "roles": {},
+      "known_h3c_legacy_title_rows": 1,
+      "known_h3c_tagged_rows": 0,
+      "same_window_after": true,
+      "service_and_bridge_statistics_equal": true
+    }
+  ],
+  "original_without_and_restored_payloads_exact_equal": true,
+  "observed_flag_delta": 2,
+  "actual_role_coverage": [
+    "video"
+  ],
+  "unmeasured_roles": [
+    "nested",
+    "live"
+  ],
+  "tab_separated_raw_rows_saved": false,
+  "tree_record_format": "bounded fixed-resource structural counts and edges, not a full raw AccessibilityNodeInfo dump"
+}

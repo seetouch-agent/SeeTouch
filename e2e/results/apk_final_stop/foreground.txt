@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{fef142d u0 com.google.android.settings.intelligence/.modules.search.SearchActivity t51}

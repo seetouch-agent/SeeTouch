@@ -1,0 +1,25 @@
+{
+  "captured_at_utc": "2026-12-09T11:37:31.752397+00:00",
+  "stages": [
+    {
+      "stage": "intermediate-source",
+      "summary": "1282 passed, 1 skipped, 1 warning in 272.06s",
+      "original_stdout_sha256": "9ac3317171c3ff365a5554e61297c346766ab769d422bc0e7fd58db7b53cb98d",
+      "current_final_test_tree_pass_claim": false,
+      "receipt": "source-tests-intermediate-source.json"
+    },
+    {
+      "stage": "before-final-test-extension",
+      "summary": "1293 passed, 1 skipped, 1 warning in 304.53s",
+      "original_stdout_sha256": "9b92f60783a4383d83a9e542c5eae496e5f30141d4835b34601ec1f66504aa74",
+      "current_final_test_tree_pass_claim": false,
+      "receipt": "source-tests-before-final-test-extension.json"
+    }
+  ],
+  "interpretation": "The first run overlapped production/source changes. The second full-source run collected tests before two final test extensions. Preserve both counts as stage results, not as a full current-test-tree pass. Current packaged regression separately covers those two added cases.",
+  "post_build_test_extension_receipt": "post-build-review-change.json",
+  "final_two_cases_passed_in_packaged_regression": [
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[no_focused_input-failed-False-\\u70b9\\u51fb\\u76ee\\u6807\\u8f93\\u5165\\u6846]",
+    "tests/unit/test_execution_result.py::test_notally_can_replan_the_same_text_into_the_empty_title"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "record_type": "successful-build JVM XML inspected without rerun",
+  "cases": [
+    {
+      "name": "attachedShoppingLinksPreservePublishedVideoButTheMainExternalActionDoesNot",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b57b8775e7611c9fe3f02d558cdeadfdf84944ff16c9ccb817649ce2b0c0464a"
+    },
+    {
+      "name": "requireIndependentTitleAndPositiveListStartEvidence",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b57b8775e7611c9fe3f02d558cdeadfdf84944ff16c9ccb817649ce2b0c0464a"
+    },
+    {
+      "name": "defaultServicePrunesLayoutWrappersButRetainsActualOuterRowsAndMembership",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b57b8775e7611c9fe3f02d558cdeadfdf84944ff16c9ccb817649ce2b0c0464a"
+    },
+    {
+      "name": "spokenMainTitlePreservesFullPunctuationAndExcludesOtherDetailTitles",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b57b8775e7611c9fe3f02d558cdeadfdf84944ff16c9ccb817649ce2b0c0464a"
+    },
+    {
+      "name": "sameResourceIdInAccountLiveAndMainCardGetsThreeDistinctRoles",
+      "class": "com.seetouch.app.device.BiliResultCardsTest",
+      "passed": true,
+      "original_xml_sha256": "b57b8775e7611c9fe3f02d558cdeadfdf84944ff16c9ccb817649ce2b0c0464a"
+    },
+    {
+      "name": "lateLaunchRecheckKeepsPasswordUnknownAnrAndControlBoundaries",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "b8440e49cfcdc9bba4169b99b18b41b995153f1dc8e61f654c5e06cc224c1aa2"
+    },
+    {
+      "name": "coldTargetCanFinishARealTreeAfterTheOriginalSixSecondBudget",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "b8440e49cfcdc9bba4169b99b18b41b995153f1dc8e61f654c5e06cc224c1aa2"
+    },
+    {
+      "name": "samePackageCannotCycleThroughWindowsOrCrossIntoAnotherOwner",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "b8440e49cfcdc9bba4169b99b18b41b995153f1dc8e61f654c5e06cc224c1aa2"
+    },
+    {
+      "name": "ordinaryHomeTapWaitsForACompleteNewWindowWithoutKnowingTheIcon",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "b8440e49cfcdc9bba4169b99b18b41b995153f1dc8e61f654c5e06cc224c1aa2"
+    },
+    {
+      "name": "slowOpenAndHomeTapReadTheNewTargetBeforeRequestingTakeover",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "b8440e49cfcdc9bba4169b99b18b41b995153f1dc8e61f654c5e06cc224c1aa2"
+    },
+    {
+      "name": "ordinaryHomeTapPreservesSensitivePersistentAndChangedDestinations",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "b8440e49cfcdc9bba4169b99b18b41b995153f1dc8e61f654c5e06cc224c1aa2"
+    },
+    {
+      "name": "aLateBackgroundUnknownCannotOverrideANewerCompleteReadOfTheSameLaunchWindow",
+      "class": "com.seetouch.app.device.ScreenSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "b8440e49cfcdc9bba4169b99b18b41b995153f1dc8e61f654c5e06cc224c1aa2"
+    },
+    {
+      "name": "approvalHandoffWaitsForAnExternalActiveWindow",
+      "class": "com.seetouch.app.task.MemberCSafetyTest",
+      "passed": true,
+      "original_xml_sha256": "01bb06feef3b29b6ff5781737af5f04dbba87fd30313d0a03a3b05dadb87f82d"
+    },
+    {
+      "name": "actionsFromDismissedApprovalCannotAllowOrStopAnotherDecision",
+      "class": "com.seetouch.app.task.NotificationContentTest",
+      "passed": true,
+      "original_xml_sha256": "8a2f52d80538460628f4606dfbd550d413362e8f4dc9d08d8c8fba48c7e5170f"
+    }
+  ]
+}

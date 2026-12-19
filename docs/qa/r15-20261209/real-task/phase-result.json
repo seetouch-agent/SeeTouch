@@ -1,0 +1,64 @@
+{
+  "task_id": "task_1796817906_71d760",
+  "apk_sha256": "776d2977417cd3bffd4caa13e34247ae3084e4d46950e2ba9f4bba48ca127ada",
+  "api": 34,
+  "status": "completed_after_manual_recovery_title_save_verified",
+  "whole_apk_accepted": false,
+  "full_task_unassisted": false,
+  "initial_launch": {
+    "step": 1,
+    "action": "OPEN",
+    "home_window_same": true,
+    "component_same": true,
+    "dispatch_accepted": true,
+    "execution_success": true,
+    "subsequent_takeover": "unknown",
+    "first_takeover_image_stably_retained": false
+  },
+  "manual_recovery": {
+    "time_utc": "2026-12-09T12:07:37Z",
+    "action": "inspected_bili_and_resume",
+    "takeover_count": 1
+  },
+  "notally_first_model_input": {
+    "open_step": 6,
+    "first_frame_step": 7,
+    "frame_sha256": "a449c89a8b69ad87cc37a204597fff0360d556d7a08620488b1798e2dd797a7c",
+    "old_confirmation_heads_up_visible": false,
+    "model_selected": "new note",
+    "scope": "this one observed transition"
+  },
+  "saved_title": {
+    "text": "一口气了解英伟达，芯片新王凭什么是他？",
+    "characters": 19,
+    "source_index": 76,
+    "source_trace_step": 6,
+    "sha256": "874ea7c22987427d582726c182b40c819dd61eb13b51349ce5c44ea74cbff21c",
+    "cold_launch": true,
+    "exact_equal": true,
+    "field": "title",
+    "body_empty": true
+  },
+  "note_counts": {
+    "before": 4,
+    "after": 5,
+    "added": 1
+  },
+  "after_acceptance_cleanup": {
+    "action": "存档",
+    "before": 5,
+    "after": 4,
+    "timestamp": 1796818435.925086,
+    "artifact": "archive-receipt.json"
+  },
+  "task_steps": 11,
+  "model_http_200": 11,
+  "summary": "COMPLETED",
+  "checkpoint": "COMPLETED",
+  "history": "saved",
+  "rebuilt_native_test": {
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "execution_pass_claimed_by_this_stage": false,
+    "evidence": "context/regression-status-at-freeze.json"
+  }
+}

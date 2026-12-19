@@ -1,0 +1,90 @@
+{
+  "captured_at_utc": "2026-12-09T12:54:15.117300+00:00",
+  "record_type": "unchanged first-failure logs, JSON and exact source snapshots; no device call or rerun",
+  "sources": [
+    {
+      "path": "1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "source": "work/seetouch-gitlab-record-20261209/observed/r16-notification-first-failure/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "bytes": 2605,
+      "sha256": "5add02a0d300b6fb2131509b7e2eb15ae8511b171be383a4f170fa957afbe77a",
+      "source_modified_at_utc": "2026-12-09T12:51:55.554764+00:00"
+    },
+    {
+      "path": "binding.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/r16-notification-first-failure/binding.json",
+      "bytes": 1058,
+      "sha256": "9dbeb636639fce109ce6684189ad3c639fd7f54951b18d0efcf09030f450ca17",
+      "source_modified_at_utc": "2026-12-09T12:51:55.554764+00:00"
+    },
+    {
+      "path": "emulator.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/r16-notification-first-failure/emulator.json",
+      "bytes": 469,
+      "sha256": "341f418a77612f5b24f6db352bbb2153298d08a68c32c98f6d2bbc9a503de2b0",
+      "source_modified_at_utc": "2026-12-09T12:51:55.554764+00:00"
+    },
+    {
+      "path": "restoration.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/r16-notification-first-failure/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a",
+      "source_modified_at_utc": "2026-12-09T12:51:55.554764+00:00"
+    },
+    {
+      "path": "independent-freeze/capture-manifest.json",
+      "source": "work/seetouch-gitlab-record-20261209/observed/r16-notification-first-failure/capture-manifest.json",
+      "bytes": 1721,
+      "sha256": "fadd98a9fa42a1469da79b176426eddf246d3320176178e6357f956ddbcbfa5e",
+      "source_modified_at_utc": "2026-12-09T12:51:55.557932+00:00"
+    },
+    {
+      "path": "build/verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r16/verification.json",
+      "bytes": 892,
+      "sha256": "2c87ac1ac52c971904ad283f1711996eb278f74e44c3940ec0b99f863f374c32",
+      "source_modified_at_utc": "2026-12-09T12:17:08.168404+00:00"
+    },
+    {
+      "path": "build/build-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r16/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "f6083939d2528167043cf274d1f31301bc770127f4cf9131b40f50ae3090e701",
+      "source_modified_at_utc": "2026-12-09T12:12:21.449918+00:00"
+    },
+    {
+      "path": "source/NativePendingConfirmationInstrumentedTest.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r16/android/app/src/androidTest/java/com/seetouch/app/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 19250,
+      "sha256": "5db899384c3c65444ec71b7ef0ba577d3232118d9dac423acab74fcc8af02cff",
+      "source_modified_at_utc": "2026-12-09T11:58:25.690379+00:00"
+    },
+    {
+      "path": "source/PendingConfirmationFixtureActivity.java",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r16/android/app/src/androidTest/java/com/seetouch/fixture/PendingConfirmationFixtureActivity.java",
+      "bytes": 1256,
+      "sha256": "acce6e5d196671f9c0a8e51330e35088bf6070e7ad9004ae764d6b4a9a2d324a",
+      "source_modified_at_utc": "2026-12-08T15:06:30.989684+00:00"
+    },
+    {
+      "path": "source/TaskController.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r16/android/app/src/main/java/com/seetouch/app/task/TaskController.kt",
+      "bytes": 21385,
+      "sha256": "d7e0d1cc91de0e24997eb47a891e4eb4820f07fe5be1adbc159f0f5c1ee12b8b",
+      "source_modified_at_utc": "2026-12-09T11:55:57.272402+00:00"
+    },
+    {
+      "path": "harness/regress.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34/regress.py",
+      "bytes": 11891,
+      "sha256": "12018a9b6511260aa3802980047fa6c2a83f69ab9305e803c33df56b0c67902e",
+      "source_modified_at_utc": "2026-12-09T12:09:10.774211+00:00"
+    },
+    {
+      "path": "harness/goal_file.py",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r16-api34/goal_file.py",
+      "bytes": 3355,
+      "sha256": "639ebc4c541194120cd37a6a3f5e6c67aa5d55dcf6c94ce5ce06b7419b16d5b1",
+      "source_modified_at_utc": "2026-12-09T12:08:06.129910+00:00"
+    }
+  ]
+}

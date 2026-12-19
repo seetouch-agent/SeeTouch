@@ -1,0 +1,126 @@
+{
+  "record_type": "frozen local bytes compared with previously recorded GitLab readback hashes; no new network request",
+  "published_code_commit": "7293a7505a8990e8ea97719585a0ec62bd1a1334",
+  "files": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NotallyBodyInputTest.kt",
+      "build_source_sha256": "3cb95342c7240c16222225e81adb46a5b2f9f902e10cf0430d7a4ea4ff115482",
+      "recorded_gitlab_readback_sha256": "3cb95342c7240c16222225e81adb46a5b2f9f902e10cf0430d7a4ea4ff115482",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt",
+      "build_source_sha256": "4a91df875257151065c2b2bd595fcf12f272691db9ad242ceb2753c99e9d5de1",
+      "recorded_gitlab_readback_sha256": "4a91df875257151065c2b2bd595fcf12f272691db9ad242ceb2753c99e9d5de1",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt",
+      "build_source_sha256": "24575e9b1de7c9c813464429445d7d141912a37e8f9cfc9722ffded74ad4c2bc",
+      "recorded_gitlab_readback_sha256": "24575e9b1de7c9c813464429445d7d141912a37e8f9cfc9722ffded74ad4c2bc",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "build_source_sha256": "741ebae16884e1e191ffc5568c2ae7e4e969a6ecf3f15c0150796f2b131a9bcc",
+      "recorded_gitlab_readback_sha256": "741ebae16884e1e191ffc5568c2ae7e4e969a6ecf3f15c0150796f2b131a9bcc",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/task/TaskResult.kt",
+      "build_source_sha256": "2ec2a4dbfc65d8744a561bc269d438864e123c3ac6e17de97cadc219f539cfbb",
+      "recorded_gitlab_readback_sha256": "2ec2a4dbfc65d8744a561bc269d438864e123c3ac6e17de97cadc219f539cfbb",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/task/TaskResultTest.kt",
+      "build_source_sha256": "a6d60c9e310e925e8693224d17d74e957df79ff158c5207c2ea1f17784046c74",
+      "recorded_gitlab_readback_sha256": "a6d60c9e310e925e8693224d17d74e957df79ff158c5207c2ea1f17784046c74",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "release/version.properties",
+      "build_source_sha256": "478d177629d808a00eb57cbf7cb605031b5b800c54c5a9d834f23b38ba8c465d",
+      "recorded_gitlab_readback_sha256": "478d177629d808a00eb57cbf7cb605031b5b800c54c5a9d834f23b38ba8c465d",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "seetouch/core/exceptions.py",
+      "build_source_sha256": "018ca755f0e489d9b891d62054ef992dccf2040dd4037e3e127c5011dd36e9b7",
+      "recorded_gitlab_readback_sha256": "018ca755f0e489d9b891d62054ef992dccf2040dd4037e3e127c5011dd36e9b7",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "seetouch/core/outcome.py",
+      "build_source_sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a",
+      "recorded_gitlab_readback_sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "build_source_sha256": "fc120c3ba33bbbe656e914af831c0f6837a225c4d4dc7a0e8679ae0f14d4191b",
+      "recorded_gitlab_readback_sha256": "1ae6296bbef9885e95691c19a6669b6b10cbd99622a7d851267a7d3932b41d89",
+      "bytes_equal": false,
+      "only_crlf_to_lf_needed": true
+    },
+    {
+      "path": "seetouch/device/android/app_launcher.py",
+      "build_source_sha256": "31d82deff8fe433634be35f7de7b5671a5221b2612d142fc7fd4fd3714babecd",
+      "recorded_gitlab_readback_sha256": "31d82deff8fe433634be35f7de7b5671a5221b2612d142fc7fd4fd3714babecd",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "seetouch/device/android/controller.py",
+      "build_source_sha256": "7c025ce14c060425ad6c854a4d879266193177f32761a560d661b00c85da73fa",
+      "recorded_gitlab_readback_sha256": "7c025ce14c060425ad6c854a4d879266193177f32761a560d661b00c85da73fa",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "build_source_sha256": "77e319555a5fc1ad642e2cc19ff0b896f1e1f4def2ed94efd4771c35ee841e47",
+      "recorded_gitlab_readback_sha256": "77e319555a5fc1ad642e2cc19ff0b896f1e1f4def2ed94efd4771c35ee841e47",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "seetouch/safety/action_context.py",
+      "build_source_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+      "recorded_gitlab_readback_sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "tests/unit/test_cross_app_bulk_safety.py",
+      "build_source_sha256": "56a7d7dbdf2c02b35ed5437da6920d40f120e5720b784511fc57974249790be9",
+      "recorded_gitlab_readback_sha256": "56a7d7dbdf2c02b35ed5437da6920d40f120e5720b784511fc57974249790be9",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "tests/unit/test_note_editor_bulk.py",
+      "build_source_sha256": "0af988e69ce1a4e31f8cdcf02f54a27ea6a0f838e54169277cce4a563494e543",
+      "recorded_gitlab_readback_sha256": "0af988e69ce1a4e31f8cdcf02f54a27ea6a0f838e54169277cce4a563494e543",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    },
+    {
+      "path": "tests/unit/test_open_not_installed.py",
+      "build_source_sha256": "f7e4162acee491dd2935cc63b991d2cfe8dfc18afae94d91f959da2779db31df",
+      "recorded_gitlab_readback_sha256": "f7e4162acee491dd2935cc63b991d2cfe8dfc18afae94d91f959da2779db31df",
+      "bytes_equal": true,
+      "only_crlf_to_lf_needed": false
+    }
+  ],
+  "source_archive_retains_original_bytes": true
+}

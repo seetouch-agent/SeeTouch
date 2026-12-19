@@ -1,0 +1,55 @@
+{
+  "capture_started_utc": "2026-12-09T12:09:32.151897+00:00",
+  "source_directory": "work/seetouch-deepseek-direct/bili-notes-r15-api34",
+  "task_id": "task_1796817906_71d760",
+  "event": "post-notally-open-observer",
+  "scope": "Existing disk files only; no device calls. screen.png is an observer capture, not proof of model input. Initial cold OPEN takeover image was already overwritten before this freeze.",
+  "files": [
+    {
+      "name": "screen.png",
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r15-api34/screen.png",
+      "bytes": 67823,
+      "sha256": "ad9613f9692c8dc99b4160b980b2cb4675092e8dee911d33113e24d5d3f5dd4c",
+      "source_mtime_utc": "2026-12-09T12:08:17.953812+00:00",
+      "source_mtime_ns": 1796818097953811600,
+      "copied_utc": "2026-12-09T12:09:32.160429+00:00"
+    },
+    {
+      "name": "task.json",
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r15-api34/task.json",
+      "bytes": 407,
+      "sha256": "50419933c48e1ac37c405650c3c77721bdd7cfbc0a715622665866ab4c2e17b4",
+      "source_mtime_utc": "2026-12-09T12:05:09.383531+00:00",
+      "source_mtime_ns": 1796817909383530700,
+      "copied_utc": "2026-12-09T12:09:32.161121+00:00"
+    },
+    {
+      "name": "receipt.json",
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r15-api34/receipt.json",
+      "bytes": 14563,
+      "sha256": "648334660ccb6cd97ab4e7340056ae13ed591c1a78009db6bd9be04e22c057b1",
+      "source_mtime_utc": "2026-12-09T12:09:12.260449+00:00",
+      "source_mtime_ns": 1796818152260449400,
+      "copied_utc": "2026-12-09T12:09:32.161772+00:00"
+    },
+    {
+      "name": "operator.jsonl",
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r15-api34/operator.jsonl",
+      "bytes": 94,
+      "sha256": "491b852c08185fbb6f3ece6b7d4203e8dc344d2488772804acad0fe5b503176c",
+      "source_mtime_utc": "2026-12-09T12:07:38.928349+00:00",
+      "source_mtime_ns": 1796818058928349300,
+      "copied_utc": "2026-12-09T12:09:32.162443+00:00"
+    },
+    {
+      "name": "open-operator.jsonl",
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r15-api34/open-operator.jsonl",
+      "bytes": 1683,
+      "sha256": "38dc2f08a997a3db16a09cbf5a5279e7ccf4adf5bddce98f4bdcea10ea80a9b6",
+      "source_mtime_utc": "2026-12-09T12:08:13.583469+00:00",
+      "source_mtime_ns": 1796818093583468700,
+      "copied_utc": "2026-12-09T12:09:32.163177+00:00"
+    }
+  ],
+  "capture_finished_utc": "2026-12-09T12:09:32.163179+00:00"
+}

@@ -1,0 +1,392 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T10:38:03.793639+00:00",
+  "record_type": "cached_receipt_stage_snapshot",
+  "environment": {
+    "android_api": 36,
+    "basis": "dedicated API36 test environment reported by the execution record"
+  },
+  "task_id": "task_1796812347_497243",
+  "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+  "instruction_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "9f0d097aabad5481a5a264a621e0933d285f9cc812069b171cd07d3370c3a33f",
+  "source_receipt_sha256_at_capture": "ee75d3d362e6f3d862e1d1eaf1f532987c559fc05bb6a28edc845f25c280c686",
+  "source_receipt_bytes": 10420,
+  "source_receipt_last_modified_utc": "2026-12-09T10:35:24.151056+00:00",
+  "source_operator_sha256_at_capture": "51e3fe7221a0b6e74550732a497c71f517190f362984933b9e1df0fcc229ebde",
+  "source_operator_last_modified_utc": "2026-12-09T10:36:43.080417+00:00",
+  "captured_checkpoint": {
+    "task_id": "task_1796812347_497243",
+    "status": "RUNNING",
+    "reason": "",
+    "current_step": 8,
+    "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。"
+  },
+  "captured_summary": {},
+  "captured_steps": [
+    {
+      "step": 1,
+      "app": "桌面",
+      "action_type": "SCROLL",
+      "execution_success": true,
+      "screen_summary": "当前在系统桌面首页，可见的图标只有电话、信息、Gmail、Chrome、相机，没有哔哩哔哩，也没有 Notally。",
+      "action_summary": "向上滑动打开应用抽屉，查找哔哩哔哩。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.67s polls=5"
+      ],
+      "execution": {
+        "action_type": "SCROLL",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 556,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.google.android.apps.nexuslauncher",
+        "foreground_after": "com.google.android.apps.nexuslauncher"
+      }
+    },
+    {
+      "step": 2,
+      "app": "桌面",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "应用抽屉已打开，哔哩哔哩图标可见，任务尚未开始。",
+      "action_summary": "点击哔哩哔哩图标启动应用。",
+      "notes": [
+        "settle: unsupported mode=ui elapsed=0.59s polls=4",
+        "点击 [315, 395] 后界面无变化,可能点错位置或控件未响应;下一步请重新观察界面控件,不要重复同一点击。"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "unchanged",
+        "latency_ms": 219,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.google.android.apps.nexuslauncher",
+        "foreground_after": "com.google.android.apps.nexuslauncher"
+      }
+    },
+    {
+      "step": 3,
+      "app": "哔哩哔哩",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "哔哩哔哩已启动并停留在首页推荐页，顶部搜索栏显示推荐词“英伟达股票暴跌”，任务尚未开始。",
+      "action_summary": "点击顶部搜索栏，进入搜索输入页面。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.24s polls=1"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 260,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      }
+    },
+    {
+      "step": 4,
+      "app": "哔哩哔哩",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "screen_summary": "哔哩哔哩搜索输入页已打开，搜索框已聚焦并显示历史推荐词“英伟达股票暴跌”，任务尚未开始。",
+      "action_summary": "在已聚焦的搜索框输入关键词“英伟达”。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.90s polls=6"
+      ],
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 174,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 5,
+      "app": "哔哩哔哩",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "哔哩哔哩搜索输入页，搜索框已输入“英伟达”，下方显示搜索建议，尚未执行搜索。",
+      "action_summary": "点击右上角“搜索”按钮执行搜索。",
+      "notes": [
+        "settle: stable mode=ui elapsed=0.77s polls=5"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 258,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      }
+    },
+    {
+      "step": 6,
+      "app": "哔哩哔哩",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "screen_summary": "哔哩哔哩搜索“英伟达”的结果页正在加载数据，尚未显示结果。",
+      "action_summary": "等待搜索结果加载完成。",
+      "notes": [],
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 2064,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 7,
+      "app": "哔哩哔哩",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "screen_summary": "哔哩哔哩搜索结果页已加载完成，综合标签下第一条独立视频为 UP 主“Jason投资笔记”发布的视频，其完整标题为“英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析”。待发原文：英伟达连续4天暴跌！...",
+      "action_summary": "标题已获取，接下来打开 Notally 新建笔记并保存该标题。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.03s polls=5",
+        "界面已连续 2 步未变化"
+      ],
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 818,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      }
+    },
+    {
+      "step": 8,
+      "app": "Notally",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "screen_summary": "当前已进入 Notally 主页，笔记列表为空，右下角有“记笔记”和“制作列表”两个按钮。",
+      "action_summary": "点击右下角的“记笔记”按钮，新建一条普通笔记。",
+      "notes": [
+        "settle: stable mode=ui elapsed=1.35s polls=7"
+      ],
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 256,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "com.omgodse.notally",
+        "foreground_after": "com.omgodse.notally"
+      }
+    }
+  ],
+  "captured_events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "SCROLL",
+      "parameters": {
+        "start_point": [
+          500,
+          900
+        ],
+        "end_point": [
+          500,
+          300
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 2,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          315,
+          395
+        ]
+      }
+    },
+    {
+      "type": "sensitive_screen",
+      "status": "unknown",
+      "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
+    },
+    {
+      "type": "takeover_start",
+      "step": 3,
+      "reason": "无法完整检查当前界面，已停止自动操作。请手动检查，进入普通页面后再继续。"
+    },
+    {
+      "type": "takeover_end",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "running",
+      "step": 3,
+      "reason": ""
+    },
+    {
+      "type": "app_switch",
+      "step": 3
+    },
+    {
+      "type": "model_decision",
+      "step": 3,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          458,
+          63
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 4,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 5,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          928,
+          67
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 6,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 2.0
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 7,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      }
+    },
+    {
+      "type": "confirmation",
+      "step": 7,
+      "category": "cross_app",
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "Notally"
+      },
+      "source_app": "tv.danmaku.bili",
+      "target_package": "com.omgodse.notally"
+    },
+    {
+      "type": "app_switch",
+      "step": 8
+    },
+    {
+      "type": "model_decision",
+      "step": 8,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          893,
+          907
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 9,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+      }
+    },
+    {
+      "type": "sensitive_screen",
+      "status": "unknown_recipient_count",
+      "reason": "无法从实际界面确定发送对象数量，请手动核对并完成发送"
+    }
+  ],
+  "operator_actions": [
+    {
+      "time": "2026-12-09T10:33:31Z",
+      "button": "continue_after_checked_guest",
+      "point": [
+        180,
+        322
+      ]
+    },
+    {
+      "time": "2026-12-09T10:35:08Z",
+      "button": "allow_notally",
+      "point": [
+        318,
+        504
+      ]
+    },
+    {
+      "time": "2026-12-09T10:36:41Z",
+      "button": "end_wrong_bulk_takeover",
+      "point": [
+        320,
+        322
+      ]
+    }
+  ],
+  "operator_log_semantics": "The action label and point are recorded before the input command. The operator log alone does not establish that approval or continuation was accepted by the app.",
+  "http_statuses": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "acceptance": {
+    "fully_automatic_pass": false,
+    "saved_note_verified": false,
+    "root_cause": "not established by this snapshot"
+  },
+  "actual_runtime_state_at_capture": "unverified",
+  "manual_takeover_continue_recorded": true,
+  "stop_action_recorded": true,
+  "terminal_result_observed_in_receipt": false
+}

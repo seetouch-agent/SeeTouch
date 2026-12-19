@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Test APK only; never shipped in the SeeTouch APK. -->
+        <activity android:name="com.seetouch.fixture.PasswordFixtureActivity"
+            android:exported="true" android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity android:name="com.seetouch.fixture.PendingConfirmationFixtureActivity"
+            android:exported="true" android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    </application>
+</manifest>

@@ -1,0 +1,11 @@
+{
+  "status": "build_only_awaiting_actual_execution",
+  "recorded_at_utc": "2026-12-09T13:32:33.370529+00:00",
+  "runtime_pass_claimed": false,
+  "observed_runtime_result_directories": [],
+  "checked_directories": [
+    "work/seetouch-combined-20261208/build-output/dispatch-r18",
+    "work/seetouch-deepseek-direct/bili-notes-r18-api34/notification-laid-out"
+  ],
+  "boundary": "No emulator.json, instrument run log, binding.json or restoration.json was present for these r18 supplemental builds at the capture time. This says not observed, not never executed."
+}

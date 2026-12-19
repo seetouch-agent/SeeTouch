@@ -1,0 +1,89 @@
+{"counterexample_reproduced": false, "completed": false, "candidate_source_unchanged": true, "runner_action_types": ["CLICK", "CLICK"], "first_list_title": "首项视频的列表标题", "other_detail_title": "另一视频的完整标题", "actually_written": "", "ranked_video_open": [], "ranked_video_detail": [], "source_title_mismatch": []}
+F
+================================== FAILURES ===================================
+________ test_recommendation_detail_is_accepted_as_ranked_first_title _________
+
+    def test_recommendation_detail_is_accepted_as_ranked_first_title():
+        before=check_frozen()
+        assert Path(sys.modules[Runner.__module__].__file__).resolve()==(SOURCE/'seetouch/core/runner.py').resolve()
+        assert Path(video_results.__file__).resolve()==(SOURCE/'seetouch/harness/video_results.py').resolve()
+        imported={name:{'path':str(Path(mod.__file__).resolve()),'sha256':digest(mod.__file__)}
+                  for name,mod in list(sys.modules.items()) if name.startswith('seetouch.') and
+                  getattr(mod,'__file__',None) and Path(mod.__file__).suffix=='.py' and
+                  Path(mod.__file__).resolve().is_relative_to(SOURCE.resolve())}
+        device=Device()
+        reasoner=fixture.ScriptedReasoner([
+            ActionOutput(action=Action('CLICK',{'point':[500,200]})),
+            ActionOutput(action=Action('CLICK',{'point':[260,300]})),
+            fixture.open_app('Notally'),
+            ActionOutput(action=Action('TYPE',{'text':OTHER})),
+            fixture.complete(),
+        ])
+        runner=Runner(device,reasoner,guard=Guard(request_fn=lambda _: {'approved':True}),
+                      runs_dir=HERE/'runs',action_settle_seconds=0)
+        goal='搜索‘关键词’，把搜索结果里第一条独立视频的完整标题保存到笔记'
+        result=runner.run(Task(goal,task_id='offline-r19-identity-counterexample'))
+        trace=fixture.trace(HERE/'runs','offline-r19-identity-counterexample')
+        events=[e for row in trace for e in row['interactions']]
+        opens=[e for e in events if e['type']=='ranked_video_open']
+        details=[e for e in events if e['type']=='ranked_video_detail']
+        mismatches=[e for e in events if e['type']=='source_title_mismatch']
+        after=check_frozen()
+        for meta in imported.values():assert digest(meta['path'])==meta['sha256'],'Imported candidate changed during test'
+        report={'counterexample_reproduced':device.written==OTHER and bool(details),
+                'product_contract_satisfied':False,'completed':result.completed,
+                'source_hashes_before':before,'source_hashes_after':after,
+                'candidate_source_unchanged':before==after,
+                'runner_module':str(Path(sys.modules[Runner.__module__].__file__).resolve()),
+                'video_results_module':str(Path(video_results.__file__).resolve()),
+                'imported_candidate_modules':imported,
+                'runtime_flags':{'dont_write_bytecode':sys.flags.dont_write_bytecode,'pytest_cache_plugin_disabled':True,
+                                 'plugin_autoload_disabled':True,'external_network_subprocess_blocked':True},
+                'synthetic_case':True,'native_metadata_is_fixture_input':True,
+                'native_encoder_or_emulator_tested':False,'real_model_used':False,
+                'first_list_title':FIRST,'other_detail_title':OTHER,'actually_written':device.written,
+                'device_fixture_actions':device.actions,
+                'runner_action_types':[x['action_type'] for x in trace],
+                'ranked_video_open':opens,'ranked_video_detail':details,'source_title_mismatch':mismatches,
+                'prompts':reasoner.instructions,
+                'run_result':dataclasses.asdict(result)}
+        (HERE/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        print(json.dumps({k:report[k] for k in ['counterexample_reproduced','completed','candidate_source_unchanged',
+              'runner_action_types','first_list_title','other_detail_title','actually_written',
+              'ranked_video_open','ranked_video_detail','source_title_mismatch']},ensure_ascii=False))
+>       assert len(opens)==1 and opens[0]['list_title']==FIRST
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+test_identity_counterexample.py:147: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    seetouch.core.runner:runner.py:1415 unexpected error at step 1
+Traceback (most recent call last):
+  File "${CANDIDATE_ROOT}\seetouch\core\runner.py", line 1338, in _step_once_impl
+    status = self._execute(out.action)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "${CANDIDATE_ROOT}\seetouch\core\runner.py", line 2579, in _execute
+    self.device.click(int(x), int(y))
+  File "${EVIDENCE_ROOT}/initial-attempt\test_identity_counterexample.py", line 78, in click
+    assert inside(TITLE_BOUNDS,x,y),('not the first title',x,y)
+AssertionError: ('not the first title', 210, 185)
+assert False
+ +  where False = inside((20, 350, 400, 390), 210, 185)
+
+ERROR    seetouch.core.runner:runner.py:1415 unexpected error at step 2
+Traceback (most recent call last):
+  File "${CANDIDATE_ROOT}\seetouch\core\runner.py", line 1338, in _step_once_impl
+    status = self._execute(out.action)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "${CANDIDATE_ROOT}\seetouch\core\runner.py", line 2579, in _execute
+    self.device.click(int(x), int(y))
+  File "${EVIDENCE_ROOT}/initial-attempt\test_identity_counterexample.py", line 78, in click
+    assert inside(TITLE_BOUNDS,x,y),('not the first title',x,y)
+AssertionError: ('not the first title', 210, 185)
+assert False
+ +  where False = inside((20, 350, 400, 390), 210, 185)
+
+WARNING  seetouch.core.runner:runner.py:1518 too many consecutive failures, abort
+=========================== short test summary info ===========================
+FAILED test_identity_counterexample.py::test_recommendation_detail_is_accepted_as_ranked_first_title
+1 failed in 0.92s

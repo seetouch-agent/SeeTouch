@@ -1,0 +1,46 @@
+{
+  "status": "two_actual_runtime_failures_archived",
+  "archive_stage_complete": true,
+  "product_test_passed": false,
+  "runtime_pass_claimed": false,
+  "recorded_at_utc": "2026-12-09T13:14:49.987328+00:00",
+  "runs": [
+    {
+      "run": "notification-test-only",
+      "status": "failed",
+      "tests_run": 1,
+      "failures": 1,
+      "instrumentation_duration_seconds": 20.39,
+      "failure_source_line": 255,
+      "failure": "current confirmation not visible in the real shade",
+      "fixture": {
+        "qa_control_before_cleanup": "active=true worker=true status=RUNNING generation=1 pending=2 reason=none",
+        "qa_first_frame_changed_fraction": "0.0",
+        "qa_stage_before_cleanup": "second_requested"
+      },
+      "restored": true,
+      "original_results": "actual-failures/notification-test-only/emulator.json"
+    },
+    {
+      "run": "notification-shade-observation",
+      "status": "failed",
+      "tests_run": 1,
+      "failures": 1,
+      "instrumentation_duration_seconds": 18.914,
+      "failure_source_line": 255,
+      "failure": "current confirmation not visible in the real shade",
+      "fixture": {
+        "qa_control_before_cleanup": "active=true worker=true status=RUNNING generation=1 pending=2 reason=none",
+        "qa_first_frame_changed_fraction": "0.0",
+        "qa_stage_before_cleanup": "second_requested"
+      },
+      "restored": true,
+      "original_results": "actual-failures/notification-shade-observation/emulator.json"
+    }
+  ],
+  "original_r16_failure_cause": "unknown",
+  "current_shade_failure_cause": "unknown",
+  "bounds_hypothesis": "unconfirmed",
+  "initial_waiting_status_preserved": "initial-awaiting-execution/execution-status.json",
+  "scope": "two named b554 native notification fixture runs only"
+}

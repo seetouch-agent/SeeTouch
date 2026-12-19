@@ -1,0 +1,35 @@
+{
+  "captured_at_utc": "2026-12-09T12:51:55.556270+00:00",
+  "record_type": "first r16 notification failure frozen from stable instrument logs and JSON; no device calls",
+  "source_directory": "work/seetouch-combined-20261208/build-output/dispatch-r16/notification",
+  "files": [
+    {
+      "path": "1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r16/notification/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "bytes": 2605,
+      "sha256": "5add02a0d300b6fb2131509b7e2eb15ae8511b171be383a4f170fa957afbe77a",
+      "source_modified_at_utc": "2026-12-09T12:48:19.252802+00:00"
+    },
+    {
+      "path": "binding.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r16/notification/binding.json",
+      "bytes": 1058,
+      "sha256": "9dbeb636639fce109ce6684189ad3c639fd7f54951b18d0efcf09030f450ca17",
+      "source_modified_at_utc": "2026-12-09T12:48:20.152826+00:00"
+    },
+    {
+      "path": "emulator.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r16/notification/emulator.json",
+      "bytes": 469,
+      "sha256": "341f418a77612f5b24f6db352bbb2153298d08a68c32c98f6d2bbc9a503de2b0",
+      "source_modified_at_utc": "2026-12-09T12:48:19.253801+00:00"
+    },
+    {
+      "path": "restoration.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r16/notification/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a",
+      "source_modified_at_utc": "2026-12-09T12:48:20.278707+00:00"
+    }
+  ]
+}

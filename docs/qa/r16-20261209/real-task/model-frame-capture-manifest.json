@@ -1,0 +1,53 @@
+{
+  "capture_started_utc": "2026-12-09T12:32:32.933760+00:00",
+  "capture_finished_utc": "2026-12-09T12:32:32.941041+00:00",
+  "task_id": "task_1796818712_0c0fcd",
+  "scope": "Disk-copy only. Step6 source before approved OPEN; step7 is next model input showing unobstructed Notally. Initial CLICK route, not cold OPEN coverage.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34/step_006.png",
+      "name": "step_006.png",
+      "bytes": 554788,
+      "sha256": "7ecf05e5968923ed64885006a66a2f854187851d272943f211f05ef3bd963a0d",
+      "source_mtime_ns": 1796819419193412900,
+      "source_mtime_utc": "2026-12-09T12:30:19.193413+00:00",
+      "copied_utc": "2026-12-09T12:32:32.937581+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34/step_007.png",
+      "name": "step_007.png",
+      "bytes": 90859,
+      "sha256": "d8a8f519e5c8e203a26288f25239a4e6a6b26e4cae064bdf43758551bb1a4bc7",
+      "source_mtime_ns": 1796819418415523300,
+      "source_mtime_utc": "2026-12-09T12:30:18.415523+00:00",
+      "copied_utc": "2026-12-09T12:32:32.938495+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34/task.json",
+      "name": "task.json",
+      "bytes": 407,
+      "sha256": "a8e796e7e81e0bf110863e33c8a7a9f9eae3bfc18f587975db53139cee7e46f8",
+      "source_mtime_ns": 1796818715320335900,
+      "source_mtime_utc": "2026-12-09T12:18:35.320336+00:00",
+      "copied_utc": "2026-12-09T12:32:32.939157+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34/receipt.json",
+      "name": "receipt.json",
+      "bytes": 15133,
+      "sha256": "3f85dad94cfd9dca2576d8dba9f8da9a870597f8a3cf7325eca377970b616ade",
+      "source_mtime_ns": 1796819417810580000,
+      "source_mtime_utc": "2026-12-09T12:30:17.810580+00:00",
+      "copied_utc": "2026-12-09T12:32:32.939854+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r16-api34/open-operator.jsonl",
+      "name": "open-operator.jsonl",
+      "bytes": 1137,
+      "sha256": "8b2dbd0465969b484923ee61078c771e3ec31a91e06adcff13a1aff100d1f135",
+      "source_mtime_ns": 1796818801174981600,
+      "source_mtime_utc": "2026-12-09T12:20:01.174982+00:00",
+      "copied_utc": "2026-12-09T12:32:32.940814+00:00"
+    }
+  ]
+}

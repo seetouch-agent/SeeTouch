@@ -1,0 +1,44 @@
+[
+  {
+    "stage": "before_install",
+    "timestamp": 1796821855.764052,
+    "bound": false,
+    "crashed": false,
+    "configured": false
+  },
+  {
+    "stage": "after_install",
+    "timestamp": 1796821856.0084875,
+    "bound": false,
+    "crashed": false,
+    "configured": false
+  },
+  {
+    "stage": "preflight_bind",
+    "timestamp": 1796821857.2152402,
+    "bound": false,
+    "crashed": false,
+    "configured": true
+  },
+  {
+    "stage": "preflight_bind",
+    "timestamp": 1796821857.8256013,
+    "bound": true,
+    "crashed": false,
+    "configured": true
+  },
+  {
+    "stage": "fixture_owns_next_bind",
+    "timestamp": 1796821858.9504993,
+    "bound": false,
+    "crashed": false,
+    "configured": false
+  },
+  {
+    "stage": "restored_after_suite",
+    "timestamp": 1796821881.183131,
+    "bound": false,
+    "crashed": false,
+    "configured": false
+  }
+]

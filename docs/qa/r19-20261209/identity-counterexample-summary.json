@@ -1,0 +1,105 @@
+{
+  "record_type": "Read-only summary of a separately executed actual offline counterexample; no rerun",
+  "source_result_path": "identity-counterexample/attempt-02/result.json",
+  "original_result_sha256": "244c24ac29efd062f57eb08341920fb2ef897b94f10446fdf87011c67a916427",
+  "original_stdout_sha256": "24393b5080731a918fd36cafba0b0296e8a5fcb1661a528eda04cb5c89a1369b",
+  "source_hashes_before": {
+    "seetouch/core/runner.py": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+    "seetouch/harness/video_results.py": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+    "seetouch/harness/nodes.py": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+    "tests/unit/test_app_context_runner.py": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902"
+  },
+  "source_hashes_after": {
+    "seetouch/core/runner.py": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+    "seetouch/harness/video_results.py": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+    "seetouch/harness/nodes.py": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+    "tests/unit/test_app_context_runner.py": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902"
+  },
+  "candidate_source_unchanged": true,
+  "counterexample_reproduced": true,
+  "product_contract_satisfied": false,
+  "runner_completed_despite_contract_failure": true,
+  "runner_actions": [
+    "CLICK",
+    "CLICK",
+    "OPEN",
+    "TYPE",
+    "COMPLETE"
+  ],
+  "fixture_actions": [
+    {
+      "action": "CLICK",
+      "from": "list",
+      "to": "headerless_first_detail",
+      "point_normalized": [
+        210,
+        185
+      ],
+      "point_pixels": [
+        210,
+        370
+      ]
+    },
+    {
+      "action": "CLICK",
+      "from": "headerless_first_detail",
+      "to": "other_detail",
+      "point_normalized": [
+        260,
+        300
+      ],
+      "point_pixels": [
+        260,
+        600
+      ]
+    },
+    {
+      "action": "OPEN",
+      "from_app": "tv.danmaku.bili",
+      "to_app": "com.omgodse.notally",
+      "retained_phase": "other_detail"
+    },
+    {
+      "action": "TYPE",
+      "text": "另一视频的完整标题",
+      "retained_phase": "other_detail"
+    }
+  ],
+  "first_list_title": "首项视频的列表标题",
+  "written_other_title": "另一视频的完整标题",
+  "ranked_video_open": [
+    {
+      "timestamp": 1796824805.4383948,
+      "event_id": "0a415db3426648b0924512605e5efa51",
+      "type": "ranked_video_open",
+      "step": 1,
+      "list_title": "首项视频的列表标题",
+      "point": [
+        210,
+        185
+      ]
+    }
+  ],
+  "ranked_video_detail": [
+    {
+      "timestamp": 1796824806.1524954,
+      "event_id": "d84dfa14fd02412b84e1556dcf185b2a",
+      "type": "ranked_video_detail",
+      "step": 3,
+      "list_title": "首项视频的列表标题",
+      "title": "另一视频的完整标题"
+    }
+  ],
+  "source_title_mismatch": [],
+  "test_exit_code": 0,
+  "pytest_pass_means": "The test successfully asserted the bad behavior; it is a product contract failure, not a product acceptance pass.",
+  "started_at_utc": "2026-12-09T14:00:04.172524+00:00",
+  "finished_at_utc": "2026-12-09T14:00:07.754067+00:00",
+  "no_device_network_or_real_model": true,
+  "native_metadata_is_fixture_input": true,
+  "candidate_delivery_status": "not_deliverable_known_identity_failure",
+  "scope": "Actual shared Runner/VideoResults executed with existing synthetic device/reasoner fixtures. It does not claim an Android emulator or Native encoder reproduction. The independent stage preserves the initial coordinate-fixture error as well as the corrected reproduction.",
+  "issue": 113,
+  "issue_url": "https://git.tongji.edu.cn/tj-cs10102302-sw/g06/seetouch/-/issues/113",
+  "issue_reference": 113
+}

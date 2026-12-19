@@ -1,0 +1,67 @@
+{
+  "api": "34",
+  "apk_sha256": "2630e82b8db18e64a3f86e7bf33d88f3314367716f9eea8c8c430b9bf49b77e7",
+  "tests": [
+    {
+      "method": "missingFieldReplansWithoutPause",
+      "passed": true,
+      "task_id": "task_1796809331_1abf7d",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 0,
+      "first_execution": {
+        "action_type": "TYPE",
+        "error_code": "no_focused_input",
+        "dispatched": false
+      }
+    },
+    {
+      "method": "lostAcknowledgementDoesNotRepeatClickOrPause",
+      "passed": true,
+      "task_id": "task_1796809336_66f3ed",
+      "pauses": 1,
+      "blocked_repeats": 1,
+      "confirms": 0
+    },
+    {
+      "method": "visibleApprovalDispatchesOpenExactlyOnce",
+      "passed": true,
+      "task_id": "task_1796809341_fea8b4",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "rewordedOpenAfterActualTakeoverUsesTheSingleApproval",
+      "passed": true,
+      "task_id": "task_1796809347_c5e17b",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    },
+    {
+      "method": "notificationShadeStillProtected",
+      "passed": true
+    },
+    {
+      "method": "ordinarySearchRemainsUsableAndMeasuresInspectionLatency",
+      "passed": true
+    },
+    {
+      "method": "genuineTextPasswordMetadataIsMasked",
+      "passed": true
+    },
+    {
+      "method": "visibleSearchHintIsNotInputAndTypeReplacesValue",
+      "passed": true
+    },
+    {
+      "method": "localizedSettingsUsesOneApproval",
+      "passed": true,
+      "task_id": "task_1796809360_c9ffad",
+      "pauses": 0,
+      "blocked_repeats": 0,
+      "confirms": 1
+    }
+  ]
+}

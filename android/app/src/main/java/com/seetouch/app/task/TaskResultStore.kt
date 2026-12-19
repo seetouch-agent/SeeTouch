@@ -10,7 +10,7 @@ import java.nio.file.StandardCopyOption
 class TaskResultStore(private val directory: File) {
     constructor(context: Context) : this(File(context.filesDir, "results"))
     init { directory.mkdirs() }
-    @Synchronized fun save(result: TaskResult) {
+    @Synchronized fun save(result: TaskResult) = withStoreLock {
         write(file(result.taskId), result.toJson())
         write(File(directory, "latest.json"), JSONObject().put("task_id", result.taskId))
     }
@@ -21,7 +21,7 @@ class TaskResultStore(private val directory: File) {
     @Synchronized fun feedback(id: String): JSONObject? = runCatching {
         JSONObject(file("${id}_feedback").readText())
     }.getOrNull()
-    @Synchronized fun saveFeedback(id: String, positive: Boolean, comment: String) {
+    @Synchronized fun saveFeedback(id: String, positive: Boolean, comment: String) = withStoreLock {
         require(load(id) != null)
         write(file("${id}_feedback"), JSONObject().put("task_id", id).put("positive", positive)
             .put("comment", comment.take(4000)).put("updated_at", System.currentTimeMillis()))
@@ -32,9 +32,13 @@ class TaskResultStore(private val directory: File) {
     }
     private fun write(target: File, json: JSONObject) = synchronized(WRITE_LOCK) {
         val pending = File(directory, target.name + ".tmp")
-        pending.writeText(json.toString(), Charsets.UTF_8)
+        pending.writeText(CredentialPrivacy().redactArtifactJson(json.toString()), Charsets.UTF_8)
         Files.move(pending.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING,
             StandardCopyOption.ATOMIC_MOVE)
     }
-    companion object { private val WRITE_LOCK = Any() }
+    companion object {
+        private val WRITE_LOCK = Any()
+        /** Serialize legacy JSON writes with history deletion/import in this process. */
+        fun <T> withStoreLock(operation: () -> T): T = synchronized(WRITE_LOCK, operation)
+    }
 }

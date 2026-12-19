@@ -1,0 +1,106 @@
+{
+  "apk_sha256": "0dc646863afe1f16e8488c6596520088d9ffe389331912c27231582c4228b4be",
+  "source_provenance_and_inner_bytecode": {
+    "seetouch.device.android_native.controller": {
+      "source_sha256": "e565a36e7c84ab4d2fbcfa01c7c98dc634d10c6d9786d6987f5c16fddd7bb19e",
+      "payload_member": "seetouch/device/android_native/controller.pyc",
+      "payload_sha256": "9fcb768220131181bf58a285c56f375080a15d47237efc8c1e272e681dd69813",
+      "compiled_code_equals_source": true
+    },
+    "seetouch.core.runner": {
+      "source_sha256": "5e70b854dd611f8350ad7ddee1576723ecd56f6efaa88c31566c422f67d016c6",
+      "payload_member": "seetouch/core/runner.pyc",
+      "payload_sha256": "249a010167870b3b7a0c407c83759fdc2008f0916c1b8225378e5da68acb5a36",
+      "compiled_code_equals_source": true
+    },
+    "seetouch.safety.action_context": {
+      "source_sha256": "e5733ed458b3a5a4df6f6cbffac23284cc77258c8214b83c4a0fe83ea7f934bf",
+      "payload_member": "seetouch/safety/action_context.pyc",
+      "payload_sha256": "49f1d7350e678ef538124d96a1d6206a7671808100d6260f2980aa52c8cdf426",
+      "compiled_code_equals_source": true
+    },
+    "seetouch.safety.screen": {
+      "source_sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f",
+      "payload_member": "seetouch/safety/screen.pyc",
+      "payload_sha256": "36754a17047aaad2c8cd210fb55bad750daa571ee9129dbe47e5421af6698354",
+      "compiled_code_equals_source": true
+    },
+    "seetouch.reasoning.prompts": {
+      "source_sha256": "5dde61d08ef65ce33a745ea4e0581cd8fe8f98a92c777623ee33b99e052e7ba4",
+      "payload_member": "seetouch/reasoning/prompts.pyc",
+      "payload_sha256": "02b37cf1fbfff18717043457185655540f4acd25d20e2c797c06a44ac387454a",
+      "compiled_code_equals_source": true
+    },
+    "seetouch.harness.context": {
+      "source_sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4",
+      "payload_member": "seetouch/harness/context.pyc",
+      "payload_sha256": "1ee933e16b85789677dedde34abc9d6d88e861f667ce66ee03958f56f400d232",
+      "compiled_code_equals_source": true
+    },
+    "seetouchapp.task_entry": {
+      "source_sha256": "678c179927d6082e80094382624eacd5117a1329450305b9299c945ff9a26168",
+      "payload_member": "seetouchapp/task_entry.pyc",
+      "payload_sha256": "44f84d3d428463cb54539ec9b65c9aca7e303a5bb1e3a8829fe08f93098e96ec",
+      "compiled_code_equals_source": true
+    }
+  },
+  "native_provenance": {
+    "android/app/src/main/AndroidManifest.xml": "c6cd2db25babe91c726154061ec228e9392984fbceba27e6461c6623a311e46b",
+    "android/app/src/main/java/com/seetouch/app/bridge/DeviceBridge.kt": "9c22531fc2ca68db04087707ab463f22bc959239123dcadfbc4a2545648caf64",
+    "android/app/src/main/java/com/seetouch/app/device/ScreenSafety.kt": "223817865e228c8c557fc9caca684964961ef3c692c62300a22e6b6bb44edf50",
+    "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt": "967864ba4a63f760073cc4617bec3d68cb4abf78ba5ff7d8587ad6b679dcd509"
+  },
+  "native_factory_prompt_cases_passed": [
+    "打开哔哩哔哩，搜索‘英伟达’，然后把第一个视频的完整标题发给微信文件传输助手",
+    "打开哔哩哔哩，把第一个视频作为视频卡片分享给微信文件传输助手"
+  ],
+  "packaged_python_cases": {
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[widget]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[lost_window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[target]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[component]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[non_home]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[no_component]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[extra]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[click]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_target]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_window]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_sensitive]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_package_only_open_from_bound_home[final_unknown]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_home_window_change_while_observing_discards_prediction_before_asking": "passed",
+    "tests/unit/test_note_editor_bulk.py::test_setting_note_text_does_not_send_to_a_selection": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[clear-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[sensitive-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[unknown-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[error-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-inspection]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_native_takeover_rechecks_current_screen_before_next_step[missing-focused_read]": "passed",
+    "tests/unit/test_password_hard_protection.py::test_final_post_action_read_refusal_preserves_dispatch_and_requests_takeover": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[audience-True]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[recipient-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[send_button-False]": "passed",
+    "tests/unit/test_cross_app_bulk_safety.py::test_confirmed_open_on_live_page[viewer_clickable-False]": "passed",
+    "tests/unit/test_context_compression.py::test_transcribed_title_survives_summary_parsing_and_history_compaction": "passed"
+  },
+  "native_home_adapter_mocked_results": [
+    "unknown",
+    "sensitive",
+    "changed",
+    "started"
+  ],
+  "apk_dex_has_bridge_symbols": {
+    "homeWindowToken": true,
+    "homeLaunchComponent": true,
+    "startHomeApp": true
+  },
+  "native_drawer_jvm_cases_passed": [
+    "drawerTapCanObserveOnlyOneExactLaunchableComponent",
+    "drawerTapRescansColdDestinationWithoutReplayingGestureOrReleasingSensitiveWindows"
+  ],
+  "device_or_network_used": false
+}

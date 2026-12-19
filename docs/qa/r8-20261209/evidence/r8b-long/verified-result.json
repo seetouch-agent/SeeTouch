@@ -1,0 +1,25 @@
+{
+  "apk_sha256": "c5fadabc1ffd17b03eb595bcfc6792112c435e9d1c125c4ee3715efd61678de6",
+  "system_version": "14",
+  "model_id": "deepseek-flash",
+  "task": "task_1796804427_59d7a1",
+  "verified_input_length": 436,
+  "steps": 19,
+  "official_api_http_200": 20,
+  "cross_app_approvals": [
+    7,
+    12,
+    17
+  ],
+  "takeovers": 0,
+  "recovery_pauses": 0,
+  "history": "saved",
+  "checkpoint": "COMPLETED",
+  "visible_end_folder": "Downloads/FieldTripR8B",
+  "screenshot_steps": [
+    12,
+    15,
+    17,
+    19
+  ]
+}

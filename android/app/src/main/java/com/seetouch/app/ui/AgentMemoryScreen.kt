@@ -30,7 +30,10 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
         scope.launch {
             runCatching { AgentMemory.command(operation, payload) }
                 .onSuccess { snapshot = it; editor = null }
-                .onFailure { error = "记忆操作失败，请检查输入、敏感凭据或本地存储后重试" }
+                .onFailure {
+                    error = if (it is AgentMemory.SaveError) it.message
+                    else "记忆操作失败，请检查输入、敏感凭据或本地存储后重试"
+                }
             busy = false
         }
     }
@@ -56,7 +59,7 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
             Text("经验由任务结束时的模型响应提炼，不额外调用模型。每一步仍观察当前屏幕；差评会暂停相关经验的自动复用。")
             Text("关闭记忆后停止加载和积累，已有条目保留。地址、联系人等建议须确认后才保存。")
             Row {
-                OutlinedButton(enabled = !busy, onClick = { editor = JSONObject() }) { Text("新增") }
+                OutlinedButton(enabled = !busy, onClick = { error = null; editor = JSONObject() }) { Text("新增") }
                 TextButton(enabled = !busy, onClick = { perform("list") }) { Text("刷新") }
                 TextButton(enabled = !busy && (entries.isNotEmpty() || error != null), onClick = { deleteId = "all" }) { Text("清空") }
             }
@@ -81,7 +84,7 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
                         else -> "手动维护"
                     }, style = MaterialTheme.typography.bodySmall)
                     Row {
-                        TextButton(enabled = !busy, onClick = { editor = entry }) { Text("编辑") }
+                        TextButton(enabled = !busy, onClick = { error = null; editor = entry }) { Text("编辑") }
                         TextButton(enabled = !busy, onClick = { perform("enabled", JSONObject().put("id", entry.getString("id")).put("enabled", !enabled)) }) {
                             Text(if (enabled) "停用" else "重新启用")
                         }
@@ -91,11 +94,37 @@ fun AgentMemoryScreen(onBack: () -> Unit) {
             }
         }
     }
-    editor?.let { entry -> MemoryEditor(entry, busy, error, { editor = null }, { perform("save", it) }) }
+    editor?.let { entry -> MemoryEditor(entry, busy, error, { error = null; editor = null }, { perform("save", it) }) }
     deleteId?.let { id -> AlertDialog(onDismissRequest = { deleteId = null }, title = { Text(if (id == "all") "清空全部记忆？" else "删除这条记忆？") },
         text = { Text("删除后后续任务将不再加载这些条目。") }, confirmButton = {
             TextButton(onClick = { deleteId = null; perform(if (id == "all") "clear" else "remove", JSONObject().put("id", id)) }) { Text("删除") }
         }, dismissButton = { TextButton(onClick = { deleteId = null }) { Text("取消") } }) }
+}
+
+/** Use the same normalized fields for the counter, save button and bridge request. */
+internal class MemoryDraft(name: String, content: String, words: String, original: List<String>) {
+    private val title = name.trim()
+    private val body = content.trim()
+    // Keywords supplied by an earlier version or the model can contain commas.
+    // Editing only the name or content must leave those entries intact.
+    val keywords = if (words == original.joinToString("，")) original else
+        words.split(',', '，', '、', '\r', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+    val keywordError = when {
+        keywords.size > 12 -> "最多 12 个关联词，当前有 ${keywords.size} 个，请删减后再保存"
+        keywords.any { it.codePointCount(0, it.length) > 40 } -> "每个关联词最多 40 个字符"
+        else -> null
+    }
+    val nameTooLong = title.codePointCount(0, title.length) > 80
+    val contentTooLong = body.codePointCount(0, body.length) > 1800
+    val canSave = title.isNotEmpty() && body.isNotEmpty() && !nameTooLong && !contentTooLong && keywordError == null
+
+    fun payload(category: String, entry: JSONObject): JSONObject {
+        check(canSave)
+        return JSONObject().put("name", title).put("content", body).put("category", category)
+            .put("keywords", JSONArray(keywords)).apply {
+                if (entry.has("id")) put("id", entry.getString("id"))
+            }
+    }
 }
 
 @Composable
@@ -103,22 +132,27 @@ private fun MemoryEditor(entry: JSONObject, busy: Boolean, error: String?, onCan
     var name by remember(entry) { mutableStateOf(entry.optString("name")) }
     var content by remember(entry) { mutableStateOf(entry.optString("content")) }
     var category by remember(entry) { mutableStateOf(entry.optString("category", "preference")) }
-    var words by remember(entry) { mutableStateOf(entry.optJSONArray("keywords")?.let { a -> (0 until a.length()).joinToString("，") { a.getString(it) } } ?: "") }
+    val original = remember(entry) {
+        entry.optJSONArray("keywords")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+    }
+    var words by remember(entry) { mutableStateOf(original.joinToString("，")) }
+    val draft = MemoryDraft(name, content, words, original)
     AlertDialog(onDismissRequest = { if (!busy) onCancel() }, title = { Text("编辑记忆") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             categories.forEach { (value, label) -> Row { RadioButton(category == value, onClick = { category = value }); Text(label) } }
-            OutlinedTextField(name, { name = it.take(80) }, label = { Text("名称（如：家）") })
-            OutlinedTextField(content, { content = it.take(1800) }, label = { Text("内容") })
-            OutlinedTextField(words, { words = it.take(400) }, label = { Text("关联词，以逗号分隔") })
+            OutlinedTextField(name, { name = it }, label = { Text("名称（如：家）") }, isError = draft.nameTooLong)
+            if (draft.nameTooLong) Text("名称最多 80 个字符", color = MaterialTheme.colorScheme.error)
+            OutlinedTextField(content, { content = it }, label = { Text("内容") }, isError = draft.contentTooLong)
+            if (draft.contentTooLong) Text("内容最多 1800 个字符", color = MaterialTheme.colorScheme.error)
+            OutlinedTextField(words, { words = it }, label = { Text("关联词，用逗号、顿号或换行分隔") },
+                isError = draft.keywordError != null,
+                supportingText = { Text(draft.keywordError ?: "已填写 ${draft.keywords.size}/12 个关联词") })
             Text("如“回家、导航”；禁止保存密码、验证码、密钥和支付凭据。")
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
     }, confirmButton = {
-        TextButton(enabled = !busy && name.isNotBlank() && content.isNotBlank(), onClick = {
-            val payload = JSONObject().put("name", name).put("content", content).put("category", category)
-                .put("keywords", JSONArray(words.split(',', '，', '\n').map { it.trim() }.filter { it.isNotEmpty() }))
-            if (entry.has("id")) payload.put("id", entry.getString("id"))
-            onSave(payload)
+        TextButton(enabled = !busy && draft.canSave, onClick = {
+            onSave(draft.payload(category, entry))
         }) { Text("保存") }
     }, dismissButton = { TextButton(enabled = !busy, onClick = onCancel) { Text("取消") } })
 }
@@ -142,7 +176,9 @@ fun MemoryResultSection(result: com.seetouch.app.task.TaskResult) {
             saving = true
             scope.launch {
                 notice = runCatching { AgentMemory.command("confirm_suggestion", JSONObject(suggestion.toString()).put("task_id", result.taskId)) }
-                    .fold({ "已确认保存；可在记忆页编辑或删除" }, { "未能保存，请检查记忆开关与内容后重试" })
+                    .fold({ "已确认保存；可在记忆页编辑或删除" }, {
+                        if (it is AgentMemory.CapacityExceeded) it.message else "未能保存，请检查记忆开关与内容后重试"
+                    })
                 saving = false
             }
         }) { Text("确认保存这条偏好") }

@@ -1,0 +1,76 @@
+{
+  "captured_at_utc": "2026-12-09T12:44:09.642292+00:00",
+  "task_id": "task_1796818712_0c0fcd",
+  "application_sha256": "91bbb1c7945da5747e6c93b2f9dc8aef09b54f1bc7ec52a237eaf212ab48c70e",
+  "android_api": 34,
+  "instruction": "打开哔哩哔哩，搜索‘英伟达’，然后把搜索结果里第一条独立视频的完整标题保存到 Notally 的一条新笔记里。",
+  "instruction_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "model_id_as_recorded": "deepseek-flash",
+  "task_result": {
+    "status": "COMPLETED",
+    "steps": 12,
+    "http_200_count": 12,
+    "history_status": "saved"
+  },
+  "initial_route": "CLICK on the Bilibili launcher icon; not an explicit cold OPEN probe",
+  "events": {
+    "takeover": 0,
+    "pause": 0,
+    "confirmation_invalidated": 0,
+    "normal_cross_app_confirmation": 1
+  },
+  "operator_input_during_task": {
+    "source": "open-operator.jsonl",
+    "confirmed_target": "com.omgodse.notally",
+    "unexpected_manual_recovery_recorded": false,
+    "separate_operator_jsonl_present": false
+  },
+  "model_frames": {
+    "source_step": 6,
+    "source_sha256": "7ecf05e5968923ed64885006a66a2f854187851d272943f211f05ef3bd963a0d",
+    "after_notally_open_step": 7,
+    "after_notally_open_sha256": "d8a8f519e5c8e203a26288f25239a4e6a6b26e4cae064bdf43758551bb1a4bc7",
+    "confirmation_heads_up_visible_in_exact_step7_frame": false,
+    "scope": "The preserved first Notally model frame is unobstructed; this does not claim every frame or device is banner-free."
+  },
+  "title_acceptance": {
+    "source_step": 6,
+    "source_index": 101,
+    "title": "为什么黄仁勋必须回来？27 分钟讲透这 11 天的博弈！",
+    "characters": 28,
+    "utf8_sha256": "e052278028dcaa2b5f6598a3af43846b3743be5722a96ddc1c8df48e3d245d2a",
+    "spaces_preserved": true,
+    "note_field": "EnterTitle",
+    "count_before": 4,
+    "count_after": 5,
+    "cold_launch": true,
+    "exact_equal": true,
+    "body_empty": true
+  },
+  "source_recheck_limits": {
+    "trace_title_line_truncated": true,
+    "trace_title_bounds_available": false,
+    "complete_text_basis": "completed source-node reread, matching original title pixels, and cold-open note comparison",
+    "new_r13_or_r14_index_reused": false
+  },
+  "cleanup": {
+    "record_type": "cleanup evidence limitation for this task stage",
+    "status": "cleanup status and time not independently verified",
+    "status_and_time_independently_verified": false,
+    "cleanup_performed_claim": null,
+    "cleanup_not_performed_claim": null,
+    "current_list_count_claim": false,
+    "interpretation": "No independently verified separate cleanup record was available. Missing operator.jsonl does not prove cleanup did not occur. Counts 4 to 5 belong to the historical acceptance window; no present list count is inferred and no cleanup date is invented."
+  },
+  "conclusion": {
+    "this_task_title_goal_accepted": true,
+    "unexpected_takeover_or_pause_observed": false,
+    "normal_confirmation_was_required": true,
+    "unattended_without_any_operator_input": false,
+    "explicit_OPEN_cold_probe_covered_by_this_task": false,
+    "other_device_coverage_included": false,
+    "notification_suite_included": false,
+    "whole_apk_accepted": false,
+    "body_input_supported": false
+  }
+}

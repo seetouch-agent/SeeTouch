@@ -1,0 +1,58 @@
+{
+  "record_type": "local bytes compared with previously recorded GitLab readback hashes; no new network request",
+  "code_commit": "480e921821336844c776613d8e02de61b98b4005",
+  "scope": "all ten r13 delta actions, not the entire repository",
+  "files": [
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NotallyBodyInputTest.kt",
+      "deleted": true,
+      "previous_sha256": "3cb95342c7240c16222225e81adb46a5b2f9f902e10cf0430d7a4ea4ff115482"
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/seetouch/app/NotallyTitleInputTest.kt",
+      "source_sha256": "6ba8be61036f4d399ba5189076ac3f2c1606ebb9f1532460a18bc7d116f99e72",
+      "matches_recorded_gitlab_readback": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/NoteBodyInput.kt",
+      "deleted": true,
+      "previous_sha256": "24575e9b1de7c9c813464429445d7d141912a37e8f9cfc9722ffded74ad4c2bc"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "source_sha256": "e797c4d7a728e4099f0f34c889dba80aee50f4ca35ea528708a6945383cf29e6",
+      "matches_recorded_gitlab_readback": true
+    },
+    {
+      "path": "release/version.properties",
+      "source_sha256": "da3683bed0864180e249e0ef16f97586b2b71d09b5a8c2a88ac151b0a49f5d1e",
+      "matches_recorded_gitlab_readback": true
+    },
+    {
+      "path": "seetouch/core/exceptions.py",
+      "source_sha256": "c9769abaae659cc5efde4329569b610d248ea73f55f06b33af5cfd359c9520fc",
+      "matches_recorded_gitlab_readback": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "source_sha256": "8f8ebe581982a521682784fe8ee18bd9d7d835fdaa24494a4d4f613dbe9fbffe",
+      "matches_recorded_gitlab_readback": true
+    },
+    {
+      "path": "seetouch/reasoning/prompts.py",
+      "source_sha256": "d219d287a782a55b2365d1ae195a50c5a7533cbb2f501f52c13aa4eab72006bf",
+      "matches_recorded_gitlab_readback": true
+    },
+    {
+      "path": "tests/unit/test_execution_result.py",
+      "source_sha256": "80af07849e936d2b9840fc835688b7d60eb1dbd27f3d650b21483ef94ffdb550",
+      "matches_recorded_gitlab_readback": true
+    },
+    {
+      "path": "tests/unit/test_reasoner_entrypoints.py",
+      "source_sha256": "62e479acede1e329c191af011725bf356f7f9e0a4e83330da35cc312b1a4e01e",
+      "matches_recorded_gitlab_readback": true
+    }
+  ],
+  "inherited_line_ending_note": "The unchanged runner.py retains the r12 build CRLF bytes in the input archive; the r12 GitLab text readback was LF. No new runner.py change is claimed here."
+}

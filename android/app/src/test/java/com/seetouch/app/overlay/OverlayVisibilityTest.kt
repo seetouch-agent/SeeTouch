@@ -4,6 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OverlayVisibilityTest {
+    @Test fun reconnectIgnoresStaleSummaryButRestoresActiveControls() {
+        val state = OverlayVisibility()
+        assertFalse(state.acceptsProgress(active = false, sameTask = false))
+        assertFalse(state.acceptsProgress(active = false, sameTask = true))
+        assertTrue(state.acceptsProgress(active = true, sameTask = false))
+    }
+
+    @Test fun onlyAnOpenCardCanShowItsOwnFinalSummary() {
+        val state = OverlayVisibility()
+        state.requested = true
+        assertTrue(state.acceptsProgress(active = false, sameTask = true))
+        assertFalse(state.acceptsProgress(active = false, sameTask = false))
+        state.requested = false
+        assertFalse(state.acceptsProgress(active = false, sameTask = true))
+        assertTrue(state.acceptsProgress(active = true, sameTask = true))
+    }
+
     @Test fun progressUpdateCannotRevealWindowDuringCaptureOrGesture() {
         val state = OverlayVisibility()
         state.requested = true

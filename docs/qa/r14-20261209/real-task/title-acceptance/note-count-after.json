@@ -1,0 +1,11 @@
+{
+  "package": "com.omgodse.notally",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "stage": "after",
+  "task": "task_1796817022_92ab15",
+  "count": 5,
+  "excluded_headers": 0,
+  "stable_samples": 2,
+  "timestamp": 1796817300.3661292
+}

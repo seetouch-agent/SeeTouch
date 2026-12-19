@@ -1,0 +1,12 @@
+.F.....                                                                  [100%]
+================================== FAILURES ===================================
+_ test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title _
+tests\unit\test_app_context_runner.py:167: in test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title
+    assert rows[1]["action_type"] == "WAIT" and rows[2]["action_type"] == "TYPE"
+E   AssertionError: assert ('TYPE' == 'WAIT'
+E     
+E     - WAIT
+E     + TYPE)
+=========================== short test summary info ===========================
+FAILED tests/unit/test_app_context_runner.py::test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title
+1 failed, 6 passed in 4.74s

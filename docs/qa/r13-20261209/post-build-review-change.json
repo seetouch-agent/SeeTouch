@@ -1,0 +1,27 @@
+{
+  "recorded_at_utc": "2026-12-09T11:32:04.602700+00:00",
+  "record_type": "read-only comparison of the first build-capture manifest with current reviewable source",
+  "first_manifest_sha256": "a7f6c19328220265f95ce28473c3a616fbfc3e74c448587f76a397826432c9f9",
+  "first_manifest": "source-change-manifest-at-build-capture.json",
+  "changed_after_first_manifest": [
+    {
+      "path": "tests/unit/test_execution_result.py",
+      "at_build_capture_sha256": "92a9cd3b9fe357d19a69053cb1a761182707caa45afaf5664cddd4320fc1a521",
+      "current_review_sha256": "80af07849e936d2b9840fc835688b7d60eb1dbd27f3d650b21483ef94ffdb550",
+      "in_build_inputs": false,
+      "in_apk_provenance": false,
+      "source_modified_at_utc": "2026-12-09T11:28:25.461197+00:00"
+    }
+  ],
+  "build_inputs": 246,
+  "apk_provenance_inputs": 192,
+  "production_input_mismatches": [],
+  "interpretation": "Only a Python test file changed after the first manifest. The frozen APK inputs and provenance are unchanged; this test extension does not require a new APK build.",
+  "test_result_boundary": "The 1293-pass full-source run collected tests before these final two test extensions. The later packaged regression lists both new cases as passed; do not relabel the 1293 count as covering the final test tree.",
+  "new_cases_in_later_packaged_receipt": [
+    "tests/unit/test_execution_result.py::test_notally_type_dispatch_receipt[no_focused_input-failed-False-\\u70b9\\u51fb\\u76ee\\u6807\\u8f93\\u5165\\u6846]",
+    "tests/unit/test_execution_result.py::test_notally_can_replan_the_same_text_into_the_empty_title"
+  ],
+  "later_packaged_cases_source_file_sha256": "80af07849e936d2b9840fc835688b7d60eb1dbd27f3d650b21483ef94ffdb550",
+  "later_packaged_receipt": "packaged-fixes.json"
+}

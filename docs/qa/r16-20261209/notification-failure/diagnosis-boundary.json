@@ -1,0 +1,41 @@
+{
+  "source": {
+    "start_function": "NativePendingConfirmationInstrumentedTest.kt:101-160",
+    "replacement": "entry.run_task = native_confirm_probe at line 143",
+    "direct_confirmation_calls": [
+      128,
+      138
+    ],
+    "first_frame_and_click": [
+      132,
+      136
+    ],
+    "pending_id_created_by": "TaskController.kt:326-338"
+  },
+  "known": "The test timed out at line 210 after the shell tap, while waiting for a different pending id together with a fixture count of one.",
+  "guard_reuse_scope": "The probe directly invokes production confirmation callbacks and does not run Runner/Guard approval-cache matching.",
+  "unknown_at_timeout": [
+    "pending id and pending contents",
+    "actual fixture click count",
+    "worker-active and task mode",
+    "worker exception/result",
+    "whether first post-approval screenshot and fixture gesture completed"
+  ],
+  "candidate_paths": [
+    "shell tap did not reach the current approval button",
+    "post-approval native screen/gesture check interrupted or stopped worker",
+    "fixture count not readable or did not equal one",
+    "second callback published a pending id while the separate click-count term failed",
+    "confirmation owner/service state prevented sequential callbacks"
+  ],
+  "candidate_causes_are_unconfirmed": true,
+  "evidence_missing": [
+    "per-phase state at timeout",
+    "Python probe replies or exception",
+    "frame_changed_fraction value",
+    "fixture counter at timeout",
+    "native service log aligned to the failed await"
+  ],
+  "binding_interpretation": "Preflight eventually bound the service. Fixture owns its next bind. Final unbound state restores the original disabled configuration.",
+  "no_new_task_or_device_inspection_performed": true
+}

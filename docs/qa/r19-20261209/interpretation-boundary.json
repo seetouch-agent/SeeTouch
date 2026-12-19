@@ -1,0 +1,49 @@
+{
+  "record_type": "Source contract and separate actual diagnostic evidence; not a new real task pass",
+  "r18_real_task": {
+    "task_id": "task_1796822553_0f62e1",
+    "original_frame_sha256": "75ea21023abb6cd47573680223112fb5b1116a935efa8b9e67767ba163895b50",
+    "verdict": "failed_wrong_rank"
+  },
+  "r18_native_ab": {
+    "relative_stage": "../r18-20261209/native-service-tree/",
+    "source_result_sha256": "c457dcadd09c9f3415ab15fc9f36ce01ae922a0c250aa5462a6b5155c4cdafb0",
+    "application_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+    "instrumentation_sha256": "3b9a3c8a8d5a3c09399b763f660dac0f4af5f8078fb36a60581f52666e6a5c87",
+    "window": 1126,
+    "original_flags": 81,
+    "temporary_flags": 83,
+    "original_nodes": 85,
+    "temporary_nodes": 158,
+    "default_video_tags": 0,
+    "temporary_video_tags": 3,
+    "flags_restored": true,
+    "scope": "A later same-window Service/Bridge A/B/A demonstrated that default filtering omits result_container and cover wrappers required by r18. It is not a full original step7 tree replay or a Python/Runner pass."
+  },
+  "actual_selected_implementation": "Recognize the existing default compact tree as well as the expanded tree; do not infer that permanently changing service flags was the required or selected fix.",
+  "accessibility_config": {
+    "path": "android/app/src/main/res/xml/accessibility_service_config.xml",
+    "baseline_sha256": "df95ff4e1742b3a18555628c0b58fcdd03a67974238f7acd121a8f0af333812f",
+    "current_sha256": "df95ff4e1742b3a18555628c0b58fcdd03a67974238f7acd121a8f0af333812f",
+    "bytes_equal_to_r18": true
+  },
+  "scope": [
+    "Known Bilibili native layouts only. Compact lists may be under a visible search_nested_container and may lack cover/video_layout wrappers; explicit title/author/play-count/duration-or-comment evidence is still required.",
+    "Result membership, exact query matching and list-top evidence select a source title click. The runner records dispatched ranked_video_open and an ensuing unique validated detail title; source list evidence is retained across the detail transition and reset on relevant source changes.",
+    "Details require a unique trusted public spoken title header plus video-detail metadata. Python validates package/id/class or the supported clickable ViewGroup description contract before accepting role detail.",
+    "List display and detail wording can differ. The Notally empty-title exact-copy guard uses the observed full detail title for the selected source chain, not bare list-string equality. This is not an independent universal video-ID identity verifier.",
+    "The first Python suite overlapped Python edits and is kept as intermediate evidence. Only later specific or full retests and actual build receipts can support the final changed paths.",
+    "Fresh APK runtime role, ranked-target/detail, TYPE and cold-note evidence remain a separate real-task stage. Neither the r18 temporary flag probe nor source-only tests establish that new full chain."
+  ],
+  "real_task_accepted": false,
+  "whole_package_accepted": false,
+  "known_product_contract_failure": {
+    "kind": "ranked-source identity lost after another detail navigation",
+    "counterexample_reproduced": true,
+    "evidence": "identity-counterexample-summary.json",
+    "candidate_delivery_status": "not_deliverable",
+    "issue": 113,
+    "issue_reference": 113
+  },
+  "candidate_delivery_allowed": false
+}

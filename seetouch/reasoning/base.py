@@ -21,6 +21,8 @@ class StepRecord:
     execution_success: bool | None = None
     raw_output: str = ""
     notes: list[str] = field(default_factory=list)
+    execution_result: dict | None = None
+    app: str = ""
 
 
 @runtime_checkable

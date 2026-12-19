@@ -1,0 +1,127 @@
+{
+  "recorded_at_utc": "2026-12-09T13:18:41.648640+00:00",
+  "stage": "completed independent third actual failed native notification run with original observer images",
+  "sources": [
+    {
+      "path": "original/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-window/1-approvalDoesNotCoverNextFrameAndShadeActionsStayBoundToTheirRequest.txt",
+      "bytes": 3136,
+      "sha256": "d745903461ded176e0abb89c6a8c4edd2879c0423ad858f825a6b45c55cf162a",
+      "source_modified_at_utc": "2026-12-09T13:11:20.494091+00:00",
+      "captured_at_utc": "2026-12-09T13:17:01.322609+00:00"
+    },
+    {
+      "path": "original/emulator.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-window/emulator.json",
+      "bytes": 772,
+      "sha256": "d1344def021f847e2ae161878bbcd265a79771a9dc55fd10edd0af5c75c17d06",
+      "source_modified_at_utc": "2026-12-09T13:11:20.494091+00:00",
+      "captured_at_utc": "2026-12-09T13:17:01.322609+00:00"
+    },
+    {
+      "path": "original/binding.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-window/binding.json",
+      "bytes": 911,
+      "sha256": "e18bed1d472e36243a072365ae7aeaf748238b6a5ab073be4e1a3973af755f0c",
+      "source_modified_at_utc": "2026-12-09T13:11:21.250943+00:00",
+      "captured_at_utc": "2026-12-09T13:17:01.322609+00:00"
+    },
+    {
+      "path": "original/restoration.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-window/restoration.json",
+      "bytes": 88,
+      "sha256": "e4da93b4f71f60c45759ba8ea318b55399c93e463de503f2999d09677aff192a",
+      "source_modified_at_utc": "2026-12-09T13:11:21.371497+00:00",
+      "captured_at_utc": "2026-12-09T13:17:01.322609+00:00"
+    },
+    {
+      "path": "original/focused.jsonl",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-window/focused.jsonl",
+      "bytes": 463,
+      "sha256": "121e431073527aab1495b45da0fd2444a80ba040e7e42fcffeee739fd890d6d4",
+      "source_modified_at_utc": "2026-12-09T13:11:14.521222+00:00",
+      "captured_at_utc": "2026-12-09T13:17:01.322609+00:00"
+    },
+    {
+      "path": "original/fixture-frame-0.png",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-window/fixture-frame-0.png",
+      "bytes": 147130,
+      "sha256": "948920cd2bd4e7343a42a4e45bdabc71b1e60cd6bab41619b351f3a0bc9556f1",
+      "source_modified_at_utc": "2026-12-09T13:11:08.662948+00:00",
+      "captured_at_utc": "2026-12-09T13:17:01.322609+00:00"
+    },
+    {
+      "path": "original/fixture-frame-1.png",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/notification-shade-window/fixture-frame-1.png",
+      "bytes": 146924,
+      "sha256": "232edcb276ca81d99eab8246b9e62f022a8792066a1948314b40d218bf4d1a4a",
+      "source_modified_at_utc": "2026-12-09T13:11:14.521222+00:00",
+      "captured_at_utc": "2026-12-09T13:17:01.322609+00:00"
+    },
+    {
+      "path": "source/NativePendingConfirmationInstrumentedTest.kt",
+      "source": "work/seetouch-deepseek-direct/bili-notes-r17-api34/NativePendingConfirmationInstrumentedTest.kt",
+      "bytes": 21836,
+      "sha256": "d296fff0d9001ea20c8e01f8daaaa9d7fe329fe9c043169d2882ef8e99a6ff27",
+      "source_modified_at_utc": "2026-12-09T12:53:47.914784+00:00",
+      "captured_at_utc": "2026-12-09T13:18:41.648640+00:00"
+    },
+    {
+      "path": "source/TaskProgressOverlay.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r17/android/app/src/main/java/com/seetouch/app/overlay/TaskProgressOverlay.kt",
+      "bytes": 18186,
+      "sha256": "e1687286393a729dc621c4eb802d5b425b72a65d610bd09d55d8515824ce3045",
+      "source_modified_at_utc": "2026-12-08T15:07:01.815310+00:00",
+      "captured_at_utc": "2026-12-09T13:18:41.648640+00:00"
+    },
+    {
+      "path": "source/TaskExecutionService.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r17/android/app/src/main/java/com/seetouch/app/task/TaskExecutionService.kt",
+      "bytes": 14306,
+      "sha256": "46430144445968796ea302b45d4b4bff18602807dc51863395537a739ed19b51",
+      "source_modified_at_utc": "2026-12-09T11:57:13.219064+00:00",
+      "captured_at_utc": "2026-12-09T13:18:41.648640+00:00"
+    },
+    {
+      "path": "build/main-app-verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/verification.json",
+      "bytes": 892,
+      "sha256": "6837ee4a48dca9a9cefcbf1348c49b1d7ef7f2cb9e110a510170d88a2bba79a5",
+      "source_modified_at_utc": "2026-12-09T12:51:07.684665+00:00",
+      "captured_at_utc": "2026-12-09T13:18:41.648640+00:00"
+    },
+    {
+      "path": "build/main-app-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/dispatch-r17/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "db9aa82be402bc7c3c32b539f12b92cb971421141741bcc3fe4a28145eb90747",
+      "source_modified_at_utc": "2026-12-09T12:46:25.856800+00:00",
+      "captured_at_utc": "2026-12-09T13:18:41.648640+00:00"
+    },
+    {
+      "path": "build/diagnostic-test-verification.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r17/verification.json",
+      "bytes": 775,
+      "sha256": "96d2bacee7c5b834f87f3c80481dffdb94fd0c219c5871e2dbd63f180feedb1a",
+      "source_modified_at_utc": "2026-12-09T12:57:34.305811+00:00",
+      "captured_at_utc": "2026-12-09T13:18:41.648640+00:00"
+    },
+    {
+      "path": "build/diagnostic-test-inputs.json",
+      "source": "work/seetouch-combined-20261208/build-output/qa-notification-r17/build-inputs.json",
+      "bytes": 40803,
+      "sha256": "8c511c62c8f39c28cfe19e3e1d4a2b7f66a496e281273dea13518fff02ffe31b",
+      "source_modified_at_utc": "2026-12-09T12:54:15.032284+00:00",
+      "captured_at_utc": "2026-12-09T13:18:41.648640+00:00"
+    },
+    {
+      "path": "source/NotificationContent.kt",
+      "source": "work/seetouch-combined-20261208/inputs/dispatch-r17/android/app/src/main/java/com/seetouch/app/task/NotificationContent.kt",
+      "bytes": 3222,
+      "sha256": "5f2e2df065eb51a1acbb7e3bce615a507a13f9ad70c1a6c6bda3ee81a9287f93",
+      "source_modified_at_utc": "2026-12-09T11:55:57.107152+00:00",
+      "captured_at_utc": "2026-12-09T13:19:17.666367+00:00"
+    }
+  ],
+  "source_count": 15
+}

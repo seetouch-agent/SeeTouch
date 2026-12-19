@@ -1,0 +1,29 @@
+{
+  "recorded_at_utc": "2026-12-09T11:44:08.292609+00:00",
+  "step2_visual_observation": {
+    "evidence_type": "reported contemporaneous visual inspection; stable original image was not separately retained",
+    "observation": "A normal Bilibili home page was visible behind the human-takeover card before checked_normal_home_resume.",
+    "source_filename_at_observation": "screen.png",
+    "source_was_later_overwritten": true,
+    "stable_original_image_available": false,
+    "current_screen_used_to_reconstruct_it": false,
+    "independent_support": [
+      "receipt.json: post_action_read_blocked unknown and takeover_start at step 2",
+      "operator.jsonl: checked_normal_home_resume",
+      "receipt.json: takeover_end at step 3"
+    ]
+  },
+  "step1_visual_limit": {
+    "model_report": "The stored model screen summary claimed the host confirmation card was present.",
+    "original_step1_image_available": false,
+    "interpretation": "This remains a model report, not an independently confirmed visual fact; a setup image or later screen is not substituted for the missing image."
+  },
+  "operation_script_error": {
+    "evidence_type": "reported observation of a test/read script exiting; original stdout not separately retained",
+    "error_type": "JSONDecodeError",
+    "exact_command_or_exit_code_retained": false,
+    "root_cause": "unknown",
+    "proves_app_save_failure": false,
+    "interpretation": "Keep this test-script parsing error separate from APK behavior. It does not by itself establish model-service failure or failed note saving."
+  }
+}

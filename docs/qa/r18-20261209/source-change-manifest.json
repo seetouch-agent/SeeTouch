@@ -1,0 +1,211 @@
+{
+  "recorded_date": "2026-12-09",
+  "captured_at_utc": "2026-12-09T13:21:25.616185+00:00",
+  "baseline_snapshot": "dispatch-r17",
+  "published_r17_code_commit": "0f5d0ae967665780f133389f7af9eaf467260b3a",
+  "source_snapshot": "dispatch-r18",
+  "application": {
+    "package": "com.seetouch.app",
+    "version_name": "1.8.0-qa.90.99.r18",
+    "version_code": "28",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+    "bytes": 118256882,
+    "zip_entries": 983
+  },
+  "instrumentation": {
+    "package": "com.seetouch.app.test",
+    "version_name": "",
+    "version_code": "",
+    "signer_sha256": "ac8d8d52b405e0444e1e68d746171c353f091dc5f9c5f9c938f713f1ef6e1665",
+    "sha256": "6af542e5abd833c10e7d0725b0580d7780f2523ecc146b8e1f70b03e737a7a8c",
+    "bytes": 1672353,
+    "zip_entries": 45
+  },
+  "verification": {
+    "build_exit_code": 0,
+    "staged_inputs": 249,
+    "apk_provenance_inputs": 194,
+    "staged_mismatches": [],
+    "provenance_mismatches": [],
+    "jvm": {
+      "tests": 177,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "lint": {
+      "Warning": 50
+    },
+    "additional_regression_status": "frozen build and controlled checks recorded; native/real-task outcomes separate",
+    "source_python_suite": {
+      "passed": 1310,
+      "skipped": 1,
+      "warnings": 1,
+      "pytest_seconds": 309.56
+    },
+    "packaged_controlled_cases": 94,
+    "native_execution_receipt_included": false,
+    "selected_jvm_cases": 12
+  },
+  "changes": [
+    {
+      "path": "android/app/build.gradle.kts",
+      "change": "modify",
+      "r17_sha256": "e05767df50497ce0a67595885429af32543de5f1b9f060183d40118909d504d9",
+      "r18_sha256": "1fc4a933b2f2b53f36d790bdf8a7ebf9ffeea09d3437852755d685685759535e",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+      "change": "add",
+      "r17_sha256": null,
+      "r18_sha256": "5a993ebd885426f5ca29b76c040788775e7ce45d7cd5d0243b861e99f15dd580",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "change": "modify",
+      "r17_sha256": "671868d15c8d62ce12ef2487ffea54bcbf0d2ce7b007bf58112266f6cabbb57f",
+      "r18_sha256": "608e1f62079f6fb808e9216aafc7aff70373d461d89daa02657b6dd8c319b0c3",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "android/app/src/test/java/com/seetouch/app/device/BiliResultCardsTest.kt",
+      "change": "add",
+      "r17_sha256": null,
+      "r18_sha256": "465dfd67f201d310ae6f88af14499a05669237065ff1717d6880b5a84b126299",
+      "in_build_inputs": true,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "release/version.properties",
+      "change": "modify",
+      "r17_sha256": "c8ab9cece5a577c52a36e9555bdb1a5112c2c079577db5f6f0215ff51e54b229",
+      "r18_sha256": "f7bcb6e222c0ed3213bdabb3ccc7ef0426b30b4ec96c86efa98384a960b9fb95",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/core/runner.py",
+      "change": "modify",
+      "r17_sha256": "56c906185897de09f8a4b21f8c1f23c9c3b706a44097fd4c0c05ebc375c65700",
+      "r18_sha256": "a683f344fbb01be39120c23c8456ee6a61f1f459d6c13a538e8ffd65dbc83c56",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/device/android_native/controller.py",
+      "change": "modify",
+      "r17_sha256": "9cbe2e4061355d909d9d8deb2d92a89aa040231397db9846d806d07438ddafb5",
+      "r18_sha256": "da58ebc12eff444e7f930c18c37007ba4d31db077d5077e6f275dc30046c0414",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/harness/nodes.py",
+      "change": "modify",
+      "r17_sha256": "dc369d28a1c2bbca81fe55ae9f5bd7f1bc558a38a191be6a4ee92e1b59a865da",
+      "r18_sha256": "ae74ca332c573116685c39ad5984acb45ea8aab4570396c7d833f3d2e6052f93",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "seetouch/harness/video_results.py",
+      "change": "add",
+      "r17_sha256": null,
+      "r18_sha256": "f27845b1acd818594f969f0f9fdb35ddd14c0942f2076eb800554bd7807ceacb",
+      "in_build_inputs": true,
+      "in_apk_provenance": true
+    },
+    {
+      "path": "tests/unit/test_app_context_runner.py",
+      "change": "modify",
+      "r17_sha256": "27d3bb2ee90f7aa560645a3f42fb4871caaf7b51157d449c3e369bd07e903aeb",
+      "r18_sha256": "c7965ca377ec13e916dbb53f77e091dca9f409f8083b207516a538cc0fa7e0bf",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    },
+    {
+      "path": "tests/unit/test_harness_nodes.py",
+      "change": "modify",
+      "r17_sha256": "625b13645c378140ebc82f73d2464d25496c10dee3837bbb808b66df84ea5c4d",
+      "r18_sha256": "6da028e83beeba376d70f576089bbe10766249ad442940aaecc874ca021ecb0f",
+      "in_build_inputs": false,
+      "in_apk_provenance": false
+    }
+  ],
+  "groups": [
+    {
+      "issue": 112,
+      "subject": "Native classification from known Bilibili result-card parent structure",
+      "paths": [
+        "android/app/src/main/java/com/seetouch/app/device/BiliResultCards.kt",
+        "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+        "android/app/src/test/java/com/seetouch/app/device/BiliResultCardsTest.kt"
+      ]
+    },
+    {
+      "issue": 112,
+      "subject": "Validated result metadata through the native row bridge and structured node contract",
+      "paths": [
+        "seetouch/device/android_native/controller.py",
+        "seetouch/harness/nodes.py",
+        "tests/unit/test_harness_nodes.py"
+      ]
+    },
+    {
+      "issue": 112,
+      "subject": "Observed result membership retention, prompt grounding and scoped exact-title check",
+      "paths": [
+        "seetouch/harness/video_results.py",
+        "seetouch/core/runner.py",
+        "tests/unit/test_app_context_runner.py"
+      ]
+    },
+    {
+      "issue": 112,
+      "subject": "Explicit coverage inventory for the new pure Kotlin classifier",
+      "paths": [
+        "android/app/build.gradle.kts"
+      ]
+    },
+    {
+      "issue": null,
+      "subject": "Candidate version",
+      "paths": [
+        "release/version.properties"
+      ]
+    }
+  ],
+  "shared_files": [],
+  "recommended_commit": "fix(observation): preserve result-card membership when copying video titles (#112)",
+  "commit_strategy": "The native producer, Python parser/controller and runner consumer implement one interdependent wire contract. Publish these changes together with their tests and explicit coverage inventory; version belongs to the same candidate release.",
+  "inherited_attribution": {
+    "issue": 90,
+    "commit": "61e6224320f44f20ddaba5ebf5e5d074baf8b0e7",
+    "original_author": "Yohan Wei",
+    "scope": "Existing upstream implementation preserved; the original fix is not reattributed."
+  },
+  "real_task_acceptance": "Build and controlled checks do not establish an explicit OPEN probe, a real cross-application task or whole-package acceptance. Issue 110 body input remains unsupported.",
+  "published_code_commit": "afee0a45626684c2ee848e9a6875770d93ae83a0",
+  "initial_source_freeze_publication": {
+    "captured_at_utc": "2026-12-09T13:21:25.616185+00:00",
+    "publication_receipt_included": false,
+    "code_commit": null
+  },
+  "publication_metadata_added_at_utc": "2026-12-09T13:23:29.433001+00:00",
+  "test_source_archive": {
+    "path": "r18-test-sources.zip",
+    "members": 130,
+    "sha256": "06e8669a94b6b38e78be352b7b427a734a873f570e2a40d7fb4fa365276cfd4e"
+  },
+  "reviewed_source_delta_archive": {
+    "path": "r18-reviewed-source-delta.zip",
+    "members": 11,
+    "sha256": "d4d7db93345584497bc04cee247c2d4fd38616b187600a22a6560f818186df67"
+  }
+}

@@ -1,0 +1,70 @@
+name: android-demo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK platform 36
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Build APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Record demo
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell screenrecord --size 720x1280 --bit-rate 4000000 --time-limit 180 /sdcard/seg1.mp4 &
+            sleep 2
+            python3 -m pip install --quiet uiautomator2 || true
+            python3 scripts/android_demo.py --phase login || true
+            sleep 2
+            adb shell pkill -INT screenrecord || true
+            sleep 5
+            adb pull /sdcard/seg1.mp4 seg1.mp4 || true
+            adb shell screenrecord --size 720x1280 --bit-rate 4000000 --time-limit 180 /sdcard/seg2.mp4 &
+            sleep 2
+            python3 scripts/android_demo.py --phase task || true
+            sleep 2
+            adb shell pkill -INT screenrecord || true
+            sleep 5
+            adb pull /sdcard/seg2.mp4 seg2.mp4 || true
+            adb shell uiautomator dump /sdcard/final.xml || true
+            adb pull /sdcard/final.xml final.xml || true
+            (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > /dev/null 2>&1 || true
+            printf "file 'seg1.mp4'\nfile 'seg2.mp4'\n" > list.txt
+            ffmpeg -y -f concat -safe 0 -i list.txt -c copy demo.mp4 || cp seg2.mp4 demo.mp4 || true
+            ls -lh demo.mp4 seg1.mp4 seg2.mp4 || true
+      - name: Upload demo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-demo
+          path: |
+            demo.mp4
+            seg1.mp4
+            seg2.mp4
+            final.xml
+          if-no-files-found: ignore

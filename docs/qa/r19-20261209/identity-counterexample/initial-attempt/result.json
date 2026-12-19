@@ -1,0 +1,258 @@
+{
+  "counterexample_reproduced": false,
+  "product_contract_satisfied": false,
+  "completed": false,
+  "source_hashes_before": {
+    "seetouch/core/runner.py": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+    "seetouch/harness/video_results.py": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+    "seetouch/harness/nodes.py": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+    "tests/unit/test_app_context_runner.py": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902"
+  },
+  "source_hashes_after": {
+    "seetouch/core/runner.py": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97",
+    "seetouch/harness/video_results.py": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023",
+    "seetouch/harness/nodes.py": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c",
+    "tests/unit/test_app_context_runner.py": "cc144653a0f82bd82441f023466e8b924a5d48da917e606f509cfecf02e05902"
+  },
+  "candidate_source_unchanged": true,
+  "runner_module": "${CANDIDATE_ROOT}\\seetouch\\core\\runner.py",
+  "video_results_module": "${CANDIDATE_ROOT}\\seetouch\\harness\\video_results.py",
+  "imported_candidate_modules": {
+    "seetouch.core": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\__init__.py",
+      "sha256": "d38edfeffcd4276fdb82c70eedd7e746e87fc99376282f48ba782e53b240cd8f"
+    },
+    "seetouch.core.action": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\action.py",
+      "sha256": "389ceae470518de562e278237e3f785c1d8766f6b14d22c21e6283b99ea30587"
+    },
+    "seetouch.core.app_context": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\app_context.py",
+      "sha256": "60ff95ea77acc5cf22fcc822e6e2773e71dd1d706796a95080678fcb5d93db1d"
+    },
+    "seetouch.safety": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\safety\\__init__.py",
+      "sha256": "cf0d50eb535896fe6edfa740a8f09de807a01172f9d976b2f23bc56995c2d3f6"
+    },
+    "seetouch.safety.policy": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\safety\\policy.py",
+      "sha256": "efc11824b219fc731fb497f16226225e15ffc50a4f496b9556ed65dd4bdb41c5"
+    },
+    "seetouch.harness.budget": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\budget.py",
+      "sha256": "133cbf8c6469fede4f1e2c3b49876c3ea56519086a0ab43baaa40e77b594f289"
+    },
+    "seetouch.harness.context": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\context.py",
+      "sha256": "223f41e44aba2ac30a7151f1a8939057c99e8905a38af26bac270c083f51c7a4"
+    },
+    "seetouch.harness.ledger": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\ledger.py",
+      "sha256": "597241deba2bfa5b0f45d22f28158ca8f401d3ed9ac9293ec5b202c4767da476"
+    },
+    "seetouch.harness.nodes": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\nodes.py",
+      "sha256": "1c6b7637e0b70ff80e33313de8057cb9dd7dd4a738576ce9cee1c81f8f06e88c"
+    },
+    "seetouch.harness.observation": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\observation.py",
+      "sha256": "cb70a11f464aaf8acc8e76342e3e6b5bc0a17096d90384b3e2fe2a8a6564deb0"
+    },
+    "seetouch.harness.policy": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\policy.py",
+      "sha256": "f828ec694cce0eea1fad17d6136b2c83e2cde88bcc78565e43df2d39ba5fcf8e"
+    },
+    "seetouch.harness.protocol": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\protocol.py",
+      "sha256": "ec6eefbd528d89f3bebbbe04afe8ee9265d73eb520d629b206762bb17b4505dc"
+    },
+    "seetouch.harness": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\__init__.py",
+      "sha256": "621c7653ede93032f0b86fd25ace7cfd7e7c9c9facca5f1d3edbc9e7f555b13b"
+    },
+    "seetouch.safety.action_context": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\safety\\action_context.py",
+      "sha256": "b45c06d2b0f9071744fb51607bd105c3499722b11cfd6e858ea12c8bd62d7adc"
+    },
+    "seetouch.core.control": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\control.py",
+      "sha256": "a7441d902d1b38f9715ea3b788b0ed295d5b9566fd4b28eb65aa8f899d984549"
+    },
+    "seetouch.core.exceptions": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\exceptions.py",
+      "sha256": "c9769abaae659cc5efde4329569b610d248ea73f55f06b33af5cfd359c9520fc"
+    },
+    "seetouch.core.outcome": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\outcome.py",
+      "sha256": "e83a30037f10b140a28b9137df4bd97643ae34384fcc62c525f9eb806dbec38a"
+    },
+    "seetouch.core.event_bus": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\event_bus.py",
+      "sha256": "953f552758d43af9a699b1c207628b47ce5a9cf0ea9846521f3e7999cdd1a232"
+    },
+    "seetouch.device": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\device\\__init__.py",
+      "sha256": "43c5328738aecf1ec08422972281f987538b120611f57af2ea88078d5f437be9"
+    },
+    "seetouch.device.base": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\device\\base.py",
+      "sha256": "a1106ddfc5b36d50bc8c44b71bb0815613a1e6027c7460b378f76f9e6c0a164c"
+    },
+    "seetouch.harness.settle": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\settle.py",
+      "sha256": "1c48ab810b6d2384e7ca4906acf74270940ed9667ab199d327eb1afc0e1d5167"
+    },
+    "seetouch.harness.stopwatch": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\stopwatch.py",
+      "sha256": "16a25dd582c36daec422dd1533b33c115995d9bfcdd7c5a79befd4bf3d708d6e"
+    },
+    "seetouch.harness.video_results": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\harness\\video_results.py",
+      "sha256": "519c41a88dd856c4827902b00730839a9eeff8e93d1d9dfa0010cdbab1504023"
+    },
+    "seetouch.perception": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\perception\\__init__.py",
+      "sha256": "da42aeb8562d1fbf4cfbf13065a955f0ae01fc432ca24e77988ee2dff1065be7"
+    },
+    "seetouch.perception.screen": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\perception\\screen.py",
+      "sha256": "c71fe0efe63a3ef5e3186c80cea865c57877632fd8f4271be72af41c7f840ce8"
+    },
+    "seetouch.reasoning.base": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\base.py",
+      "sha256": "d916db4cc79c354ed5f1c99ca0144aec904f4bc71ffc5fcc0001d7ab9006e579"
+    },
+    "seetouch.reasoning.parser": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\parser.py",
+      "sha256": "88f4d9dbdb2e0c8c89558524b6871d1efcde1e3de64b99a10e2f3a3ba231ada0"
+    },
+    "seetouch.reasoning.prompts": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\prompts.py",
+      "sha256": "d219d287a782a55b2365d1ae195a50c5a7533cbb2f501f52c13aa4eab72006bf"
+    },
+    "seetouch.reasoning.doubao": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\doubao.py",
+      "sha256": "ce5ebf03e28b803b88c2ade6650cfaec660a5e514f3c215c79952aa94f5f5129"
+    },
+    "seetouch.reasoning.gemini": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\gemini.py",
+      "sha256": "757a3407d1db484eb9942f8f088078e8e58cc40f1b316caef77115c24af8b337"
+    },
+    "seetouch.reasoning.responses_transport": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\responses_transport.py",
+      "sha256": "63cb90c8249d488be46414d93300498649c7ddd33b424ce437d891c596a160b5"
+    },
+    "seetouch.reasoning.openai": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\openai.py",
+      "sha256": "5bf941f8c4f6914a68c2706b4be8f28585caaa7b32265843b7ed2c88571847e0"
+    },
+    "seetouch.reasoning": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\reasoning\\__init__.py",
+      "sha256": "d35fc8607a0f9b7e9aa01c9796b2c9b1aa17ddda55325bcf31143b931a1e10e0"
+    },
+    "seetouch.core.task": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\task.py",
+      "sha256": "9752d8580c1e04e2348e8105395714f9562e1bc2edba18c57dd7ecf37a8e6fbb"
+    },
+    "seetouch.safety.guard": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\safety\\guard.py",
+      "sha256": "5631c0b834373cc6246190490114da35566cc34bbd24e4359378a44f3696afd0"
+    },
+    "seetouch.safety.privacy": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\safety\\privacy.py",
+      "sha256": "911b89f138f379c5f011284cfc41deea7e4a0cd6298e1417bdbe2e6637f1dfb3"
+    },
+    "seetouch.safety.screen": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\safety\\screen.py",
+      "sha256": "54d00f7fe0bed5146b65ddfd5709400102decdcffe9ddb6edfc08f256702fe0f"
+    },
+    "seetouch.core.execution": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\execution.py",
+      "sha256": "f4bb8fd3a4beeb36ed56ed8705ba07f43be6f3534e5dea1d7a9188aea81f4b5a"
+    },
+    "seetouch.core.popups": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\popups.py",
+      "sha256": "c8f82e40c6b27a8a5678154feb4610e09cfcd71fad60cb58c5559daa8b1d96de"
+    },
+    "seetouch.core.session": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\session.py",
+      "sha256": "e632b90a0044ba98068e2fda8c9c23c530b1d72f3cc4980e402f8ecfbc497149"
+    },
+    "seetouch.core.recovery": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\recovery.py",
+      "sha256": "6ab06445c998b30c5cde22e3b11d0fd017d91624177906f7675c500fbbc59e7d"
+    },
+    "seetouch.memory.store": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\memory\\store.py",
+      "sha256": "b817d5d41b338875a334f1165238a15a6440d31bfddca4ba9b8e266044c64350"
+    },
+    "seetouch.memory": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\memory\\__init__.py",
+      "sha256": "45c0afa61f55be4373e86f4485e708d940d164caafde8bbba0f857b605e73c23"
+    },
+    "seetouch.memory.learning": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\memory\\learning.py",
+      "sha256": "b91779026dbe5660fce62837892f7582646c13964685653423bcb372abf13c72"
+    },
+    "seetouch.core.runner": {
+      "path": "${CANDIDATE_ROOT}\\seetouch\\core\\runner.py",
+      "sha256": "c91b80ab4a32afdb26ef2f470a85b82d450c6952c2214b3ef026a063e1a0fa97"
+    }
+  },
+  "runtime_flags": {
+    "dont_write_bytecode": 1,
+    "pytest_cache_plugin_disabled": true,
+    "plugin_autoload_disabled": true,
+    "external_network_subprocess_blocked": true
+  },
+  "synthetic_case": true,
+  "native_metadata_is_fixture_input": true,
+  "native_encoder_or_emulator_tested": false,
+  "real_model_used": false,
+  "first_list_title": "首项视频的列表标题",
+  "other_detail_title": "另一视频的完整标题",
+  "actually_written": "",
+  "device_fixture_actions": [],
+  "runner_action_types": [
+    "CLICK",
+    "CLICK"
+  ],
+  "ranked_video_open": [],
+  "ranked_video_detail": [],
+  "source_title_mismatch": [],
+  "prompts": [
+    "搜索‘关键词’，把搜索结果里第一条独立视频的完整标题保存到笔记\n\n任务进度：已完成 0 步，剩余最多 45 步。\n\n当前前台应用：tv.danmaku.bili\n\n当前 B 站结果页。按用户要找的结果类型选择标题。\n按搜索结果所属卡片读取的界面数据（标题均为原文）：\n{\"当前可见结果\": [{\"类型\": \"独立视频\", \"标题\": \"首项视频的列表标题\"}], \"列表顶部首个可识别的独立视频\": \"首项视频的列表标题\"}\n\n先从排在首位的独立视频标题进入详情，读取完整标题。可切换到“简介”查看，搜索列表的文案可能与完整标题不同。\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；点击优先使用对应控件的 center）：\n- text=\"关键词\" desc=\"\" id=\"search_edit\" class=\"\" center=[215,20] bounds=[30,20,400,60] flags=-\n- text=\"首项视频的列表标题\" desc=\"\" id=\"title\" class=\"TextView\" center=[210,185] bounds=[20,350,400,390] flags=-",
+    "搜索‘关键词’，把搜索结果里第一条独立视频的完整标题保存到笔记\n\n任务进度：已完成 1 步，剩余最多 44 步。\n\n当前前台应用：tv.danmaku.bili\n\n当前 B 站结果页。按用户要找的结果类型选择标题。\n按搜索结果所属卡片读取的界面数据（标题均为原文）：\n{\"当前可见结果\": [{\"类型\": \"独立视频\", \"标题\": \"首项视频的列表标题\"}], \"列表顶部首个可识别的独立视频\": \"首项视频的列表标题\"}\n\n先从排在首位的独立视频标题进入详情，读取完整标题。可切换到“简介”查看，搜索列表的文案可能与完整标题不同。\n\n系统提供的当前界面控件（坐标是 0-1000 归一化中心；点击优先使用对应控件的 center）：\n- text=\"关键词\" desc=\"\" id=\"search_edit\" class=\"\" center=[215,20] bounds=[30,20,400,60] flags=-\n- text=\"首项视频的列表标题\" desc=\"\" id=\"title\" class=\"TextView\" center=[210,185] bounds=[20,350,400,390] flags=-\n\n注意：当前界面与之前 2 步相同，上一步动作很可能没有生效。不要重复相同操作；改用其他控件、滚动、返回或等待。上一步是 CLICK。"
+  ],
+  "run_result": {
+    "task_id": "offline-r19-identity-counterexample",
+    "instruction": "搜索‘关键词’，把搜索结果里第一条独立视频的完整标题保存到笔记",
+    "total_steps": 2,
+    "completed": false,
+    "aborted_reason": "consecutive_failures",
+    "runs_dir": "${EVIDENCE_ROOT}/initial-attempt\\runs\\offline-r19-identity-counterexample",
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "elapsed_seconds": 0.53,
+    "reason_code": "device_error",
+    "answer": "",
+    "answer_source_step": null,
+    "answer_screenshot": null,
+    "used_memory_ids": [],
+    "learned_memory_id": null,
+    "learning_status": "disabled",
+    "memory_suggestions": [],
+    "reasoner": "ScriptedReasoner",
+    "model_id": null,
+    "terminal_reason": "consecutive_failures",
+    "started_at": 1796824752.7438986,
+    "finished_at": 1796824753.2774541,
+    "total_tokens": 0,
+    "total_cached_tokens": 0,
+    "history_status": "saved",
+    "history_error": "",
+    "epoch": "10cb8e28ef5040108ab68ee102c15bfd",
+    "parent_task_id": null,
+    "status": "ABORTED"
+  }
+}

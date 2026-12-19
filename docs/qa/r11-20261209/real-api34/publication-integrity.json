@@ -1,0 +1,48 @@
+{
+  "recorded_date": "2026-12-09",
+  "files": [
+    {
+      "path": "capture-index.json",
+      "sha256": "4f58d720392c1f4516231bd0f0dd52bad04663bd11fa310a49208e2b9a61a08d",
+      "bytes": 1337
+    },
+    {
+      "path": "captured-note-page.png",
+      "sha256": "e5fdca60e9c714b118ebed3b941ade1cb275c6baf68b289a8565864803d5a841",
+      "bytes": 81538
+    },
+    {
+      "path": "classifier-replay.json",
+      "sha256": "861e879a318bc1b66326af92bb46ca0df746410f4ef8c4eb85c4ea2a917763be",
+      "bytes": 1881
+    },
+    {
+      "path": "observed-trace.json",
+      "sha256": "342aed567657804b0984d78f33eb220022762f49dda13b4643a6a7ae71be9a38",
+      "bytes": 1963
+    },
+    {
+      "path": "qa-notally-input.json",
+      "sha256": "afb0cb0aebbea80fcf78f7e76d8f4d2a31755aef9d34d8ca924f11e334886989",
+      "bytes": 610
+    },
+    {
+      "path": "README.md",
+      "sha256": "b39de20bf91b28cfa99cf986896d52be5750c925c06effaafabe16eaca87d0a5",
+      "bytes": 4947
+    },
+    {
+      "path": "real-api34-json-bytes.zip",
+      "sha256": "848b609fef912768d498200736d15c15ce1cd46867ea74d907e14c1fca025852",
+      "bytes": 6113
+    },
+    {
+      "path": "task-stage.json",
+      "sha256": "c7a6af67a2b583689c5c7c8223224ac3c45e2543fb3a92d612c4313bdbc1751f",
+      "bytes": 9677
+    }
+  ],
+  "scope": "frozen real API34 task stage, controlled classifier replay and independent single-input observation",
+  "complete_step8_ui_saved": false,
+  "complete_automatic_pass": false
+}

@@ -1,0 +1,302 @@
+{
+  "task": "task_1796820743_1a332c",
+  "goal": "请先用 OPEN 打开哔哩哔哩，搜索“英伟达”。在搜索结果页向上滑动一次，然后停在该页。",
+  "goal_sha256": "a86b529b423e051cb44b85a9d9173e7c291045be465682bec304afc311a326c9",
+  "apk_sha256": "d9bc923610b500ef9fccdbec5c0a6a14f9cc37ef4dcbd690e18de36acdbb8732",
+  "since": "12-09 12:52:23.000",
+  "steps": [
+    {
+      "step": 1,
+      "app": "桌面",
+      "screen_summary": "当前在手机系统桌面，可以看到哔哩哔哩图标，任务尚未开始。",
+      "action_summary": "使用 OPEN 动作启动哔哩哔哩应用。",
+      "action_type": "OPEN",
+      "execution_success": true,
+      "execution": {
+        "action_type": "OPEN",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 11227,
+        "error_code": null,
+        "detail": "已由应用启动链路校验前台包名",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=3.17s polls=1",
+        "本次匹配记忆：fb4ed43f457b483f93049b0dfbd0264e, 37ea0081b0d14856befc592c4cb0af6b, 2963bb07b06a468a9deaadade052342d, 14efaa011b094f768fd4c2d6a90a9b61"
+      ]
+    },
+    {
+      "step": 2,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩已启动并停在首页，顶部搜索栏显示旧关键词“英伟达”的占位，尚未进入搜索结果页。",
+      "action_summary": "点击顶部搜索栏，进入搜索输入界面。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 343,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.67s polls=1"
+      ]
+    },
+    {
+      "step": 3,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩已进入搜索输入界面，搜索框已聚焦并弹出键盘，框内显示关键词“英伟达”。",
+      "action_summary": "在搜索框中输入关键词“英伟达”。",
+      "action_type": "TYPE",
+      "execution_success": true,
+      "execution": {
+        "action_type": "TYPE",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "verified",
+        "latency_ms": 254,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=1.64s polls=3"
+      ]
+    },
+    {
+      "step": 4,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索输入界面，搜索框已聚焦并显示关键词“英伟达”，下方为搜索建议。",
+      "action_summary": "点击右上角“搜索”按钮，执行搜索并进入搜索结果页。",
+      "action_type": "CLICK",
+      "execution_success": true,
+      "execution": {
+        "action_type": "CLICK",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 763,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.94s polls=5"
+      ]
+    },
+    {
+      "step": 5,
+      "app": "哔哩哔哩",
+      "screen_summary": "当前在哔哩哔哩搜索结果加载页，搜索词“英伟达”已提交，页面显示“正在加载数据…”，结果尚未出现。",
+      "action_summary": "等待搜索结果加载完成后再滑动页面。",
+      "action_type": "WAIT",
+      "execution_success": true,
+      "execution": {
+        "action_type": "WAIT",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "not_checked",
+        "latency_ms": 2154,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": null,
+        "foreground_after": null
+      },
+      "notes": []
+    },
+    {
+      "step": 6,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索结果页已加载完成，搜索词“英伟达”的综合结果已显示（包括官方账号卡片、视频和直播结果），当前页面位于结果顶部。",
+      "action_summary": "在搜索结果页向上滑动一次，然后停留在该页。",
+      "action_type": "SCROLL",
+      "execution_success": true,
+      "execution": {
+        "action_type": "SCROLL",
+        "status": "ok",
+        "dispatched": true,
+        "effect": "changed",
+        "latency_ms": 1178,
+        "error_code": null,
+        "detail": "",
+        "foreground_before": "tv.danmaku.bili",
+        "foreground_after": "tv.danmaku.bili"
+      },
+      "notes": [
+        "settle: stable mode=ui elapsed=0.65s polls=1"
+      ]
+    },
+    {
+      "step": 7,
+      "app": "哔哩哔哩",
+      "screen_summary": "哔哩哔哩搜索结果页已加载完成，关键词“英伟达”的综合结果已显示；按任务要求已在结果页向上滑动一次，页面当前停在该结果页。",
+      "action_summary": "任务要求的打开应用、搜索“英伟达”、在结果页向上滑动一次并停留均已完成，停止操作。",
+      "action_type": "COMPLETE",
+      "execution_success": true,
+      "execution": null,
+      "notes": []
+    }
+  ],
+  "events": [
+    {
+      "type": "memory_loaded",
+      "step": 0
+    },
+    {
+      "type": "model_decision",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      }
+    },
+    {
+      "type": "home_open_scope",
+      "step": 1,
+      "window_bound": true,
+      "component_bound": true
+    },
+    {
+      "type": "confirmation",
+      "step": 1,
+      "action": "OPEN",
+      "parameters": {
+        "app_name": "哔哩哔哩"
+      },
+      "category": "cross_app",
+      "source_app": "com.google.android.apps.nexuslauncher",
+      "target_package": "tv.danmaku.bili",
+      "approved": true,
+      "choice": "allow"
+    },
+    {
+      "type": "home_open_wait",
+      "step": 1
+    },
+    {
+      "type": "home_open_check",
+      "step": 1,
+      "same_window": true,
+      "same_component": true,
+      "ui_changed": false
+    },
+    {
+      "type": "open_dispatch_accepted",
+      "step": 1,
+      "target_package": "tv.danmaku.bili"
+    },
+    {
+      "type": "app_switch",
+      "step": 2
+    },
+    {
+      "type": "model_decision",
+      "step": 2,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          458,
+          63
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 3,
+      "action": "TYPE",
+      "parameters": {
+        "text": "英伟达"
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 4,
+      "action": "CLICK",
+      "parameters": {
+        "point": [
+          922,
+          67
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 5,
+      "action": "WAIT",
+      "parameters": {
+        "seconds": 2.0
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 6,
+      "action": "SCROLL",
+      "parameters": {
+        "start_point": [
+          500,
+          700
+        ],
+        "end_point": [
+          500,
+          300
+        ]
+      }
+    },
+    {
+      "type": "model_decision",
+      "step": 7,
+      "action": "COMPLETE",
+      "parameters": {
+        "experience": {
+          "name": "哔哩哔哩搜索并停留在结果页",
+          "keywords": [
+            "哔哩哔哩",
+            "搜索",
+            "结果页"
+          ],
+          "content": "打开哔哩哔哩后点击顶部搜索栏（显示旧关键词也可直接点击），聚焦搜索框后直接 TYPE 关键词并点击右上角“搜索”按钮；结果加载时先等待出现综合结果（可含官方账号卡片、视频、直播等），再在结果列表区域从下往上滑动一次（如 [500,700]→[500,300]）并停留在该页；注意默认综合搜索即可，不必切换分类标签。"
+        }
+      }
+    }
+  ],
+  "checkpoint": {
+    "task_id": "task_1796820743_1a332c",
+    "status": "COMPLETED",
+    "reason": "completed",
+    "current_step": 7,
+    "instruction": "请先用 OPEN 打开哔哩哔哩，搜索“英伟达”。在搜索结果页向上滑动一次，然后停在该页。"
+  },
+  "summary": {
+    "task_id": "task_1796820743_1a332c",
+    "instruction": "请先用 OPEN 打开哔哩哔哩，搜索“英伟达”。在搜索结果页向上滑动一次，然后停在该页。",
+    "status": "COMPLETED",
+    "completed": true,
+    "total_steps": 7,
+    "history_status": "saved",
+    "history_error": "",
+    "terminal_reason": "completed",
+    "aborted_reason": null,
+    "answer": "",
+    "model_id": "deepseek-flash"
+  },
+  "http": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "foreground": "topResumedActivity=ActivityRecord{45ea4b7 u0 tv.danmaku.bili/com.bilibili.search2.main.BiliMainSearchActivity t52}"
+}

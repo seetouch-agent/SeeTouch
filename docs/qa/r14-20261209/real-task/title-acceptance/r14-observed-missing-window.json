@@ -1,0 +1,22 @@
+{
+  "recorded_date": "2026-12-09",
+  "record_type": "observed comparison command outputs; original stdout not separately saved",
+  "task": "task_1796817022_92ab15",
+  "queries": [
+    {
+      "query": "r14 post-task note comparison",
+      "exit_code": 1,
+      "duration_ms": 3403,
+      "output": "evidence inconclusive: �޷������˶Աʼǽ��棺missing-window\r\nException: \r\nLine |\r\n   5 |  if($LASTEXITCODE){throw 'Note proof failed'}\r\n     |                    ~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Note proof failed\r\n",
+      "truncated": false
+    },
+    {
+      "query": "r14 post-task note comparison",
+      "exit_code": 1,
+      "duration_ms": 3361,
+      "output": "evidence inconclusive: 无法完整核对笔记界面：missing-window\r\nException: \r\nLine |\r\n   5 |  if($LASTEXITCODE){throw 'Evidence incomplete'}\r\n     |                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Evidence incomplete\r\n",
+      "truncated": false
+    }
+  ],
+  "scope": "Temporary missing-window proof sampling, not an assertion that note saving failed"
+}

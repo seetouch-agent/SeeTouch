@@ -1,0 +1,53 @@
+{
+  "capture_started_utc": "2026-12-09T13:01:37.726767+00:00",
+  "capture_finished_utc": "2026-12-09T13:01:37.736457+00:00",
+  "task_id": "task_1796821124_4360bf",
+  "scope": "Disk-copy only. Actual step7 model source frame shows selected Infinite title inside GeForce account card horizontal videos. Receipt and task preserved for content-selection diagnosis; task completion does not establish correct independent-video selection.",
+  "files": [
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/step_007.png",
+      "name": "step_007.png",
+      "bytes": 542444,
+      "sha256": "31c7b433e53888f811993ed9d4199efe6690f58db33f53da8fa8971497fa4999",
+      "source_mtime_ns": 1796821216102814700,
+      "source_mtime_utc": "2026-12-09T13:00:16.102815+00:00",
+      "copied_utc": "2026-12-09T13:01:37.730373+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/task.json",
+      "name": "task.json",
+      "bytes": 407,
+      "sha256": "228e6ff626b02c94d4f6d475a847c3231ff6294c708b11f0a46150b1a4a4be29",
+      "source_mtime_ns": 1796821126915739000,
+      "source_mtime_utc": "2026-12-09T12:58:46.915739+00:00",
+      "copied_utc": "2026-12-09T13:01:37.733373+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/receipt.json",
+      "name": "receipt.json",
+      "bytes": 16041,
+      "sha256": "a174322f464d1db30174996cca3248eb932d4a33948ef7416dcb65df915053a7",
+      "source_mtime_ns": 1796821230465080700,
+      "source_mtime_utc": "2026-12-09T13:00:30.465081+00:00",
+      "copied_utc": "2026-12-09T13:01:37.734136+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/operator.jsonl",
+      "name": "operator.jsonl",
+      "bytes": 103,
+      "sha256": "80b483cf09b997f14f837de219ad9a021260538cc44e6bb640c53971d30ec2e8",
+      "source_mtime_ns": 1796821003920689700,
+      "source_mtime_utc": "2026-12-09T12:56:43.920690+00:00",
+      "copied_utc": "2026-12-09T13:01:37.735112+00:00"
+    },
+    {
+      "source_path": "work/seetouch-deepseek-direct/bili-notes-r17-api34/open-operator.jsonl",
+      "name": "open-operator.jsonl",
+      "bytes": 1683,
+      "sha256": "cc82cb6bde517b1bb08bd1086aa4517bf2f1e5b9cb4f3aa767dacd40ef06a995",
+      "source_mtime_ns": 1796821193199932500,
+      "source_mtime_utc": "2026-12-09T12:59:53.199933+00:00",
+      "copied_utc": "2026-12-09T13:01:37.736020+00:00"
+    }
+  ]
+}

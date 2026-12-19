@@ -1,0 +1,41 @@
+INSTRUMENTATION_STATUS: class=com.seetouch.app.NotallyBodyInputTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.seetouch.app.NotallyBodyInputTest:
+INSTRUMENTATION_STATUS: test=emptyLocalBodyCommitsOnceAndRestoresInputSession
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.seetouch.app.NotallyBodyInputTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: expected:<[complet]ed> but was:<[note_write_unverifi]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.seetouch.app.NotallyBodyInputTest.emptyLocalBodyCommitsOnceAndRestoresInputSession(NotallyBodyInputTest.kt:44)
+
+INSTRUMENTATION_STATUS: stream=
+Error in emptyLocalBodyCommitsOnceAndRestoresInputSession(com.seetouch.app.NotallyBodyInputTest):
+org.junit.ComparisonFailure: expected:<[complet]ed> but was:<[note_write_unverifi]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.seetouch.app.NotallyBodyInputTest.emptyLocalBodyCommitsOnceAndRestoresInputSession(NotallyBodyInputTest.kt:44)
+
+INSTRUMENTATION_STATUS: test=emptyLocalBodyCommitsOnceAndRestoresInputSession
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 1.99
+There was 1 failure:
+1) emptyLocalBodyCommitsOnceAndRestoresInputSession(com.seetouch.app.NotallyBodyInputTest)
+org.junit.ComparisonFailure: expected:<[complet]ed> but was:<[note_write_unverifi]ed>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.seetouch.app.NotallyBodyInputTest.emptyLocalBodyCommitsOnceAndRestoresInputSession(NotallyBodyInputTest.kt:44)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

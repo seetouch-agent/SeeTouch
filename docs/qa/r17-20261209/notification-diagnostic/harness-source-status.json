@@ -1,0 +1,14 @@
+{
+  "recorded_at_utc": "2026-12-09T13:15:56.241550+00:00",
+  "status": "captured harness retained; live working file changed later",
+  "changes_since_capture": [
+    {
+      "source": "work/seetouch-deepseek-direct/bili-notes-r17-api34/regress.py",
+      "archived_path": "harness/regress.py",
+      "archived_sha256": "5df20b46daf48b8fdf95218abcfb44e235fa927a15a85754861a1a9547c009ff",
+      "current_sha256": "8b11ad3f46b6336bfc6368203021bbbc211a010c80bb3f49f6366b8c64f756c8",
+      "current_source_modified_at_utc": "2026-12-09T13:14:23.381236+00:00"
+    }
+  ],
+  "boundary": "Original harness was byte-frozen at 13:06:40Z. Current working-file mtime is later than both archived result files. Runtime receipts bind App/test APK hashes but do not export the executing Python source hash. Do not substitute the later working file into either earlier run."
+}

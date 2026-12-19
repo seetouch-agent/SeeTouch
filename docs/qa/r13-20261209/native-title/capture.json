@@ -1,0 +1,27 @@
+{
+  "captured_at_utc": "2026-12-09T11:37:31.752397+00:00",
+  "record_type": "original completed instrumentation output and result receipt, frozen without rerun",
+  "apk_sha256": "b57ea17c5cd1946fe425b1bafb531820f6339cf7ea25323d24a0c639d3ed425d",
+  "instrumentation_sha256": "d0a9ee9099ac6c0afa39e48b62d857cbdc63eaced368066ebf91c9e0e622a63b",
+  "android_api": 34,
+  "tests": 1,
+  "passed": 1,
+  "files": [
+    {
+      "path": "result.json",
+      "sha256": "58d1c2eaf1913c47afc69e923c7f248e993fc771740294bef02fb27f2cb2e98f",
+      "bytes": 373,
+      "source_modified_at_utc": "2026-12-09T11:27:56.867406+00:00"
+    },
+    {
+      "path": "instrument.txt",
+      "sha256": "7d170c840106f733274f541f1945156a2ead137b7a5aa62c4999496c88b8aeff",
+      "bytes": 895,
+      "source_modified_at_utc": "2026-12-09T11:27:54.062734+00:00"
+    }
+  ],
+  "test_source_path": "android/app/src/androidTest/java/com/seetouch/app/NotallyTitleInputTest.kt",
+  "current_launcher_source_sha256": "aad7b56553cba701d439c66789ebb443f67ed8911184018f5810f6cccf587d67",
+  "argument_note": "The current launcher command passes notally_qa=true and does not set baseline_title_only; this is source inspection, not a separately captured argv file.",
+  "scope": "Generated-marker title persistence and default-path field protection in one controlled API34 test. Not a Bilibili-to-note real-task result and not body-input support."
+}

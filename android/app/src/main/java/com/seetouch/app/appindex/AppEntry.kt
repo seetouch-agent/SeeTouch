@@ -15,4 +15,5 @@ data class AppEntry(
     val isSystem: Boolean,
     val firstInstallTime: Long,
     val lastUpdateTime: Long,
+    val localizedLabels: List<String> = emptyList(),
 )

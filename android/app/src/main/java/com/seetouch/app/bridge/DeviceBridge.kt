@@ -31,8 +31,16 @@ object DeviceBridge {
     @JvmStatic
     fun isServiceReady(): Boolean = SeeTouchAccessibilityService.instance != null
 
+    @JvmStatic fun recoveryStatus(): String =
+        if (isServiceReady()) "ready" else "accessibility_unavailable"
+
     @JvmStatic fun expectRevision(revision: Long) = TaskController.expectRevision(revision)
     @JvmStatic fun takeoverReason(): String? = service().takeoverReason()
+    @JvmStatic fun screenSafety(): Array<String> {
+        val check = runCatching { service().screenSafety() }
+            .getOrElse { com.seetouch.app.device.ScreenSafety.unknown() }
+        return arrayOf(check.status, check.reason)
+    }
 
     // ------------------------- 屏幕 -------------------------
 
@@ -47,17 +55,26 @@ object DeviceBridge {
         return out.toByteArray()
     }
 
+    /** 默认显示屏真实尺寸(整屏,分屏时不受本应用窗口大小影响)。 */
     @JvmStatic
-    fun screenWidth(): Int = service().resources.displayMetrics.widthPixels
+    fun screenWidth(): Int = service().displayWidth()
 
     @JvmStatic
-    fun screenHeight(): Int = service().resources.displayMetrics.heightPixels
+    fun screenHeight(): Int = service().displayHeight()
+
+    /** 0/1/2/3 对应 0°/90°/180°/270°。 */
+    @JvmStatic
+    fun screenRotation(): Int = service().displayRotation()
 
     // ------------------------- 输入 -------------------------
 
     @JvmStatic
     fun click(xPx: Int, yPx: Int): Boolean =
         service().tap(xPx.toFloat(), yPx.toFloat())
+
+    @JvmStatic
+    fun longClick(xPx: Int, yPx: Int): Boolean =
+        service().longPress(xPx.toFloat(), yPx.toFloat())
 
     @JvmStatic
     fun swipe(x1Px: Int, y1Px: Int, x2Px: Int, y2Px: Int, durationMs: Long): Boolean =
@@ -67,6 +84,20 @@ object DeviceBridge {
 
     @JvmStatic
     fun typeText(text: String): Boolean = service().setTextOnFocused(text)
+
+    /** 在焦点输入框触发 IME 回车/搜索键,提交输入内容(#95)。 */
+    @JvmStatic
+    fun pressEnter(): Boolean = service().pressEnter()
+
+    @JvmStatic
+    fun textDispatchStatus(text: String): String = service().textDispatchStatus(text)
+
+    @JvmStatic
+    fun focusedText(): String? = service().focusedText()
+
+    /** 软键盘(输入法)是否可见,供 Python 侧写入观测(#95)。 */
+    @JvmStatic
+    fun imeVisible(): Boolean = service().isImeVisible()
 
     @JvmStatic
     fun pressBack(): Boolean = service().pressBack()
@@ -78,6 +109,20 @@ object DeviceBridge {
 
     @JvmStatic
     fun currentPackage(): String? = service().currentPackage()
+
+    @JvmStatic fun activeApplicationPackage(): String? = service().activeApplicationPackage()
+
+    @JvmStatic fun biliWindowMarker(): Array<String>? = service().biliWindowMarker()
+    @JvmStatic fun biliIntroTab(expected: String): IntArray? = service().biliIntroTab(expected)
+
+    @JvmStatic fun homeWindowToken(source: String): String? = service().homeWindowToken(source)
+    @JvmStatic fun checkHomeWindow(source: String, expected: String): String = service().checkHomeWindow(source, expected)
+    @JvmStatic fun homeLaunchComponent(target: String): String? = service().homeLaunchComponent(target)
+    @JvmStatic fun startHomeApp(source: String, token: String, target: String, component: String): String =
+        service().startHomeApp(source, token, target, component)
+
+    @JvmStatic
+    fun uiNodes(): Array<String> = service().uiNodes()
 
     /** 已安装且可启动(有 launcher 入口)的包名列表,供 OPEN fallback 匹配。
      *  返回数组而非 List:Chaquopy 对 java 数组有原生迭代支持。 */
@@ -93,12 +138,15 @@ object DeviceBridge {
 
     /** 桌面可启动应用的完整索引(复用 helper 的 AppIndexProvider),
      *  供 Python 侧 AppIndex 做应用名精确/模糊匹配。
-     *  每行格式 "package\tlabel";返回数组:Chaquopy 对 java 数组有原生迭代支持。 */
+     *  每行含包名、当前显示名和可选的本地化显示名，以制表符分隔。 */
     @JvmStatic
     fun launchableApps(): Array<String> =
         PackageManagerAppIndexProvider(context())
             .queryLaunchableApps()
-            .map { "${it.packageName}\t${it.label}" }
+            .map { entry ->
+                (listOf(entry.packageName, entry.label) + entry.localizedLabels)
+                    .joinToString("\t") { it.replace('\t', ' ') }
+            }
             .toTypedArray()
 
     /** 通过 launcher intent 启动指定 package。 */
@@ -108,8 +156,7 @@ object DeviceBridge {
         val intent = ctx.packageManager.getLaunchIntentForPackage(packageName)
             ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        service().controlled { ctx.startActivity(intent) }
-        return true
+        return service().launchApprovedApp(packageName) { ctx.startActivity(intent) }
     }
 
     /** App 私有文件目录,Python 侧用作 runs/ 与 learned cache 的根目录。 */

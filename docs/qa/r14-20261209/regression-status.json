@@ -1,0 +1,65 @@
+{
+  "captured_at_utc": "2026-12-09T11:54:43.463231+00:00",
+  "apk_sha256": "570e84350dd8049f42b95dfdd8e68236184cee68f4cec3199cc1274b7e6159a9",
+  "successful_build_attempt": 2,
+  "first_attempt_preserved": "attempt-1-failed/",
+  "targeted_regression": [
+    {
+      "path": "cold-click-jvm.txt",
+      "tests": 17,
+      "passed": 17,
+      "sha256": "8c2716f714962fa745d23c7465489447fa1192207ec6ea0bb4e8a2987b9743f5",
+      "bytes": 73,
+      "source_modified_at_utc": "2026-12-09T11:41:26.152753+00:00"
+    },
+    {
+      "path": "cold-click-python.txt",
+      "tests": 70,
+      "passed": 70,
+      "sha256": "388588b7d62cfaf9c63d06ed2144251ff5706bd245d82658de6ea280d53deee2",
+      "bytes": 102,
+      "source_modified_at_utc": "2026-12-09T11:41:34.513333+00:00"
+    }
+  ],
+  "python_stage": {
+    "passed": 1307,
+    "skipped": 1,
+    "warnings": 1,
+    "pytest_seconds": 307.39,
+    "overlapped_kotlin_helper_restoration": true,
+    "receipt": "source-python-regression.json"
+  },
+  "packaged_python_cases": {
+    "total": 94,
+    "passed": 94,
+    "device_or_network_used": false
+  },
+  "python_payload_modules_checked": 85,
+  "native_provenance_files_checked": 3,
+  "approval_replay": {
+    "total": 6,
+    "passed": 6
+  },
+  "factory_prompt_cases": {
+    "total": 5,
+    "scope": "configuration construction, no model service call"
+  },
+  "native_title": {
+    "api": 34,
+    "total": 1,
+    "passed": 1,
+    "same_apk_sha256": true
+  },
+  "home_confirmation_native_instrumentation_execution_receipt_included": false,
+  "body_input": {
+    "supported": false,
+    "issue": 110,
+    "state": "open"
+  },
+  "real_task_acceptance": {
+    "included_in_this_stage": false,
+    "fully_automatic_cross_app_pass_claim": false,
+    "no_repeated_card_claim": false,
+    "whole_apk_accepted": false
+  }
+}

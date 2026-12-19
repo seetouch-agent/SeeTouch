@@ -1,0 +1,11 @@
+.F.....                                                                  [100%]
+================================== FAILURES ===================================
+_ test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title _
+tests\unit\test_app_context_runner.py:176: in test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title
+    assert device.written == canonical
+E   assert '' == '������������A  �� "B"'
+E     
+E     - ������������A  �� "B"
+=========================== short test summary info ===========================
+FAILED tests/unit/test_app_context_runner.py::test_first_search_video_carries_card_membership_and_refuses_the_wrong_note_title
+1 failed, 6 passed in 3.79s

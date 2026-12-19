@@ -1,0 +1,948 @@
+{
+  "task": "task_1796822553_0f62e1",
+  "goal_sha256": "e2ae8e9f3376206bbfbe502ee32b3e486602153deb91c816c44ab15020ba3aa5",
+  "apk_sha256": "7178d2ac4b1792d04af7ba7acf08077a5fd91f7480c0a05528bcb9b6763e78e4",
+  "package": "tv.danmaku.bili",
+  "trace_step": 7,
+  "selected_index": 88,
+  "trace_screenshot_sha256": "75ea21023abb6cd47573680223112fb5b1116a935efa8b9e67767ba163895b50",
+  "candidates": [
+    {
+      "index": 24,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "text": "综合"
+    },
+    {
+      "index": 25,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "text": "番剧"
+    },
+    {
+      "index": 26,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "text": "直播"
+    },
+    {
+      "index": 27,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "text": "用户"
+    },
+    {
+      "index": 28,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "text": "影视"
+    },
+    {
+      "index": 29,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "text": "图文"
+    },
+    {
+      "index": 30,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "text": "Toy"
+    },
+    {
+      "index": 43,
+      "id": "tv.danmaku.bili:id/up_title",
+      "text": "英伟达GeForce"
+    },
+    {
+      "index": 58,
+      "id": "tv.danmaku.bili:id/title",
+      "text": "《无限大》游戏内容介绍"
+    },
+    {
+      "index": 65,
+      "id": "tv.danmaku.bili:id/title",
+      "text": "《战争机器：事变日》实机游戏演示"
+    },
+    {
+      "index": 72,
+      "id": "tv.danmaku.bili:id/title",
+      "text": "ZywOo 向中国玩家问好"
+    },
+    {
+      "index": 78,
+      "id": "tv.danmaku.bili:id/live_badge_title",
+      "text": "直播中"
+    },
+    {
+      "index": 79,
+      "id": "tv.danmaku.bili:id/title",
+      "text": "利率决议叠加英伟达和博通财报来袭！金银是否完全利空落地？"
+    },
+    {
+      "index": 88,
+      "id": "tv.danmaku.bili:id/title",
+      "text": "喷嘴航母H3C，拓竹三代机，多头打印完全体"
+    },
+    {
+      "index": 103,
+      "id": "tv.danmaku.bili:id/title",
+      "text": "英伟达连续4天暴跌！黄仁勋还能稳住局面吗？130美元是黄金坑还是价值陷阱？｜NVDA深度分析"
+    }
+  ],
+  "nodes": [
+    {
+      "index": 0,
+      "parent": null,
+      "id": "",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,0][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 1,
+      "parent": 0,
+      "id": "",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[0,0][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 2,
+      "parent": 1,
+      "id": "",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,0][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 3,
+      "parent": 2,
+      "id": "tv.danmaku.bili:id/action_bar_root",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,0][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 4,
+      "parent": 3,
+      "id": "android:id/content",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,0][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 5,
+      "parent": 4,
+      "id": "tv.danmaku.bili:id/ogv_layout",
+      "class": "android.widget.RelativeLayout",
+      "bounds": "[0,0][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 3
+    },
+    {
+      "index": 6,
+      "parent": 5,
+      "id": "tv.danmaku.bili:id/search_input_layout",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[0,0][1080,194]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 3
+    },
+    {
+      "index": 16,
+      "parent": 5,
+      "id": "tv.danmaku.bili:id/content_container",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,194][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 17,
+      "parent": 16,
+      "id": "tv.danmaku.bili:id/search_result_layout",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,194][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 18,
+      "parent": 17,
+      "id": "tv.danmaku.bili:id/pager_layout",
+      "class": "android.widget.ScrollView",
+      "bounds": "[0,194][1080,1920]",
+      "clickable": false,
+      "scrollable": true,
+      "child_count": 2
+    },
+    {
+      "index": 19,
+      "parent": 18,
+      "id": "tv.danmaku.bili:id/top_appbar",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[0,194][1080,299]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 20,
+      "parent": 19,
+      "id": "tv.danmaku.bili:id/container_strip",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,194][1080,299]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 21,
+      "parent": 20,
+      "id": "tv.danmaku.bili:id/tabs_container",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,194][1080,299]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 22,
+      "parent": 21,
+      "id": "tv.danmaku.bili:id/tabs",
+      "class": "android.widget.HorizontalScrollView",
+      "bounds": "[0,194][959,299]",
+      "clickable": false,
+      "scrollable": true,
+      "child_count": 1
+    },
+    {
+      "index": 23,
+      "parent": 22,
+      "id": "",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[0,194][959,299]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 7
+    },
+    {
+      "index": 24,
+      "parent": 23,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "class": "android.widget.TextView",
+      "bounds": "[0,194][148,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 25,
+      "parent": 23,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "class": "android.widget.TextView",
+      "bounds": "[148,194][290,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 26,
+      "parent": 23,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "class": "android.widget.TextView",
+      "bounds": "[290,194][432,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 27,
+      "parent": 23,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "class": "android.widget.TextView",
+      "bounds": "[432,194][574,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 28,
+      "parent": 23,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "class": "android.widget.TextView",
+      "bounds": "[574,194][716,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 29,
+      "parent": 23,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "class": "android.widget.TextView",
+      "bounds": "[716,194][858,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 30,
+      "parent": 23,
+      "id": "tv.danmaku.bili:id/tab_title",
+      "class": "android.widget.TextView",
+      "bounds": "[858,194][959,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 31,
+      "parent": 20,
+      "id": "tv.danmaku.bili:id/filter_icon_container",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[912,194][1080,299]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 33,
+      "parent": 18,
+      "id": "tv.danmaku.bili:id/pager",
+      "class": "androidx.viewpager.widget.ViewPager",
+      "bounds": "[0,299][1080,1920]",
+      "clickable": false,
+      "scrollable": true,
+      "child_count": 1
+    },
+    {
+      "index": 34,
+      "parent": 33,
+      "id": "tv.danmaku.bili:id/search_nested_container",
+      "class": "android.widget.ScrollView",
+      "bounds": "[0,299][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 35,
+      "parent": 34,
+      "id": "tv.danmaku.bili:id/refresh_layout",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,299][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 36,
+      "parent": 35,
+      "id": "tv.danmaku.bili:id/drop_down_menu_content",
+      "class": "android.widget.RelativeLayout",
+      "bounds": "[0,299][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 37,
+      "parent": 35,
+      "id": "tv.danmaku.bili:id/result_container",
+      "class": "android.view.ViewGroup",
+      "bounds": "[0,299][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 38,
+      "parent": 37,
+      "id": "tv.danmaku.bili:id/recycler_view",
+      "class": "android.widget.GridView",
+      "bounds": "[0,299][1080,1920]",
+      "clickable": false,
+      "scrollable": true,
+      "child_count": 4
+    },
+    {
+      "index": 39,
+      "parent": 38,
+      "id": "",
+      "class": "android.view.ViewGroup",
+      "bounds": "[0,310][1080,898]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 40,
+      "parent": 39,
+      "id": "tv.danmaku.bili:id/user_info",
+      "class": "android.view.ViewGroup",
+      "bounds": "[0,310][1080,510]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 6
+    },
+    {
+      "index": 41,
+      "parent": 40,
+      "id": "tv.danmaku.bili:id/avatar_layout",
+      "class": "android.view.View",
+      "bounds": "[32,347][169,484]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 42,
+      "parent": 40,
+      "id": "tv.danmaku.bili:id/title_container",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[190,338][843,391]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 43,
+      "parent": 42,
+      "id": "tv.danmaku.bili:id/up_title",
+      "class": "android.widget.TextView",
+      "bounds": "[190,338][433,391]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 44,
+      "parent": 42,
+      "id": "tv.danmaku.bili:id/user_level",
+      "class": "android.widget.ImageView",
+      "bounds": "[444,338][497,391]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 45,
+      "parent": 40,
+      "id": "tv.danmaku.bili:id/show_desc_1",
+      "class": "android.widget.TextView",
+      "bounds": "[190,396][843,442]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 46,
+      "parent": 40,
+      "id": "tv.danmaku.bili:id/follow",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[864,347][1048,410]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 49,
+      "parent": 40,
+      "id": "tv.danmaku.bili:id/show_desc_2",
+      "class": "android.widget.TextView",
+      "bounds": "[190,447][991,493]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 50,
+      "parent": 40,
+      "id": "tv.danmaku.bili:id/more",
+      "class": "android.widget.ImageView",
+      "bounds": "[1017,442][1059,484]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 51,
+      "parent": 39,
+      "id": "tv.danmaku.bili:id/video_layout",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[0,510][1080,898]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 52,
+      "parent": 51,
+      "id": "tv.danmaku.bili:id/recycler_view",
+      "class": "androidx.recyclerview.widget.RecyclerView",
+      "bounds": "[0,510][1080,866]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 3
+    },
+    {
+      "index": 53,
+      "parent": 52,
+      "id": "",
+      "class": "android.view.ViewGroup",
+      "bounds": "[32,510][357,866]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 6
+    },
+    {
+      "index": 54,
+      "parent": 53,
+      "id": "tv.danmaku.bili:id/cover",
+      "class": "android.widget.ImageView",
+      "bounds": "[32,510][357,692]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 55,
+      "parent": 53,
+      "id": "",
+      "class": "android.view.View",
+      "bounds": "[32,587][357,692]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 56,
+      "parent": 53,
+      "id": "tv.danmaku.bili:id/play_num",
+      "class": "android.widget.TextView",
+      "bounds": "[48,639][158,681]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 57,
+      "parent": 53,
+      "id": "tv.danmaku.bili:id/duration",
+      "class": "android.widget.TextView",
+      "bounds": "[285,644][346,681]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 58,
+      "parent": 53,
+      "id": "tv.danmaku.bili:id/title",
+      "class": "android.widget.TextView",
+      "bounds": "[32,708][357,807]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 59,
+      "parent": 53,
+      "id": "tv.danmaku.bili:id/post_time",
+      "class": "android.widget.TextView",
+      "bounds": "[32,818][357,866]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 60,
+      "parent": 52,
+      "id": "",
+      "class": "android.view.ViewGroup",
+      "bounds": "[378,510][703,866]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 6
+    },
+    {
+      "index": 61,
+      "parent": 60,
+      "id": "tv.danmaku.bili:id/cover",
+      "class": "android.widget.ImageView",
+      "bounds": "[378,510][703,692]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 62,
+      "parent": 60,
+      "id": "",
+      "class": "android.view.View",
+      "bounds": "[378,587][703,692]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 63,
+      "parent": 60,
+      "id": "tv.danmaku.bili:id/play_num",
+      "class": "android.widget.TextView",
+      "bounds": "[394,639][504,681]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 64,
+      "parent": 60,
+      "id": "tv.danmaku.bili:id/duration",
+      "class": "android.widget.TextView",
+      "bounds": "[631,644][692,681]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 65,
+      "parent": 60,
+      "id": "tv.danmaku.bili:id/title",
+      "class": "android.widget.TextView",
+      "bounds": "[378,708][703,807]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 66,
+      "parent": 60,
+      "id": "tv.danmaku.bili:id/post_time",
+      "class": "android.widget.TextView",
+      "bounds": "[378,818][703,866]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 67,
+      "parent": 52,
+      "id": "",
+      "class": "android.view.ViewGroup",
+      "bounds": "[724,510][1049,866]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 6
+    },
+    {
+      "index": 68,
+      "parent": 67,
+      "id": "tv.danmaku.bili:id/cover",
+      "class": "android.widget.ImageView",
+      "bounds": "[724,510][1049,692]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 69,
+      "parent": 67,
+      "id": "",
+      "class": "android.view.View",
+      "bounds": "[724,587][1049,692]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 70,
+      "parent": 67,
+      "id": "tv.danmaku.bili:id/play_num",
+      "class": "android.widget.TextView",
+      "bounds": "[740,639][850,681]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 71,
+      "parent": 67,
+      "id": "tv.danmaku.bili:id/duration",
+      "class": "android.widget.TextView",
+      "bounds": "[977,644][1038,681]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 72,
+      "parent": 67,
+      "id": "tv.danmaku.bili:id/title",
+      "class": "android.widget.TextView",
+      "bounds": "[724,708][1049,807]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 73,
+      "parent": 67,
+      "id": "tv.danmaku.bili:id/post_time",
+      "class": "android.widget.TextView",
+      "bounds": "[724,818][1049,866]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 74,
+      "parent": 38,
+      "id": "",
+      "class": "android.view.ViewGroup",
+      "bounds": "[0,909][1080,1227]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 6
+    },
+    {
+      "index": 75,
+      "parent": 74,
+      "id": "tv.danmaku.bili:id/cover",
+      "class": "android.widget.ImageView",
+      "bounds": "[32,941][484,1195]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 76,
+      "parent": 74,
+      "id": "tv.danmaku.bili:id/live_badge",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[348,952][473,992]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 77,
+      "parent": 76,
+      "id": "tv.danmaku.bili:id/live_badge_lottie",
+      "class": "android.widget.ImageView",
+      "bounds": "[353,955][385,987]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 78,
+      "parent": 76,
+      "id": "tv.danmaku.bili:id/live_badge_title",
+      "class": "android.widget.TextView",
+      "bounds": "[390,952][468,991]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 79,
+      "parent": 74,
+      "id": "tv.danmaku.bili:id/title",
+      "class": "android.widget.TextView",
+      "bounds": "[505,941][1048,1041]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 80,
+      "parent": 74,
+      "id": "tv.danmaku.bili:id/upuser",
+      "class": "android.widget.TextView",
+      "bounds": "[505,1094][1048,1142]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 81,
+      "parent": 74,
+      "id": "tv.danmaku.bili:id/bottom_container",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[505,1147][1048,1195]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 84,
+      "parent": 74,
+      "id": "tv.danmaku.bili:id/more",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[996,1111][1080,1195]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 86,
+      "parent": 38,
+      "id": "tv.danmaku.bili:id/ad_tint_frame",
+      "class": "android.view.ViewGroup",
+      "bounds": "[0,1227][1080,1701]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 8
+    },
+    {
+      "index": 87,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/cover",
+      "class": "android.widget.ImageView",
+      "bounds": "[32,1259][484,1514]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 88,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/title",
+      "class": "android.widget.TextView",
+      "bounds": "[505,1259][1048,1361]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 89,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/ad_tag",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[425,1461][473,1503]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 91,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/tag_layout",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[505,1425][1048,1467]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 2
+    },
+    {
+      "index": 95,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/play_num",
+      "class": "android.widget.TextView",
+      "bounds": "[505,1472][646,1514]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 96,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/danmakus_num",
+      "class": "android.widget.TextView",
+      "bounds": "[657,1472][975,1514]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 97,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/more",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[996,1430][1080,1514]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 99,
+      "parent": 86,
+      "id": "tv.danmaku.bili:id/search_sub_card",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[32,1535][1048,1669]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 101,
+      "parent": 38,
+      "id": "",
+      "class": "android.view.ViewGroup",
+      "bounds": "[0,1701][1080,1920]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 4
+    },
+    {
+      "index": 102,
+      "parent": 101,
+      "id": "tv.danmaku.bili:id/cover",
+      "class": "android.widget.ImageView",
+      "bounds": "[32,1733][484,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 103,
+      "parent": 101,
+      "id": "tv.danmaku.bili:id/title",
+      "class": "android.widget.TextView",
+      "bounds": "[505,1733][1048,1833]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 104,
+      "parent": 101,
+      "id": "tv.danmaku.bili:id/second_to_last_line_area",
+      "class": "android.widget.LinearLayout",
+      "bounds": "[505,1887][1043,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 1
+    },
+    {
+      "index": 106,
+      "parent": 101,
+      "id": "tv.danmaku.bili:id/more",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[996,1904][1080,1920]",
+      "clickable": true,
+      "scrollable": false,
+      "child_count": 0
+    },
+    {
+      "index": 107,
+      "parent": 5,
+      "id": "tv.danmaku.bili:id/suggest_container",
+      "class": "android.widget.FrameLayout",
+      "bounds": "[0,194][1080,1920]",
+      "clickable": false,
+      "scrollable": false,
+      "child_count": 0
+    }
+  ]
+}

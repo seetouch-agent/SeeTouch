@@ -36,8 +36,11 @@ def replay(session_dir: Path) -> int:
         success = rec.get("execution_success")
         notes = rec.get("notes") or []
         screenshot = rec.get("screenshot", "")
+        app = rec.get("app") or ""
 
         print(f"\n--- Step {step}: {atype} {json.dumps(params, ensure_ascii=False)}")
+        if app:
+            print(f"  应用: {app}")
         if scr:
             print(f"  屏幕: {scr}")
         if act:
@@ -58,7 +61,8 @@ def replay(session_dir: Path) -> int:
                   "takeover_start": "开始人工接管", "takeover_end": "结束人工接管",
                   "stopped": "终止", "user_stopped": "任务已终止",
                   "ASK_USER": "追问", "user_answer": "用户回答", "TAKE_OVER": "请求人工接管",
-                  "memory_loaded": "匹配本地记忆", "experience_saved": "保存操作经验"}
+                  "memory_loaded": "匹配本地记忆", "experience_saved": "保存操作经验",
+                  "app_switch": "跨应用切换"}
         for line in interactions_path.read_text(encoding="utf-8").splitlines():
             try:
                 event = json.loads(line)
@@ -73,6 +77,10 @@ def replay(session_dir: Path) -> int:
                 detail = ", ".join(event.get("memory_ids", []))
             elif event.get("type") == "experience_saved":
                 detail = event.get("memory_id", "")
+            elif event.get("type") == "app_switch":
+                before = event.get("from_label") or event.get("from") or "?"
+                after = event.get("to_label") or event.get("to") or "?"
+                detail = f"{before} → {after}"
             print(f"  {when} Step {event.get('step', '?')} {label} {detail}")
 
     if summary_path.exists():

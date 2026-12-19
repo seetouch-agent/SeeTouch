@@ -1,0 +1,21 @@
+{
+  "started": "2026-12-09T21:15:57.9120586+08:00",
+  "finished": "2026-12-09T21:20:54.6701247+08:00",
+  "exit_code": 0,
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:lintDebug",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "gradle_seconds": 274,
+  "build_wrapper_seconds": 296.758066,
+  "stage": "build_and_controlled_receipts_frozen; real_task_and_OPEN_probe_separate",
+  "original_build_run_sha256": "4f4997d72dcffee07afa01fe3c63c8fe2b2b85cb12ba1af7008015586bbe9839",
+  "original_build_log_sha256": "b8358595fa532cd39bca5b48a235ea407044d01dd9ff1d595632b960de3e5385",
+  "redactions": [
+    "Local source and temporary filesystem paths omitted; timing, tasks, exit code and hashes retained."
+  ],
+  "stage_at_build_capture": "successful_build_and_source_verification; separate_controlled_receipts_pending",
+  "evidence_captured_at_utc": "2026-12-09T13:23:29.433001+00:00"
+}

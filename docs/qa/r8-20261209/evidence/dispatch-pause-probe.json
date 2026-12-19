@@ -1,0 +1,38 @@
+{
+  "apk_sha256": "e086c24606f44dfc069ca4034e6ca35baba9bace6bd2f90447a51881915885a2",
+  "cases": {
+    "repeat_type": {
+      "model_predictions": 3,
+      "bridge_type_calls": 2,
+      "captures": 3,
+      "completed": true,
+      "pause_count": 2,
+      "cards": [
+        {
+          "category": "gesture_failed",
+          "reason": "操作结果尚未确认，请手动检查当前界面后继续；不会重放该操作。",
+          "dispatch_unknown": true
+        },
+        {
+          "category": "gesture_failed",
+          "reason": "操作结果尚未确认，请手动检查当前界面后继续；不会重放该操作。",
+          "dispatch_unknown": true
+        }
+      ]
+    },
+    "change_action": {
+      "model_predictions": 2,
+      "bridge_type_calls": 1,
+      "captures": 2,
+      "completed": true,
+      "pause_count": 1,
+      "cards": [
+        {
+          "category": "gesture_failed",
+          "reason": "操作结果尚未确认，请手动检查当前界面后继续；不会重放该操作。",
+          "dispatch_unknown": true
+        }
+      ]
+    }
+  }
+}

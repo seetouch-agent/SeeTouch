@@ -1,0 +1,40 @@
+{
+  "started": "2026-12-09T19:39:58.6180759+08:00",
+  "finished": "2026-12-09T19:43:47.3105246+08:00",
+  "exit_code": 1,
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:lintDebug",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "gradle_seconds": 209,
+  "build_wrapper_seconds": 228.692449,
+  "original_build_run_sha256": "a33c9a0129f3f7d10c5db352dc96b16cc5c3a846ce2e18e03c1b300ea5bf86af",
+  "original_gradle_log_sha256": "e252bba3ec9f22394eab0f84c5ccb140196edfafa9ec5134c71f83add53fbcad",
+  "original_gradle_log_bytes": 32757,
+  "original_build_inputs_sha256": "932391fe4a39412328caba29b712a508ec545510097600e8e3646ba5b315e65a",
+  "recorded_scratch_cleaned_flag": false,
+  "scratch_source_available_at_capture": false,
+  "redactions": [
+    "Machine path prefixes omitted; compiler file names, line numbers, diagnostics, stack trace and build result retained"
+  ],
+  "compiler_errors": [
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "line": 501,
+      "column": 21,
+      "unresolved": "liveHomeToken"
+    },
+    {
+      "path": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+      "line": 580,
+      "column": 40,
+      "unresolved": "liveHomeToken"
+    }
+  ],
+  "complete_first_attempt_source_archive_available": false,
+  "unchanged_inputs_also_present_in_successful_source_archive": 245,
+  "changed_input_not_retained_as_original_bytes": "android/app/src/main/java/com/seetouch/app/device/SeeTouchAccessibilityService.kt",
+  "limitation": "The original scratch/source is unavailable. The input hashes and complete path-redacted failure log are preserved, but this is not a complete original failed-source ZIP."
+}
