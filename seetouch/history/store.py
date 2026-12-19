@@ -35,6 +35,11 @@ STATUSES = frozenset({
     "ABORTED", "ERROR", "INTERRUPTED",
 })
 TERMINAL = frozenset({"STOPPED", "COMPLETED", "ABORTED", "ERROR", "INTERRUPTED"})
+_OUTCOME_FIELDS = frozenset({
+    "status", "completed", "finished_at", "answer", "source_step", "source_screenshot",
+    "answer_source_step", "answer_screenshot", "terminal_reason", "aborted_reason",
+    "reason_code", "_history_warnings", "_history_finalized",
+})
 _ID = re.compile(r"[A-Za-z0-9_-]{1,120}\Z")
 _SHOT = re.compile(r"step_?(\d+)(?:_retry_(\d+))?\.(png|jpg|jpeg|webp)\Z", re.I)
 _PRIVATE_KEYS = frozenset({
@@ -45,6 +50,59 @@ _PRIVATE_KEYS = frozenset({
 _STEP_TIMING_KEYS = frozenset({"screenshot", "observation", "reasoning", "safety", "execution", "settle"})
 _PROCESS_LOCK = threading.RLock()
 _ACTIVE: dict[str, set[str]] = {}
+
+
+def _without_outcome(record: dict) -> dict:
+    """Keep task metadata, never a previous attempt's answer, evidence or failure."""
+    return {key: value for key, value in record.items() if key not in _OUTCOME_FIELDS}
+
+
+def _legacy_summary(result: dict, runner: dict, old: dict) -> dict:
+    """Reconcile the Android result, runner summary and previously indexed evidence."""
+    finalized = old.get("_history_finalized") and old["status"] != "INTERRUPTED"
+    interim = str(result.get("status")).upper() == "INTERRUPTED"
+    runner_status = str(runner.get("status") or "").upper()
+    if interim and finalized:
+        # The interruption predates the final callback. A matching summary
+        # may still supply the missing image for that callback.
+        if not old.get("answer") or old["answer"] != runner.get("answer"):
+            return _without_outcome({**result, **runner})
+        result = _without_outcome(result)
+    elif interim and (runner_status == "COMPLETED" or not runner_status and runner.get("completed") is True):
+        return {**_without_outcome(result), **runner, "status": "COMPLETED"}
+
+    summary = {**result, **runner}
+    published = old if finalized and not result.get("answer") else result
+    status = str(published.get("status") or "").upper()
+    if status in TERMINAL:
+        success = status == "COMPLETED"
+        if (runner_status == "INTERRUPTED" and status != "INTERRUPTED"
+                or success and (runner.get("completed") is False or runner_status not in ("", "COMPLETED"))
+                or not success and (runner.get("completed") is True or runner_status == "COMPLETED")):
+            # Never attach another attempt's failure, time or image to a published result.
+            summary = {**_without_outcome(summary), **published, "completed": success}
+        if published.get("finished_at") is not None:
+            summary["finished_at"] = published["finished_at"]
+    if not published.get("answer"):
+        return summary
+
+    # A step without a path can be supplemented by a matching summary. Once
+    # a path is known, even an expired one, a later retry must not replace it.
+    step = published.get("source_step")
+    path = published.get("source_screenshot")
+    if not path and finalized and old.get("answer") == published["answer"]:
+        saved_step = old.get("source_step") or old.get("answer_source_step")
+        if step is None or step == saved_step:
+            step = saved_step
+            path = old.get("source_screenshot") or old.get("answer_screenshot")
+    runner_step = runner.get("answer_source_step") or runner.get("source_step")
+    if (step is None and path and published["answer"] == summary.get("answer")
+            and path == summary.get("answer_screenshot")):
+        step = runner_step
+    if path or published["answer"] != summary.get("answer") or (step is not None and step != runner_step):
+        summary.update(answer=published["answer"], source_step=step, source_screenshot=path,
+                       answer_source_step=step, answer_screenshot=path)
+    return summary
 
 
 def _json(value: Any) -> str:
@@ -291,7 +349,6 @@ class HistoryStore:
         source = {key: value for key, value in source.items()
                   if key not in ("_history_warnings", "_history_finalized")}
         old = dict(previous or {})
-        data = {**old, **source, "task_id": task_id}
         explicit_status = str(source.get("status") or "").upper()
         if explicit_status not in STATUSES:
             reason = str(source.get("terminal_reason") or source.get("aborted_reason") or "")
@@ -301,6 +358,9 @@ class HistoryStore:
                 explicit_status = "STOPPED" if self._is_user_stop(source) else "ABORTED"
             else:
                 explicit_status = str(old.get("status") or "RUNNING")
+        if old.get("status") == "INTERRUPTED" and explicit_status == "COMPLETED":
+            old = _without_outcome(old)
+        data = {**old, **source, "task_id": task_id}
         if explicit_status in {"ABORTED", "ERROR"} and self._is_user_stop(data):
             explicit_status = "STOPPED"
         if old.get("status") in TERMINAL and not (
@@ -324,9 +384,18 @@ class HistoryStore:
             data.setdefault(key, None)
         data["terminal_reason"] = data.get("terminal_reason") or data.get("aborted_reason")
         data["answer"] = str(data.get("answer") or "")
-        data["source_step"] = source.get("source_step", source.get("answer_source_step", old.get("source_step")))
-        data["source_screenshot"] = source.get("source_screenshot", source.get(
-            "answer_screenshot", old.get("source_screenshot")))
+        # A legacy result may have empty source_* fields alongside a complete
+        # runner summary. Keep the path and the step from the same source.
+        if not source.get("source_screenshot") and source.get("answer_screenshot"):
+            data["source_step"] = source.get("answer_source_step")
+            data["source_screenshot"] = source["answer_screenshot"]
+        else:
+            data["source_step"] = source.get("source_step", source.get("answer_source_step", old.get("source_step")))
+            data["source_screenshot"] = source.get("source_screenshot", source.get(
+                "answer_screenshot", old.get("source_screenshot")))
+        if data.get("source_screenshot"):
+            # Recompute any rejection from the old alias during the repair import.
+            data.pop("_history_warnings", None)
         for key in ("source_screenshot", "answer_screenshot"):
             if data.get(key):
                 try:
@@ -385,6 +454,8 @@ class HistoryStore:
     def _screenshot_path(self, task_id: str, value: str) -> Path:
         root = self._run_path(task_id)
         candidate = Path(value)
+        if not candidate.parts:
+            raise ValueError("Invalid screenshot path")
         if candidate.is_absolute():
             try:
                 candidate = self.runs_dir / candidate.relative_to(self._raw_runs_dir)
@@ -509,10 +580,12 @@ class HistoryStore:
             data = self._normalize_task(task_id, summary, old)
             if data["status"] not in TERMINAL:
                 data["status"] = "COMPLETED" if summary.get("completed") else "ABORTED"
-            if old.get("_history_finalized"):
+            resumed = old.get("status") == "INTERRUPTED" and data["status"] == "COMPLETED"
+            if old.get("_history_finalized") and not resumed:
                 # A duplicate finalization may fill missing metadata, but cannot
                 # replace an already published outcome with a later stale result.
-                data = self._normalize_task(task_id, {**summary, **old}, old)
+                # The runner's evidence aliases belong to its own answer, too.
+                data = self._normalize_task(task_id, {**_without_outcome(summary), **old}, old)
             data["_history_finalized"] = True
             data["finished_at"] = data.get("finished_at") or time.time()
             self._write_task(db, data)
@@ -608,7 +681,8 @@ class HistoryStore:
                         "warnings": ["Task not found"]}
             warnings = self._warnings(db, task_id)
             task = self._task_view(db, row)
-            warnings.extend(task.pop("_history_warnings", []))
+            rejected_source = task.pop("_history_warnings", [])
+            warnings.extend(rejected_source)
             steps = [_loads(row[0], {}) for row in db.execute(
                 "SELECT data FROM steps WHERE task_id=? ORDER BY step", (task_id,))]
             events = [_loads(row[0], {}) for row in db.execute(
@@ -626,16 +700,57 @@ class HistoryStore:
                     item["path"], item["missing"] = None, True
                     warnings.append("Unsafe screenshot path was rejected")
                 screenshots.append(item)
-            for owner, key in [(task, "source_screenshot")] + [(step, "screenshot") for step in steps]:
-                if owner.get(key):
+            for step in steps:
+                if step.get("screenshot"):
                     try:
-                        safe = self._screenshot_path(task_id, str(owner[key]))
-                        owner[key] = str(safe)
+                        safe = self._screenshot_path(task_id, str(step["screenshot"]))
+                        step["screenshot"] = str(safe)
                         if not safe.is_file():
                             warnings.append(f"Missing screenshot: {safe.name}")
                     except ValueError:
-                        owner[key] = None
+                        step["screenshot"] = None
                         warnings.append("Unsafe screenshot reference was rejected")
+            # Repair legacy rows on read, including those already indexed
+            # before the result writer began omitting null placeholders.
+            if task.get("source_step") is None:
+                task["source_step"] = task.get("answer_source_step")
+            source_step = task.get("source_step")
+            reference = task.get("source_screenshot")
+            # An older index can still have an explicit runner reference even
+            # when the Android source fields are null. Never infer another
+            # retry from the trace in that case, even if the original is gone.
+            if not reference and not rejected_source:
+                reference = task.get("answer_screenshot")
+            if (task.get("answer") and not reference and not rejected_source
+                    and type(source_step) is int and source_step > 0):
+                recorded = next((s.get("screenshot") for s in steps if s.get("step") == source_step), None)
+                if recorded and any(shot["step"] == source_step and shot["path"] == recorded
+                                    and not shot["missing"] and not shot["expired"] for shot in screenshots):
+                    reference = recorded
+            # An explicit source must not fall back to a different retry when
+            # the original has expired or been removed. Keep step paths for
+            # replay diagnostics, but only expose a working answer image link.
+            task["source_screenshot"] = None
+            if reference:
+                try:
+                    image = self._screenshot_path(task_id, str(reference))
+                    match = _SHOT.fullmatch(image.name)
+                    if image.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+                        warnings.append("Unsupported answer screenshot format")
+                    elif match and source_step is not None and int(match[1]) != source_step:
+                        warnings.append("Answer screenshot does not match the source step")
+                    elif any(shot["path"] == str(image) and shot["expired"] for shot in screenshots):
+                        warnings.append("截图已过保留期：" + image.name)
+                    elif not image.is_file():
+                        warnings.append(f"Missing screenshot: {image.name}")
+                    else:
+                        task["source_screenshot"] = str(image)
+                except (ValueError, OSError):
+                    warnings.append("Unsafe screenshot reference was rejected")
+            if "answer_screenshot" in task:
+                task["answer_screenshot"] = task["source_screenshot"]
+            if "answer_source_step" in task:
+                task["answer_source_step"] = source_step
             payload = {"task": task, "steps": steps, "events": events,
                        "screenshots": screenshots, "warnings": list(dict.fromkeys(warnings))}
             clean = self._privacy(task_id, task.get("instruction", "")).artifact(payload)
@@ -722,7 +837,13 @@ class HistoryStore:
         if _SHOT.fullmatch(path.name):
             return f"image:{info.st_mtime_ns}:{info.st_size}"
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        return f"{info.st_mtime_ns}:{info.st_size}:{digest}"
+        # Invalidate the old import once on devices where the Android Context
+        # supplied an alias. Its cached rows can contain rejected image paths.
+        prefix = "context-alias-v2:" if self._raw_runs_dir != self.runs_dir else ""
+        if path.name == "summary.json":
+            # Repair legacy merges that paired different answers and images.
+            prefix += "answer-v3:"
+        return f"{prefix}{info.st_mtime_ns}:{info.st_size}:{digest}"
 
     def _legacy_identity(self, path: Path) -> tuple[str, str]:
         name = path.stem
@@ -803,10 +924,13 @@ class HistoryStore:
                 payload = self._privacy(task_id).artifact(payload)
                 with self._connection() as db:
                     old = self._ensure_task(db, task_id)
-                    summary = {**payload["result"], **payload["summary"]}
+                    result, runner = payload["result"], payload["summary"]
+                    summary = _legacy_summary(result, runner, old)
                     summary.pop("task_id", None)
                     timestamps = [_stamp(item.get("timestamp")) for item in payload["trace"] + payload["interactions"]]
                     timestamps = [value for value in timestamps if value is not None]
+                    if not summary.get("started_at") and old.get("_history_finalized"):
+                        summary["started_at"] = old.get("started_at")
                     if not summary.get("started_at"):
                         end = _stamp(summary.get("finished_at"))
                         summary["started_at"] = min(timestamps) if timestamps else (
